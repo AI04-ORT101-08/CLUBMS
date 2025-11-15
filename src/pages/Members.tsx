@@ -1,0 +1,333 @@
+import { useState, useEffect } from "react";
+import Navigation from "@/components/Navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { Upload, Download, Plus, Trash2 } from "lucide-react";
+import * as XLSX from "xlsx";
+
+type Member = {
+  id: string;
+  name: string;
+  mssv: string;
+  khoa: string | null;
+  department: string;
+  email: string | null;
+  phone: string | null;
+};
+
+type Department = "nhân sự" | "media" | "content" | "tài chính" | "design";
+
+export default function Members() {
+  const [members, setMembers] = useState<Member[]>([]);
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    mssv: "",
+    department: "" as Department,
+    email: "",
+    phone: "",
+  });
+  const { toast } = useToast();
+
+  useEffect(() => {
+    fetchMembers();
+  }, []);
+
+  const fetchMembers = async () => {
+    const { data, error } = await supabase
+      .from("members")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      toast({
+        title: "Lỗi",
+        description: "Không thể tải danh sách thành viên",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setMembers(data || []);
+  };
+
+  const handleAddMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const { error } = await supabase.from("members").insert([
+      {
+        name: formData.name,
+        mssv: formData.mssv,
+        department: formData.department,
+        email: formData.email || null,
+        phone: formData.phone || null,
+      },
+    ]);
+
+    if (error) {
+      toast({
+        title: "Lỗi",
+        description: error.message,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    toast({
+      title: "Thành công",
+      description: "Đã thêm thành viên mới",
+    });
+
+    setIsAddDialogOpen(false);
+    setFormData({ name: "", mssv: "", department: "" as Department, email: "", phone: "" });
+    fetchMembers();
+  };
+
+  const handleDeleteMember = async (id: string) => {
+    const { error } = await supabase.from("members").delete().eq("id", id);
+
+    if (error) {
+      toast({
+        title: "Lỗi",
+        description: "Không thể xóa thành viên",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    toast({
+      title: "Thành công",
+      description: "Đã xóa thành viên",
+    });
+
+    fetchMembers();
+  };
+
+  const downloadTemplate = () => {
+    const template = [
+      {
+        "Tên": "",
+        "MSSV": "",
+        "Ban": "",
+        "Email": "",
+        "Số điện thoại": "",
+      },
+    ];
+
+    const ws = XLSX.utils.json_to_sheet(template);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Mẫu thành viên");
+
+    // Add instructions
+    XLSX.utils.sheet_add_aoa(ws, [["Hướng dẫn: Ban gồm: nhân sự, media, content, tài chính, design"]], { origin: "A3" });
+
+    XLSX.writeFile(wb, "mau_thanh_vien_clb.xlsx");
+
+    toast({
+      title: "Thành công",
+      description: "Đã tải xuống file mẫu",
+    });
+  };
+
+  const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const data = new Uint8Array(event.target?.result as ArrayBuffer);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+        const membersToInsert = jsonData.map((row: any) => ({
+          name: row["Tên"],
+          mssv: row["MSSV"],
+          department: row["Ban"],
+          email: row["Email"] || null,
+          phone: row["Số điện thoại"] || null,
+        }));
+
+        const { error } = await supabase.from("members").insert(membersToInsert);
+
+        if (error) {
+          toast({
+            title: "Lỗi",
+            description: error.message,
+            variant: "destructive",
+          });
+          return;
+        }
+
+        toast({
+          title: "Thành công",
+          description: `Đã thêm ${membersToInsert.length} thành viên`,
+        });
+
+        fetchMembers();
+      } catch (error) {
+        toast({
+          title: "Lỗi",
+          description: "Không thể đọc file Excel",
+          variant: "destructive",
+        });
+      }
+    };
+
+    reader.readAsArrayBuffer(file);
+    e.target.value = "";
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+      <Navigation />
+      <main className="container mx-auto px-4 py-8">
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-4xl font-bold text-foreground">Quản lý thành viên</h1>
+          <div className="flex gap-2">
+            <Button onClick={downloadTemplate} variant="outline">
+              <Download className="mr-2 h-4 w-4" />
+              Tải file mẫu
+            </Button>
+            <Button variant="outline" className="relative">
+              <Upload className="mr-2 h-4 w-4" />
+              Import Excel
+              <input
+                type="file"
+                accept=".xlsx,.xls"
+                onChange={handleImportExcel}
+                className="absolute inset-0 opacity-0 cursor-pointer"
+              />
+            </Button>
+            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+              <DialogTrigger asChild>
+                <Button>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Thêm thành viên
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Thêm thành viên mới</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleAddMember} className="space-y-4">
+                  <div>
+                    <Label htmlFor="name">Tên *</Label>
+                    <Input
+                      id="name"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="mssv">MSSV *</Label>
+                    <Input
+                      id="mssv"
+                      value={formData.mssv}
+                      onChange={(e) => setFormData({ ...formData, mssv: e.target.value })}
+                      placeholder="AAXXXXXX"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="department">Ban *</Label>
+                    <Select
+                      value={formData.department}
+                      onValueChange={(value: Department) =>
+                        setFormData({ ...formData, department: value })
+                      }
+                      required
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Chọn ban" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="nhân sự">Nhân sự</SelectItem>
+                        <SelectItem value="media">Media</SelectItem>
+                        <SelectItem value="content">Content</SelectItem>
+                        <SelectItem value="tài chính">Tài chính</SelectItem>
+                        <SelectItem value="design">Design</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="phone">Số điện thoại</Label>
+                    <Input
+                      id="phone"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    />
+                  </div>
+                  <Button type="submit" className="w-full">
+                    Thêm
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Danh sách thành viên ({members.length})</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Tên</TableHead>
+                  <TableHead>MSSV</TableHead>
+                  <TableHead>Khóa</TableHead>
+                  <TableHead>Ban</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Số điện thoại</TableHead>
+                  <TableHead className="text-right">Hành động</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {members.map((member) => (
+                  <TableRow key={member.id}>
+                    <TableCell className="font-medium">{member.name}</TableCell>
+                    <TableCell>{member.mssv}</TableCell>
+                    <TableCell>{member.khoa}</TableCell>
+                    <TableCell className="capitalize">{member.department}</TableCell>
+                    <TableCell>{member.email || "-"}</TableCell>
+                    <TableCell>{member.phone || "-"}</TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteMember(member.id)}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  );
+}
