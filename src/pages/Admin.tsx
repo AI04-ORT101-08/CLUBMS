@@ -1,8 +1,11 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, TrendingUp, Wallet, Activity } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const Admin = () => {
+  const navigate = useNavigate();
+  
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -15,14 +18,17 @@ const Admin = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow">
+          <Card 
+            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
+            onClick={() => navigate("/members")}
+          >
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Tổng người dùng</CardTitle>
+              <CardTitle className="text-sm font-medium">Quản lý thành viên</CardTitle>
               <Users className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-primary">0</div>
-              <p className="text-xs text-muted-foreground">Đang chờ dữ liệu</p>
+              <div className="text-2xl font-bold text-primary">Xem danh sách</div>
+              <p className="text-xs text-muted-foreground">Nhấn để quản lý</p>
             </CardContent>
           </Card>
 
