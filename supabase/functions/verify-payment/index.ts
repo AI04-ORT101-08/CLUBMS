@@ -24,6 +24,12 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const { transaction_code } = await req.json();
+
+    if (!transaction_code) {
+      throw new Error('transaction_code is required');
+    }
+
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_ANON_KEY') ?? '',
@@ -44,7 +50,7 @@ Deno.serve(async (req) => {
       throw new Error('Unauthorized');
     }
 
-    console.log('Checking pending payments for user:', user.id);
+    console.log('Checking payment with code:', transaction_code, 'for user:', user.id);
 
     // Create admin client for updating payments (bypasses RLS)
     const supabaseAdmin = createClient(
@@ -52,27 +58,27 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    // Get all pending payments
-    const { data: pendingPayments, error: paymentsError } = await supabaseClient
+    // Get the specific pending payment by transaction code for this user
+    const { data: pendingPayment, error: paymentsError } = await supabaseClient
       .from('fund_payments')
       .select('*')
       .eq('status', 'pending')
-      .gt('expires_at', new Date().toISOString());
+      .eq('transaction_code', transaction_code)
+      .eq('user_id', user.id)
+      .gt('expires_at', new Date().toISOString())
+      .single();
 
     if (paymentsError) {
-      console.error('Error fetching pending payments:', paymentsError);
-      throw paymentsError;
-    }
-
-    if (!pendingPayments || pendingPayments.length === 0) {
-      console.log('No pending payments found');
+      console.error('Error fetching payment:', paymentsError);
       return new Response(
-        JSON.stringify({ verified: [], message: 'No pending payments' }),
+        JSON.stringify({ verified: [], message: 'Payment not found or expired' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    console.log(`Found ${pendingPayments.length} pending payments`);
+    console.log('Found pending payment:', pendingPayment.id);
+
+    console.log('Found pending payment:', pendingPayment.id);
 
     // Call SePay API
     const sepayApiToken = Deno.env.get('SEPAY_API_TOKEN');
@@ -95,43 +101,43 @@ Deno.serve(async (req) => {
     const sepayData: SepayResponse = await sepayResponse.json();
     console.log(`Received ${sepayData.transactions?.length || 0} transactions from SePay`);
 
-    const verifiedPayments = [];
+    // Check if the transaction code exists in SePay transactions
+    const matchingTransaction = sepayData.transactions?.find(
+      (tx) => tx.transaction_content.includes(transaction_code)
+    );
 
-    // Check each pending payment against SePay transactions
-    for (const payment of pendingPayments) {
-      const matchingTransaction = sepayData.transactions?.find(
-        (tx) => tx.transaction_content.includes(payment.transaction_code)
-      );
+    if (matchingTransaction) {
+      console.log(`Found matching transaction for code: ${transaction_code}`);
+      
+      // Update payment status to success using admin client
+      const { error: updateError } = await supabaseAdmin
+        .from('fund_payments')
+        .update({ status: 'success', updated_at: new Date().toISOString() })
+        .eq('id', pendingPayment.id);
 
-      if (matchingTransaction) {
-        console.log(`Found matching transaction for code: ${payment.transaction_code}`);
-        
-        // Update payment status to success using admin client
-        const { error: updateError } = await supabaseAdmin
-          .from('fund_payments')
-          .update({ status: 'success', updated_at: new Date().toISOString() })
-          .eq('id', payment.id);
-
-        if (updateError) {
-          console.error('Error updating payment:', updateError);
-        } else {
-          console.log(`Successfully updated payment ${payment.id} to success`);
-          verifiedPayments.push({
-            id: payment.id,
-            transaction_code: payment.transaction_code,
-            amount: payment.amount,
-          });
-        }
+      if (updateError) {
+        console.error('Error updating payment:', updateError);
+        throw updateError;
       }
+
+      console.log(`Successfully updated payment ${pendingPayment.id} to success`);
+      
+      return new Response(
+        JSON.stringify({
+          verified: [{
+            id: pendingPayment.id,
+            transaction_code: pendingPayment.transaction_code,
+            amount: pendingPayment.amount,
+          }],
+          message: 'Payment verified successfully',
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
-    console.log(`Verified ${verifiedPayments.length} payments`);
-
+    console.log('No matching transaction found yet');
     return new Response(
-      JSON.stringify({
-        verified: verifiedPayments,
-        message: `Verified ${verifiedPayments.length} payment(s)`,
-      }),
+      JSON.stringify({ verified: [], message: 'Payment not verified yet' }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
