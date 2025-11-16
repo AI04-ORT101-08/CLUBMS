@@ -551,6 +551,10 @@ const ClubFunds = () => {
           {/* Payment Verification Loading Dialog */}
           <Dialog open={isVerifying} onOpenChange={() => {}}>
             <DialogContent className="sm:max-w-md">
+              <DialogHeader className="sr-only">
+                <DialogTitle>Đang xác nhận thanh toán</DialogTitle>
+                <DialogDescription>Vui lòng chờ trong giây lát</DialogDescription>
+              </DialogHeader>
               <div className="flex flex-col items-center justify-center py-8 space-y-6">
                 <div className="relative">
                   <div className="w-24 h-24 border-4 border-primary/20 rounded-full"></div>
