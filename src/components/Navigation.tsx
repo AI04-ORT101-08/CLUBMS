@@ -1,5 +1,5 @@
 import { NavLink } from "./NavLink";
-import { LayoutDashboard, CreditCard, MonitorPlay, Key, LogOut, User, UserPlus, UserCog } from "lucide-react";
+import { LayoutDashboard, CreditCard, MonitorPlay, Key, LogOut, User, UserPlus, UserCog, Wallet } from "lucide-react";
 import { Button } from "./ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -111,6 +111,11 @@ const Navigation = () => {
                       <DropdownMenuSeparator />
                     </>
                   )}
+                  <DropdownMenuItem onClick={() => navigate('/club-funds')}>
+                    <Wallet className="mr-2 h-4 w-4" />
+                    Quỹ CLB
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout}>
                     <LogOut className="mr-2 h-4 w-4" />
                     Đăng xuất
