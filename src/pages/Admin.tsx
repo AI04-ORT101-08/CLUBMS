@@ -1,11 +1,109 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const Admin = () => {
   const navigate = useNavigate();
-  
+  const { user, isAdmin } = useAuth();
+
+  const { data: profile } = useQuery({
+    queryKey: ['profile', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return null;
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user?.id,
+  });
+
+  const { data: member } = useQuery({
+    queryKey: ['member', profile?.email],
+    queryFn: async () => {
+      if (!profile?.email) return null;
+      const { data, error } = await supabase
+        .from('members')
+        .select('*')
+        .eq('email', profile.email)
+        .single();
+      
+      if (error) {
+        console.log('No member found for this user');
+        return null;
+      }
+      return data;
+    },
+    enabled: !!profile?.email,
+  });
+
+  // Giao diện cho user thường
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navigation />
+        <main className="container mx-auto px-4 py-8">
+          <div className="mb-8">
+            <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+              Thông tin cá nhân
+            </h1>
+            <p className="text-muted-foreground">Xem thông tin tài khoản của bạn</p>
+          </div>
+
+          <Card className="border-primary/20 shadow-[var(--shadow-soft)]">
+            <CardHeader>
+              <CardTitle>Thông tin thành viên</CardTitle>
+              <CardDescription>
+                Chi tiết tài khoản MiraiPay của bạn
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <p className="text-sm text-muted-foreground">Họ và tên</p>
+                <p className="text-lg font-medium">{member?.name || profile?.full_name || 'Chưa cập nhật'}</p>
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Email</p>
+                <p className="text-lg font-medium">{profile?.email}</p>
+              </div>
+              {member && (
+                <>
+                  <div>
+                    <p className="text-sm text-muted-foreground">MSSV</p>
+                    <p className="text-lg font-medium">{member.mssv}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Ban</p>
+                    <p className="text-lg font-medium capitalize">{member.department}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Khóa</p>
+                    <p className="text-lg font-medium">{member.khoa || 'Chưa xác định'}</p>
+                  </div>
+                  {member.phone && (
+                    <div>
+                      <p className="text-sm text-muted-foreground">Số điện thoại</p>
+                      <p className="text-lg font-medium">{member.phone}</p>
+                    </div>
+                  )}
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    );
+  }
+
+  // Giao diện cho admin
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -32,6 +130,20 @@ const Admin = () => {
             </CardContent>
           </Card>
 
+          <Card 
+            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
+            onClick={() => navigate("/user-management")}
+          >
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Quản lý tài khoản</CardTitle>
+              <UserCog className="h-4 w-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-primary">Phân quyền</div>
+              <p className="text-xs text-muted-foreground">Nhấn để quản lý</p>
+            </CardContent>
+          </Card>
+
           <Card className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">Giao dịch hôm nay</CardTitle>
@@ -51,17 +163,6 @@ const Admin = () => {
             <CardContent>
               <div className="text-2xl font-bold text-primary">0 VNĐ</div>
               <p className="text-xs text-muted-foreground">Đang chờ dữ liệu</p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Trạng thái</CardTitle>
-              <Activity className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">Online</div>
-              <p className="text-xs text-muted-foreground">Hệ thống hoạt động bình thường</p>
             </CardContent>
           </Card>
         </div>
