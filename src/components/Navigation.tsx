@@ -1,5 +1,5 @@
 import { NavLink } from "./NavLink";
-import { LayoutDashboard, CreditCard, MonitorPlay, Key, LogOut, User, UserPlus } from "lucide-react";
+import { LayoutDashboard, CreditCard, MonitorPlay, Key, LogOut, User, UserPlus, UserCog } from "lucide-react";
 import { Button } from "./ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -15,7 +15,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 const Navigation = () => {
-  const { user, signOut, isSuperAdmin, userRole } = useAuth();
+  const { user, signOut, isSuperAdmin, isAdmin, userRole } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -90,6 +90,15 @@ const Navigation = () => {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
+                  {isAdmin && (
+                    <>
+                      <DropdownMenuItem onClick={() => navigate('/user-management')}>
+                        <UserCog className="mr-2 h-4 w-4" />
+                        Quản lý tài khoản
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                    </>
+                  )}
                   {isSuperAdmin && (
                     <>
                       <DropdownMenuItem onClick={() => navigate('/sync-accounts')}>
