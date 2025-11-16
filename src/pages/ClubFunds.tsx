@@ -437,7 +437,10 @@ const ClubFunds = () => {
               <DialogFooter>
                 <Button
                   variant="outline"
-                  onClick={() => setIsPaymentDialogOpen(false)}
+                  onClick={() => {
+                    setIsPaymentDialogOpen(false);
+                    setCurrentPayment(null);
+                  }}
                 >
                   Đóng
                 </Button>
