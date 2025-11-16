@@ -99,7 +99,7 @@ serve(async (req) => {
       )
     }
 
-    // Find auth user by email
+    // Find auth user by email (case-insensitive)
     const { data: { users }, error: listError } = await supabaseAdmin.auth.admin.listUsers()
     
     if (listError) {
@@ -107,7 +107,8 @@ serve(async (req) => {
       throw listError
     }
 
-    const authUser = users.find(u => u.email === member.email)
+    const authUser = users.find(u => u.email?.toLowerCase() === member.email?.toLowerCase())
+    console.log(`Looking for auth user with email: ${member.email}, Found: ${authUser ? 'Yes' : 'No'}`)
 
     if (authUser) {
       // Delete user_roles first
