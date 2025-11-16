@@ -316,6 +316,17 @@ const Tasks = () => {
           <div className="flex justify-center items-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
+        ) : !userDepartment && !isDepartmentLeader ? (
+          <Card>
+            <CardContent className="py-12 text-center">
+              <p className="text-muted-foreground mb-4">
+                Bạn chưa được thêm vào danh sách thành viên của ban nào.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Vui lòng liên hệ admin để được thêm vào ban phù hợp.
+              </p>
+            </CardContent>
+          </Card>
         ) : (
           <div className="grid gap-4">
             {tasks?.length === 0 ? (
@@ -381,7 +392,7 @@ const Tasks = () => {
               ))
             )}
           </div>
-        )}
+         )}
       </div>
     </div>
   );
