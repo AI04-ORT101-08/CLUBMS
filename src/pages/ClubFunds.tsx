@@ -146,7 +146,7 @@ const ClubFunds = () => {
   });
 
   // Query to check which funds current user has paid
-  const { data: userPayments = [] } = useQuery({
+  const { data: userPayments } = useQuery({
     queryKey: ['user-fund-payments', user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
@@ -158,12 +158,12 @@ const ClubFunds = () => {
         .eq('status', 'completed');
       
       if (error) throw error;
-      return data;
+      return data || [];
     },
     enabled: !!user?.id && !canManageFunds,
   });
 
-  const paidFundIds = new Set(userPayments.map(p => p.fund_id));
+  const paidFundIds = new Set((userPayments || []).map(p => p.fund_id));
 
   const createFundMutation = useMutation({
     mutationFn: async (newFund: { name: string; amount: number; description: string }) => {
