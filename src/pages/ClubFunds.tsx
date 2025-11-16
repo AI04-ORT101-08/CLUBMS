@@ -79,7 +79,9 @@ const ClubFunds = () => {
 
     const verifyPayment = async () => {
       try {
-        const { data, error } = await supabase.functions.invoke('verify-payment');
+        const { data, error } = await supabase.functions.invoke('verify-payment', {
+          body: { transaction_code: currentPayment.transactionCode }
+        });
         
         if (error) {
           console.error('Payment verification error:', error);
