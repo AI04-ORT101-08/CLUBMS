@@ -82,18 +82,20 @@ const UserManagement = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
             Quản lý tài khoản
           </h1>
-          <p className="text-muted-foreground">Phân quyền và quản lý người dùng</p>
+          <p className="text-sm sm:text-base text-muted-foreground">
+            Phân quyền và quản lý người dùng. Chọn role phù hợp cho từng thành viên.
+          </p>
         </div>
 
         <Card className="border-primary/20 shadow-[var(--shadow-soft)]">
           <CardHeader>
-            <CardTitle>Danh sách tài khoản</CardTitle>
-            <CardDescription>
-              Thay đổi quyền của người dùng trong hệ thống
+            <CardTitle className="text-xl sm:text-2xl">Danh sách tài khoản</CardTitle>
+            <CardDescription className="text-sm">
+              Click vào dropdown "Quyền" bên dưới để thay đổi quyền của người dùng
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -101,37 +103,69 @@ const UserManagement = () => {
               <div className="flex items-center justify-center py-8">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
+            ) : users?.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                Chưa có tài khoản nào trong hệ thống
+              </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {users?.map((user) => (
                   <div
                     key={user.id}
-                    className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-secondary/50 transition-colors"
+                    className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 border border-border rounded-lg hover:bg-secondary/50 transition-colors"
                   >
-                    <div className="flex-1">
-                      <p className="font-medium">{user.full_name || 'Chưa có tên'}</p>
-                      <p className="text-sm text-muted-foreground">{user.email}</p>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm sm:text-base truncate">
+                        {user.full_name || 'Chưa có tên'}
+                      </p>
+                      <p className="text-xs sm:text-sm text-muted-foreground truncate">
+                        {user.email}
+                      </p>
                     </div>
-                    <Select
-                      value={user.role}
-                      onValueChange={(value) => handleRoleChange(user.id, value)}
-                      disabled={updateRoleMutation.isPending}
-                    >
-                      <SelectTrigger className="w-[180px]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="user">User</SelectItem>
-                        <SelectItem value="admin">Admin</SelectItem>
-                        <SelectItem value="superadmin">Super Admin</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <div className="w-full sm:w-52">
+                      <label className="text-xs font-medium text-muted-foreground mb-1 block sm:hidden">
+                        Quyền:
+                      </label>
+                      <Select
+                        value={user.role}
+                        onValueChange={(value) => handleRoleChange(user.id, value)}
+                        disabled={updateRoleMutation.isPending}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="user">
+                            <span className="font-medium">👤 Thành viên</span>
+                          </SelectItem>
+                          <SelectItem value="department_leader">
+                            <span className="font-medium">👔 Trưởng ban</span>
+                          </SelectItem>
+                          <SelectItem value="admin">
+                            <span className="font-medium">⚙️ Admin</span>
+                          </SelectItem>
+                          <SelectItem value="superadmin">
+                            <span className="font-medium">🔐 Super Admin</span>
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                 ))}
               </div>
             )}
           </CardContent>
         </Card>
+
+        <div className="mt-6 p-4 bg-muted/50 rounded-lg">
+          <h3 className="font-semibold mb-2 text-sm sm:text-base">💡 Hướng dẫn phân quyền:</h3>
+          <ul className="space-y-1 text-xs sm:text-sm text-muted-foreground">
+            <li>• <strong>Thành viên:</strong> Xem thông tin và nộp quỹ</li>
+            <li>• <strong>Trưởng ban:</strong> Tạo và quản lý task cho ban của mình</li>
+            <li>• <strong>Admin:</strong> Quản lý toàn bộ hệ thống (thành viên, quỹ, thông báo)</li>
+            <li>• <strong>Super Admin:</strong> Quyền cao nhất, quản lý mã đăng ký và đồng bộ tài khoản</li>
+          </ul>
+        </div>
       </main>
     </div>
   );
