@@ -73,13 +73,13 @@ const Navigation = () => {
             </NavLink>
             <NavLink
               to="/notifications"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary relative"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
               activeClassName="bg-primary text-primary-foreground hover:bg-primary"
             >
-              <div className="relative">
+              <div className="relative inline-flex">
                 <Bell className="h-4 w-4" />
                 {unreadCount && unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 h-2 w-2 bg-destructive rounded-full animate-pulse" />
+                  <span className="absolute -top-0.5 -right-0.5 h-2 w-2 bg-destructive rounded-full animate-pulse" />
                 )}
               </div>
               Thông báo
