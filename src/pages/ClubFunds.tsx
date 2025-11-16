@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Trash2, Wallet } from "lucide-react";
+import { Plus, Trash2, Wallet, CreditCard, QrCode } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 
@@ -28,6 +28,8 @@ const ClubFunds = () => {
   const queryClient = useQueryClient();
   const { isAdmin, isSuperAdmin } = useAuth();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
+  const [selectedFund, setSelectedFund] = useState<ClubFund | null>(null);
   const [fundName, setFundName] = useState("");
   const [fundAmount, setFundAmount] = useState("");
   const [fundDescription, setFundDescription] = useState("");
@@ -133,6 +135,21 @@ const ClubFunds = () => {
     }).format(amount);
   };
 
+  const handleFundClick = (fund: ClubFund) => {
+    if (!canManageFunds) {
+      setSelectedFund(fund);
+      setIsPaymentDialogOpen(true);
+    }
+  };
+
+  const handlePayment = () => {
+    toast({
+      title: "Thông báo",
+      description: "Chức năng thanh toán sẽ được triển khai sau",
+    });
+    setIsPaymentDialogOpen(false);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -233,7 +250,11 @@ const ClubFunds = () => {
                   </TableHeader>
                   <TableBody>
                     {funds.map((fund) => (
-                      <TableRow key={fund.id}>
+                      <TableRow 
+                        key={fund.id}
+                        className={!canManageFunds ? "cursor-pointer hover:bg-secondary/50" : ""}
+                        onClick={() => handleFundClick(fund)}
+                      >
                         <TableCell className="font-medium">{fund.name}</TableCell>
                         <TableCell className="text-primary font-semibold">
                           {formatCurrency(fund.amount)}
@@ -245,7 +266,7 @@ const ClubFunds = () => {
                           {new Date(fund.created_at).toLocaleDateString('vi-VN')}
                         </TableCell>
                         {canManageFunds && (
-                          <TableCell className="text-right">
+                          <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                             <Button
                               variant="ghost"
                               size="sm"
@@ -267,6 +288,75 @@ const ClubFunds = () => {
               )}
             </CardContent>
           </Card>
+
+          {/* Payment Dialog */}
+          <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <CreditCard className="h-5 w-5 text-primary" />
+                  Thanh toán quỹ
+                </DialogTitle>
+                <DialogDescription>
+                  Thực hiện thanh toán cho quỹ đã chọn
+                </DialogDescription>
+              </DialogHeader>
+              
+              {selectedFund && (
+                <div className="space-y-4 py-4">
+                  <Card className="border-primary/20">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base">Thông tin quỹ</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-sm text-muted-foreground">Tên quỹ:</span>
+                        <span className="text-sm font-medium">{selectedFund.name}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-muted-foreground">Số tiền:</span>
+                        <span className="text-sm font-semibold text-primary">
+                          {formatCurrency(selectedFund.amount)}
+                        </span>
+                      </div>
+                      {selectedFund.description && (
+                        <div className="pt-2 border-t">
+                          <p className="text-xs text-muted-foreground">{selectedFund.description}</p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+
+                  <div className="bg-secondary/50 p-4 rounded-lg border border-primary/10">
+                    <div className="flex items-center gap-3 mb-3">
+                      <QrCode className="h-5 w-5 text-primary" />
+                      <p className="text-sm font-medium">Phương thức thanh toán</p>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Chức năng thanh toán sẽ được tích hợp sau. Vui lòng quay lại sau hoặc liên hệ ban quản lý.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <DialogFooter>
+                <Button
+                  variant="outline"
+                  onClick={() => setIsPaymentDialogOpen(false)}
+                >
+                  Đóng
+                </Button>
+                <Button
+                  onClick={handlePayment}
+                  className="bg-gradient-to-r from-primary to-primary-light"
+                  disabled
+                >
+                  <CreditCard className="mr-2 h-4 w-4" />
+                  Thanh toán
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       </main>
     </div>
