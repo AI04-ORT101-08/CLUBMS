@@ -66,10 +66,15 @@ Deno.serve(async (req) => {
       .eq('transaction_code', transaction_code)
       .eq('user_id', user.id)
       .gt('expires_at', new Date().toISOString())
-      .single();
+      .maybeSingle();
 
     if (paymentsError) {
       console.error('Error fetching payment:', paymentsError);
+      throw paymentsError;
+    }
+
+    if (!pendingPayment) {
+      console.log('Payment not found or expired');
       return new Response(
         JSON.stringify({ verified: [], message: 'Payment not found or expired' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
