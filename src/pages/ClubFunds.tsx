@@ -39,6 +39,7 @@ const ClubFunds = () => {
   const [fundName, setFundName] = useState("");
   const [fundAmount, setFundAmount] = useState("");
   const [fundDescription, setFundDescription] = useState("");
+  const [isVerifying, setIsVerifying] = useState(false);
 
   const canManageFunds = isAdmin || isSuperAdmin;
 
@@ -86,14 +87,20 @@ const ClubFunds = () => {
         }
 
         if (data?.verified && data.verified.length > 0) {
-          // Payment verified!
+          // Payment verified! Show loading screen
           setIsPaymentDialogOpen(false);
-          setCurrentPayment(null);
-          toast({
-            title: "Thanh toán thành công! ✅",
-            description: `Đã xác nhận thanh toán ${data.verified[0].amount.toLocaleString('vi-VN')}đ`,
-          });
-          queryClient.invalidateQueries({ queryKey: ['club-funds'] });
+          setIsVerifying(true);
+          
+          // Wait 5 seconds before showing success
+          setTimeout(() => {
+            setIsVerifying(false);
+            setCurrentPayment(null);
+            toast({
+              title: "Thanh toán thành công! ✅",
+              description: `Đã xác nhận thanh toán ${data.verified[0].amount.toLocaleString('vi-VN')}đ`,
+            });
+            queryClient.invalidateQueries({ queryKey: ['club-funds'] });
+          }, 5000);
         }
       } catch (error) {
         console.error('Error verifying payment:', error);
@@ -538,6 +545,33 @@ const ClubFunds = () => {
                   Đã thanh toán
                 </Button>
               </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          {/* Payment Verification Loading Dialog */}
+          <Dialog open={isVerifying} onOpenChange={() => {}}>
+            <DialogContent className="sm:max-w-md">
+              <div className="flex flex-col items-center justify-center py-8 space-y-6">
+                <div className="relative">
+                  <div className="w-24 h-24 border-4 border-primary/20 rounded-full"></div>
+                  <div className="absolute top-0 left-0 w-24 h-24 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                </div>
+                
+                <div className="text-center space-y-2">
+                  <h3 className="text-xl font-semibold text-foreground">
+                    Đang xác nhận thanh toán...
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Vui lòng chờ trong giây lát
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
+                </div>
+              </div>
             </DialogContent>
           </Dialog>
         </div>
