@@ -10,14 +10,11 @@ import miraiLogo from '@/assets/mirai-logo.jpg';
 import { Loader2 } from 'lucide-react';
 
 const Auth = () => {
-  const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [registrationCode, setRegistrationCode] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { signIn, signUp } = useAuth();
+  const { signIn } = useAuth();
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -25,34 +22,14 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      if (isLogin) {
-        const { error } = await signIn(email, password);
-        if (error) throw error;
-        
-        toast({
-          title: 'Đăng nhập thành công',
-          description: 'Chào mừng bạn trở lại!',
-        });
-        navigate('/admin');
-      } else {
-        if (!fullName || !registrationCode) {
-          toast({
-            title: 'Lỗi',
-            description: 'Vui lòng điền đầy đủ thông tin',
-            variant: 'destructive',
-          });
-          return;
-        }
-
-        const { error } = await signUp(email, password, fullName, registrationCode);
-        if (error) throw error;
-
-        toast({
-          title: 'Đăng ký thành công',
-          description: 'Vui lòng kiểm tra email để xác nhận tài khoản',
-        });
-        setIsLogin(true);
-      }
+      const { error } = await signIn(email, password);
+      if (error) throw error;
+      
+      toast({
+        title: 'Đăng nhập thành công',
+        description: 'Chào mừng bạn trở lại!',
+      });
+      navigate('/admin');
     } catch (error: any) {
       toast({
         title: 'Lỗi',
@@ -73,29 +50,15 @@ const Auth = () => {
           </div>
           <div className="text-center">
             <CardTitle className="text-2xl bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
-              {isLogin ? 'Đăng nhập' : 'Đăng ký'}
+              Đăng nhập
             </CardTitle>
             <CardDescription>
-              {isLogin ? 'Đăng nhập vào hệ thống MiraiPay' : 'Tạo tài khoản mới'}
+              Đăng nhập vào hệ thống MiraiPay
             </CardDescription>
           </div>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Họ và tên</Label>
-                <Input
-                  id="fullName"
-                  type="text"
-                  placeholder="Nguyễn Văn A"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  required
-                />
-              </div>
-            )}
-            
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -113,59 +76,27 @@ const Auth = () => {
               <Input
                 id="password"
                 type="password"
-                placeholder="••••••••"
+                placeholder="Nhập MSSV của bạn"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                minLength={6}
               />
+              <p className="text-sm text-muted-foreground">
+                Mật khẩu mặc định là MSSV của bạn
+              </p>
             </div>
 
-            {!isLogin && (
-              <div className="space-y-2">
-                <Label htmlFor="registrationCode">Mã xác thực</Label>
-                <Input
-                  id="registrationCode"
-                  type="text"
-                  placeholder="Nhập mã xác thực từ admin"
-                  value={registrationCode}
-                  onChange={(e) => setRegistrationCode(e.target.value)}
-                  required
-                />
-                <p className="text-xs text-muted-foreground">
-                  Liên hệ admin để lấy mã xác thực
-                </p>
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              className="w-full"
+            <Button 
+              type="submit" 
+              className="w-full bg-gradient-to-r from-primary to-primary-light hover:opacity-90 text-white shadow-[var(--shadow-glow)]"
               disabled={loading}
             >
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Đang xử lý...
-                </>
-              ) : (
-                isLogin ? 'Đăng nhập' : 'Đăng ký'
-              )}
+              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Đăng nhập
             </Button>
 
-            <div className="text-center">
-              <Button
-                type="button"
-                variant="link"
-                onClick={() => {
-                  setIsLogin(!isLogin);
-                  setRegistrationCode('');
-                  setFullName('');
-                }}
-                className="text-sm"
-              >
-                {isLogin ? 'Chưa có tài khoản? Đăng ký' : 'Đã có tài khoản? Đăng nhập'}
-              </Button>
+            <div className="text-center text-sm text-muted-foreground">
+              Nếu chưa có tài khoản, vui lòng liên hệ admin để được thêm vào hệ thống
             </div>
           </form>
         </CardContent>
