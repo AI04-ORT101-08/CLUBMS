@@ -15,6 +15,7 @@ import { Plus, Trash2, Wallet, CreditCard, QrCode, Users } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 import FundManagementDialog from "@/components/FundManagementDialog";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface ClubFund {
   id: string;
@@ -29,6 +30,7 @@ const ClubFunds = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { isAdmin, isSuperAdmin, user } = useAuth();
+  const isMobile = useIsMobile();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
   const [selectedFund, setSelectedFund] = useState<ClubFund | null>(null);
@@ -338,14 +340,14 @@ const ClubFunds = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-4 sm:py-8">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-8">
-            <img src={miraiLogo} alt="Mirai JC" className="h-24 w-24 mx-auto mb-4 rounded-full object-cover shadow-[var(--shadow-medium)]" />
-            <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+          <div className="text-center mb-6 sm:mb-8">
+            <img src={miraiLogo} alt="Mirai JC" className="h-16 w-16 sm:h-24 sm:w-24 mx-auto mb-3 sm:mb-4 rounded-full object-cover shadow-[var(--shadow-medium)]" />
+            <h1 className="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
               Quỹ CLB
             </h1>
-            <p className="text-muted-foreground">Danh sách các quỹ đóng góp cho câu lạc bộ</p>
+            <p className="text-sm sm:text-base text-muted-foreground">Danh sách các quỹ đóng góp cho câu lạc bộ</p>
           </div>
 
           <Card className="border-primary/20 shadow-[var(--shadow-medium)]">
@@ -423,76 +425,154 @@ const ClubFunds = () => {
               {isLoading ? (
                 <div className="text-center py-8 text-muted-foreground">Đang tải...</div>
               ) : funds && funds.length > 0 ? (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Tên quỹ</TableHead>
-                      <TableHead>Số tiền</TableHead>
-                      <TableHead>Mô tả</TableHead>
-                      <TableHead>Ngày tạo</TableHead>
-                      {!canManageFunds && <TableHead>Trạng thái</TableHead>}
-                      {canManageFunds && <TableHead className="text-right">Thao tác</TableHead>}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {funds.map((fund) => (
-                      <TableRow 
-                        key={fund.id}
-                        className={!canManageFunds ? "cursor-pointer hover:bg-secondary/50" : ""}
-                        onClick={() => handleFundClick(fund)}
-                      >
-                        <TableCell className="font-medium">{fund.name}</TableCell>
-                        <TableCell className="text-primary font-semibold">
-                          {formatCurrency(fund.amount)}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {fund.description || "-"}
-                        </TableCell>
-                        <TableCell>
-                          {new Date(fund.created_at).toLocaleDateString('vi-VN')}
-                        </TableCell>
-                        {!canManageFunds && (
-                          <TableCell>
-                            {paidFundIds.has(fund.id) ? (
-                              <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
-                                ✓ Đã nộp
-                              </Badge>
-                            ) : (
-                              <Badge variant="secondary" className="bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20">
-                                Chưa nộp
-                              </Badge>
-                            )}
-                          </TableCell>
-                        )}
-                        {canManageFunds && (
-                          <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-                            <div className="flex gap-2 justify-end">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  setSelectedFundForManagement(fund);
-                                  setManagementDialogOpen(true);
-                                }}
-                              >
-                                <Users className="h-4 w-4 mr-1" />
-                                Quản lý
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => deleteFundMutation.mutate(fund.id)}
-                                disabled={deleteFundMutation.isPending}
-                              >
-                                <Trash2 className="h-4 w-4 text-destructive" />
-                              </Button>
+                <>
+                  {/* Desktop Table View */}
+                  {!isMobile ? (
+                    <div className="overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Tên quỹ</TableHead>
+                            <TableHead>Số tiền</TableHead>
+                            <TableHead>Mô tả</TableHead>
+                            <TableHead>Ngày tạo</TableHead>
+                            {!canManageFunds && <TableHead>Trạng thái</TableHead>}
+                            {canManageFunds && <TableHead className="text-right">Thao tác</TableHead>}
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {funds.map((fund) => (
+                            <TableRow 
+                              key={fund.id}
+                              className={!canManageFunds ? "cursor-pointer hover:bg-secondary/50" : ""}
+                              onClick={() => handleFundClick(fund)}
+                            >
+                              <TableCell className="font-medium">{fund.name}</TableCell>
+                              <TableCell className="text-primary font-semibold">
+                                {formatCurrency(fund.amount)}
+                              </TableCell>
+                              <TableCell className="text-muted-foreground">
+                                {fund.description || "-"}
+                              </TableCell>
+                              <TableCell>
+                                {new Date(fund.created_at).toLocaleDateString('vi-VN')}
+                              </TableCell>
+                              {!canManageFunds && (
+                                <TableCell>
+                                  {paidFundIds.has(fund.id) ? (
+                                    <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
+                                      ✓ Đã nộp
+                                    </Badge>
+                                  ) : (
+                                    <Badge variant="secondary" className="bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20">
+                                      Chưa nộp
+                                    </Badge>
+                                  )}
+                                </TableCell>
+                              )}
+                              {canManageFunds && (
+                                <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                                  <div className="flex gap-2 justify-end">
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => {
+                                        setSelectedFundForManagement(fund);
+                                        setManagementDialogOpen(true);
+                                      }}
+                                    >
+                                      <Users className="h-4 w-4 mr-1" />
+                                      Quản lý
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => deleteFundMutation.mutate(fund.id)}
+                                      disabled={deleteFundMutation.isPending}
+                                    >
+                                      <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                  </div>
+                                </TableCell>
+                              )}
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  ) : (
+                    /* Mobile Card View */
+                    <div className="space-y-3">
+                      {funds.map((fund) => (
+                        <Card 
+                          key={fund.id}
+                          className={!canManageFunds ? "cursor-pointer hover:bg-secondary/50 transition-colors" : ""}
+                          onClick={() => !canManageFunds && handleFundClick(fund)}
+                        >
+                          <CardContent className="p-4">
+                            <div className="flex justify-between items-start mb-3">
+                              <div className="flex-1">
+                                <h3 className="font-semibold text-base mb-1">{fund.name}</h3>
+                                <p className="text-lg font-bold text-primary">
+                                  {formatCurrency(fund.amount)}
+                                </p>
+                              </div>
+                              {!canManageFunds && (
+                                <div>
+                                  {paidFundIds.has(fund.id) ? (
+                                    <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
+                                      ✓ Đã nộp
+                                    </Badge>
+                                  ) : (
+                                    <Badge variant="secondary" className="bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20">
+                                      Chưa nộp
+                                    </Badge>
+                                  )}
+                                </div>
+                              )}
                             </div>
-                          </TableCell>
-                        )}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                            
+                            {fund.description && (
+                              <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
+                                {fund.description}
+                              </p>
+                            )}
+                            
+                            <div className="flex justify-between items-center text-xs text-muted-foreground">
+                              <span>
+                                {new Date(fund.created_at).toLocaleDateString('vi-VN')}
+                              </span>
+                              
+                              {canManageFunds && (
+                                <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      setSelectedFundForManagement(fund);
+                                      setManagementDialogOpen(true);
+                                    }}
+                                  >
+                                    <Users className="h-4 w-4 mr-1" />
+                                    Quản lý
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => deleteFundMutation.mutate(fund.id)}
+                                    disabled={deleteFundMutation.isPending}
+                                  >
+                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                  </Button>
+                                </div>
+                              )}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </>
               ) : (
                 <div className="text-center py-8 text-muted-foreground">
                   {canManageFunds ? "Chưa có quỹ nào. Nhấn 'Tạo quỹ mới' để bắt đầu." : "Chưa có quỹ nào cần đóng góp"}
@@ -503,40 +583,40 @@ const ClubFunds = () => {
 
           {/* Payment Dialog */}
           <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
-            <DialogContent className="max-w-md">
+            <DialogContent className="max-w-md w-[95vw] sm:w-full max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
-                  <CreditCard className="h-5 w-5 text-primary" />
+                <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
+                  <CreditCard className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
                   Thanh toán quỹ
                 </DialogTitle>
-                <DialogDescription className="flex items-center justify-between">
-                  <span>Quét mã QR để thanh toán</span>
-                  <span className={`font-mono font-semibold ${timeRemaining <= 60 ? 'text-destructive animate-pulse' : 'text-primary'}`}>
+                <DialogDescription className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                  <span className="text-sm">Quét mã QR để thanh toán</span>
+                  <span className={`font-mono font-semibold text-sm sm:text-base ${timeRemaining <= 60 ? 'text-destructive animate-pulse' : 'text-primary'}`}>
                     {formatTime(timeRemaining)}
                   </span>
                 </DialogDescription>
               </DialogHeader>
               
               {selectedFund && currentPayment && (
-                <div className="space-y-4 py-4">
+                <div className="space-y-3 sm:space-y-4 py-2 sm:py-4">
                   <Card className="border-primary/20">
-                    <CardHeader className="pb-3">
-                      <CardTitle className="text-base">Thông tin quỹ</CardTitle>
+                    <CardHeader className="pb-2 sm:pb-3">
+                      <CardTitle className="text-sm sm:text-base">Thông tin quỹ</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-2">
                       <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Tên quỹ:</span>
-                        <span className="text-sm font-medium">{selectedFund.name}</span>
+                        <span className="text-xs sm:text-sm text-muted-foreground">Tên quỹ:</span>
+                        <span className="text-xs sm:text-sm font-medium">{selectedFund.name}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Số tiền:</span>
-                        <span className="text-sm font-semibold text-primary">
+                        <span className="text-xs sm:text-sm text-muted-foreground">Số tiền:</span>
+                        <span className="text-xs sm:text-sm font-semibold text-primary">
                           {formatCurrency(selectedFund.amount)}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Mã GD:</span>
-                        <span className="text-sm font-mono font-medium">{currentPayment.transactionCode}</span>
+                        <span className="text-xs sm:text-sm text-muted-foreground">Mã GD:</span>
+                        <span className="text-xs sm:text-sm font-mono font-medium">{currentPayment.transactionCode}</span>
                       </div>
                       {selectedFund.description && (
                         <div className="pt-2 border-t">
@@ -546,16 +626,16 @@ const ClubFunds = () => {
                     </CardContent>
                   </Card>
 
-                  <div className="bg-white p-4 rounded-lg border-2 border-primary/20">
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                        <QrCode className="h-4 w-4 text-primary" />
+                  <div className="bg-white p-3 sm:p-4 rounded-lg border-2 border-primary/20">
+                    <div className="flex flex-col items-center gap-2 sm:gap-3">
+                      <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-foreground">
+                        <QrCode className="h-3 w-3 sm:h-4 sm:w-4 text-primary" />
                         Quét mã QR để thanh toán
                       </div>
                       <img 
                         src={currentPayment.qrUrl} 
                         alt="QR Code thanh toán" 
-                        className="w-64 h-64 object-contain"
+                        className="w-48 h-48 sm:w-64 sm:h-64 object-contain"
                       />
                       <div className="text-center space-y-1">
                         <p className="text-xs text-muted-foreground">
