@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, Download, Plus, Trash2 } from "lucide-react";
+import { Upload, Download, Plus, Trash2, UserPlus, CheckCircle, XCircle } from "lucide-react";
 import * as XLSX from "xlsx";
 
 type Member = {
@@ -27,8 +27,10 @@ type Department = "nhân sự" | "media" | "content" | "tài chính" | "design";
 
 export default function Members() {
   const [members, setMembers] = useState<Member[]>([]);
+  const [authUsers, setAuthUsers] = useState<string[]>([]);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [memberToDelete, setMemberToDelete] = useState<Member | null>(null);
+  const [creatingAccountFor, setCreatingAccountFor] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     mssv: "",
@@ -40,7 +42,19 @@ export default function Members() {
 
   useEffect(() => {
     fetchMembers();
+    fetchAuthUsers();
   }, []);
+
+  const fetchAuthUsers = async () => {
+    try {
+      const { data, error } = await supabase.functions.invoke('check-member-accounts');
+      if (error) throw error;
+      
+      setAuthUsers(data.emails || []);
+    } catch (error) {
+      console.error('Error fetching auth users:', error);
+    }
+  };
 
   const fetchMembers = async () => {
     const { data, error } = await supabase
@@ -91,27 +105,55 @@ export default function Members() {
       return;
     }
 
-    // Create auth account for the member
-    try {
-      await supabase.functions.invoke('create-member-account', {
-        body: { 
-          email: formData.email,
-          mssv: formData.mssv,
-          fullName: formData.name
-        }
-      });
-    } catch (error) {
-      console.error('Error creating auth account:', error);
-    }
-
     toast({
       title: "Thành công",
-      description: "Đã thêm thành viên mới và tạo tài khoản đăng nhập",
+      description: "Đã thêm thành viên mới",
     });
 
     setIsAddDialogOpen(false);
     setFormData({ name: "", mssv: "", department: "" as Department, email: "", phone: "" });
     fetchMembers();
+    fetchAuthUsers();
+  };
+
+  const handleCreateAccount = async (member: Member) => {
+    if (!member.email) {
+      toast({
+        title: "Lỗi",
+        description: "Thành viên không có email",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setCreatingAccountFor(member.id);
+    try {
+      const { error } = await supabase.functions.invoke('create-member-account', {
+        body: { 
+          email: member.email,
+          mssv: member.mssv,
+          fullName: member.name
+        }
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Thành công",
+        description: `Đã tạo tài khoản cho ${member.name}`,
+      });
+
+      fetchAuthUsers();
+    } catch (error: any) {
+      console.error('Error creating account:', error);
+      toast({
+        title: "Lỗi",
+        description: error.message || "Không thể tạo tài khoản",
+        variant: "destructive",
+      });
+    } finally {
+      setCreatingAccountFor(null);
+    }
   };
 
   const confirmDeleteMember = async () => {
@@ -130,6 +172,7 @@ export default function Members() {
       });
 
       fetchMembers();
+      fetchAuthUsers();
     } catch (error: any) {
       console.error('Error deleting member:', error);
       toast({
@@ -219,27 +262,13 @@ export default function Members() {
           return;
         }
 
-        // Create auth accounts for all members
-        for (const member of validMembers) {
-          try {
-            await supabase.functions.invoke('create-member-account', {
-              body: { 
-                email: member.email,
-                mssv: member.mssv,
-                fullName: member.name
-              }
-            });
-          } catch (error) {
-            console.error('Error creating auth account for:', member.email, error);
-          }
-        }
-
         toast({
           title: "Thành công",
-          description: `Đã thêm ${validMembers.length} thành viên và tạo tài khoản đăng nhập`,
+          description: `Đã thêm ${validMembers.length} thành viên`,
         });
 
         fetchMembers();
+        fetchAuthUsers();
       } catch (error) {
         toast({
           title: "Lỗi",
@@ -366,29 +395,56 @@ export default function Members() {
                   <TableHead>Ban</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Số điện thoại</TableHead>
+                  <TableHead>Tài khoản</TableHead>
                   <TableHead className="text-right">Hành động</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {members.map((member) => (
-                  <TableRow key={member.id}>
-                    <TableCell className="font-medium">{member.name}</TableCell>
-                    <TableCell>{member.mssv}</TableCell>
-                    <TableCell>{member.khoa}</TableCell>
-                    <TableCell className="capitalize">{member.department}</TableCell>
-                    <TableCell>{member.email || "-"}</TableCell>
-                    <TableCell>{member.phone || "-"}</TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setMemberToDelete(member)}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {members.map((member) => {
+                  const hasAccount = member.email && authUsers.includes(member.email.toLowerCase());
+                  return (
+                    <TableRow key={member.id}>
+                      <TableCell className="font-medium">{member.name}</TableCell>
+                      <TableCell>{member.mssv}</TableCell>
+                      <TableCell>{member.khoa}</TableCell>
+                      <TableCell className="capitalize">{member.department}</TableCell>
+                      <TableCell>{member.email || "-"}</TableCell>
+                      <TableCell>{member.phone || "-"}</TableCell>
+                      <TableCell>
+                        {!member.email ? (
+                          <span className="flex items-center gap-1 text-muted-foreground text-sm">
+                            <XCircle className="h-4 w-4" />
+                            Không có email
+                          </span>
+                        ) : hasAccount ? (
+                          <span className="flex items-center gap-1 text-green-600 text-sm">
+                            <CheckCircle className="h-4 w-4" />
+                            Đã có tài khoản
+                          </span>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleCreateAccount(member)}
+                            disabled={creatingAccountFor === member.id}
+                          >
+                            <UserPlus className="h-4 w-4 mr-1" />
+                            {creatingAccountFor === member.id ? "Đang tạo..." : "Tạo tài khoản"}
+                          </Button>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setMemberToDelete(member)}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </CardContent>
