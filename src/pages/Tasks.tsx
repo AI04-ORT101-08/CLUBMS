@@ -12,9 +12,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Plus, Calendar } from 'lucide-react';
+import { Loader2, Plus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { format } from 'date-fns';
+
 
 type DepartmentType = Database['public']['Enums']['department_type'];
 
@@ -50,7 +50,6 @@ const Tasks = () => {
     title: '',
     description: '',
     assignedTo: '',
-    dueDate: '',
   });
 
   // Fetch user's department
@@ -147,9 +146,9 @@ const Tasks = () => {
       title: string;
       description: string | null;
       assigned_to: string | null;
-      due_date: string | null;
       department: DepartmentType;
       created_by: string;
+      status: string;
     }) => {
       const { data, error } = await supabase
         .from('tasks')
@@ -166,7 +165,7 @@ const Tasks = () => {
         description: 'Task đã được gửi thành công',
       });
       setIsCreateOpen(false);
-      setNewTask({ title: '', description: '', assignedTo: '', dueDate: '' });
+      setNewTask({ title: '', description: '', assignedTo: '' });
     },
     onError: (error) => {
       toast({
@@ -237,9 +236,9 @@ const Tasks = () => {
       title: newTask.title,
       description: newTask.description || null,
       assigned_to: newTask.assignedTo === 'all' ? null : newTask.assignedTo || null,
-      due_date: newTask.dueDate || null,
       department: userDepartment,
       created_by: user.id,
+      status: 'in_progress',
     });
   };
 
@@ -339,15 +338,6 @@ const Tasks = () => {
                         ))}
                       </SelectContent>
                     </Select>
-                  </div>
-                  <div>
-                    <Label htmlFor="dueDate">Hạn hoàn thành</Label>
-                    <Input
-                      id="dueDate"
-                      type="datetime-local"
-                      value={newTask.dueDate}
-                      onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
-                    />
                   </div>
                   <Button
                     onClick={handleCreateTask}
@@ -503,12 +493,6 @@ const Tasks = () => {
                       ) : (
                         <div>
                           <strong>Giao cho:</strong> Toàn ban
-                        </div>
-                      )}
-                      {task.due_date && (
-                        <div className="flex items-center gap-2">
-                          <Calendar className="h-4 w-4" />
-                          <span>Hạn: {format(new Date(task.due_date), 'dd/MM/yyyy HH:mm')}</span>
                         </div>
                       )}
                       {!isDepartmentLeader && !isAdmin && !isSuperAdmin && (
