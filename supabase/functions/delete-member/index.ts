@@ -1,0 +1,108 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders })
+  }
+
+  try {
+    const { memberId } = await req.json()
+
+    if (!memberId) {
+      return new Response(
+        JSON.stringify({ error: 'Member ID is required' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    const supabaseAdmin = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    )
+
+    // Get member's email first
+    const { data: member, error: memberError } = await supabaseAdmin
+      .from('members')
+      .select('email')
+      .eq('id', memberId)
+      .single()
+
+    if (memberError) {
+      console.error('Error fetching member:', memberError)
+      throw new Error('Member not found')
+    }
+
+    if (!member.email) {
+      // If member has no email, just delete the member record
+      const { error: deleteError } = await supabaseAdmin
+        .from('members')
+        .delete()
+        .eq('id', memberId)
+
+      if (deleteError) throw deleteError
+
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          message: 'Member deleted (no associated account)'
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    // Find auth user by email
+    const { data: { users }, error: listError } = await supabaseAdmin.auth.admin.listUsers()
+    
+    if (listError) {
+      console.error('Error listing users:', listError)
+      throw listError
+    }
+
+    const authUser = users.find(u => u.email === member.email)
+
+    // Delete auth user if exists (this will cascade delete profile and user_roles)
+    if (authUser) {
+      const { error: deleteAuthError } = await supabaseAdmin.auth.admin.deleteUser(authUser.id)
+      
+      if (deleteAuthError) {
+        console.error('Error deleting auth user:', deleteAuthError)
+        // Continue anyway to delete member
+      } else {
+        console.log(`Deleted auth user: ${authUser.email}`)
+      }
+    }
+
+    // Delete member record
+    const { error: deleteMemberError } = await supabaseAdmin
+      .from('members')
+      .delete()
+      .eq('id', memberId)
+
+    if (deleteMemberError) {
+      console.error('Error deleting member:', deleteMemberError)
+      throw deleteMemberError
+    }
+
+    console.log(`Successfully deleted member and associated account: ${member.email}`)
+
+    return new Response(
+      JSON.stringify({ 
+        success: true, 
+        message: 'Member and associated account deleted successfully'
+      }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    )
+  } catch (error: any) {
+    console.error('Error in delete-member function:', error)
+    return new Response(
+      JSON.stringify({ error: error.message }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    )
+  }
+})

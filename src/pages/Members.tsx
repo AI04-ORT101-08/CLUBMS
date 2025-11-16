@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Upload, Download, Plus, Trash2 } from "lucide-react";
@@ -27,6 +28,7 @@ type Department = "nhân sự" | "media" | "content" | "tài chính" | "design";
 export default function Members() {
   const [members, setMembers] = useState<Member[]>([]);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [memberToDelete, setMemberToDelete] = useState<Member | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     mssv: "",
@@ -112,24 +114,32 @@ export default function Members() {
     fetchMembers();
   };
 
-  const handleDeleteMember = async (id: string) => {
-    const { error } = await supabase.from("members").delete().eq("id", id);
+  const confirmDeleteMember = async () => {
+    if (!memberToDelete) return;
 
-    if (error) {
+    try {
+      const { data, error } = await supabase.functions.invoke('delete-member', {
+        body: { memberId: memberToDelete.id }
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Thành công",
+        description: "Đã xóa thành viên và tài khoản liên quan",
+      });
+
+      fetchMembers();
+    } catch (error: any) {
+      console.error('Error deleting member:', error);
       toast({
         title: "Lỗi",
-        description: "Không thể xóa thành viên",
+        description: error.message || "Không thể xóa thành viên",
         variant: "destructive",
       });
-      return;
+    } finally {
+      setMemberToDelete(null);
     }
-
-    toast({
-      title: "Thành công",
-      description: "Đã xóa thành viên",
-    });
-
-    fetchMembers();
   };
 
   const downloadTemplate = () => {
@@ -372,7 +382,7 @@ export default function Members() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleDeleteMember(member.id)}
+                        onClick={() => setMemberToDelete(member)}
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
@@ -384,6 +394,27 @@ export default function Members() {
           </CardContent>
         </Card>
       </main>
+
+      <AlertDialog open={!!memberToDelete} onOpenChange={() => setMemberToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xác nhận xóa thành viên</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn có chắc chắn muốn xóa thành viên <strong>{memberToDelete?.name}</strong> (MSSV: {memberToDelete?.mssv})?
+              <br /><br />
+              <span className="text-destructive font-medium">
+                Cảnh báo: Hành động này cũng sẽ xóa tài khoản đăng nhập liên quan và không thể hoàn tác!
+              </span>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDeleteMember} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Xóa
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
