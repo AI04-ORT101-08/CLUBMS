@@ -20,11 +20,16 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 const Admin = () => {
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
   const [isDeleting, setIsDeleting] = useState(false);
+  const [showTransactionsDialog, setShowTransactionsDialog] = useState(false);
+  const [showRevenueDialog, setShowRevenueDialog] = useState(false);
 
   const { data: profile } = useQuery({
     queryKey: ['profile', user?.id],
@@ -140,8 +145,13 @@ const Admin = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('fund_payments')
-        .select('amount')
-        .eq('status', 'completed');
+        .select(`
+          *,
+          user:profiles!user_id(full_name, email),
+          fund:club_funds(name)
+        `)
+        .eq('status', 'completed')
+        .order('created_at', { ascending: false });
       
       if (error) {
         console.error('Completed payments query error:', error);
@@ -154,6 +164,24 @@ const Admin = () => {
 
   const totalTransactions = completedPayments?.length || 0;
   const totalRevenue = completedPayments?.reduce((sum, payment) => sum + Number(payment.amount), 0) || 0;
+  const averageTransaction = totalTransactions > 0 ? totalRevenue / totalTransactions : 0;
+
+  // Prepare chart data - group by date
+  const chartData = completedPayments?.reduce((acc: any[], payment) => {
+    const date = new Date(payment.created_at).toLocaleDateString('vi-VN');
+    const existing = acc.find(item => item.date === date);
+    if (existing) {
+      existing.amount += Number(payment.amount);
+      existing.count += 1;
+    } else {
+      acc.push({
+        date,
+        amount: Number(payment.amount),
+        count: 1
+      });
+    }
+    return acc;
+  }, []) || [];
 
   const handleDeleteAccount = async () => {
     if (!member?.id) {
@@ -411,18 +439,24 @@ const Admin = () => {
             </CardContent>
           </Card>
 
-          <Card className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow">
+          <Card 
+            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
+            onClick={() => setShowTransactionsDialog(true)}
+          >
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">Tổng giao dịch</CardTitle>
-              <TrendingUp className="h-4 w-4 text-primary" />
+              <Activity className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-primary">{totalTransactions}</div>
-              <p className="text-xs text-muted-foreground">Giao dịch thành công</p>
+              <p className="text-xs text-muted-foreground">Giao dịch hoàn thành</p>
             </CardContent>
           </Card>
 
-          <Card className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow">
+          <Card 
+            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
+            onClick={() => setShowRevenueDialog(true)}
+          >
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">Doanh thu</CardTitle>
               <Wallet className="h-4 w-4 text-primary" />
@@ -448,6 +482,118 @@ const Admin = () => {
             </p>
           </CardContent>
         </Card>
+
+        {/* Transactions Dialog */}
+        <Dialog open={showTransactionsDialog} onOpenChange={setShowTransactionsDialog}>
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Chi tiết giao dịch</DialogTitle>
+            </DialogHeader>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Người chuyển</TableHead>
+                  <TableHead>Quỹ</TableHead>
+                  <TableHead>Số tiền</TableHead>
+                  <TableHead>Mã giao dịch</TableHead>
+                  <TableHead>Thời gian</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {completedPayments?.map((payment: any) => (
+                  <TableRow key={payment.id}>
+                    <TableCell>
+                      <div>
+                        <p className="font-medium">{payment.user?.full_name || 'N/A'}</p>
+                        <p className="text-xs text-muted-foreground">{payment.user?.email}</p>
+                      </div>
+                    </TableCell>
+                    <TableCell>{payment.fund?.name || 'N/A'}</TableCell>
+                    <TableCell className="font-medium">
+                      {Number(payment.amount).toLocaleString('vi-VN')} đ
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">{payment.transaction_code}</TableCell>
+                    <TableCell className="text-sm">
+                      {new Date(payment.created_at).toLocaleString('vi-VN')}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </DialogContent>
+        </Dialog>
+
+        {/* Revenue Dialog with Chart */}
+        <Dialog open={showRevenueDialog} onOpenChange={setShowRevenueDialog}>
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Thống kê doanh thu</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-6">
+              {/* Statistics Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      Tổng doanh thu
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-2xl font-bold text-primary">
+                      {totalRevenue.toLocaleString('vi-VN')} đ
+                    </p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      Số giao dịch
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-2xl font-bold text-primary">
+                      {totalTransactions}
+                    </p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      Trung bình/giao dịch
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-2xl font-bold text-primary">
+                      {averageTransaction.toLocaleString('vi-VN')} đ
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Chart */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Biểu đồ doanh thu theo ngày</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={chartData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="date" />
+                      <YAxis />
+                      <Tooltip 
+                        formatter={(value: number) => `${value.toLocaleString('vi-VN')} đ`}
+                        labelFormatter={(label) => `Ngày: ${label}`}
+                      />
+                      <Legend />
+                      <Bar dataKey="amount" fill="hsl(var(--primary))" name="Doanh thu (đ)" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
+          </DialogContent>
+        </Dialog>
       </main>
     </div>
   );
