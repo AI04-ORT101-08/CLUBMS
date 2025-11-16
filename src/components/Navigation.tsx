@@ -60,6 +60,14 @@ const Navigation = () => {
               <MonitorPlay className="h-4 w-4" />
               Kiosk
             </NavLink>
+            <NavLink
+              to="/club-funds"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+              activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+            >
+              <Wallet className="h-4 w-4" />
+              Quỹ CLB
+            </NavLink>
 
             {isSuperAdmin && (
               <NavLink
@@ -111,11 +119,6 @@ const Navigation = () => {
                       <DropdownMenuSeparator />
                     </>
                   )}
-                  <DropdownMenuItem onClick={() => navigate('/club-funds')}>
-                    <Wallet className="mr-2 h-4 w-4" />
-                    Quỹ CLB
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout}>
                     <LogOut className="mr-2 h-4 w-4" />
                     Đăng xuất
