@@ -26,6 +26,51 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
+    // Check if user already exists first
+    const { data: { users }, error: listError } = await supabaseAdmin.auth.admin.listUsers()
+    
+    if (listError) {
+      console.error('Error listing users:', listError)
+    }
+    
+    const existingUser = users?.find(u => u.email?.toLowerCase() === email.toLowerCase())
+    
+    if (existingUser) {
+      console.log('User already exists, checking role:', email)
+      
+      // Check if user role already exists
+      const { data: existingRole } = await supabaseAdmin
+        .from('user_roles')
+        .select('id')
+        .eq('user_id', existingUser.id)
+        .single()
+      
+      // Assign user role if it doesn't exist
+      if (!existingRole) {
+        const { error: roleError } = await supabaseAdmin
+          .from('user_roles')
+          .insert({
+            user_id: existingUser.id,
+            role: 'user'
+          })
+        
+        if (roleError) {
+          console.error('Error assigning role:', roleError)
+        } else {
+          console.log('Assigned user role to existing user:', email)
+        }
+      }
+      
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          message: 'User account already exists',
+          userId: existingUser.id
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
     // Create auth account with email and mssv as password
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
       email: email,
@@ -37,14 +82,7 @@ serve(async (req) => {
     })
 
     if (authError) {
-      // If user already exists, that's okay, just log it
-      if (authError.message.includes('already registered')) {
-        console.log('User already exists:', email)
-        return new Response(
-          JSON.stringify({ success: true, message: 'User already exists' }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
-      }
+      console.error('Error creating auth user:', authError)
       throw authError
     }
 
