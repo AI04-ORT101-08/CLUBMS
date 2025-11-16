@@ -40,7 +40,7 @@ interface Member {
 }
 
 const Tasks = () => {
-  const { user, isDepartmentLeader } = useAuth();
+  const { user, isDepartmentLeader, isAdmin, isSuperAdmin } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -196,6 +196,31 @@ const Tasks = () => {
     },
   });
 
+  // Delete task mutation
+  const deleteTaskMutation = useMutation({
+    mutationFn: async (taskId: string) => {
+      const { error } = await supabase
+        .from('tasks')
+        .delete()
+        .eq('id', taskId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      toast({
+        title: 'Đã xóa',
+        description: 'Task đã được xóa thành công',
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: 'Lỗi',
+        description: 'Không thể xóa: ' + error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+
   const handleCreateTask = () => {
     if (!newTask.title || !userDepartment || !user?.id) return;
 
@@ -346,7 +371,23 @@ const Tasks = () => {
                           {task.description}
                         </CardDescription>
                       </div>
-                      {getStatusBadge(task.status)}
+                      <div className="flex items-center gap-2">
+                        {getStatusBadge(task.status)}
+                        {(isAdmin || isSuperAdmin || isDepartmentLeader) && (
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => {
+                              if (window.confirm('Bạn có chắc muốn xóa task này?')) {
+                                deleteTaskMutation.mutate(task.id);
+                              }
+                            }}
+                            disabled={deleteTaskMutation.isPending}
+                          >
+                            Xóa
+                          </Button>
+                        )}
+                      </div>
                     </div>
                   </CardHeader>
                   <CardContent>
@@ -366,7 +407,7 @@ const Tasks = () => {
                           <span>Hạn: {format(new Date(task.due_date), 'dd/MM/yyyy HH:mm')}</span>
                         </div>
                       )}
-                      {!isDepartmentLeader && (
+                      {!isDepartmentLeader && !isAdmin && !isSuperAdmin && (
                         <div className="mt-4">
                           <Label htmlFor={`status-${task.id}`}>Cập nhật trạng thái</Label>
                           <Select
