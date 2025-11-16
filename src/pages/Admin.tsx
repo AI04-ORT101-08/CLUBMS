@@ -1,14 +1,29 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
+import { useState } from "react";
 
 const Admin = () => {
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const { data: profile } = useQuery({
     queryKey: ['profile', user?.id],
@@ -75,6 +90,33 @@ const Admin = () => {
     retryDelay: 500,
   });
 
+  const handleDeleteAccount = async () => {
+    if (!member?.id) {
+      toast.error("Không tìm thấy thông tin thành viên");
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      const { error } = await supabase.functions.invoke('delete-member', {
+        body: { memberId: member.id }
+      });
+
+      if (error) throw error;
+
+      toast.success("Tài khoản đã được xóa thành công");
+      
+      // Sign out and redirect
+      await supabase.auth.signOut();
+      navigate('/auth');
+    } catch (error: any) {
+      console.error('Error deleting account:', error);
+      toast.error(error.message || "Có lỗi xảy ra khi xóa tài khoản");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   // Giao diện cho user thường
   if (!isAdmin) {
     return (
@@ -129,6 +171,50 @@ const Admin = () => {
                 )}
               </CardContent>
             </Card>
+
+            {member && (
+              <Card className="border-destructive/20 shadow-[var(--shadow-soft)]">
+                <CardHeader>
+                  <CardTitle className="text-destructive">Khu vực nguy hiểm</CardTitle>
+                  <CardDescription>
+                    Hành động này không thể hoàn tác
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive" className="w-full">
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Xóa tài khoản của tôi
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Bạn có chắc chắn muốn xóa tài khoản?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Hành động này không thể hoàn tác. Tất cả thông tin tài khoản của bạn sẽ bị xóa vĩnh viễn khỏi hệ thống, bao gồm:
+                          <ul className="list-disc list-inside mt-2 space-y-1">
+                            <li>Thông tin thành viên</li>
+                            <li>Tài khoản đăng nhập</li>
+                            <li>Hồ sơ cá nhân</li>
+                          </ul>
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Hủy</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={handleDeleteAccount}
+                          disabled={isDeleting}
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                          {isDeleting ? "Đang xóa..." : "Xác nhận xóa"}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </CardContent>
+              </Card>
+            )}
 
             {member && (
               <Card className="border-primary/20 shadow-[var(--shadow-soft)]">
