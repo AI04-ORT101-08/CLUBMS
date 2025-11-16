@@ -18,6 +18,7 @@ import RegistrationCodes from "./pages/RegistrationCodes";
 import SyncAccounts from "./pages/SyncAccounts";
 import UserManagement from "./pages/UserManagement";
 import ClubFunds from "./pages/ClubFunds";
+import Notifications from "./pages/Notifications";
 
 const queryClient = new QueryClient();
 
@@ -87,6 +88,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <ClubFunds />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/notifications" 
+              element={
+                <ProtectedRoute>
+                  <Notifications />
                 </ProtectedRoute>
               } 
             />

@@ -1,5 +1,5 @@
 import { NavLink } from "./NavLink";
-import { LayoutDashboard, CreditCard, MonitorPlay, Key, LogOut, User, UserPlus, UserCog, Wallet } from "lucide-react";
+import { LayoutDashboard, CreditCard, MonitorPlay, Key, LogOut, User, UserPlus, UserCog, Wallet, Bell } from "lucide-react";
 import { Button } from "./ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -67,6 +67,14 @@ const Navigation = () => {
             >
               <Wallet className="h-4 w-4" />
               Quỹ CLB
+            </NavLink>
+            <NavLink
+              to="/notifications"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+              activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+            >
+              <Bell className="h-4 w-4" />
+              Thông báo
             </NavLink>
 
             {isSuperAdmin && (

@@ -142,6 +142,60 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          content: string
+          created_at: string
+          created_by: string | null
+          id: string
+          recipient_department:
+            | Database["public"]["Enums"]["department_type"]
+            | null
+          recipient_type: Database["public"]["Enums"]["recipient_type"]
+          recipient_user_id: string | null
+          title: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          recipient_department?:
+            | Database["public"]["Enums"]["department_type"]
+            | null
+          recipient_type: Database["public"]["Enums"]["recipient_type"]
+          recipient_user_id?: string | null
+          title: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          recipient_department?:
+            | Database["public"]["Enums"]["department_type"]
+            | null
+          recipient_type?: Database["public"]["Enums"]["recipient_type"]
+          recipient_user_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_recipient_user_id_fkey"
+            columns: ["recipient_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -253,6 +307,7 @@ export type Database = {
     Enums: {
       app_role: "superadmin" | "admin" | "user"
       department_type: "nhân sự" | "media" | "content" | "tài chính" | "design"
+      recipient_type: "all" | "department" | "individual"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -382,6 +437,7 @@ export const Constants = {
     Enums: {
       app_role: ["superadmin", "admin", "user"],
       department_type: ["nhân sự", "media", "content", "tài chính", "design"],
+      recipient_type: ["all", "department", "individual"],
     },
   },
 } as const
