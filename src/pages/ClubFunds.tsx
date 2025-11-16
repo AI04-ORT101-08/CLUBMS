@@ -7,12 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Trash2, Wallet, CreditCard, QrCode } from "lucide-react";
+import { Plus, Trash2, Wallet, CreditCard, QrCode, Users } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import miraiLogo from "@/assets/mirai-logo.jpg";
+import FundManagementDialog from "@/components/FundManagementDialog";
 
 interface ClubFund {
   id: string;
@@ -41,6 +43,8 @@ const ClubFunds = () => {
   const [fundDescription, setFundDescription] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [paymentVerified, setPaymentVerified] = useState(false);
+  const [managementDialogOpen, setManagementDialogOpen] = useState(false);
+  const [selectedFundForManagement, setSelectedFundForManagement] = useState<any>(null);
 
   const canManageFunds = isAdmin || isSuperAdmin;
 
@@ -140,6 +144,26 @@ const ClubFunds = () => {
       return data as ClubFund[];
     }
   });
+
+  // Query to check which funds current user has paid
+  const { data: userPayments = [] } = useQuery({
+    queryKey: ['user-fund-payments', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      
+      const { data, error } = await supabase
+        .from('fund_payments')
+        .select('fund_id, status')
+        .eq('user_id', user.id)
+        .eq('status', 'completed');
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user?.id && !canManageFunds,
+  });
+
+  const paidFundIds = new Set(userPayments.map(p => p.fund_id));
 
   const createFundMutation = useMutation({
     mutationFn: async (newFund: { name: string; amount: number; description: string }) => {
@@ -406,6 +430,7 @@ const ClubFunds = () => {
                       <TableHead>Số tiền</TableHead>
                       <TableHead>Mô tả</TableHead>
                       <TableHead>Ngày tạo</TableHead>
+                      {!canManageFunds && <TableHead>Trạng thái</TableHead>}
                       {canManageFunds && <TableHead className="text-right">Thao tác</TableHead>}
                     </TableRow>
                   </TableHeader>
@@ -426,16 +451,42 @@ const ClubFunds = () => {
                         <TableCell>
                           {new Date(fund.created_at).toLocaleDateString('vi-VN')}
                         </TableCell>
+                        {!canManageFunds && (
+                          <TableCell>
+                            {paidFundIds.has(fund.id) ? (
+                              <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
+                                ✓ Đã nộp
+                              </Badge>
+                            ) : (
+                              <Badge variant="secondary" className="bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20">
+                                Chưa nộp
+                              </Badge>
+                            )}
+                          </TableCell>
+                        )}
                         {canManageFunds && (
                           <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => deleteFundMutation.mutate(fund.id)}
-                              disabled={deleteFundMutation.isPending}
-                            >
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
+                            <div className="flex gap-2 justify-end">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setSelectedFundForManagement(fund);
+                                  setManagementDialogOpen(true);
+                                }}
+                              >
+                                <Users className="h-4 w-4 mr-1" />
+                                Quản lý
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => deleteFundMutation.mutate(fund.id)}
+                                disabled={deleteFundMutation.isPending}
+                              >
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                              </Button>
+                            </div>
                           </TableCell>
                         )}
                       </TableRow>
@@ -585,6 +636,17 @@ const ClubFunds = () => {
             </DialogContent>
           </Dialog>
         </div>
+
+        {/* Fund Management Dialog */}
+        {selectedFundForManagement && (
+          <FundManagementDialog
+            fundId={selectedFundForManagement.id}
+            fundName={selectedFundForManagement.name}
+            fundAmount={selectedFundForManagement.amount}
+            open={managementDialogOpen}
+            onOpenChange={setManagementDialogOpen}
+          />
+        )}
       </main>
     </div>
   );
