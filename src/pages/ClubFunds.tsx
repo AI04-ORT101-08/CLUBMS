@@ -135,6 +135,27 @@ const ClubFunds = () => {
     }).format(amount);
   };
 
+  const generateTransactionCode = () => {
+    // Generate format: 2 letters + 6 digits (e.g., DH102969)
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const randomLetters = Array.from({ length: 2 }, () => 
+      letters.charAt(Math.floor(Math.random() * letters.length))
+    ).join('');
+    const randomNumbers = Math.floor(100000 + Math.random() * 900000);
+    return `${randomLetters}${randomNumbers}`;
+  };
+
+  const generateQRUrl = (amount: number, transactionCode: string) => {
+    const baseUrl = 'https://qr.sepay.vn/img';
+    const params = new URLSearchParams({
+      acc: 'VQRQAELYF2308',
+      bank: 'MBBank',
+      amount: amount.toString(),
+      des: transactionCode
+    });
+    return `${baseUrl}?${params.toString()}`;
+  };
+
   const handleFundClick = (fund: ClubFund) => {
     if (!canManageFunds) {
       setSelectedFund(fund);
@@ -144,10 +165,9 @@ const ClubFunds = () => {
 
   const handlePayment = () => {
     toast({
-      title: "Thông báo",
-      description: "Chức năng thanh toán sẽ được triển khai sau",
+      title: "Hướng dẫn thanh toán",
+      description: "Vui lòng quét mã QR và chuyển khoản đúng số tiền. Hệ thống sẽ tự động xác nhận sau khi nhận được thanh toán.",
     });
-    setIsPaymentDialogOpen(false);
   };
 
   return (
@@ -298,46 +318,73 @@ const ClubFunds = () => {
                   Thanh toán quỹ
                 </DialogTitle>
                 <DialogDescription>
-                  Thực hiện thanh toán cho quỹ đã chọn
+                  Quét mã QR để thanh toán
                 </DialogDescription>
               </DialogHeader>
               
-              {selectedFund && (
-                <div className="space-y-4 py-4">
-                  <Card className="border-primary/20">
-                    <CardHeader className="pb-3">
-                      <CardTitle className="text-base">Thông tin quỹ</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Tên quỹ:</span>
-                        <span className="text-sm font-medium">{selectedFund.name}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Số tiền:</span>
-                        <span className="text-sm font-semibold text-primary">
-                          {formatCurrency(selectedFund.amount)}
-                        </span>
-                      </div>
-                      {selectedFund.description && (
-                        <div className="pt-2 border-t">
-                          <p className="text-xs text-muted-foreground">{selectedFund.description}</p>
+              {selectedFund && (() => {
+                const transactionCode = generateTransactionCode();
+                const qrUrl = generateQRUrl(selectedFund.amount, transactionCode);
+                
+                return (
+                  <div className="space-y-4 py-4">
+                    <Card className="border-primary/20">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-base">Thông tin quỹ</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-2">
+                        <div className="flex justify-between">
+                          <span className="text-sm text-muted-foreground">Tên quỹ:</span>
+                          <span className="text-sm font-medium">{selectedFund.name}</span>
                         </div>
-                      )}
-                    </CardContent>
-                  </Card>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-muted-foreground">Số tiền:</span>
+                          <span className="text-sm font-semibold text-primary">
+                            {formatCurrency(selectedFund.amount)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-muted-foreground">Mã GD:</span>
+                          <span className="text-sm font-mono font-medium">{transactionCode}</span>
+                        </div>
+                        {selectedFund.description && (
+                          <div className="pt-2 border-t">
+                            <p className="text-xs text-muted-foreground">{selectedFund.description}</p>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
 
-                  <div className="bg-secondary/50 p-4 rounded-lg border border-primary/10">
-                    <div className="flex items-center gap-3 mb-3">
-                      <QrCode className="h-5 w-5 text-primary" />
-                      <p className="text-sm font-medium">Phương thức thanh toán</p>
+                    <div className="bg-white p-4 rounded-lg border-2 border-primary/20">
+                      <div className="flex flex-col items-center gap-3">
+                        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                          <QrCode className="h-4 w-4 text-primary" />
+                          Quét mã QR để thanh toán
+                        </div>
+                        <img 
+                          src={qrUrl} 
+                          alt="QR Code thanh toán" 
+                          className="w-64 h-64 object-contain"
+                        />
+                        <div className="text-center space-y-1">
+                          <p className="text-xs text-muted-foreground">
+                            Ngân hàng: <span className="font-medium text-foreground">MB Bank</span>
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            STK: <span className="font-medium text-foreground">VQRQAELYF2308</span>
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      Chức năng thanh toán sẽ được tích hợp sau. Vui lòng quay lại sau hoặc liên hệ ban quản lý.
-                    </p>
+
+                    <div className="bg-primary/10 p-3 rounded-lg border border-primary/20">
+                      <p className="text-xs text-center text-muted-foreground">
+                        ⚠️ Vui lòng chuyển khoản đúng số tiền và <span className="font-semibold">giữ nguyên nội dung chuyển khoản</span> để hệ thống tự động xác nhận
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               <DialogFooter>
                 <Button
@@ -349,10 +396,9 @@ const ClubFunds = () => {
                 <Button
                   onClick={handlePayment}
                   className="bg-gradient-to-r from-primary to-primary-light"
-                  disabled
                 >
                   <CreditCard className="mr-2 h-4 w-4" />
-                  Thanh toán
+                  Đã thanh toán
                 </Button>
               </DialogFooter>
             </DialogContent>
