@@ -4,6 +4,7 @@ import { Button } from "./ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import miraiLogo from "@/assets/mirai-logo.jpg";
+import { ThemeToggle } from "./ThemeToggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -70,6 +71,8 @@ const Navigation = () => {
                 Mã đăng ký
               </NavLink>
             )}
+
+            <ThemeToggle />
 
             {user && (
               <DropdownMenu>
