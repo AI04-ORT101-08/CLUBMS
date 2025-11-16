@@ -19,6 +19,7 @@ import SyncAccounts from "./pages/SyncAccounts";
 import UserManagement from "./pages/UserManagement";
 import ClubFunds from "./pages/ClubFunds";
 import Notifications from "./pages/Notifications";
+import Tasks from "./pages/Tasks";
 
 const queryClient = new QueryClient();
 
@@ -96,6 +97,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Notifications />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/tasks" 
+              element={
+                <ProtectedRoute>
+                  <Tasks />
                 </ProtectedRoute>
               } 
             />

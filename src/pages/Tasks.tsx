@@ -1,0 +1,390 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Database } from '@/integrations/supabase/types';
+import { useAuth } from '@/contexts/AuthContext';
+import Navigation from '@/components/Navigation';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, Plus, Calendar } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { format } from 'date-fns';
+
+type DepartmentType = Database['public']['Enums']['department_type'];
+
+interface Task {
+  id: string;
+  title: string;
+  description: string | null;
+  status: 'pending' | 'in_progress' | 'completed';
+  due_date: string | null;
+  created_at: string;
+  assigned_to: string | null;
+  department: string;
+  assigned_profile?: {
+    full_name: string | null;
+    email: string;
+  } | null;
+}
+
+interface Member {
+  id: string;
+  name: string;
+  email: string | null;
+}
+
+const Tasks = () => {
+  const { user, isDepartmentLeader } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [newTask, setNewTask] = useState({
+    title: '',
+    description: '',
+    assignedTo: '',
+    dueDate: '',
+  });
+
+  // Fetch user's department
+  const { data: userProfile } = useQuery({
+    queryKey: ['userProfile', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('email')
+        .eq('id', user?.id)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const { data: userDepartment } = useQuery({
+    queryKey: ['userDepartment', userProfile?.email],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('members')
+        .select('department')
+        .eq('email', userProfile?.email)
+        .single();
+      if (error) throw error;
+      return data?.department as DepartmentType;
+    },
+    enabled: !!userProfile?.email,
+  });
+
+  // Fetch department members (for department leaders)
+  const { data: departmentMembers } = useQuery({
+    queryKey: ['departmentMembers', userDepartment],
+    queryFn: async () => {
+      // First get members in the department
+      const { data: members, error: membersError } = await supabase
+        .from('members')
+        .select('email')
+        .eq('department', userDepartment);
+      
+      if (membersError) throw membersError;
+      
+      const emails = members?.map(m => m.email).filter(Boolean) || [];
+      
+      if (emails.length === 0) return [];
+      
+      // Then get profiles with those emails
+      const { data: profiles, error: profilesError } = await supabase
+        .from('profiles')
+        .select('id, full_name, email')
+        .in('email', emails);
+      
+      if (profilesError) throw profilesError;
+      
+      return profiles?.map(p => ({
+        id: p.id,
+        name: p.full_name || p.email,
+        email: p.email,
+      })) || [];
+    },
+    enabled: isDepartmentLeader && !!userDepartment,
+  });
+
+  // Fetch tasks
+  const { data: tasks, isLoading } = useQuery({
+    queryKey: ['tasks'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('tasks')
+        .select(`
+          *,
+          assigned_profile:profiles!assigned_to (
+            full_name,
+            email
+          )
+        `)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data as any[];
+    },
+  });
+
+  // Create task mutation
+  const createTaskMutation = useMutation({
+    mutationFn: async (taskData: {
+      title: string;
+      description: string | null;
+      assigned_to: string | null;
+      due_date: string | null;
+      department: DepartmentType;
+      created_by: string;
+    }) => {
+      const { data, error } = await supabase
+        .from('tasks')
+        .insert([taskData])
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      toast({
+        title: 'Task đã được tạo',
+        description: 'Task đã được gửi thành công',
+      });
+      setIsCreateOpen(false);
+      setNewTask({ title: '', description: '', assignedTo: '', dueDate: '' });
+    },
+    onError: (error) => {
+      toast({
+        title: 'Lỗi',
+        description: 'Không thể tạo task: ' + error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+
+  // Update task status mutation
+  const updateTaskMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      const { data, error } = await supabase
+        .from('tasks')
+        .update({ status })
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      toast({
+        title: 'Cập nhật thành công',
+        description: 'Trạng thái task đã được cập nhật',
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: 'Lỗi',
+        description: 'Không thể cập nhật: ' + error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const handleCreateTask = () => {
+    if (!newTask.title || !userDepartment || !user?.id) return;
+
+    createTaskMutation.mutate({
+      title: newTask.title,
+      description: newTask.description || null,
+      assigned_to: newTask.assignedTo === 'all' ? null : newTask.assignedTo || null,
+      due_date: newTask.dueDate || null,
+      department: userDepartment,
+      created_by: user.id,
+    });
+  };
+
+  const getStatusBadge = (status: string) => {
+    const variants: Record<string, 'default' | 'secondary' | 'outline'> = {
+      pending: 'outline',
+      in_progress: 'secondary',
+      completed: 'default',
+    };
+    const labels: Record<string, string> = {
+      pending: 'Chưa bắt đầu',
+      in_progress: 'Đang thực hiện',
+      completed: 'Hoàn thành',
+    };
+    return (
+      <Badge variant={variants[status] || 'default'}>
+        {labels[status] || status}
+      </Badge>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 sm:mb-8">
+          <h1 className="text-3xl sm:text-4xl font-bold text-foreground">
+            Quản lý Task
+          </h1>
+          {isDepartmentLeader && (
+            <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+              <DialogTrigger asChild>
+                <Button className="w-full sm:w-auto">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Tạo Task Mới
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Tạo Task Mới</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="title">Tiêu đề *</Label>
+                    <Input
+                      id="title"
+                      value={newTask.title}
+                      onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
+                      placeholder="Nhập tiêu đề task"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="description">Mô tả</Label>
+                    <Textarea
+                      id="description"
+                      value={newTask.description}
+                      onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
+                      placeholder="Nhập mô tả chi tiết"
+                      rows={4}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="assignedTo">Giao cho</Label>
+                    <Select
+                      value={newTask.assignedTo}
+                      onValueChange={(value) => setNewTask({ ...newTask, assignedTo: value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Chọn người thực hiện" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Toàn ban</SelectItem>
+                        {departmentMembers?.map((member) => (
+                          <SelectItem key={member.id} value={member.id}>
+                            {member.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="dueDate">Hạn hoàn thành</Label>
+                    <Input
+                      id="dueDate"
+                      type="datetime-local"
+                      value={newTask.dueDate}
+                      onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
+                    />
+                  </div>
+                  <Button
+                    onClick={handleCreateTask}
+                    disabled={!newTask.title || createTaskMutation.isPending}
+                    className="w-full"
+                  >
+                    {createTaskMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      'Tạo Task'
+                    )}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          )}
+        </div>
+
+        {isLoading ? (
+          <div className="flex justify-center items-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : (
+          <div className="grid gap-4">
+            {tasks?.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center text-muted-foreground">
+                  Chưa có task nào
+                </CardContent>
+              </Card>
+            ) : (
+              tasks?.map((task) => (
+                <Card key={task.id}>
+                  <CardHeader>
+                    <div className="flex justify-between items-start gap-4">
+                      <div className="flex-1">
+                        <CardTitle>{task.title}</CardTitle>
+                        <CardDescription className="mt-2">
+                          {task.description}
+                        </CardDescription>
+                      </div>
+                      {getStatusBadge(task.status)}
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2 text-sm text-muted-foreground">
+                      {task.assigned_to ? (
+                        <div>
+                          <strong>Giao cho:</strong> {task.assigned_profile?.full_name || task.assigned_profile?.email}
+                        </div>
+                      ) : (
+                        <div>
+                          <strong>Giao cho:</strong> Toàn ban
+                        </div>
+                      )}
+                      {task.due_date && (
+                        <div className="flex items-center gap-2">
+                          <Calendar className="h-4 w-4" />
+                          <span>Hạn: {format(new Date(task.due_date), 'dd/MM/yyyy HH:mm')}</span>
+                        </div>
+                      )}
+                      {!isDepartmentLeader && (
+                        <div className="mt-4">
+                          <Label htmlFor={`status-${task.id}`}>Cập nhật trạng thái</Label>
+                          <Select
+                            value={task.status}
+                            onValueChange={(value) =>
+                              updateTaskMutation.mutate({ id: task.id, status: value })
+                            }
+                          >
+                            <SelectTrigger id={`status-${task.id}`}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pending">Chưa bắt đầu</SelectItem>
+                              <SelectItem value="in_progress">Đang thực hiện</SelectItem>
+                              <SelectItem value="completed">Hoàn thành</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Tasks;
