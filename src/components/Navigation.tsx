@@ -1,8 +1,28 @@
 import { NavLink } from "./NavLink";
-import { LayoutDashboard, CreditCard, MonitorPlay } from "lucide-react";
+import { LayoutDashboard, CreditCard, MonitorPlay, Key, LogOut, User } from "lucide-react";
+import { Button } from "./ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 import miraiLogo from "@/assets/mirai-logo.jpg";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 const Navigation = () => {
+  const { user, signOut, isSuperAdmin, userRole } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/auth');
+  };
+
   return (
     <nav className="bg-card border-b border-border">
       <div className="container mx-auto px-4">
@@ -14,7 +34,7 @@ const Navigation = () => {
             </span>
           </div>
           
-          <div className="flex gap-1">
+          <div className="flex items-center gap-1">
             <NavLink
               to="/admin"
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
@@ -39,6 +59,44 @@ const Navigation = () => {
               <MonitorPlay className="h-4 w-4" />
               Kiosk
             </NavLink>
+
+            {isSuperAdmin && (
+              <NavLink
+                to="/registration-codes"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+                activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+              >
+                <Key className="h-4 w-4" />
+                Mã đăng ký
+              </NavLink>
+            )}
+
+            {user && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="ml-2" size="icon">
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback className="bg-primary text-primary-foreground">
+                        {user.email?.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium">{user.email}</p>
+                      <p className="text-xs text-muted-foreground capitalize">{userRole}</p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Đăng xuất
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
         </div>
       </div>
