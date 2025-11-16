@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,12 +33,48 @@ const ClubFunds = () => {
   const [currentPayment, setCurrentPayment] = useState<{
     transactionCode: string;
     qrUrl: string;
+    expiresAt: Date;
   } | null>(null);
+  const [timeRemaining, setTimeRemaining] = useState<number>(300); // 5 minutes in seconds
   const [fundName, setFundName] = useState("");
   const [fundAmount, setFundAmount] = useState("");
   const [fundDescription, setFundDescription] = useState("");
 
   const canManageFunds = isAdmin || isSuperAdmin;
+
+  // Countdown timer effect
+  useEffect(() => {
+    if (!isPaymentDialogOpen || !currentPayment) {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      const now = new Date().getTime();
+      const expiresTime = currentPayment.expiresAt.getTime();
+      const remaining = Math.floor((expiresTime - now) / 1000);
+
+      if (remaining <= 0) {
+        setTimeRemaining(0);
+        setIsPaymentDialogOpen(false);
+        setCurrentPayment(null);
+        toast({
+          title: "Hết thời gian",
+          description: "Giao dịch đã hết hạn. Vui lòng thử lại.",
+          variant: "destructive",
+        });
+      } else {
+        setTimeRemaining(remaining);
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isPaymentDialogOpen, currentPayment, toast]);
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
 
   const { data: funds, isLoading } = useQuery({
     queryKey: ['club-funds'],
@@ -199,9 +235,12 @@ const ClubFunds = () => {
     if (!canManageFunds) {
       const transactionCode = generateTransactionCode();
       const qrUrl = generateQRUrl(fund.amount, transactionCode);
+      const expiresAt = new Date();
+      expiresAt.setMinutes(expiresAt.getMinutes() + 5);
       
       setSelectedFund(fund);
-      setCurrentPayment({ transactionCode, qrUrl });
+      setCurrentPayment({ transactionCode, qrUrl, expiresAt });
+      setTimeRemaining(300); // Reset to 5 minutes
       setIsPaymentDialogOpen(true);
       
       // Create payment record
@@ -367,8 +406,11 @@ const ClubFunds = () => {
                   <CreditCard className="h-5 w-5 text-primary" />
                   Thanh toán quỹ
                 </DialogTitle>
-                <DialogDescription>
-                  Quét mã QR để thanh toán (có hiệu lực trong 5 phút)
+                <DialogDescription className="flex items-center justify-between">
+                  <span>Quét mã QR để thanh toán</span>
+                  <span className={`font-mono font-semibold ${timeRemaining <= 60 ? 'text-destructive animate-pulse' : 'text-primary'}`}>
+                    {formatTime(timeRemaining)}
+                  </span>
                 </DialogDescription>
               </DialogHeader>
               
@@ -428,7 +470,12 @@ const ClubFunds = () => {
 
                   <div className="bg-primary/10 p-3 rounded-lg border border-primary/20">
                     <p className="text-xs text-center text-muted-foreground">
-                      ⚠️ Vui lòng chuyển khoản đúng số tiền và <span className="font-semibold">giữ nguyên nội dung chuyển khoản</span> để hệ thống tự động xác nhận. Giao dịch có hiệu lực trong 5 phút.
+                      ⚠️ Vui lòng chuyển khoản đúng số tiền và <span className="font-semibold">giữ nguyên nội dung chuyển khoản</span> để hệ thống tự động xác nhận. 
+                      {timeRemaining <= 60 && (
+                        <span className="block mt-1 text-destructive font-semibold">
+                          ⏰ Giao dịch sắp hết hạn!
+                        </span>
+                      )}
                     </p>
                   </div>
                 </div>
