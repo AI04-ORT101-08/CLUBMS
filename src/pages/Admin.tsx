@@ -107,6 +107,27 @@ const Admin = () => {
     enabled: !isAdmin,
   });
 
+  // Query for completed payments statistics (admin only)
+  const { data: completedPayments } = useQuery({
+    queryKey: ['completed-payments-stats'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('fund_payments')
+        .select('amount')
+        .eq('status', 'completed');
+      
+      if (error) {
+        console.error('Completed payments query error:', error);
+        return [];
+      }
+      return data || [];
+    },
+    enabled: isAdmin,
+  });
+
+  const totalTransactions = completedPayments?.length || 0;
+  const totalRevenue = completedPayments?.reduce((sum, payment) => sum + Number(payment.amount), 0) || 0;
+
   const handleDeleteAccount = async () => {
     if (!member?.id) {
       toast.error("Không tìm thấy thông tin thành viên");
@@ -357,12 +378,12 @@ const Admin = () => {
 
           <Card className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Giao dịch hôm nay</CardTitle>
+              <CardTitle className="text-sm font-medium">Tổng giao dịch</CardTitle>
               <TrendingUp className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-primary">0</div>
-              <p className="text-xs text-muted-foreground">Đang chờ dữ liệu</p>
+              <div className="text-2xl font-bold text-primary">{totalTransactions}</div>
+              <p className="text-xs text-muted-foreground">Giao dịch thành công</p>
             </CardContent>
           </Card>
 
@@ -372,8 +393,8 @@ const Admin = () => {
               <Wallet className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-primary">0 VNĐ</div>
-              <p className="text-xs text-muted-foreground">Đang chờ dữ liệu</p>
+              <div className="text-2xl font-bold text-primary">{totalRevenue.toLocaleString('vi-VN')} VNĐ</div>
+              <p className="text-xs text-muted-foreground">Tổng thu từ quỹ</p>
             </CardContent>
           </Card>
         </div>
