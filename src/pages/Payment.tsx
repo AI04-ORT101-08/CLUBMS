@@ -10,14 +10,14 @@ const Payment = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-4 sm:py-8">
         <div className="max-w-2xl mx-auto">
-          <div className="text-center mb-8">
-            <img src={miraiLogo} alt="Mirai JC" className="h-24 w-24 mx-auto mb-4 rounded-full object-cover shadow-[var(--shadow-medium)]" />
-            <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+          <div className="text-center mb-6 sm:mb-8">
+            <img src={miraiLogo} alt="Mirai JC" className="h-16 w-16 sm:h-24 sm:w-24 mx-auto mb-4 rounded-full object-cover shadow-[var(--shadow-medium)]" />
+            <h1 className="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
               Thanh toán MiraiPay
             </h1>
-            <p className="text-muted-foreground">Hệ thống thanh toán an toàn và nhanh chóng</p>
+            <p className="text-sm sm:text-base text-muted-foreground">Hệ thống thanh toán an toàn và nhanh chóng</p>
           </div>
 
           <Card className="border-primary/20 shadow-[var(--shadow-medium)]">
