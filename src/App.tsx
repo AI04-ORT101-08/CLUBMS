@@ -14,6 +14,7 @@ import Kiosk from "./pages/Kiosk";
 import NotFound from "./pages/NotFound";
 import Members from "./pages/Members";
 import RegistrationCodes from "./pages/RegistrationCodes";
+import SyncAccounts from "./pages/SyncAccounts";
 
 const queryClient = new QueryClient();
 
@@ -65,6 +66,14 @@ const App = () => (
               element={
                 <ProtectedRoute requireSuperAdmin>
                   <RegistrationCodes />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/sync-accounts" 
+              element={
+                <ProtectedRoute requireSuperAdmin>
+                  <SyncAccounts />
                 </ProtectedRoute>
               } 
             />
