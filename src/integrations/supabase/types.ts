@@ -146,6 +146,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_user_department: {
+        Args: { user_email: string }
+        Returns: Database["public"]["Enums"]["department_type"]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

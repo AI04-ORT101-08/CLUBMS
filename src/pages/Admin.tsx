@@ -45,6 +45,22 @@ const Admin = () => {
     enabled: !!profile?.email,
   });
 
+  const { data: departmentMembers } = useQuery({
+    queryKey: ['department-members', member?.department],
+    queryFn: async () => {
+      if (!member?.department) return [];
+      const { data, error } = await supabase
+        .from('members')
+        .select('*')
+        .eq('department', member.department)
+        .order('name');
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!member?.department && !isAdmin,
+  });
+
   // Giao diện cho user thường
   if (!isAdmin) {
     return (
@@ -58,46 +74,77 @@ const Admin = () => {
             <p className="text-muted-foreground">Xem thông tin tài khoản của bạn</p>
           </div>
 
-          <Card className="border-primary/20 shadow-[var(--shadow-soft)]">
-            <CardHeader>
-              <CardTitle>Thông tin thành viên</CardTitle>
-              <CardDescription>
-                Chi tiết tài khoản MiraiPay của bạn
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <p className="text-sm text-muted-foreground">Họ và tên</p>
-                <p className="text-lg font-medium">{member?.name || profile?.full_name || 'Chưa cập nhật'}</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Email</p>
-                <p className="text-lg font-medium">{profile?.email}</p>
-              </div>
-              {member && (
-                <>
-                  <div>
-                    <p className="text-sm text-muted-foreground">MSSV</p>
-                    <p className="text-lg font-medium">{member.mssv}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Ban</p>
-                    <p className="text-lg font-medium capitalize">{member.department}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Khóa</p>
-                    <p className="text-lg font-medium">{member.khoa || 'Chưa xác định'}</p>
-                  </div>
-                  {member.phone && (
+          <div className="grid gap-6 mb-8">
+            <Card className="border-primary/20 shadow-[var(--shadow-soft)]">
+              <CardHeader>
+                <CardTitle>Thông tin thành viên</CardTitle>
+                <CardDescription>
+                  Chi tiết tài khoản MiraiPay của bạn
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <p className="text-sm text-muted-foreground">Họ và tên</p>
+                  <p className="text-lg font-medium">{member?.name || profile?.full_name || 'Chưa cập nhật'}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Email</p>
+                  <p className="text-lg font-medium">{profile?.email}</p>
+                </div>
+                {member && (
+                  <>
                     <div>
-                      <p className="text-sm text-muted-foreground">Số điện thoại</p>
-                      <p className="text-lg font-medium">{member.phone}</p>
+                      <p className="text-sm text-muted-foreground">MSSV</p>
+                      <p className="text-lg font-medium">{member.mssv}</p>
                     </div>
-                  )}
-                </>
-              )}
-            </CardContent>
-          </Card>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Ban</p>
+                      <p className="text-lg font-medium capitalize">{member.department}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Khóa</p>
+                      <p className="text-lg font-medium">{member.khoa || 'Chưa xác định'}</p>
+                    </div>
+                    {member.phone && (
+                      <div>
+                        <p className="text-sm text-muted-foreground">Số điện thoại</p>
+                        <p className="text-lg font-medium">{member.phone}</p>
+                      </div>
+                    )}
+                  </>
+                )}
+              </CardContent>
+            </Card>
+
+            {member && departmentMembers && (
+              <Card className="border-primary/20 shadow-[var(--shadow-soft)]">
+                <CardHeader>
+                  <CardTitle>Thành viên cùng ban</CardTitle>
+                  <CardDescription>
+                    Danh sách thành viên ban {member.department}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    {departmentMembers.map((m) => (
+                      <div
+                        key={m.id}
+                        className="flex items-center justify-between p-3 border border-border rounded-lg hover:bg-secondary/50 transition-colors"
+                      >
+                        <div>
+                          <p className="font-medium">{m.name}</p>
+                          <p className="text-sm text-muted-foreground">{m.mssv} • {m.khoa}</p>
+                        </div>
+                        {m.email && (
+                          <p className="text-sm text-muted-foreground">{m.email}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
         </main>
       </div>
     );
