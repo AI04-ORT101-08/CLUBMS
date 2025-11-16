@@ -160,15 +160,15 @@ const Admin = () => {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
-        <main className="container mx-auto px-4 py-8">
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+        <main className="container mx-auto px-4 py-4 sm:py-8">
+          <div className="mb-6 sm:mb-8">
+            <h1 className="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
               Thông tin cá nhân
             </h1>
-            <p className="text-muted-foreground">Xem thông tin tài khoản của bạn</p>
+            <p className="text-sm sm:text-base text-muted-foreground">Xem thông tin tài khoản của bạn</p>
           </div>
 
-          <div className="grid gap-6 mb-8">
+          <div className="grid gap-4 sm:gap-6 mb-6 sm:mb-8">
             <Card 
               className="border-primary/20 shadow-[var(--shadow-soft)] cursor-pointer hover:shadow-[var(--shadow-medium)] transition-shadow"
               onClick={() => navigate('/club-funds')}
