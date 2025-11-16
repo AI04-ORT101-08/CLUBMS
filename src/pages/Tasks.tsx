@@ -73,9 +73,9 @@ const Tasks = () => {
         .from('members')
         .select('department')
         .eq('email', userProfile?.email)
-        .single();
+        .maybeSingle();
       if (error) throw error;
-      return data?.department as DepartmentType;
+      return data?.department as DepartmentType | undefined;
     },
     enabled: !!userProfile?.email,
   });

@@ -54,7 +54,7 @@ const Admin = () => {
         .from('members')
         .select('*')
         .eq('email', profile.email)
-        .single();
+        .maybeSingle();
       
       if (error) {
         console.error('Member query error:', error);
