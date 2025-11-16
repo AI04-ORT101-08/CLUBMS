@@ -40,6 +40,7 @@ const ClubFunds = () => {
   const [fundAmount, setFundAmount] = useState("");
   const [fundDescription, setFundDescription] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
+  const [paymentVerified, setPaymentVerified] = useState(false);
 
   const canManageFunds = isAdmin || isSuperAdmin;
 
@@ -73,7 +74,7 @@ const ClubFunds = () => {
 
   // Payment verification polling
   useEffect(() => {
-    if (!isPaymentDialogOpen || !currentPayment) {
+    if (!isPaymentDialogOpen || !currentPayment || paymentVerified) {
       return;
     }
 
@@ -89,7 +90,8 @@ const ClubFunds = () => {
         }
 
         if (data?.verified && data.verified.length > 0) {
-          // Payment verified! Show loading screen
+          // Payment verified! Mark as verified to stop polling
+          setPaymentVerified(true);
           setIsPaymentDialogOpen(false);
           setIsVerifying(true);
           
@@ -97,6 +99,7 @@ const ClubFunds = () => {
           setTimeout(() => {
             setIsVerifying(false);
             setCurrentPayment(null);
+            setPaymentVerified(false);
             toast({
               title: "Thanh toán thành công! ✅",
               description: `Đã xác nhận thanh toán ${data.verified[0].amount.toLocaleString('vi-VN')}đ`,
@@ -116,7 +119,7 @@ const ClubFunds = () => {
     const interval = setInterval(verifyPayment, 3000);
 
     return () => clearInterval(interval);
-  }, [isPaymentDialogOpen, currentPayment, toast, queryClient]);
+  }, [isPaymentDialogOpen, currentPayment, paymentVerified, toast, queryClient]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -289,6 +292,7 @@ const ClubFunds = () => {
       setSelectedFund(fund);
       setCurrentPayment({ transactionCode, qrUrl, expiresAt });
       setTimeRemaining(300); // Reset to 5 minutes
+      setPaymentVerified(false); // Reset verification status
       setIsPaymentDialogOpen(true);
       
       // Create payment record
