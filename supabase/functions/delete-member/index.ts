@@ -66,13 +66,36 @@ serve(async (req) => {
 
     const authUser = users.find(u => u.email === member.email)
 
-    // Delete auth user if exists (this will cascade delete profile and user_roles)
     if (authUser) {
+      // Delete user_roles first
+      const { error: deleteRolesError } = await supabaseAdmin
+        .from('user_roles')
+        .delete()
+        .eq('user_id', authUser.id)
+      
+      if (deleteRolesError) {
+        console.error('Error deleting user roles:', deleteRolesError)
+      } else {
+        console.log(`Deleted user roles for: ${authUser.email}`)
+      }
+
+      // Delete profile
+      const { error: deleteProfileError } = await supabaseAdmin
+        .from('profiles')
+        .delete()
+        .eq('id', authUser.id)
+      
+      if (deleteProfileError) {
+        console.error('Error deleting profile:', deleteProfileError)
+      } else {
+        console.log(`Deleted profile for: ${authUser.email}`)
+      }
+
+      // Delete auth user
       const { error: deleteAuthError } = await supabaseAdmin.auth.admin.deleteUser(authUser.id)
       
       if (deleteAuthError) {
         console.error('Error deleting auth user:', deleteAuthError)
-        // Continue anyway to delete member
       } else {
         console.log(`Deleted auth user: ${authUser.email}`)
       }
