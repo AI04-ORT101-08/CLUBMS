@@ -90,6 +90,23 @@ const Admin = () => {
     retryDelay: 500,
   });
 
+  const { data: activeFundsCount } = useQuery({
+    queryKey: ['active-funds-count'],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('club_funds')
+        .select('*', { count: 'exact', head: true })
+        .eq('is_active', true);
+      
+      if (error) {
+        console.error('Active funds count error:', error);
+        return 0;
+      }
+      return count || 0;
+    },
+    enabled: !isAdmin,
+  });
+
   const handleDeleteAccount = async () => {
     if (!member?.id) {
       toast.error("Không tìm thấy thông tin thành viên");
@@ -131,6 +148,36 @@ const Admin = () => {
           </div>
 
           <div className="grid gap-6 mb-8">
+            <Card 
+              className="border-primary/20 shadow-[var(--shadow-soft)] cursor-pointer hover:shadow-[var(--shadow-medium)] transition-shadow"
+              onClick={() => navigate('/club-funds')}
+            >
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Wallet className="h-5 w-5 text-primary" />
+                    Quỹ CLB
+                  </div>
+                  {activeFundsCount && activeFundsCount > 0 && (
+                    <span className="relative flex h-3 w-3">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                    </span>
+                  )}
+                </CardTitle>
+                <CardDescription>
+                  {activeFundsCount && activeFundsCount > 0 
+                    ? `Có ${activeFundsCount} quỹ đang hoạt động` 
+                    : 'Chưa có quỹ nào'}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Nhấn để xem chi tiết các quỹ đóng góp của CLB
+                </p>
+              </CardContent>
+            </Card>
+
             <Card className="border-primary/20 shadow-[var(--shadow-soft)]">
               <CardHeader>
                 <CardTitle>Thông tin thành viên</CardTitle>
