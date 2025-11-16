@@ -20,10 +20,15 @@ const Admin = () => {
         .eq('id', user.id)
         .single();
       
-      if (error) throw error;
+      if (error) {
+        console.error('Profile query error:', error);
+        throw error;
+      }
       return data;
     },
     enabled: !!user?.id,
+    retry: 3,
+    retryDelay: 1000,
   });
 
   const { data: member } = useQuery({
@@ -37,28 +42,37 @@ const Admin = () => {
         .single();
       
       if (error) {
-        console.log('No member found for this user');
+        console.error('Member query error:', error);
         return null;
       }
       return data;
     },
     enabled: !!profile?.email,
+    retry: 2,
+    retryDelay: 500,
   });
 
-  const { data: departmentMembers } = useQuery({
+  const { data: departmentMembers, error: departmentError } = useQuery({
     queryKey: ['department-members', member?.department],
     queryFn: async () => {
       if (!member?.department) return [];
+      console.log('Querying department members for:', member.department);
       const { data, error } = await supabase
         .from('members')
         .select('*')
         .eq('department', member.department)
         .order('name');
       
-      if (error) throw error;
+      if (error) {
+        console.error('Department members query error:', error);
+        throw error;
+      }
+      console.log('Department members found:', data?.length);
       return data;
     },
     enabled: !!member?.department && !isAdmin,
+    retry: 2,
+    retryDelay: 500,
   });
 
   // Giao diện cho user thường
@@ -116,7 +130,7 @@ const Admin = () => {
               </CardContent>
             </Card>
 
-            {member && departmentMembers && (
+            {member && (
               <Card className="border-primary/20 shadow-[var(--shadow-soft)]">
                 <CardHeader>
                   <CardTitle>Thành viên cùng ban</CardTitle>
@@ -125,22 +139,39 @@ const Admin = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-2">
-                    {departmentMembers.map((m) => (
-                      <div
-                        key={m.id}
-                        className="flex items-center justify-between p-3 border border-border rounded-lg hover:bg-secondary/50 transition-colors"
-                      >
-                        <div>
-                          <p className="font-medium">{m.name}</p>
-                          <p className="text-sm text-muted-foreground">{m.mssv} • {m.khoa}</p>
+                  {departmentError && (
+                    <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-sm">
+                      Không thể tải danh sách thành viên. Vui lòng thử lại sau.
+                    </div>
+                  )}
+                  {!departmentError && !departmentMembers && (
+                    <div className="text-center text-muted-foreground py-4">
+                      Đang tải danh sách thành viên...
+                    </div>
+                  )}
+                  {departmentMembers && departmentMembers.length === 0 && (
+                    <div className="text-center text-muted-foreground py-4">
+                      Chưa có thành viên nào trong ban này
+                    </div>
+                  )}
+                  {departmentMembers && departmentMembers.length > 0 && (
+                    <div className="space-y-2">
+                      {departmentMembers.map((m) => (
+                        <div
+                          key={m.id}
+                          className="flex items-center justify-between p-3 border border-border rounded-lg hover:bg-secondary/50 transition-colors"
+                        >
+                          <div>
+                            <p className="font-medium">{m.name}</p>
+                            <p className="text-sm text-muted-foreground">{m.mssv} • {m.khoa}</p>
+                          </div>
+                          {m.email && (
+                            <p className="text-sm text-muted-foreground">{m.email}</p>
+                          )}
                         </div>
-                        {m.email && (
-                          <p className="text-sm text-muted-foreground">{m.email}</p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             )}
