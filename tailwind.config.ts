@@ -82,10 +82,30 @@ export default {
             height: "0",
           },
         },
+        "sakura-fall": {
+          "0%": {
+            transform: "translateY(-10vh) rotate(0deg)",
+            opacity: "1",
+          },
+          "25%": {
+            transform: "translateY(25vh) translateX(10px) rotate(90deg)",
+          },
+          "50%": {
+            transform: "translateY(50vh) translateX(-10px) rotate(180deg)",
+          },
+          "75%": {
+            transform: "translateY(75vh) translateX(10px) rotate(270deg)",
+          },
+          "100%": {
+            transform: "translateY(110vh) rotate(360deg)",
+            opacity: "0",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "sakura-fall": "sakura-fall linear infinite",
       },
     },
   },
