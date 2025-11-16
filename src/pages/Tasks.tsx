@@ -44,6 +44,8 @@ const Tasks = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [selectedDepartment, setSelectedDepartment] = useState<DepartmentType | 'all'>('all');
+  const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [newTask, setNewTask] = useState({
     title: '',
     description: '',
@@ -130,6 +132,13 @@ const Tasks = () => {
       if (error) throw error;
       return data as any[];
     },
+  });
+
+  // Filter tasks based on selected filters
+  const filteredTasks = tasks?.filter((task) => {
+    const departmentMatch = selectedDepartment === 'all' || task.department === selectedDepartment;
+    const statusMatch = selectedStatus === 'all' || task.status === selectedStatus;
+    return departmentMatch && statusMatch;
   });
 
   // Create task mutation
@@ -252,15 +261,35 @@ const Tasks = () => {
     );
   };
 
+  const getDepartmentLabel = (dept: DepartmentType) => {
+    const labels: Record<DepartmentType, string> = {
+      'nhân sự': 'Nhân sự',
+      'media': 'Media',
+      'content': 'Content',
+      'tài chính': 'Tài chính',
+      'design': 'Design',
+    };
+    return labels[dept];
+  };
+
+  // Calculate statistics for admin view
+  const taskStats = tasks?.reduce((acc, task) => {
+    acc.total++;
+    acc.byStatus[task.status] = (acc.byStatus[task.status] || 0) + 1;
+    acc.byDepartment[task.department] = (acc.byDepartment[task.department] || 0) + 1;
+    return acc;
+  }, { total: 0, byStatus: {} as Record<string, number>, byDepartment: {} as Record<string, number> });
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
       <div className="container mx-auto px-4 py-8">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 sm:mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-foreground">
-            Quản lý Task
-          </h1>
-          {isDepartmentLeader && (
+        <div className="flex flex-col gap-4 mb-6 sm:mb-8">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <h1 className="text-3xl sm:text-4xl font-bold text-foreground">
+              Quản lý Task
+            </h1>
+            {isDepartmentLeader && (
             <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
               <DialogTrigger asChild>
                 <Button className="w-full sm:w-auto">
@@ -335,6 +364,74 @@ const Tasks = () => {
               </DialogContent>
             </Dialog>
           )}
+          </div>
+
+          {/* Admin Statistics and Filters */}
+          {(isAdmin || isSuperAdmin) && tasks && tasks.length > 0 && (
+            <div className="space-y-4">
+              {/* Statistics Cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="text-2xl font-bold text-primary">{taskStats?.total || 0}</div>
+                    <p className="text-xs text-muted-foreground">Tổng tasks</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="text-2xl font-bold text-yellow-600">{taskStats?.byStatus['pending'] || 0}</div>
+                    <p className="text-xs text-muted-foreground">Chưa bắt đầu</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="text-2xl font-bold text-blue-600">{taskStats?.byStatus['in_progress'] || 0}</div>
+                    <p className="text-xs text-muted-foreground">Đang thực hiện</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="text-2xl font-bold text-green-600">{taskStats?.byStatus['completed'] || 0}</div>
+                    <p className="text-xs text-muted-foreground">Hoàn thành</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Filters */}
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex-1">
+                  <Label htmlFor="department-filter">Lọc theo Ban</Label>
+                  <Select value={selectedDepartment} onValueChange={(value) => setSelectedDepartment(value as DepartmentType | 'all')}>
+                    <SelectTrigger id="department-filter">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tất cả các ban</SelectItem>
+                      <SelectItem value="nhân sự">Nhân sự</SelectItem>
+                      <SelectItem value="media">Media</SelectItem>
+                      <SelectItem value="content">Content</SelectItem>
+                      <SelectItem value="tài chính">Tài chính</SelectItem>
+                      <SelectItem value="design">Design</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex-1">
+                  <Label htmlFor="status-filter">Lọc theo Trạng thái</Label>
+                  <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                    <SelectTrigger id="status-filter">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tất cả trạng thái</SelectItem>
+                      <SelectItem value="pending">Chưa bắt đầu</SelectItem>
+                      <SelectItem value="in_progress">Đang thực hiện</SelectItem>
+                      <SelectItem value="completed">Hoàn thành</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {isLoading ? (
@@ -354,19 +451,26 @@ const Tasks = () => {
           </Card>
         ) : (
           <div className="grid gap-4">
-            {tasks?.length === 0 ? (
+            {filteredTasks?.length === 0 ? (
               <Card>
                 <CardContent className="py-12 text-center text-muted-foreground">
                   Chưa có task nào
                 </CardContent>
               </Card>
             ) : (
-              tasks?.map((task) => (
+              filteredTasks?.map((task) => (
                 <Card key={task.id}>
                   <CardHeader>
                     <div className="flex justify-between items-start gap-4">
                       <div className="flex-1">
-                        <CardTitle>{task.title}</CardTitle>
+                        <div className="flex items-center gap-2 mb-2">
+                          <CardTitle>{task.title}</CardTitle>
+                          {(isAdmin || isSuperAdmin) && (
+                            <Badge variant="secondary" className="text-xs">
+                              {getDepartmentLabel(task.department)}
+                            </Badge>
+                          )}
+                        </div>
                         <CardDescription className="mt-2">
                           {task.description}
                         </CardDescription>
