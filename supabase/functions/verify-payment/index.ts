@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
       }
     );
 
-    // Get user from auth header
+    // Get user from auth header (for logging purposes)
     const {
       data: { user },
       error: authError,
@@ -45,6 +45,12 @@ Deno.serve(async (req) => {
     }
 
     console.log('Checking pending payments for user:', user.id);
+
+    // Create admin client for updating payments (bypasses RLS)
+    const supabaseAdmin = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
 
     // Get all pending payments
     const { data: pendingPayments, error: paymentsError } = await supabaseClient
@@ -100,8 +106,8 @@ Deno.serve(async (req) => {
       if (matchingTransaction) {
         console.log(`Found matching transaction for code: ${payment.transaction_code}`);
         
-        // Update payment status to success
-        const { error: updateError } = await supabaseClient
+        // Update payment status to success using admin client
+        const { error: updateError } = await supabaseAdmin
           .from('fund_payments')
           .update({ status: 'success', updated_at: new Date().toISOString() })
           .eq('id', payment.id);
@@ -109,6 +115,7 @@ Deno.serve(async (req) => {
         if (updateError) {
           console.error('Error updating payment:', updateError);
         } else {
+          console.log(`Successfully updated payment ${payment.id} to success`);
           verifiedPayments.push({
             id: payment.id,
             transaction_code: payment.transaction_code,
