@@ -10,8 +10,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, Download, Plus, Trash2, UserPlus, CheckCircle, XCircle } from "lucide-react";
+import { Upload, Download, Plus, Trash2, UserPlus, CheckCircle, XCircle, Shield } from "lucide-react";
 import * as XLSX from "xlsx";
+import { Badge } from "@/components/ui/badge";
 
 type Member = {
   id: string;
@@ -28,6 +29,7 @@ type Department = "nhân sự" | "media" | "content" | "tài chính" | "design";
 export default function Members() {
   const [members, setMembers] = useState<Member[]>([]);
   const [authUsers, setAuthUsers] = useState<string[]>([]);
+  const [departmentLeaders, setDepartmentLeaders] = useState<Record<string, boolean>>({});
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [memberToDelete, setMemberToDelete] = useState<Member | null>(null);
   const [creatingAccountFor, setCreatingAccountFor] = useState<string | null>(null);
@@ -43,6 +45,7 @@ export default function Members() {
   useEffect(() => {
     fetchMembers();
     fetchAuthUsers();
+    fetchDepartmentLeaders();
   }, []);
 
   const fetchAuthUsers = async () => {
@@ -53,6 +56,37 @@ export default function Members() {
       setAuthUsers(data.emails || []);
     } catch (error) {
       console.error('Error fetching auth users:', error);
+    }
+  };
+
+  const fetchDepartmentLeaders = async () => {
+    try {
+      // Get all profiles with their user_roles
+      const { data: profiles, error: profilesError } = await supabase
+        .from('profiles')
+        .select('id, email');
+      
+      if (profilesError) throw profilesError;
+
+      const { data: roles, error: rolesError } = await supabase
+        .from('user_roles')
+        .select('user_id, role')
+        .eq('role', 'department_leader');
+      
+      if (rolesError) throw rolesError;
+
+      // Create a map of email to department_leader status
+      const leaderEmails: Record<string, boolean> = {};
+      roles?.forEach(role => {
+        const profile = profiles?.find(p => p.id === role.user_id);
+        if (profile?.email) {
+          leaderEmails[profile.email.toLowerCase()] = true;
+        }
+      });
+
+      setDepartmentLeaders(leaderEmails);
+    } catch (error) {
+      console.error('Error fetching department leaders:', error);
     }
   };
 
@@ -114,6 +148,7 @@ export default function Members() {
     setFormData({ name: "", mssv: "", department: "" as Department, email: "", phone: "" });
     fetchMembers();
     fetchAuthUsers();
+    fetchDepartmentLeaders();
   };
 
   const handleCreateAccount = async (member: Member) => {
@@ -402,9 +437,20 @@ export default function Members() {
               <TableBody>
                 {members.map((member) => {
                   const hasAccount = member.email && authUsers.includes(member.email.toLowerCase());
+                  const isLeader = member.email && departmentLeaders[member.email.toLowerCase()];
                   return (
                     <TableRow key={member.id}>
-                      <TableCell className="font-medium">{member.name}</TableCell>
+                      <TableCell className="font-medium">
+                        <div className="flex items-center gap-2">
+                          {member.name}
+                          {isLeader && (
+                            <Badge variant="default" className="gap-1">
+                              <Shield className="h-3 w-3" />
+                              Trưởng ban
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
                       <TableCell>{member.mssv}</TableCell>
                       <TableCell>{member.khoa}</TableCell>
                       <TableCell className="capitalize">{member.department}</TableCell>

@@ -1,6 +1,7 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Trash2 } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Trash2, Shield } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
@@ -72,7 +73,7 @@ const Admin = () => {
     queryFn: async () => {
       if (!member?.department) return [];
       console.log('Querying department members for:', member.department);
-      const { data, error } = await supabase
+      const { data: members, error } = await supabase
         .from('members')
         .select('*')
         .eq('department', member.department)
@@ -82,8 +83,34 @@ const Admin = () => {
         console.error('Department members query error:', error);
         throw error;
       }
-      console.log('Department members found:', data?.length);
-      return data;
+
+      // Get profiles and roles to identify department leaders
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('id, email');
+      
+      const { data: roles } = await supabase
+        .from('user_roles')
+        .select('user_id, role')
+        .eq('role', 'department_leader');
+
+      // Map emails to leader status
+      const leaderEmails = new Set<string>();
+      roles?.forEach(role => {
+        const profile = profiles?.find(p => p.id === role.user_id);
+        if (profile?.email) {
+          leaderEmails.add(profile.email.toLowerCase());
+        }
+      });
+
+      // Add isLeader flag to members
+      const membersWithLeaderFlag = members?.map(m => ({
+        ...m,
+        isLeader: m.email ? leaderEmails.has(m.email.toLowerCase()) : false
+      }));
+
+      console.log('Department members found:', membersWithLeaderFlag?.length);
+      return membersWithLeaderFlag;
     },
     enabled: !!member?.department && !isAdmin,
     retry: 2,
@@ -310,13 +337,21 @@ const Admin = () => {
                   )}
                   {departmentMembers && departmentMembers.length > 0 && (
                     <div className="space-y-2">
-                      {departmentMembers.map((m) => (
+                      {departmentMembers.map((m: any) => (
                         <div
                           key={m.id}
                           className="flex items-center justify-between p-3 border border-border rounded-lg hover:bg-secondary/50 transition-colors"
                         >
                           <div>
-                            <p className="font-medium">{m.name}</p>
+                            <div className="flex items-center gap-2">
+                              <p className="font-medium">{m.name}</p>
+                              {m.isLeader && (
+                                <Badge variant="default" className="gap-1 text-xs">
+                                  <Shield className="h-3 w-3" />
+                                  Trưởng ban
+                                </Badge>
+                              )}
+                            </div>
                             <p className="text-sm text-muted-foreground">{m.mssv} • {m.khoa}</p>
                           </div>
                           {m.email && (
