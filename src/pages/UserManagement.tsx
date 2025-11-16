@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
 
-type UserRole = 'superadmin' | 'admin' | 'user';
+type UserRole = 'superadmin' | 'admin' | 'department_leader' | 'user';
 
 interface UserWithRole {
   id: string;

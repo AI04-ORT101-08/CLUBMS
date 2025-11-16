@@ -1,6 +1,7 @@
 import { NavLink } from "./NavLink";
 import { 
   Bell, 
+  CheckSquare,
   CreditCard, 
   Home, 
   Key, 
@@ -37,7 +38,7 @@ import {
 } from "@/components/ui/drawer";
 
 const Navigation = () => {
-  const { user, signOut, isSuperAdmin, isAdmin, userRole } = useAuth();
+  const { user, signOut, isSuperAdmin, isAdmin, isDepartmentLeader, userRole } = useAuth();
   const navigate = useNavigate();
   const { data: unreadCount } = useUnreadNotifications();
   const isMobile = useIsMobile();
@@ -93,6 +94,14 @@ const Navigation = () => {
           )}
         </div>
         <span>Thông báo</span>
+      </NavLink>
+      <NavLink
+        to="/tasks"
+        className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+        activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+      >
+        <CheckSquare className="h-4 w-4" />
+        <span>Task</span>
       </NavLink>
       {isSuperAdmin && (
         <NavLink

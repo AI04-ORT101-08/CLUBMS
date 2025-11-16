@@ -3,7 +3,7 @@ import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 
-type UserRole = 'superadmin' | 'admin' | 'user';
+type UserRole = 'superadmin' | 'admin' | 'department_leader' | 'user';
 
 interface AuthContextType {
   user: User | null;
@@ -15,6 +15,7 @@ interface AuthContextType {
   signOut: () => Promise<void>;
   isSuperAdmin: boolean;
   isAdmin: boolean;
+  isDepartmentLeader: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -153,6 +154,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     signOut,
     isSuperAdmin: userRole === 'superadmin',
     isAdmin: userRole === 'admin' || userRole === 'superadmin',
+    isDepartmentLeader: userRole === 'department_leader',
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
