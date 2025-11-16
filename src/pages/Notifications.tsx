@@ -23,6 +23,7 @@ const Notifications = () => {
   const [recipientType, setRecipientType] = useState<'all' | 'department' | 'individual'>('all');
   const [selectedDepartment, setSelectedDepartment] = useState('');
   const [selectedUserId, setSelectedUserId] = useState('');
+  const [expandedNotificationId, setExpandedNotificationId] = useState<string | null>(null);
 
   // Fetch all notifications (for admin) or user's notifications
   const { data: notifications, isLoading } = useQuery({
@@ -108,6 +109,25 @@ const Notifications = () => {
     },
   });
 
+  // Mark notification as read mutation
+  const markAsRead = useMutation({
+    mutationFn: async (notificationId: string) => {
+      const { error } = await supabase
+        .from('notifications')
+        .update({ read: true, read_at: new Date().toISOString() })
+        .eq('id', notificationId);
+      
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['unread-notifications-count'] });
+    },
+    onError: (error) => {
+      console.error('Error marking notification as read:', error);
+    },
+  });
+
   // Delete notification mutation
   const deleteNotification = useMutation({
     mutationFn: async (id: string) => {
@@ -187,6 +207,12 @@ const Notifications = () => {
           {notification.recipient_profile?.full_name || notification.recipient_profile?.email}
         </Badge>
       );
+    }
+  };
+
+  const handleNotificationClick = (notification: any) => {
+    if (!notification.read && !(isAdmin || isSuperAdmin)) {
+      markAsRead.mutate(notification.id);
     }
   };
 
@@ -312,11 +338,24 @@ const Notifications = () => {
                 {notifications.map((notification) => (
                   <div
                     key={notification.id}
-                    className="p-4 border rounded-lg space-y-2 hover:bg-accent/50 transition-colors"
+                    className={`p-4 border rounded-lg space-y-2 hover:bg-accent/50 transition-colors cursor-pointer relative ${
+                      !notification.read && !(isAdmin || isSuperAdmin) ? 'bg-accent/20 border-primary/30' : ''
+                    }`}
+                    onClick={() => handleNotificationClick(notification)}
                   >
+                    {!notification.read && !(isAdmin || isSuperAdmin) && (
+                      <div className="absolute top-2 right-2">
+                        <span className="h-2 w-2 bg-destructive rounded-full block animate-pulse" />
+                      </div>
+                    )}
                     <div className="flex items-start justify-between">
                       <div className="space-y-1 flex-1">
-                        <h3 className="font-semibold text-foreground">{notification.title}</h3>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold text-foreground">{notification.title}</h3>
+                          {!notification.read && !(isAdmin || isSuperAdmin) && (
+                            <Badge variant="destructive" className="text-xs">Mới</Badge>
+                          )}
+                        </div>
                         <p className="text-sm text-muted-foreground whitespace-pre-wrap">
                           {notification.content}
                         </p>
@@ -338,7 +377,10 @@ const Notifications = () => {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => deleteNotification.mutate(notification.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteNotification.mutate(notification.id);
+                          }}
                           disabled={deleteNotification.isPending}
                         >
                           <Trash2 className="h-4 w-4 text-destructive" />

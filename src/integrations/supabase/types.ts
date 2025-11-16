@@ -148,6 +148,8 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          read: boolean
+          read_at: string | null
           recipient_department:
             | Database["public"]["Enums"]["department_type"]
             | null
@@ -160,6 +162,8 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          read?: boolean
+          read_at?: string | null
           recipient_department?:
             | Database["public"]["Enums"]["department_type"]
             | null
@@ -172,6 +176,8 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          read?: boolean
+          read_at?: string | null
           recipient_department?:
             | Database["public"]["Enums"]["department_type"]
             | null
