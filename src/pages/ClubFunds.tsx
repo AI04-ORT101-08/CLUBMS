@@ -26,10 +26,14 @@ interface ClubFund {
 const ClubFunds = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { isAdmin, isSuperAdmin } = useAuth();
+  const { isAdmin, isSuperAdmin, user } = useAuth();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
   const [selectedFund, setSelectedFund] = useState<ClubFund | null>(null);
+  const [currentPayment, setCurrentPayment] = useState<{
+    transactionCode: string;
+    qrUrl: string;
+  } | null>(null);
   const [fundName, setFundName] = useState("");
   const [fundAmount, setFundAmount] = useState("");
   const [fundDescription, setFundDescription] = useState("");
@@ -156,10 +160,56 @@ const ClubFunds = () => {
     return `${baseUrl}?${params.toString()}`;
   };
 
-  const handleFundClick = (fund: ClubFund) => {
+  const createPaymentMutation = useMutation({
+    mutationFn: async ({ fundId, amount, transactionCode }: { 
+      fundId: string; 
+      amount: number; 
+      transactionCode: string;
+    }) => {
+      if (!user?.id) throw new Error('User not authenticated');
+      
+      const expiresAt = new Date();
+      expiresAt.setMinutes(expiresAt.getMinutes() + 5);
+      
+      const { error } = await supabase
+        .from('fund_payments')
+        .insert({
+          fund_id: fundId,
+          user_id: user.id,
+          transaction_code: transactionCode,
+          amount: amount,
+          expires_at: expiresAt.toISOString(),
+          status: 'pending'
+        });
+      
+      if (error) throw error;
+    },
+    onError: (error: any) => {
+      console.error('Payment creation error:', error);
+      toast({
+        title: "Lỗi",
+        description: "Không thể tạo giao dịch. Vui lòng thử lại.",
+        variant: "destructive",
+      });
+      setIsPaymentDialogOpen(false);
+    }
+  });
+
+  const handleFundClick = async (fund: ClubFund) => {
     if (!canManageFunds) {
+      const transactionCode = generateTransactionCode();
+      const qrUrl = generateQRUrl(fund.amount, transactionCode);
+      
       setSelectedFund(fund);
+      setCurrentPayment({ transactionCode, qrUrl });
       setIsPaymentDialogOpen(true);
+      
+      // Create payment record
+      await createPaymentMutation.mutateAsync({
+        fundId: fund.id,
+        amount: fund.amount,
+        transactionCode
+      });
     }
   };
 
@@ -318,73 +368,71 @@ const ClubFunds = () => {
                   Thanh toán quỹ
                 </DialogTitle>
                 <DialogDescription>
-                  Quét mã QR để thanh toán
+                  Quét mã QR để thanh toán (có hiệu lực trong 5 phút)
                 </DialogDescription>
               </DialogHeader>
               
-              {selectedFund && (() => {
-                const transactionCode = generateTransactionCode();
-                const qrUrl = generateQRUrl(selectedFund.amount, transactionCode);
-                
-                return (
-                  <div className="space-y-4 py-4">
-                    <Card className="border-primary/20">
-                      <CardHeader className="pb-3">
-                        <CardTitle className="text-base">Thông tin quỹ</CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-2">
-                        <div className="flex justify-between">
-                          <span className="text-sm text-muted-foreground">Tên quỹ:</span>
-                          <span className="text-sm font-medium">{selectedFund.name}</span>
+              {selectedFund && currentPayment && (
+                <div className="space-y-4 py-4">
+                  <Card className="border-primary/20">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base">Thông tin quỹ</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-sm text-muted-foreground">Tên quỹ:</span>
+                        <span className="text-sm font-medium">{selectedFund.name}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-muted-foreground">Số tiền:</span>
+                        <span className="text-sm font-semibold text-primary">
+                          {formatCurrency(selectedFund.amount)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-muted-foreground">Mã GD:</span>
+                        <span className="text-sm font-mono font-medium">{currentPayment.transactionCode}</span>
+                      </div>
+                      {selectedFund.description && (
+                        <div className="pt-2 border-t">
+                          <p className="text-xs text-muted-foreground">{selectedFund.description}</p>
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-sm text-muted-foreground">Số tiền:</span>
-                          <span className="text-sm font-semibold text-primary">
-                            {formatCurrency(selectedFund.amount)}
-                          </span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-sm text-muted-foreground">Mã GD:</span>
-                          <span className="text-sm font-mono font-medium">{transactionCode}</span>
-                        </div>
-                        {selectedFund.description && (
-                          <div className="pt-2 border-t">
-                            <p className="text-xs text-muted-foreground">{selectedFund.description}</p>
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
+                      )}
+                    </CardContent>
+                  </Card>
 
-                    <div className="bg-white p-4 rounded-lg border-2 border-primary/20">
-                      <div className="flex flex-col items-center gap-3">
-                        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                          <QrCode className="h-4 w-4 text-primary" />
-                          Quét mã QR để thanh toán
-                        </div>
-                        <img 
-                          src={qrUrl} 
-                          alt="QR Code thanh toán" 
-                          className="w-64 h-64 object-contain"
-                        />
-                        <div className="text-center space-y-1">
-                          <p className="text-xs text-muted-foreground">
-                            Ngân hàng: <span className="font-medium text-foreground">MB Bank</span>
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            STK: <span className="font-medium text-foreground">VQRQAELYF2308</span>
-                          </p>
-                        </div>
+                  <div className="bg-white p-4 rounded-lg border-2 border-primary/20">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                        <QrCode className="h-4 w-4 text-primary" />
+                        Quét mã QR để thanh toán
+                      </div>
+                      <img 
+                        src={currentPayment.qrUrl} 
+                        alt="QR Code thanh toán" 
+                        className="w-64 h-64 object-contain"
+                      />
+                      <div className="text-center space-y-1">
+                        <p className="text-xs text-muted-foreground">
+                          Ngân hàng: <span className="font-medium text-foreground">MB Bank</span>
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          STK: <span className="font-medium text-foreground">VQRQAELYF2308</span>
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Nội dung: <span className="font-medium text-foreground">{currentPayment.transactionCode}</span>
+                        </p>
                       </div>
                     </div>
-
-                    <div className="bg-primary/10 p-3 rounded-lg border border-primary/20">
-                      <p className="text-xs text-center text-muted-foreground">
-                        ⚠️ Vui lòng chuyển khoản đúng số tiền và <span className="font-semibold">giữ nguyên nội dung chuyển khoản</span> để hệ thống tự động xác nhận
-                      </p>
-                    </div>
                   </div>
-                );
-              })()}
+
+                  <div className="bg-primary/10 p-3 rounded-lg border border-primary/20">
+                    <p className="text-xs text-center text-muted-foreground">
+                      ⚠️ Vui lòng chuyển khoản đúng số tiền và <span className="font-semibold">giữ nguyên nội dung chuyển khoản</span> để hệ thống tự động xác nhận. Giao dịch có hiệu lực trong 5 phút.
+                    </p>
+                  </div>
+                </div>
+              )}
 
               <DialogFooter>
                 <Button

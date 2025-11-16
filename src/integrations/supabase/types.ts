@@ -55,6 +55,57 @@ export type Database = {
           },
         ]
       }
+      fund_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          expires_at: string
+          fund_id: string
+          id: string
+          status: string
+          transaction_code: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          expires_at: string
+          fund_id: string
+          id?: string
+          status?: string
+          transaction_code: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          expires_at?: string
+          fund_id?: string
+          id?: string
+          status?: string
+          transaction_code?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fund_payments_fund_id_fkey"
+            columns: ["fund_id"]
+            isOneToOne: false
+            referencedRelation: "club_funds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fund_payments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       members: {
         Row: {
           created_at: string
