@@ -14,10 +14,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useUnreadNotifications } from "@/hooks/useUnreadNotifications";
+import { Badge } from "@/components/ui/badge";
 
 const Navigation = () => {
   const { user, signOut, isSuperAdmin, isAdmin, userRole } = useAuth();
   const navigate = useNavigate();
+  const { data: unreadCount } = useUnreadNotifications();
 
   const handleLogout = async () => {
     await signOut();
@@ -70,10 +73,15 @@ const Navigation = () => {
             </NavLink>
             <NavLink
               to="/notifications"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary relative"
               activeClassName="bg-primary text-primary-foreground hover:bg-primary"
             >
-              <Bell className="h-4 w-4" />
+              <div className="relative">
+                <Bell className="h-4 w-4" />
+                {unreadCount && unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 h-2 w-2 bg-destructive rounded-full animate-pulse" />
+                )}
+              </div>
               Thông báo
             </NavLink>
 
