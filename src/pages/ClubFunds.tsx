@@ -70,6 +70,45 @@ const ClubFunds = () => {
     return () => clearInterval(interval);
   }, [isPaymentDialogOpen, currentPayment, toast]);
 
+  // Payment verification polling
+  useEffect(() => {
+    if (!isPaymentDialogOpen || !currentPayment) {
+      return;
+    }
+
+    const verifyPayment = async () => {
+      try {
+        const { data, error } = await supabase.functions.invoke('verify-payment');
+        
+        if (error) {
+          console.error('Payment verification error:', error);
+          return;
+        }
+
+        if (data?.verified && data.verified.length > 0) {
+          // Payment verified!
+          setIsPaymentDialogOpen(false);
+          setCurrentPayment(null);
+          toast({
+            title: "Thanh toán thành công! ✅",
+            description: `Đã xác nhận thanh toán ${data.verified[0].amount.toLocaleString('vi-VN')}đ`,
+          });
+          queryClient.invalidateQueries({ queryKey: ['club-funds'] });
+        }
+      } catch (error) {
+        console.error('Error verifying payment:', error);
+      }
+    };
+
+    // Verify immediately
+    verifyPayment();
+
+    // Then poll every 3 seconds
+    const interval = setInterval(verifyPayment, 3000);
+
+    return () => clearInterval(interval);
+  }, [isPaymentDialogOpen, currentPayment, toast, queryClient]);
+
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
