@@ -26,6 +26,9 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
+    // Normalize email to lowercase
+    const normalizedEmail = email.toLowerCase().trim()
+
     // Check if user already exists first
     const { data: { users }, error: listError } = await supabaseAdmin.auth.admin.listUsers()
     
@@ -33,7 +36,7 @@ serve(async (req) => {
       console.error('Error listing users:', listError)
     }
     
-    const existingUser = users?.find(u => u.email?.toLowerCase() === email.toLowerCase())
+    const existingUser = users?.find(u => u.email?.toLowerCase() === normalizedEmail)
     
     if (existingUser) {
       console.log('User already exists, checking role:', email)
@@ -73,7 +76,7 @@ serve(async (req) => {
 
     // Create auth account with email and mssv as password
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
-      email: email,
+      email: normalizedEmail,
       password: mssv,
       email_confirm: true,
       user_metadata: {
@@ -98,7 +101,7 @@ serve(async (req) => {
       console.error('Error assigning role:', roleError)
     }
 
-    console.log('Auth account created for:', email)
+    console.log('Auth account created for:', normalizedEmail)
 
     return new Response(
       JSON.stringify({ 

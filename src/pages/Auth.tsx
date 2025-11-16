@@ -22,7 +22,9 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      const { error } = await signIn(email, password);
+      // Normalize email to lowercase
+      const normalizedEmail = email.toLowerCase().trim();
+      const { error } = await signIn(normalizedEmail, password);
       if (error) throw error;
       
       toast({
@@ -31,9 +33,12 @@ const Auth = () => {
       });
       navigate('/admin');
     } catch (error: any) {
+      console.error('Login error:', error);
       toast({
         title: 'Lỗi',
-        description: error.message || 'Có lỗi xảy ra, vui lòng thử lại',
+        description: error.message === 'Invalid login credentials' 
+          ? 'Email hoặc mật khẩu không đúng. Mật khẩu mặc định là MSSV của bạn.'
+          : error.message || 'Có lỗi xảy ra, vui lòng thử lại',
         variant: 'destructive',
       });
     } finally {
