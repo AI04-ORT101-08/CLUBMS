@@ -100,10 +100,10 @@ Deno.serve(async (req) => {
       if (matchingTransaction) {
         console.log(`Found matching transaction for code: ${payment.transaction_code}`);
         
-        // Update payment status to completed
+        // Update payment status to success
         const { error: updateError } = await supabaseClient
           .from('fund_payments')
-          .update({ status: 'completed', updated_at: new Date().toISOString() })
+          .update({ status: 'success', updated_at: new Date().toISOString() })
           .eq('id', payment.id);
 
         if (updateError) {
