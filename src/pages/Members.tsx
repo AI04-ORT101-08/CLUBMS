@@ -61,12 +61,21 @@ export default function Members() {
   const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!formData.email) {
+      toast({
+        title: "Lỗi",
+        description: "Email là bắt buộc để tạo tài khoản đăng nhập",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const { error } = await supabase.from("members").insert([
       {
         name: formData.name,
         mssv: formData.mssv,
         department: formData.department,
-        email: formData.email || null,
+        email: formData.email,
         phone: formData.phone || null,
       },
     ]);
@@ -80,9 +89,22 @@ export default function Members() {
       return;
     }
 
+    // Create auth account for the member
+    try {
+      await supabase.functions.invoke('create-member-account', {
+        body: { 
+          email: formData.email,
+          mssv: formData.mssv,
+          fullName: formData.name
+        }
+      });
+    } catch (error) {
+      console.error('Error creating auth account:', error);
+    }
+
     toast({
       title: "Thành công",
-      description: "Đã thêm thành viên mới",
+      description: "Đã thêm thành viên mới và tạo tài khoản đăng nhập",
     });
 
     setIsAddDialogOpen(false);
@@ -157,7 +179,26 @@ export default function Members() {
           phone: row["Số điện thoại"] || null,
         }));
 
-        const { error } = await supabase.from("members").insert(membersToInsert);
+        // Filter out members without email
+        const validMembers = membersToInsert.filter(m => m.email);
+        if (validMembers.length < membersToInsert.length) {
+          toast({
+            title: "Cảnh báo",
+            description: `${membersToInsert.length - validMembers.length} thành viên không có email sẽ bị bỏ qua`,
+            variant: "destructive",
+          });
+        }
+
+        if (validMembers.length === 0) {
+          toast({
+            title: "Lỗi",
+            description: "Không có thành viên nào có email hợp lệ",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        const { error } = await supabase.from("members").insert(validMembers);
 
         if (error) {
           toast({
@@ -168,9 +209,24 @@ export default function Members() {
           return;
         }
 
+        // Create auth accounts for all members
+        for (const member of validMembers) {
+          try {
+            await supabase.functions.invoke('create-member-account', {
+              body: { 
+                email: member.email,
+                mssv: member.mssv,
+                fullName: member.name
+              }
+            });
+          } catch (error) {
+            console.error('Error creating auth account for:', member.email, error);
+          }
+        }
+
         toast({
           title: "Thành công",
-          description: `Đã thêm ${membersToInsert.length} thành viên`,
+          description: `Đã thêm ${validMembers.length} thành viên và tạo tài khoản đăng nhập`,
         });
 
         fetchMembers();

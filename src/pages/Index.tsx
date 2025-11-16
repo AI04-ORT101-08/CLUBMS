@@ -28,23 +28,13 @@ const Index = () => {
           </p>
         </div>
 
-        <div className="flex gap-4 justify-center">
-          <Button
-            size="lg"
-            onClick={() => navigate("/auth")}
-            className="text-lg px-8 py-6 shadow-[var(--shadow-medium)] hover:shadow-[var(--shadow-large)] transition-all"
-          >
-            Đăng nhập
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            onClick={() => navigate("/auth")}
-            className="text-lg px-8 py-6"
-          >
-            Đăng ký
-          </Button>
-        </div>
+        <Button
+          size="lg"
+          onClick={() => navigate("/auth")}
+          className="text-lg px-8 py-6 shadow-[var(--shadow-medium)] hover:shadow-[var(--shadow-large)] transition-all"
+        >
+          Đăng nhập
+        </Button>
       </div>
     </div>
   );
