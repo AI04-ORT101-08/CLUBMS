@@ -1,0 +1,276 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import Navigation from "@/components/Navigation";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { Plus, Trash2, Wallet } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import miraiLogo from "@/assets/mirai-logo.jpg";
+
+interface ClubFund {
+  id: string;
+  name: string;
+  amount: number;
+  description: string | null;
+  created_at: string;
+  is_active: boolean;
+}
+
+const ClubFunds = () => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { isAdmin, isSuperAdmin } = useAuth();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [fundName, setFundName] = useState("");
+  const [fundAmount, setFundAmount] = useState("");
+  const [fundDescription, setFundDescription] = useState("");
+
+  const canManageFunds = isAdmin || isSuperAdmin;
+
+  const { data: funds, isLoading } = useQuery({
+    queryKey: ['club-funds'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('club_funds')
+        .select('*')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      return data as ClubFund[];
+    }
+  });
+
+  const createFundMutation = useMutation({
+    mutationFn: async (newFund: { name: string; amount: number; description: string }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      const { error } = await supabase
+        .from('club_funds')
+        .insert({
+          name: newFund.name,
+          amount: newFund.amount,
+          description: newFund.description,
+          created_by: user?.id
+        });
+      
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['club-funds'] });
+      toast({
+        title: "Thành công",
+        description: "Đã tạo quỹ mới",
+      });
+      setIsDialogOpen(false);
+      setFundName("");
+      setFundAmount("");
+      setFundDescription("");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Lỗi",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+
+  const deleteFundMutation = useMutation({
+    mutationFn: async (fundId: string) => {
+      const { error } = await supabase
+        .from('club_funds')
+        .update({ is_active: false })
+        .eq('id', fundId);
+      
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['club-funds'] });
+      toast({
+        title: "Thành công",
+        description: "Đã xóa quỹ",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Lỗi",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+
+  const handleCreateFund = () => {
+    const amount = parseFloat(fundAmount);
+    if (!fundName || !fundAmount || amount <= 0) {
+      toast({
+        title: "Lỗi",
+        description: "Vui lòng nhập đầy đủ thông tin hợp lệ",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createFundMutation.mutate({
+      name: fundName,
+      amount: amount,
+      description: fundDescription
+    });
+  };
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('vi-VN', {
+      style: 'currency',
+      currency: 'VND'
+    }).format(amount);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <main className="container mx-auto px-4 py-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-8">
+            <img src={miraiLogo} alt="Mirai JC" className="h-24 w-24 mx-auto mb-4 rounded-full object-cover shadow-[var(--shadow-medium)]" />
+            <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+              Quỹ CLB
+            </h1>
+            <p className="text-muted-foreground">Danh sách các quỹ đóng góp cho câu lạc bộ</p>
+          </div>
+
+          <Card className="border-primary/20 shadow-[var(--shadow-medium)]">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <Wallet className="h-5 w-5 text-primary" />
+                    Danh sách quỹ
+                  </CardTitle>
+                  <CardDescription>
+                    {canManageFunds ? "Quản lý các quỹ đóng góp của CLB" : "Xem các quỹ cần đóng góp"}
+                  </CardDescription>
+                </div>
+                {canManageFunds && (
+                  <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button className="bg-gradient-to-r from-primary to-primary-light hover:opacity-90">
+                        <Plus className="mr-2 h-4 w-4" />
+                        Tạo quỹ mới
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Tạo quỹ mới</DialogTitle>
+                        <DialogDescription>
+                          Nhập thông tin quỹ đóng góp mới
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4 py-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="name">Tên quỹ</Label>
+                          <Input
+                            id="name"
+                            placeholder="Ví dụ: Quỹ hoạt động tháng 11"
+                            value={fundName}
+                            onChange={(e) => setFundName(e.target.value)}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="amount">Số tiền (VNĐ)</Label>
+                          <Input
+                            id="amount"
+                            type="number"
+                            placeholder="50000"
+                            value={fundAmount}
+                            onChange={(e) => setFundAmount(e.target.value)}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="description">Mô tả (tuỳ chọn)</Label>
+                          <Textarea
+                            id="description"
+                            placeholder="Mô tả về quỹ này..."
+                            value={fundDescription}
+                            onChange={(e) => setFundDescription(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <Button
+                          onClick={handleCreateFund}
+                          disabled={createFundMutation.isPending}
+                          className="bg-gradient-to-r from-primary to-primary-light"
+                        >
+                          {createFundMutation.isPending ? "Đang tạo..." : "Tạo quỹ"}
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent>
+              {isLoading ? (
+                <div className="text-center py-8 text-muted-foreground">Đang tải...</div>
+              ) : funds && funds.length > 0 ? (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Tên quỹ</TableHead>
+                      <TableHead>Số tiền</TableHead>
+                      <TableHead>Mô tả</TableHead>
+                      <TableHead>Ngày tạo</TableHead>
+                      {canManageFunds && <TableHead className="text-right">Thao tác</TableHead>}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {funds.map((fund) => (
+                      <TableRow key={fund.id}>
+                        <TableCell className="font-medium">{fund.name}</TableCell>
+                        <TableCell className="text-primary font-semibold">
+                          {formatCurrency(fund.amount)}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {fund.description || "-"}
+                        </TableCell>
+                        <TableCell>
+                          {new Date(fund.created_at).toLocaleDateString('vi-VN')}
+                        </TableCell>
+                        {canManageFunds && (
+                          <TableCell className="text-right">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => deleteFundMutation.mutate(fund.id)}
+                              disabled={deleteFundMutation.isPending}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </TableCell>
+                        )}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              ) : (
+                <div className="text-center py-8 text-muted-foreground">
+                  {canManageFunds ? "Chưa có quỹ nào. Nhấn 'Tạo quỹ mới' để bắt đầu." : "Chưa có quỹ nào cần đóng góp"}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default ClubFunds;

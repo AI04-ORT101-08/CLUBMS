@@ -17,6 +17,7 @@ import Members from "./pages/Members";
 import RegistrationCodes from "./pages/RegistrationCodes";
 import SyncAccounts from "./pages/SyncAccounts";
 import UserManagement from "./pages/UserManagement";
+import ClubFunds from "./pages/ClubFunds";
 
 const queryClient = new QueryClient();
 
@@ -78,6 +79,14 @@ const App = () => (
               element={
                 <ProtectedRoute requireAdmin>
                   <UserManagement />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/club-funds" 
+              element={
+                <ProtectedRoute>
+                  <ClubFunds />
                 </ProtectedRoute>
               } 
             />
