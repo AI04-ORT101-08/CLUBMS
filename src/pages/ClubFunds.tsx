@@ -9,6 +9,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Trash2, Wallet, CreditCard, QrCode, Users } from "lucide-react";
@@ -581,109 +589,213 @@ const ClubFunds = () => {
             </CardContent>
           </Card>
 
-          {/* Payment Dialog */}
-          <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
-            <DialogContent className="max-w-md w-[95vw] sm:w-full max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
-                  <CreditCard className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
-                  Thanh toán quỹ
-                </DialogTitle>
-                <DialogDescription className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                  <span className="text-sm">Quét mã QR để thanh toán</span>
-                  <span className={`font-mono font-semibold text-sm sm:text-base ${timeRemaining <= 60 ? 'text-destructive animate-pulse' : 'text-primary'}`}>
-                    {formatTime(timeRemaining)}
-                  </span>
-                </DialogDescription>
-              </DialogHeader>
-              
-              {selectedFund && currentPayment && (
-                <div className="space-y-3 sm:space-y-4 py-2 sm:py-4">
-                  <Card className="border-primary/20">
-                    <CardHeader className="pb-2 sm:pb-3">
-                      <CardTitle className="text-sm sm:text-base">Thông tin quỹ</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-xs sm:text-sm text-muted-foreground">Tên quỹ:</span>
-                        <span className="text-xs sm:text-sm font-medium">{selectedFund.name}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-xs sm:text-sm text-muted-foreground">Số tiền:</span>
-                        <span className="text-xs sm:text-sm font-semibold text-primary">
-                          {formatCurrency(selectedFund.amount)}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-xs sm:text-sm text-muted-foreground">Mã GD:</span>
-                        <span className="text-xs sm:text-sm font-mono font-medium">{currentPayment.transactionCode}</span>
-                      </div>
-                      {selectedFund.description && (
-                        <div className="pt-2 border-t">
-                          <p className="text-xs text-muted-foreground">{selectedFund.description}</p>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
+          {/* Payment Dialog/Drawer - Use Drawer on mobile, Dialog on desktop */}
+          {isMobile ? (
+            <Drawer open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
+              <DrawerContent className="max-h-[95vh]">
+                <DrawerHeader className="pb-2">
+                  <DrawerTitle className="flex items-center gap-2 text-lg">
+                    <CreditCard className="h-5 w-5 text-primary" />
+                    Thanh toán quỹ
+                  </DrawerTitle>
+                </DrawerHeader>
+                
+                {selectedFund && currentPayment && (
+                  <div className="px-4 pb-4 overflow-y-auto">
+                    <div className="mb-3 flex justify-between items-center py-2 border-b">
+                      <span className="text-sm text-muted-foreground">Thời gian còn lại</span>
+                      <span className={`font-mono font-semibold text-base ${timeRemaining <= 60 ? 'text-destructive animate-pulse' : 'text-primary'}`}>
+                        {formatTime(timeRemaining)}
+                      </span>
+                    </div>
 
-                  <div className="bg-white p-3 sm:p-4 rounded-lg border-2 border-primary/20">
-                    <div className="flex flex-col items-center gap-2 sm:gap-3">
-                      <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-foreground">
-                        <QrCode className="h-3 w-3 sm:h-4 sm:w-4 text-primary" />
-                        Quét mã QR để thanh toán
+                    <div className="space-y-3">
+                      <div className="bg-card border rounded-lg p-3">
+                        <h3 className="text-sm font-semibold mb-2">Thông tin quỹ</h3>
+                        <div className="space-y-1.5">
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Tên quỹ:</span>
+                            <span className="font-medium">{selectedFund.name}</span>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Số tiền:</span>
+                            <span className="font-semibold text-primary">{formatCurrency(selectedFund.amount)}</span>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Mã GD:</span>
+                            <span className="font-mono font-medium">{currentPayment.transactionCode}</span>
+                          </div>
+                          {selectedFund.description && (
+                            <div className="pt-1.5 mt-1.5 border-t text-xs text-muted-foreground">
+                              {selectedFund.description}
+                            </div>
+                          )}
+                        </div>
                       </div>
-                      <img 
-                        src={currentPayment.qrUrl} 
-                        alt="QR Code thanh toán" 
-                        className="w-48 h-48 sm:w-64 sm:h-64 object-contain"
-                      />
-                      <div className="text-center space-y-1">
-                        <p className="text-xs text-muted-foreground">
-                          Ngân hàng: <span className="font-medium text-foreground">MB Bank</span>
+
+                      <div className="bg-white p-3 rounded-lg border-2 border-primary/20">
+                        <div className="flex flex-col items-center gap-2">
+                          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                            <QrCode className="h-4 w-4 text-primary" />
+                            Quét mã QR để thanh toán
+                          </div>
+                          <img 
+                            src={currentPayment.qrUrl} 
+                            alt="QR Code thanh toán" 
+                            className="w-56 h-56 object-contain"
+                          />
+                          <div className="text-center space-y-0.5 w-full">
+                            <p className="text-xs text-muted-foreground">
+                              Ngân hàng: <span className="font-medium text-foreground">MB Bank</span>
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              STK: <span className="font-medium text-foreground">VQRQAELYF2308</span>
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              Nội dung: <span className="font-medium text-foreground">{currentPayment.transactionCode}</span>
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-primary/10 p-2.5 rounded-lg border border-primary/20">
+                        <p className="text-xs text-center text-muted-foreground">
+                          ⚠️ Vui lòng chuyển khoản đúng số tiền và <span className="font-semibold">giữ nguyên nội dung</span> để hệ thống tự động xác nhận.
+                          {timeRemaining <= 60 && (
+                            <span className="block mt-1 text-destructive font-semibold">
+                              ⏰ Giao dịch sắp hết hạn!
+                            </span>
+                          )}
                         </p>
-                        <p className="text-xs text-muted-foreground">
-                          STK: <span className="font-medium text-foreground">VQRQAELYF2308</span>
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Nội dung: <span className="font-medium text-foreground">{currentPayment.transactionCode}</span>
-                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 pt-2">
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            setIsPaymentDialogOpen(false);
+                            setCurrentPayment(null);
+                          }}
+                        >
+                          Đóng
+                        </Button>
+                        <Button
+                          onClick={handlePayment}
+                          className="bg-gradient-to-r from-primary to-primary-light"
+                        >
+                          <CreditCard className="mr-2 h-4 w-4" />
+                          Đã thanh toán
+                        </Button>
                       </div>
                     </div>
                   </div>
+                )}
+              </DrawerContent>
+            </Drawer>
+          ) : (
+            <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <CreditCard className="h-5 w-5 text-primary" />
+                    Thanh toán quỹ
+                  </DialogTitle>
+                  <DialogDescription className="flex items-center justify-between">
+                    <span>Quét mã QR để thanh toán</span>
+                    <span className={`font-mono font-semibold ${timeRemaining <= 60 ? 'text-destructive animate-pulse' : 'text-primary'}`}>
+                      {formatTime(timeRemaining)}
+                    </span>
+                  </DialogDescription>
+                </DialogHeader>
+                
+                {selectedFund && currentPayment && (
+                  <div className="space-y-4 py-4">
+                    <Card className="border-primary/20">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-base">Thông tin quỹ</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-2">
+                        <div className="flex justify-between">
+                          <span className="text-sm text-muted-foreground">Tên quỹ:</span>
+                          <span className="text-sm font-medium">{selectedFund.name}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-muted-foreground">Số tiền:</span>
+                          <span className="text-sm font-semibold text-primary">
+                            {formatCurrency(selectedFund.amount)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-muted-foreground">Mã GD:</span>
+                          <span className="text-sm font-mono font-medium">{currentPayment.transactionCode}</span>
+                        </div>
+                        {selectedFund.description && (
+                          <div className="pt-2 border-t">
+                            <p className="text-xs text-muted-foreground">{selectedFund.description}</p>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
 
-                  <div className="bg-primary/10 p-3 rounded-lg border border-primary/20">
-                    <p className="text-xs text-center text-muted-foreground">
-                      ⚠️ Vui lòng chuyển khoản đúng số tiền và <span className="font-semibold">giữ nguyên nội dung chuyển khoản</span> để hệ thống tự động xác nhận. 
-                      {timeRemaining <= 60 && (
-                        <span className="block mt-1 text-destructive font-semibold">
-                          ⏰ Giao dịch sắp hết hạn!
-                        </span>
-                      )}
-                    </p>
+                    <div className="bg-white p-4 rounded-lg border-2 border-primary/20">
+                      <div className="flex flex-col items-center gap-3">
+                        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                          <QrCode className="h-4 w-4 text-primary" />
+                          Quét mã QR để thanh toán
+                        </div>
+                        <img 
+                          src={currentPayment.qrUrl} 
+                          alt="QR Code thanh toán" 
+                          className="w-64 h-64 object-contain"
+                        />
+                        <div className="text-center space-y-1">
+                          <p className="text-xs text-muted-foreground">
+                            Ngân hàng: <span className="font-medium text-foreground">MB Bank</span>
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            STK: <span className="font-medium text-foreground">VQRQAELYF2308</span>
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Nội dung: <span className="font-medium text-foreground">{currentPayment.transactionCode}</span>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-primary/10 p-3 rounded-lg border border-primary/20">
+                      <p className="text-xs text-center text-muted-foreground">
+                        ⚠️ Vui lòng chuyển khoản đúng số tiền và <span className="font-semibold">giữ nguyên nội dung chuyển khoản</span> để hệ thống tự động xác nhận. 
+                        {timeRemaining <= 60 && (
+                          <span className="block mt-1 text-destructive font-semibold">
+                            ⏰ Giao dịch sắp hết hạn!
+                          </span>
+                        )}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setIsPaymentDialogOpen(false);
-                    setCurrentPayment(null);
-                  }}
-                >
-                  Đóng
-                </Button>
-                <Button
-                  onClick={handlePayment}
-                  className="bg-gradient-to-r from-primary to-primary-light"
-                >
-                  <CreditCard className="mr-2 h-4 w-4" />
-                  Đã thanh toán
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+                <DialogFooter>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setIsPaymentDialogOpen(false);
+                      setCurrentPayment(null);
+                    }}
+                  >
+                    Đóng
+                  </Button>
+                  <Button
+                    onClick={handlePayment}
+                    className="bg-gradient-to-r from-primary to-primary-light"
+                  >
+                    <CreditCard className="mr-2 h-4 w-4" />
+                    Đã thanh toán
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
 
           {/* Payment Verification Loading Dialog */}
           <Dialog open={isVerifying} onOpenChange={() => {}}>
