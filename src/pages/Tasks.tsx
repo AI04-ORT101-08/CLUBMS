@@ -70,6 +70,7 @@ const Tasks = () => {
   const { data: userDepartment } = useQuery({
     queryKey: ['userDepartment', userProfile?.email],
     queryFn: async () => {
+      if (!userProfile?.email) return undefined;
       const { data, error } = await supabase
         .from('members')
         .select('department')
@@ -428,7 +429,7 @@ const Tasks = () => {
           <div className="flex justify-center items-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
-        ) : !userDepartment && !isDepartmentLeader ? (
+        ) : !userDepartment && !isDepartmentLeader && !isAdmin && !isSuperAdmin ? (
           <Card>
             <CardContent className="py-12 text-center">
               <p className="text-muted-foreground mb-4">
