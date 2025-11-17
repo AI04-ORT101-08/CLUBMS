@@ -22,6 +22,7 @@ import ClubFunds from "./pages/ClubFunds";
 import Notifications from "./pages/Notifications";
 import Tasks from "./pages/Tasks";
 import SystemSettings from "./pages/SystemSettings";
+import Footer from "./components/Footer";
 
 const queryClient = new QueryClient();
 
@@ -33,6 +34,7 @@ const App = () => (
           <SakuraFalling />
           <Toaster />
           <Sonner />
+          <Footer />
           <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
