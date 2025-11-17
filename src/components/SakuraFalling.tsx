@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Petal {
   id: number;
@@ -8,8 +10,49 @@ interface Petal {
   size: number;
 }
 
+interface FallingEffectSettings {
+  type: 'sakura' | 'pandoru';
+  enabled: boolean;
+}
+
 const SakuraFalling = () => {
   const [petals, setPetals] = useState<Petal[]>([]);
+
+  // Fetch settings
+  const { data: settings } = useQuery({
+    queryKey: ['system-settings', 'falling_effect'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('system_settings')
+        .select('*')
+        .eq('key', 'falling_effect')
+        .single();
+
+      if (error) throw error;
+      return data.value as unknown as FallingEffectSettings;
+    },
+  });
+
+  // Fetch pandoru images
+  const { data: pandoruImages } = useQuery({
+    queryKey: ['pandoru-images'],
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
+        .from('pandoru-images')
+        .list();
+
+      if (error) throw error;
+      
+      // Get public URLs
+      return data.map((image) => {
+        const url = supabase.storage
+          .from('pandoru-images')
+          .getPublicUrl(image.name).data.publicUrl;
+        return url;
+      });
+    },
+    enabled: settings?.type === 'pandoru',
+  });
 
   useEffect(() => {
     // Create 20 petals with random properties
@@ -23,22 +66,50 @@ const SakuraFalling = () => {
     setPetals(newPetals);
   }, []);
 
+  // Don't render if disabled
+  if (!settings?.enabled) {
+    return null;
+  }
+
+  // Don't render pandoru if no images uploaded
+  if (settings?.type === 'pandoru' && (!pandoruImages || pandoruImages.length === 0)) {
+    return null;
+  }
+
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-50">
-      {petals.map((petal) => (
-        <div
-          key={petal.id}
-          className="absolute animate-sakura-fall"
-          style={{
-            left: `${petal.left}%`,
-            animationDuration: `${petal.animationDuration}s`,
-            animationDelay: `${petal.animationDelay}s`,
-            fontSize: `${petal.size}rem`,
-          }}
-        >
-          🌸
-        </div>
-      ))}
+      {petals.map((petal) => {
+        const content =
+          settings?.type === 'pandoru' && pandoruImages
+            ? pandoruImages[petal.id % pandoruImages.length]
+            : '🌸';
+
+        return (
+          <div
+            key={petal.id}
+            className="absolute animate-sakura-fall"
+            style={{
+              left: `${petal.left}%`,
+              animationDuration: `${petal.animationDuration}s`,
+              animationDelay: `${petal.animationDelay}s`,
+              fontSize: settings?.type === 'sakura' ? `${petal.size}rem` : undefined,
+            }}
+          >
+            {settings?.type === 'pandoru' ? (
+              <img
+                src={content as string}
+                alt="pandoru"
+                className="w-8 h-8 object-contain"
+                style={{
+                  transform: `scale(${petal.size})`,
+                }}
+              />
+            ) : (
+              content
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };
