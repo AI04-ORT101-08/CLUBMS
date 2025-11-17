@@ -19,7 +19,7 @@ const SakuraFalling = () => {
   const [petals, setPetals] = useState<Petal[]>([]);
 
   // Fetch settings
-  const { data: settings } = useQuery({
+  const { data: settings } = useQuery<FallingEffectSettings>({
     queryKey: ['system-settings', 'falling_effect'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -31,6 +31,10 @@ const SakuraFalling = () => {
       if (error) throw error;
       return data.value as unknown as FallingEffectSettings;
     },
+    staleTime: 30 * 1000, // 30 seconds - keep fresh but refetch more often
+    gcTime: 5 * 60 * 1000, // 5 minutes cache
+    refetchOnMount: true, // Refetch when component mounts
+    refetchOnWindowFocus: false,
   });
 
   // Fetch pandoru images
@@ -51,10 +55,10 @@ const SakuraFalling = () => {
       );
     },
     enabled: settings?.type === 'pandoru',
-    staleTime: 5 * 60 * 1000, // 5 minutes - keep data fresh
-    gcTime: 10 * 60 * 1000, // 10 minutes - keep in cache (was cacheTime in v4)
-    refetchOnMount: false, // Don't refetch on every mount
-    refetchOnWindowFocus: false, // Don't refetch on window focus
+    staleTime: 2 * 60 * 1000, // 2 minutes - shorter stale time
+    gcTime: 10 * 60 * 1000, // 10 minutes - keep in cache
+    refetchOnMount: true, // Refetch when enabled changes
+    refetchOnWindowFocus: false,
   });
 
   useEffect(() => {
