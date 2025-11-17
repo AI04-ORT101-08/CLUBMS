@@ -17,6 +17,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 import { ThemeToggle } from "./ThemeToggle";
+import { MusicToggle } from "./MusicToggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -134,6 +135,7 @@ const Navigation = () => {
               </div>
             )}
             
+            <MusicToggle />
             <ThemeToggle />
             
             {user && (
