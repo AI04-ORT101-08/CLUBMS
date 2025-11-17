@@ -7,6 +7,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import ProtectedRoute from "./components/ProtectedRoute";
 import SakuraFalling from "./components/SakuraFalling";
+import BackgroundMusic from "./components/BackgroundMusic";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Setup from "./pages/Setup";
@@ -32,6 +33,7 @@ const App = () => (
       <TooltipProvider>
         <AuthProvider>
           <SakuraFalling />
+          <BackgroundMusic />
           <Toaster />
           <Sonner />
           <Footer />
