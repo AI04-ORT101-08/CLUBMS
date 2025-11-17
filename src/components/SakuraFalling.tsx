@@ -34,7 +34,7 @@ const SakuraFalling = () => {
   });
 
   // Fetch pandoru images
-  const { data: pandoruImages } = useQuery({
+  const { data: pandoruImages } = useQuery<string[]>({
     queryKey: ['pandoru-images'],
     queryFn: async () => {
       const { data, error } = await supabase.storage
@@ -51,6 +51,10 @@ const SakuraFalling = () => {
       );
     },
     enabled: settings?.type === 'pandoru',
+    staleTime: 5 * 60 * 1000, // 5 minutes - keep data fresh
+    gcTime: 10 * 60 * 1000, // 10 minutes - keep in cache (was cacheTime in v4)
+    refetchOnMount: false, // Don't refetch on every mount
+    refetchOnWindowFocus: false, // Don't refetch on window focus
   });
 
   useEffect(() => {
@@ -101,6 +105,10 @@ const SakuraFalling = () => {
                 className="w-8 h-8 object-contain"
                 style={{
                   transform: `scale(${petal.size})`,
+                }}
+                onError={(e) => {
+                  // Fallback to emoji if image fails to load
+                  e.currentTarget.style.display = 'none';
                 }}
               />
             ) : (
