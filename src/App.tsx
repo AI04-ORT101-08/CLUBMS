@@ -21,6 +21,7 @@ import UserManagement from "./pages/UserManagement";
 import ClubFunds from "./pages/ClubFunds";
 import Notifications from "./pages/Notifications";
 import Tasks from "./pages/Tasks";
+import SystemSettings from "./pages/SystemSettings";
 
 const queryClient = new QueryClient();
 
@@ -107,6 +108,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Tasks />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/system-settings" 
+              element={
+                <ProtectedRoute requireAdmin>
+                  <SystemSettings />
                 </ProtectedRoute>
               } 
             />

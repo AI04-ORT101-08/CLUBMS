@@ -1,6 +1,6 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Trash2, Shield } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Trash2, Shield, Settings } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -464,6 +464,20 @@ const Admin = () => {
             <CardContent>
               <div className="text-2xl font-bold text-primary">{totalRevenue.toLocaleString('vi-VN')} VNĐ</div>
               <p className="text-xs text-muted-foreground">Tổng thu từ quỹ</p>
+            </CardContent>
+          </Card>
+
+          <Card 
+            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
+            onClick={() => navigate("/system-settings")}
+          >
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Cài đặt hệ thống</CardTitle>
+              <Settings className="h-4 w-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-primary">Tùy chỉnh</div>
+              <p className="text-xs text-muted-foreground">Giao diện & hiệu ứng</p>
             </CardContent>
           </Card>
         </div>
