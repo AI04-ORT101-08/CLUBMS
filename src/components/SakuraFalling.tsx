@@ -44,12 +44,11 @@ const SakuraFalling = () => {
       if (error) throw error;
       
       // Get public URLs
-      return data.map((image) => {
-        const url = supabase.storage
+      return data.map((image) => 
+        supabase.storage
           .from('pandoru-images')
-          .getPublicUrl(image.name).data.publicUrl;
-        return url;
-      });
+          .getPublicUrl(image.name).data.publicUrl
+      );
     },
     enabled: settings?.type === 'pandoru',
   });

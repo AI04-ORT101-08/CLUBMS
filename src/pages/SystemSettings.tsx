@@ -42,7 +42,14 @@ const SystemSettings = () => {
         .list();
 
       if (error) throw error;
-      return data;
+      
+      // Return image objects with URLs
+      return data.map((image) => ({
+        name: image.name,
+        url: supabase.storage
+          .from('pandoru-images')
+          .getPublicUrl(image.name).data.publicUrl,
+      }));
     },
   });
 
@@ -197,32 +204,26 @@ const SystemSettings = () => {
                 <div className="space-y-2">
                   <Label>Hình ảnh đã upload ({pandoruImages.length})</Label>
                   <div className="grid grid-cols-4 gap-4">
-                    {pandoruImages.map((image) => {
-                      const imageUrl = supabase.storage
-                        .from("pandoru-images")
-                        .getPublicUrl(image.name).data.publicUrl;
-
-                      return (
-                        <div
-                          key={image.name}
-                          className="relative group border rounded-lg overflow-hidden aspect-square"
+                    {pandoruImages.map((image) => (
+                      <div
+                        key={image.name}
+                        className="relative group border rounded-lg overflow-hidden aspect-square"
+                      >
+                        <img
+                          src={image.url}
+                          alt={image.name}
+                          className="w-full h-full object-cover"
+                        />
+                        <Button
+                          size="icon"
+                          variant="destructive"
+                          className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={() => deleteImage.mutate(image.name)}
                         >
-                          <img
-                            src={imageUrl}
-                            alt={image.name}
-                            className="w-full h-full object-cover"
-                          />
-                          <Button
-                            size="icon"
-                            variant="destructive"
-                            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                            onClick={() => deleteImage.mutate(image.name)}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      );
-                    })}
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
