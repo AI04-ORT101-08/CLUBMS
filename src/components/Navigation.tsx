@@ -28,7 +28,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUnreadNotifications } from "@/hooks/useUnreadNotifications";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -40,9 +40,10 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { ChangePasswordDialog } from "./ChangePasswordDialog";
+import { AvatarUploadDialog } from "./AvatarUploadDialog";
 
 const Navigation = () => {
-  const { user, signOut, isSuperAdmin, isAdmin, isDepartmentLeader, userRole } = useAuth();
+  const { user, userProfile, signOut, refreshProfile, isSuperAdmin, isAdmin, isDepartmentLeader, userRole } = useAuth();
   const navigate = useNavigate();
   const { data: unreadCount } = useUnreadNotifications();
   const isMobile = useIsMobile();
@@ -163,6 +164,15 @@ const Navigation = () => {
                         <div className="border-t border-border my-2" />
                         <DrawerClose asChild>
                           <div>
+                            <AvatarUploadDialog 
+                              currentAvatarUrl={userProfile?.avatar_url}
+                              userEmail={user?.email}
+                              onAvatarUpdated={refreshProfile}
+                            />
+                          </div>
+                        </DrawerClose>
+                        <DrawerClose asChild>
+                          <div>
                             <ChangePasswordDialog />
                           </div>
                         </DrawerClose>
@@ -220,6 +230,7 @@ const Navigation = () => {
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon" className="rounded-full">
                         <Avatar>
+                          <AvatarImage src={userProfile?.avatar_url || undefined} />
                           <AvatarFallback className="bg-primary/10 text-primary">
                             {user.email?.[0]?.toUpperCase() || 'U'}
                           </AvatarFallback>
@@ -237,6 +248,13 @@ const Navigation = () => {
                         </div>
                       </DropdownMenuLabel>
                       <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild>
+                        <AvatarUploadDialog 
+                          currentAvatarUrl={userProfile?.avatar_url}
+                          userEmail={user?.email}
+                          onAvatarUpdated={refreshProfile}
+                        />
+                      </DropdownMenuItem>
                       <DropdownMenuItem asChild>
                         <ChangePasswordDialog />
                       </DropdownMenuItem>
