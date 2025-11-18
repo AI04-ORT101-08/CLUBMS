@@ -97,7 +97,7 @@ const PasswordResetRequests = () => {
       
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
-          <div className="mb-6">
+          <div className="mb-8">
             <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
               Quản lý yêu cầu đặt lại mật khẩu
             </h1>
