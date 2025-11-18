@@ -8,11 +8,13 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import miraiLogo from '@/assets/mirai-logo.jpg';
 import { Loader2 } from 'lucide-react';
+import { ForgotPasswordDialog } from '@/components/ForgotPasswordDialog';
 
 const Auth = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const navigate = useNavigate();
   const { signIn } = useAuth();
   const { toast } = useToast();
@@ -100,12 +102,26 @@ const Auth = () => {
               Đăng nhập
             </Button>
 
-            <div className="text-center text-sm text-muted-foreground">
-              Nếu chưa có tài khoản, vui lòng liên hệ admin để được thêm vào hệ thống
+            <div className="flex flex-col gap-2 text-center text-sm">
+              <button
+                type="button"
+                onClick={() => setForgotPasswordOpen(true)}
+                className="text-primary hover:underline"
+              >
+                Quên mật khẩu?
+              </button>
+              <p className="text-muted-foreground">
+                Nếu chưa có tài khoản, vui lòng liên hệ admin để được thêm vào hệ thống
+              </p>
             </div>
           </form>
         </CardContent>
       </Card>
+
+      <ForgotPasswordDialog 
+        open={forgotPasswordOpen} 
+        onOpenChange={setForgotPasswordOpen} 
+      />
     </div>
   );
 };
