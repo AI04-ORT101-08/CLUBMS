@@ -23,6 +23,7 @@ import ClubFunds from "./pages/ClubFunds";
 import Notifications from "./pages/Notifications";
 import Tasks from "./pages/Tasks";
 import SystemSettings from "./pages/SystemSettings";
+import PasswordResetRequests from "./pages/PasswordResetRequests";
 import Footer from "./components/Footer";
 
 const queryClient = new QueryClient();
@@ -120,6 +121,14 @@ const App = () => (
               element={
                 <ProtectedRoute requireAdmin>
                   <SystemSettings />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/password-reset-requests" 
+              element={
+                <ProtectedRoute requireAdmin>
+                  <PasswordResetRequests />
                 </ProtectedRoute>
               } 
             />

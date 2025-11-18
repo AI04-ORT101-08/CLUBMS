@@ -10,7 +10,9 @@ import {
   QrCode, 
   RefreshCw, 
   UserCog, 
-  Wallet 
+  Wallet,
+  KeyRound,
+  UserX
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -37,6 +39,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import { ChangePasswordDialog } from "./ChangePasswordDialog";
 
 const Navigation = () => {
   const { user, signOut, isSuperAdmin, isAdmin, isDepartmentLeader, userRole } = useAuth();
@@ -158,17 +161,34 @@ const Navigation = () => {
                           </div>
                         </DrawerClose>
                         <div className="border-t border-border my-2" />
+                        <DrawerClose asChild>
+                          <div>
+                            <ChangePasswordDialog />
+                          </div>
+                        </DrawerClose>
                         {isAdmin && (
-                          <DrawerClose asChild>
-                            <Button 
-                              variant="ghost" 
-                              className="justify-start w-full" 
-                              onClick={() => navigate('/user-management')}
-                            >
-                              <UserCog className="mr-2 h-4 w-4" />
-                              Quản lý người dùng
-                            </Button>
-                          </DrawerClose>
+                          <>
+                            <DrawerClose asChild>
+                              <Button 
+                                variant="ghost" 
+                                className="justify-start w-full" 
+                                onClick={() => navigate('/user-management')}
+                              >
+                                <UserCog className="mr-2 h-4 w-4" />
+                                Quản lý người dùng
+                              </Button>
+                            </DrawerClose>
+                            <DrawerClose asChild>
+                              <Button 
+                                variant="ghost" 
+                                className="justify-start w-full" 
+                                onClick={() => navigate('/password-reset-requests')}
+                              >
+                                <UserX className="mr-2 h-4 w-4" />
+                                Quản lý quên mật khẩu
+                              </Button>
+                            </DrawerClose>
+                          </>
                         )}
                         {isSuperAdmin && (
                           <DrawerClose asChild>
@@ -217,11 +237,20 @@ const Navigation = () => {
                         </div>
                       </DropdownMenuLabel>
                       <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild>
+                        <ChangePasswordDialog />
+                      </DropdownMenuItem>
                       {isAdmin && (
-                        <DropdownMenuItem onClick={() => navigate('/user-management')}>
-                          <UserCog className="mr-2 h-4 w-4" />
-                          Quản lý người dùng
-                        </DropdownMenuItem>
+                        <>
+                          <DropdownMenuItem onClick={() => navigate('/user-management')}>
+                            <UserCog className="mr-2 h-4 w-4" />
+                            Quản lý người dùng
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => navigate('/password-reset-requests')}>
+                            <UserX className="mr-2 h-4 w-4" />
+                            Quản lý quên mật khẩu
+                          </DropdownMenuItem>
+                        </>
                       )}
                       {isSuperAdmin && (
                         <DropdownMenuItem onClick={() => navigate('/sync-accounts')}>
