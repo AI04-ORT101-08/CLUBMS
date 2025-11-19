@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Upload, Download, Plus, Trash2, UserPlus, CheckCircle, XCircle, Shield } from "lucide-react";
 import * as XLSX from "xlsx";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 type Member = {
   id: string;
@@ -22,6 +23,7 @@ type Member = {
   department: string;
   email: string | null;
   phone: string | null;
+  avatar_url?: string | null;
 };
 
 type Department = "nhân sự" | "media" | "content" | "tài chính" | "design";
@@ -91,7 +93,7 @@ export default function Members() {
   };
 
   const fetchMembers = async () => {
-    const { data, error } = await supabase
+    const { data: membersData, error } = await supabase
       .from("members")
       .select("*")
       .order("created_at", { ascending: false });
@@ -105,7 +107,29 @@ export default function Members() {
       return;
     }
 
-    setMembers(data || []);
+    // Fetch avatar URLs for members with email
+    const memberEmails = membersData?.filter(m => m.email).map(m => m.email) || [];
+    let profilesMap: Record<string, string | null> = {};
+    
+    if (memberEmails.length > 0) {
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('email, avatar_url')
+        .in('email', memberEmails);
+      
+      profilesMap = profiles?.reduce((acc, p) => {
+        acc[p.email.toLowerCase()] = p.avatar_url;
+        return acc;
+      }, {} as Record<string, string | null>) || {};
+    }
+
+    // Merge avatar URLs with members
+    const membersWithAvatars = membersData?.map(member => ({
+      ...member,
+      avatar_url: member.email ? profilesMap[member.email.toLowerCase()] : null,
+    })) || [];
+
+    setMembers(membersWithAvatars);
   };
 
   const handleAddMember = async (e: React.FormEvent) => {
@@ -424,7 +448,7 @@ export default function Members() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Tên</TableHead>
+                  <TableHead>Thành viên</TableHead>
                   <TableHead>MSSV</TableHead>
                   <TableHead>Khóa</TableHead>
                   <TableHead>Ban</TableHead>
@@ -441,14 +465,22 @@ export default function Members() {
                   return (
                     <TableRow key={member.id}>
                       <TableCell className="font-medium">
-                        <div className="flex items-center gap-2">
-                          {member.name}
-                          {isLeader && (
-                            <Badge variant="default" className="gap-1">
-                              <Shield className="h-3 w-3" />
-                              Trưởng ban
-                            </Badge>
-                          )}
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-10 w-10">
+                            <AvatarImage src={member.avatar_url || undefined} alt={member.name} />
+                            <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                              {member.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex flex-col">
+                            <span>{member.name}</span>
+                            {isLeader && (
+                              <Badge variant="default" className="gap-1 w-fit">
+                                <Shield className="h-3 w-3" />
+                                Trưởng ban
+                              </Badge>
+                            )}
+                          </div>
                         </div>
                       </TableCell>
                       <TableCell>{member.mssv}</TableCell>
