@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 type UserRole = 'superadmin' | 'admin' | 'department_leader' | 'user';
 
@@ -20,6 +21,7 @@ interface UserWithRole {
   id: string;
   email: string;
   full_name: string | null;
+  avatar_url: string | null;
   role: UserRole;
 }
 
@@ -31,7 +33,7 @@ const UserManagement = () => {
     queryFn: async () => {
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
-        .select('*');
+        .select('id, email, full_name, avatar_url');
 
       if (profilesError) throw profilesError;
 
@@ -47,6 +49,7 @@ const UserManagement = () => {
           id: profile.id,
           email: profile.email,
           full_name: profile.full_name,
+          avatar_url: profile.avatar_url,
           role: (userRole?.role || 'user') as UserRole,
         };
       });
@@ -114,6 +117,12 @@ const UserManagement = () => {
                     key={user.id}
                     className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 border border-border rounded-lg hover:bg-secondary/50 transition-colors"
                   >
+                    <Avatar className="h-12 w-12">
+                      <AvatarImage src={user.avatar_url || undefined} alt={user.full_name || user.email} />
+                      <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                        {(user.full_name || user.email).split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-sm sm:text-base truncate">
                         {user.full_name || 'Chưa có tên'}

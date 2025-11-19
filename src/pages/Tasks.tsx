@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Plus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 
 
 type DepartmentType = Database['public']['Enums']['department_type'];
@@ -30,6 +31,7 @@ interface Task {
   assigned_profile?: {
     full_name: string | null;
     email: string;
+    avatar_url: string | null;
   } | null;
 }
 
@@ -125,7 +127,8 @@ const Tasks = () => {
           *,
           assigned_profile:profiles!assigned_to (
             full_name,
-            email
+            email,
+            avatar_url
           )
         `)
         .order('created_at', { ascending: false });
@@ -488,8 +491,20 @@ const Tasks = () => {
                   <CardContent>
                     <div className="space-y-2 text-sm text-muted-foreground">
                       {task.assigned_to ? (
-                        <div>
-                          <strong>Giao cho:</strong> {task.assigned_profile?.full_name || task.assigned_profile?.email}
+                        <div className="flex items-center gap-2">
+                          <strong>Giao cho:</strong>
+                          <div className="flex items-center gap-2">
+                            <Avatar className="h-6 w-6">
+                              <AvatarImage 
+                                src={task.assigned_profile?.avatar_url || undefined} 
+                                alt={task.assigned_profile?.full_name || task.assigned_profile?.email} 
+                              />
+                              <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                                {(task.assigned_profile?.full_name || task.assigned_profile?.email || '').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <span>{task.assigned_profile?.full_name || task.assigned_profile?.email}</span>
+                          </div>
                         </div>
                       ) : (
                         <div>
