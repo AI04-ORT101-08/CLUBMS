@@ -12,7 +12,8 @@ import {
   UserCog, 
   Wallet,
   KeyRound,
-  UserX
+  UserX,
+  Users
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -99,6 +100,14 @@ const Navigation = () => {
           )}
         </div>
         <span>Thông báo</span>
+      </NavLink>
+      <NavLink
+        to="/my-department"
+        className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+        activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+      >
+        <Users className="h-4 w-4" />
+        <span>Thành viên cùng ban</span>
       </NavLink>
       <NavLink
         to="/tasks"
