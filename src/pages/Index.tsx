@@ -28,13 +28,23 @@ const Index = () => {
           </p>
         </div>
 
-        <Button
-          size="lg"
-          onClick={() => navigate("/auth")}
-          className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-[var(--shadow-medium)] hover:shadow-[var(--shadow-large)] transition-all"
-        >
-          Đăng nhập
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <Button
+            size="lg"
+            onClick={() => navigate("/payment")}
+            variant="outline"
+            className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-[var(--shadow-medium)] hover:shadow-[var(--shadow-large)] transition-all"
+          >
+            Mua vé
+          </Button>
+          <Button
+            size="lg"
+            onClick={() => navigate("/auth")}
+            className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-[var(--shadow-medium)] hover:shadow-[var(--shadow-large)] transition-all"
+          >
+            Đăng nhập (Thành viên CLB)
+          </Button>
+        </div>
       </div>
     </div>
   );
