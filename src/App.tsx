@@ -25,6 +25,7 @@ import Tasks from "./pages/Tasks";
 import SystemSettings from "./pages/SystemSettings";
 import PasswordResetRequests from "./pages/PasswordResetRequests";
 import MyDepartment from "./pages/MyDepartment";
+import Events from "./pages/Events";
 import Footer from "./components/Footer";
 
 const queryClient = new QueryClient();
@@ -138,6 +139,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <MyDepartment />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/events" 
+              element={
+                <ProtectedRoute requireAdmin>
+                  <Events />
                 </ProtectedRoute>
               } 
             />

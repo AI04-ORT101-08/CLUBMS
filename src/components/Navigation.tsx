@@ -13,7 +13,8 @@ import {
   Wallet,
   KeyRound,
   UserX,
-  Users
+  Users,
+  Calendar
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -207,6 +208,16 @@ const Navigation = () => {
                                 Quản lý quên mật khẩu
                               </Button>
                             </DrawerClose>
+                            <DrawerClose asChild>
+                              <Button 
+                                variant="ghost" 
+                                className="justify-start w-full" 
+                                onClick={() => navigate('/events')}
+                              >
+                                <Calendar className="mr-2 h-4 w-4" />
+                                Quản lý sự kiện
+                              </Button>
+                            </DrawerClose>
                           </>
                         )}
                         {isSuperAdmin && (
@@ -276,6 +287,10 @@ const Navigation = () => {
                           <DropdownMenuItem onClick={() => navigate('/password-reset-requests')}>
                             <UserX className="mr-2 h-4 w-4" />
                             Quản lý quên mật khẩu
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => navigate('/events')}>
+                            <Calendar className="mr-2 h-4 w-4" />
+                            Quản lý sự kiện
                           </DropdownMenuItem>
                         </>
                       )}
