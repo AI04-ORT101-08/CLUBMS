@@ -1,6 +1,6 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Trash2, Shield, Settings } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Trash2, Shield, Settings, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -165,6 +165,23 @@ const Admin = () => {
   const totalTransactions = completedPayments?.length || 0;
   const totalRevenue = completedPayments?.reduce((sum, payment) => sum + Number(payment.amount), 0) || 0;
   const averageTransaction = totalTransactions > 0 ? totalRevenue / totalTransactions : 0;
+
+  // Query for events count (admin only)
+  const { data: eventsCount } = useQuery({
+    queryKey: ['events-count'],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('events')
+        .select('*', { count: 'exact', head: true });
+      
+      if (error) {
+        console.error('Events count error:', error);
+        return 0;
+      }
+      return count || 0;
+    },
+    enabled: isAdmin,
+  });
 
   // Prepare chart data - group by date
   const chartData = completedPayments?.reduce((acc: any[], payment) => {
@@ -478,6 +495,20 @@ const Admin = () => {
             <CardContent>
               <div className="text-2xl font-bold text-primary">Tùy chỉnh</div>
               <p className="text-xs text-muted-foreground">Giao diện & hiệu ứng</p>
+            </CardContent>
+          </Card>
+
+          <Card 
+            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
+            onClick={() => navigate("/events")}
+          >
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Quản lý sự kiện</CardTitle>
+              <Calendar className="h-4 w-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-primary">{eventsCount || 0}</div>
+              <p className="text-xs text-muted-foreground">Sự kiện đang có</p>
             </CardContent>
           </Card>
         </div>
