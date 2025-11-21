@@ -62,9 +62,14 @@ export type Database = {
           description: string | null
           event_date: string
           id: string
+          is_unlimited_tickets: boolean
           location: string | null
           max_participants: number | null
           status: string
+          ticket_sale_end: string | null
+          ticket_sale_start: string | null
+          ticket_template_url: string | null
+          ticket_type: string
           title: string
           updated_at: string
         }
@@ -74,9 +79,14 @@ export type Database = {
           description?: string | null
           event_date: string
           id?: string
+          is_unlimited_tickets?: boolean
           location?: string | null
           max_participants?: number | null
           status?: string
+          ticket_sale_end?: string | null
+          ticket_sale_start?: string | null
+          ticket_template_url?: string | null
+          ticket_type?: string
           title: string
           updated_at?: string
         }
@@ -86,9 +96,14 @@ export type Database = {
           description?: string | null
           event_date?: string
           id?: string
+          is_unlimited_tickets?: boolean
           location?: string | null
           max_participants?: number | null
           status?: string
+          ticket_sale_end?: string | null
+          ticket_sale_start?: string | null
+          ticket_template_url?: string | null
+          ticket_type?: string
           title?: string
           updated_at?: string
         }
