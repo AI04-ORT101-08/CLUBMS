@@ -55,6 +55,59 @@ export type Database = {
           },
         ]
       }
+      event_registrations: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          payment_method: string | null
+          payment_status: string
+          quantity: number
+          total_amount: number
+          transaction_code: string | null
+          updated_at: string
+          user_email: string
+          user_id: string
+          user_name: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          payment_method?: string | null
+          payment_status?: string
+          quantity?: number
+          total_amount: number
+          transaction_code?: string | null
+          updated_at?: string
+          user_email: string
+          user_id: string
+          user_name: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          payment_method?: string | null
+          payment_status?: string
+          quantity?: number
+          total_amount?: number
+          transaction_code?: string | null
+          updated_at?: string
+          user_email?: string
+          user_id?: string
+          user_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_registrations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
           created_at: string
@@ -66,6 +119,7 @@ export type Database = {
           location: string | null
           max_participants: number | null
           status: string
+          ticket_price: number | null
           ticket_sale_end: string | null
           ticket_sale_start: string | null
           ticket_template_url: string | null
@@ -83,6 +137,7 @@ export type Database = {
           location?: string | null
           max_participants?: number | null
           status?: string
+          ticket_price?: number | null
           ticket_sale_end?: string | null
           ticket_sale_start?: string | null
           ticket_template_url?: string | null
@@ -100,6 +155,7 @@ export type Database = {
           location?: string | null
           max_participants?: number | null
           status?: string
+          ticket_price?: number | null
           ticket_sale_end?: string | null
           ticket_sale_start?: string | null
           ticket_template_url?: string | null
