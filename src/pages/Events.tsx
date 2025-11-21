@@ -31,6 +31,7 @@ interface Event {
   is_unlimited_tickets: boolean;
   ticket_type: string;
   ticket_template_url: string | null;
+  ticket_price: number;
 }
 
 const Events = () => {
@@ -51,6 +52,7 @@ const Events = () => {
     ticket_sale_end: "",
     is_unlimited_tickets: false,
     ticket_type: "default",
+    ticket_price: "",
   });
   const [ticketTemplate, setTicketTemplate] = useState<File | null>(null);
   const [uploadingTemplate, setUploadingTemplate] = useState(false);
@@ -100,6 +102,7 @@ const Events = () => {
           is_unlimited_tickets: newEvent.is_unlimited_tickets,
           ticket_type: newEvent.ticket_type,
           ticket_template_url,
+          ticket_price: newEvent.ticket_price ? parseFloat(newEvent.ticket_price) : 0,
           created_by: user?.id,
         }])
         .select()
@@ -164,6 +167,7 @@ const Events = () => {
           is_unlimited_tickets: updates.is_unlimited_tickets,
           ticket_type: updates.ticket_type,
           ticket_template_url,
+          ticket_price: updates.ticket_price ? parseFloat(updates.ticket_price) : 0,
         })
         .eq("id", id)
         .select()
@@ -228,6 +232,7 @@ const Events = () => {
       ticket_sale_end: "",
       is_unlimited_tickets: false,
       ticket_type: "default",
+      ticket_price: "",
     });
     setTicketTemplate(null);
     setEditingEvent(null);
@@ -255,6 +260,7 @@ const Events = () => {
       ticket_sale_end: event.ticket_sale_end || "",
       is_unlimited_tickets: event.is_unlimited_tickets,
       ticket_type: event.ticket_type,
+      ticket_price: event.ticket_price?.toString() || "",
     });
     setTicketTemplate(null);
     setIsDialogOpen(true);
@@ -364,6 +370,19 @@ const Events = () => {
                         onChange={(e) => setFormData({ ...formData, ticket_sale_end: e.target.value })}
                       />
                     </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="ticket_price">Giá vé (VNĐ) *</Label>
+                    <Input
+                      id="ticket_price"
+                      type="number"
+                      min={0}
+                      value={formData.ticket_price}
+                      onChange={(e) => setFormData({ ...formData, ticket_price: e.target.value })}
+                      placeholder="Nhập giá vé"
+                      required
+                    />
                   </div>
 
                   <div className="space-y-2">
