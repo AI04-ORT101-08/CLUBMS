@@ -10,8 +10,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, MapPin, Users, Plus, Pencil, Trash2 } from "lucide-react";
+import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket } from "lucide-react";
 import { format } from "date-fns";
 
 interface Event {
@@ -25,6 +26,11 @@ interface Event {
   created_by: string | null;
   created_at: string;
   updated_at: string;
+  ticket_sale_start: string | null;
+  ticket_sale_end: string | null;
+  is_unlimited_tickets: boolean;
+  ticket_type: string;
+  ticket_template_url: string | null;
 }
 
 const Events = () => {
@@ -41,7 +47,13 @@ const Events = () => {
     location: "",
     max_participants: "",
     status: "upcoming",
+    ticket_sale_start: "",
+    ticket_sale_end: "",
+    is_unlimited_tickets: false,
+    ticket_type: "default",
   });
+  const [ticketTemplate, setTicketTemplate] = useState<File | null>(null);
+  const [uploadingTemplate, setUploadingTemplate] = useState(false);
 
   const { data: events, isLoading } = useQuery({
     queryKey: ["events"],
@@ -58,11 +70,36 @@ const Events = () => {
 
   const createEventMutation = useMutation({
     mutationFn: async (newEvent: typeof formData) => {
+      let ticket_template_url = null;
+
+      // Upload ticket template if custom type and file selected
+      if (newEvent.ticket_type === "custom" && ticketTemplate) {
+        const fileExt = ticketTemplate.name.split('.').pop();
+        const fileName = `${crypto.randomUUID()}.${fileExt}`;
+        const filePath = `${user?.id}/${fileName}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from('ticket-templates')
+          .upload(filePath, ticketTemplate);
+
+        if (uploadError) throw uploadError;
+        ticket_template_url = filePath;
+      }
+
       const { data, error } = await supabase
         .from("events")
         .insert([{
-          ...newEvent,
-          max_participants: newEvent.max_participants ? parseInt(newEvent.max_participants) : null,
+          title: newEvent.title,
+          description: newEvent.description,
+          event_date: newEvent.event_date,
+          location: newEvent.location,
+          max_participants: newEvent.is_unlimited_tickets ? null : (newEvent.max_participants ? parseInt(newEvent.max_participants) : null),
+          status: newEvent.status,
+          ticket_sale_start: newEvent.ticket_sale_start || null,
+          ticket_sale_end: newEvent.ticket_sale_end || null,
+          is_unlimited_tickets: newEvent.is_unlimited_tickets,
+          ticket_type: newEvent.ticket_type,
+          ticket_template_url,
           created_by: user?.id,
         }])
         .select()
@@ -91,11 +128,42 @@ const Events = () => {
 
   const updateEventMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: typeof formData }) => {
+      let ticket_template_url = editingEvent?.ticket_template_url;
+
+      // Upload new ticket template if custom type and new file selected
+      if (updates.ticket_type === "custom" && ticketTemplate) {
+        const fileExt = ticketTemplate.name.split('.').pop();
+        const fileName = `${crypto.randomUUID()}.${fileExt}`;
+        const filePath = `${user?.id}/${fileName}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from('ticket-templates')
+          .upload(filePath, ticketTemplate);
+
+        if (uploadError) throw uploadError;
+
+        // Delete old template if exists
+        if (ticket_template_url) {
+          await supabase.storage.from('ticket-templates').remove([ticket_template_url]);
+        }
+
+        ticket_template_url = filePath;
+      }
+
       const { data, error } = await supabase
         .from("events")
         .update({
-          ...updates,
-          max_participants: updates.max_participants ? parseInt(updates.max_participants) : null,
+          title: updates.title,
+          description: updates.description,
+          event_date: updates.event_date,
+          location: updates.location,
+          max_participants: updates.is_unlimited_tickets ? null : (updates.max_participants ? parseInt(updates.max_participants) : null),
+          status: updates.status,
+          ticket_sale_start: updates.ticket_sale_start || null,
+          ticket_sale_end: updates.ticket_sale_end || null,
+          is_unlimited_tickets: updates.is_unlimited_tickets,
+          ticket_type: updates.ticket_type,
+          ticket_template_url,
         })
         .eq("id", id)
         .select()
@@ -156,7 +224,12 @@ const Events = () => {
       location: "",
       max_participants: "",
       status: "upcoming",
+      ticket_sale_start: "",
+      ticket_sale_end: "",
+      is_unlimited_tickets: false,
+      ticket_type: "default",
     });
+    setTicketTemplate(null);
     setEditingEvent(null);
   };
 
@@ -178,7 +251,12 @@ const Events = () => {
       location: event.location || "",
       max_participants: event.max_participants?.toString() || "",
       status: event.status,
+      ticket_sale_start: event.ticket_sale_start || "",
+      ticket_sale_end: event.ticket_sale_end || "",
+      is_unlimited_tickets: event.is_unlimited_tickets,
+      ticket_type: event.ticket_type,
     });
+    setTicketTemplate(null);
     setIsDialogOpen(true);
   };
 
@@ -235,7 +313,7 @@ const Events = () => {
                 Thêm sự kiện
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>{editingEvent ? "Chỉnh sửa sự kiện" : "Thêm sự kiện mới"}</DialogTitle>
                 <DialogDescription>
@@ -261,9 +339,112 @@ const Events = () => {
                     rows={4}
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                
+                <div className="space-y-4 border-t pt-4">
+                  <h3 className="font-semibold flex items-center gap-2">
+                    <Ticket className="h-4 w-4" />
+                    Thông tin bán vé
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="ticket_sale_start">Ngày bắt đầu bán vé</Label>
+                      <Input
+                        id="ticket_sale_start"
+                        type="datetime-local"
+                        value={formData.ticket_sale_start}
+                        onChange={(e) => setFormData({ ...formData, ticket_sale_start: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="ticket_sale_end">Ngày kết thúc bán vé</Label>
+                      <Input
+                        id="ticket_sale_end"
+                        type="datetime-local"
+                        value={formData.ticket_sale_end}
+                        onChange={(e) => setFormData({ ...formData, ticket_sale_end: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="is_unlimited_tickets"
+                        checked={formData.is_unlimited_tickets}
+                        onCheckedChange={(checked) => 
+                          setFormData({ ...formData, is_unlimited_tickets: checked as boolean })
+                        }
+                      />
+                      <Label htmlFor="is_unlimited_tickets" className="cursor-pointer">
+                        Không giới hạn số lượng vé
+                      </Label>
+                    </div>
+                    {!formData.is_unlimited_tickets && (
+                      <div>
+                        <Label htmlFor="max_participants">Số lượng vé</Label>
+                        <Input
+                          id="max_participants"
+                          type="number"
+                          value={formData.max_participants}
+                          onChange={(e) => setFormData({ ...formData, max_participants: e.target.value })}
+                          placeholder="Nhập số lượng vé"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="ticket_type">Kiểu vé</Label>
+                    <Select
+                      value={formData.ticket_type}
+                      onValueChange={(value) => setFormData({ ...formData, ticket_type: value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="default">Mặc định</SelectItem>
+                        <SelectItem value="custom">Tùy chỉnh</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {formData.ticket_type === "custom" && (
+                    <div className="space-y-2">
+                      <Label htmlFor="ticket_template">Template vé</Label>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          id="ticket_template"
+                          type="file"
+                          accept="image/*,.pdf"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) setTicketTemplate(file);
+                          }}
+                          className="cursor-pointer"
+                        />
+                        <Upload className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                      {ticketTemplate && (
+                        <p className="text-sm text-muted-foreground">
+                          Đã chọn: {ticketTemplate.name}
+                        </p>
+                      )}
+                      {editingEvent?.ticket_template_url && !ticketTemplate && (
+                        <p className="text-sm text-muted-foreground">
+                          Template hiện tại đã được tải lên
+                        </p>
+                      )}
+                      <p className="text-xs text-muted-foreground">
+                        Định dạng file sẽ được thảo luận thêm
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 border-t pt-4">
                   <div>
-                    <Label htmlFor="event_date">Ngày diễn ra *</Label>
+                    <Label htmlFor="event_date">Ngày tổ chức sự kiện *</Label>
                     <Input
                       id="event_date"
                       type="datetime-local"
@@ -273,47 +454,39 @@ const Events = () => {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="status">Trạng thái</Label>
-                    <Select
-                      value={formData.status}
-                      onValueChange={(value) => setFormData({ ...formData, status: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="upcoming">Sắp diễn ra</SelectItem>
-                        <SelectItem value="ongoing">Đang diễn ra</SelectItem>
-                        <SelectItem value="completed">Đã kết thúc</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
                     <Label htmlFor="location">Địa điểm</Label>
                     <Input
                       id="location"
                       value={formData.location}
                       onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="max_participants">Số người tối đa</Label>
-                    <Input
-                      id="max_participants"
-                      type="number"
-                      value={formData.max_participants}
-                      onChange={(e) => setFormData({ ...formData, max_participants: e.target.value })}
+                      placeholder="Nhập địa điểm tổ chức"
                     />
                   </div>
                 </div>
-                <div className="flex justify-end gap-2">
+
+                <div>
+                  <Label htmlFor="status">Trạng thái</Label>
+                  <Select
+                    value={formData.status}
+                    onValueChange={(value) => setFormData({ ...formData, status: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="upcoming">Sắp diễn ra</SelectItem>
+                      <SelectItem value="ongoing">Đang diễn ra</SelectItem>
+                      <SelectItem value="completed">Đã kết thúc</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-4">
                   <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                     Hủy
                   </Button>
-                  <Button type="submit">
-                    {editingEvent ? "Cập nhật" : "Tạo sự kiện"}
+                  <Button type="submit" disabled={uploadingTemplate}>
+                    {uploadingTemplate ? "Đang tải..." : editingEvent ? "Cập nhật" : "Tạo sự kiện"}
                   </Button>
                 </div>
               </form>
@@ -360,10 +533,20 @@ const Events = () => {
                         <span>{event.location}</span>
                       </div>
                     )}
-                    {event.max_participants && (
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Users className="h-4 w-4" />
-                        <span>Tối đa {event.max_participants} người</span>
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Ticket className="h-4 w-4" />
+                      <span>
+                        {event.is_unlimited_tickets 
+                          ? "Không giới hạn" 
+                          : event.max_participants 
+                            ? `${event.max_participants} vé` 
+                            : "Chưa thiết lập"}
+                      </span>
+                    </div>
+                    {event.ticket_sale_start && (
+                      <div className="text-xs text-muted-foreground pt-2 border-t">
+                        Bán vé: {format(new Date(event.ticket_sale_start), "dd/MM/yyyy")}
+                        {event.ticket_sale_end && ` - ${format(new Date(event.ticket_sale_end), "dd/MM/yyyy")}`}
                       </div>
                     )}
                   </div>
