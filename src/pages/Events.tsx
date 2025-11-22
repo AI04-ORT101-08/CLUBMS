@@ -47,7 +47,6 @@ const Events = () => {
     event_date: "",
     location: "",
     max_participants: "",
-    status: "upcoming",
     ticket_sale_start: "",
     ticket_sale_end: "",
     is_unlimited_tickets: false,
@@ -96,7 +95,7 @@ const Events = () => {
           event_date: newEvent.event_date,
           location: newEvent.location,
           max_participants: newEvent.is_unlimited_tickets ? null : (newEvent.max_participants ? parseInt(newEvent.max_participants) : null),
-          status: newEvent.status,
+          status: "upcoming",
           ticket_sale_start: newEvent.ticket_sale_start || null,
           ticket_sale_end: newEvent.ticket_sale_end || null,
           is_unlimited_tickets: newEvent.is_unlimited_tickets,
@@ -161,7 +160,7 @@ const Events = () => {
           event_date: updates.event_date,
           location: updates.location,
           max_participants: updates.is_unlimited_tickets ? null : (updates.max_participants ? parseInt(updates.max_participants) : null),
-          status: updates.status,
+          status: "upcoming",
           ticket_sale_start: updates.ticket_sale_start || null,
           ticket_sale_end: updates.ticket_sale_end || null,
           is_unlimited_tickets: updates.is_unlimited_tickets,
@@ -227,7 +226,6 @@ const Events = () => {
       event_date: "",
       location: "",
       max_participants: "",
-      status: "upcoming",
       ticket_sale_start: "",
       ticket_sale_end: "",
       is_unlimited_tickets: false,
@@ -255,7 +253,6 @@ const Events = () => {
       event_date: event.event_date,
       location: event.location || "",
       max_participants: event.max_participants?.toString() || "",
-      status: event.status,
       ticket_sale_start: event.ticket_sale_start || "",
       ticket_sale_end: event.ticket_sale_end || "",
       is_unlimited_tickets: event.is_unlimited_tickets,
@@ -481,23 +478,6 @@ const Events = () => {
                       placeholder="Nhập địa điểm tổ chức"
                     />
                   </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="status">Trạng thái</Label>
-                  <Select
-                    value={formData.status}
-                    onValueChange={(value) => setFormData({ ...formData, status: value })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="upcoming">Sắp diễn ra</SelectItem>
-                      <SelectItem value="ongoing">Đang diễn ra</SelectItem>
-                      <SelectItem value="completed">Đã kết thúc</SelectItem>
-                    </SelectContent>
-                  </Select>
                 </div>
 
                 <div className="flex justify-end gap-2 pt-4">
