@@ -10,9 +10,139 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { CreditCard, QrCode, Ticket, Calendar, MapPin, Users } from "lucide-react";
+import { CreditCard, QrCode, Ticket, Calendar, MapPin, Users, Clock } from "lucide-react";
 import { format } from "date-fns";
 import miraiLogo from "@/assets/mirai-logo.jpg";
+
+interface EventStatus {
+  status: string;
+  label: string;
+  color: string;
+}
+
+interface CountdownTarget {
+  target: Date;
+  label: string;
+}
+
+interface EventCardProps {
+  event: Event;
+  availableTickets: number | null;
+  isSoldOut: boolean;
+  eventStatus: EventStatus;
+  countdown: CountdownTarget | null;
+  canBuyTickets: boolean;
+  isSelected: boolean;
+  onSelect: () => void;
+}
+
+const EventCard = ({
+  event,
+  availableTickets,
+  isSoldOut,
+  eventStatus,
+  countdown,
+  canBuyTickets,
+  isSelected,
+  onSelect,
+}: EventCardProps) => {
+  const useCountdown = (targetDate: Date | null) => {
+    const [timeLeft, setTimeLeft] = useState<string>("");
+
+    useEffect(() => {
+      if (!targetDate) return;
+
+      const updateCountdown = () => {
+        const now = new Date().getTime();
+        const target = targetDate.getTime();
+        const diff = target - now;
+
+        if (diff <= 0) {
+          setTimeLeft("0 giây");
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+        const parts = [];
+        if (days > 0) parts.push(`${days} ngày`);
+        if (hours > 0) parts.push(`${hours} giờ`);
+        if (minutes > 0) parts.push(`${minutes} phút`);
+        if (seconds > 0 && days === 0) parts.push(`${seconds} giây`);
+
+        setTimeLeft(parts.join(" "));
+      };
+
+      updateCountdown();
+      const interval = setInterval(updateCountdown, 1000);
+
+      return () => clearInterval(interval);
+    }, [targetDate]);
+
+    return timeLeft;
+  };
+
+  const timeLeft = useCountdown(countdown?.target || null);
+
+  return (
+    <Card
+      className={`cursor-pointer transition-all border-2 ${
+        isSelected
+          ? "border-primary shadow-[var(--shadow-medium)]"
+          : "border-transparent hover:border-primary/50"
+      } ${!canBuyTickets ? "opacity-60" : ""}`}
+      onClick={onSelect}
+    >
+      <CardHeader>
+        <div className="flex justify-between items-start gap-2">
+          <CardTitle className="text-lg">{event.title}</CardTitle>
+          <Badge className={eventStatus.color}>{eventStatus.label}</Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-2 text-sm">
+        {event.description && (
+          <p className="text-muted-foreground line-clamp-2">{event.description}</p>
+        )}
+        
+        {countdown && timeLeft && (
+          <div className="flex items-center gap-2 text-primary font-semibold bg-primary/10 p-2 rounded">
+            <Clock className="h-4 w-4" />
+            <span>{countdown.label}: {timeLeft}</span>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <Calendar className="h-4 w-4" />
+          <span>{format(new Date(event.event_date), "dd/MM/yyyy HH:mm")}</span>
+        </div>
+        {event.location && (
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <MapPin className="h-4 w-4" />
+            <span>{event.location}</span>
+          </div>
+        )}
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <Users className="h-4 w-4" />
+          <span>
+            {event.is_unlimited_tickets
+              ? "Không giới hạn"
+              : isSoldOut
+              ? "Hết vé"
+              : `Còn ${availableTickets}/${event.max_participants} vé`}
+          </span>
+        </div>
+        <div className="pt-2 border-t">
+          <p className="text-lg font-bold text-primary">
+            {event.ticket_price?.toLocaleString("vi-VN") || 0} VNĐ
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
 
 interface Event {
   id: string;
@@ -35,17 +165,14 @@ const Payment = () => {
   const [quantity, setQuantity] = useState(1);
   const [totalAmount, setTotalAmount] = useState(0);
 
-  // Query for available events (ticket sales open)
+  // Query for all upcoming events
   const { data: events, isLoading } = useQuery({
     queryKey: ["available-events"],
     queryFn: async () => {
-      const now = new Date().toISOString();
       const { data, error } = await supabase
         .from("events")
         .select("*")
         .eq("status", "upcoming")
-        .or(`ticket_sale_start.is.null,ticket_sale_start.lte.${now}`)
-        .or(`ticket_sale_end.is.null,ticket_sale_end.gte.${now}`)
         .order("event_date", { ascending: true });
 
       if (error) throw error;
@@ -144,6 +271,78 @@ const Payment = () => {
     return max - sold;
   };
 
+  const getEventStatus = (event: Event) => {
+    const now = new Date();
+    const saleStart = event.ticket_sale_start ? new Date(event.ticket_sale_start) : null;
+    const saleEnd = event.ticket_sale_end ? new Date(event.ticket_sale_end) : null;
+    const eventDate = new Date(event.event_date);
+
+    if (now >= eventDate) {
+      return { status: "ongoing", label: "Đang tổ chức", color: "bg-green-500" };
+    } else if (saleEnd && now > saleEnd) {
+      return { status: "expired", label: "Đã hết hạn bán vé", color: "bg-gray-500" };
+    } else if (saleStart && now < saleStart) {
+      return { status: "not-open", label: "Chưa mở bán", color: "bg-yellow-500" };
+    } else {
+      return { status: "on-sale", label: "Đang mở bán", color: "bg-primary" };
+    }
+  };
+
+  const getCountdownTarget = (event: Event) => {
+    const now = new Date();
+    const saleStart = event.ticket_sale_start ? new Date(event.ticket_sale_start) : null;
+    const saleEnd = event.ticket_sale_end ? new Date(event.ticket_sale_end) : null;
+    const eventDate = new Date(event.event_date);
+
+    if (saleStart && now < saleStart) {
+      return { target: saleStart, label: "Mở bán sau" };
+    } else if (saleEnd && now < saleEnd) {
+      return { target: saleEnd, label: "Đóng bán sau" };
+    } else if (now < eventDate) {
+      return { target: eventDate, label: "Bắt đầu sau" };
+    }
+    return null;
+  };
+
+  const useCountdown = (targetDate: Date | null) => {
+    const [timeLeft, setTimeLeft] = useState<string>("");
+
+    useEffect(() => {
+      if (!targetDate) return;
+
+      const updateCountdown = () => {
+        const now = new Date().getTime();
+        const target = targetDate.getTime();
+        const diff = target - now;
+
+        if (diff <= 0) {
+          setTimeLeft("0 giây");
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+        const parts = [];
+        if (days > 0) parts.push(`${days} ngày`);
+        if (hours > 0) parts.push(`${hours} giờ`);
+        if (minutes > 0) parts.push(`${minutes} phút`);
+        if (seconds > 0 && days === 0) parts.push(`${seconds} giây`);
+
+        setTimeLeft(parts.join(" "));
+      };
+
+      updateCountdown();
+      const interval = setInterval(updateCountdown, 1000);
+
+      return () => clearInterval(interval);
+    }, [targetDate]);
+
+    return timeLeft;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedEventId) {
@@ -190,54 +389,22 @@ const Payment = () => {
                   events?.map((event) => {
                     const availableTickets = getAvailableTickets(event);
                     const isSoldOut = availableTickets !== null && availableTickets <= 0;
+                    const eventStatus = getEventStatus(event);
+                    const countdown = getCountdownTarget(event);
+                    const canBuyTickets = eventStatus.status === "on-sale" && !isSoldOut;
 
                     return (
-                      <Card
+                      <EventCard
                         key={event.id}
-                        className={`cursor-pointer transition-all border-2 ${
-                          selectedEventId === event.id
-                            ? "border-primary shadow-[var(--shadow-medium)]"
-                            : "border-transparent hover:border-primary/50"
-                        } ${isSoldOut ? "opacity-50" : ""}`}
-                        onClick={() => !isSoldOut && setSelectedEventId(event.id)}
-                      >
-                        <CardHeader>
-                          <div className="flex justify-between items-start">
-                            <CardTitle className="text-lg">{event.title}</CardTitle>
-                            {isSoldOut && (
-                              <Badge variant="destructive">Hết vé</Badge>
-                            )}
-                          </div>
-                        </CardHeader>
-                        <CardContent className="space-y-2 text-sm">
-                          {event.description && (
-                            <p className="text-muted-foreground line-clamp-2">{event.description}</p>
-                          )}
-                          <div className="flex items-center gap-2 text-muted-foreground">
-                            <Calendar className="h-4 w-4" />
-                            <span>{format(new Date(event.event_date), "dd/MM/yyyy HH:mm")}</span>
-                          </div>
-                          {event.location && (
-                            <div className="flex items-center gap-2 text-muted-foreground">
-                              <MapPin className="h-4 w-4" />
-                              <span>{event.location}</span>
-                            </div>
-                          )}
-                          <div className="flex items-center gap-2 text-muted-foreground">
-                            <Users className="h-4 w-4" />
-                            <span>
-                              {event.is_unlimited_tickets
-                                ? "Không giới hạn"
-                                : `Còn ${availableTickets}/${event.max_participants} vé`}
-                            </span>
-                          </div>
-                          <div className="pt-2 border-t">
-                            <p className="text-lg font-bold text-primary">
-                              {event.ticket_price.toLocaleString("vi-VN")} VNĐ
-                            </p>
-                          </div>
-                        </CardContent>
-                      </Card>
+                        event={event}
+                        availableTickets={availableTickets}
+                        isSoldOut={isSoldOut}
+                        eventStatus={eventStatus}
+                        countdown={countdown}
+                        canBuyTickets={canBuyTickets}
+                        isSelected={selectedEventId === event.id}
+                        onSelect={() => canBuyTickets && setSelectedEventId(event.id)}
+                      />
                     );
                   })
                 )}
@@ -264,19 +431,18 @@ const Payment = () => {
                             <SelectValue placeholder="Chọn sự kiện" />
                           </SelectTrigger>
                           <SelectContent>
-                            {events?.map((event) => {
-                              const availableTickets = getAvailableTickets(event);
-                              const isSoldOut = availableTickets !== null && availableTickets <= 0;
-                              return (
-                                <SelectItem
-                                  key={event.id}
-                                  value={event.id}
-                                  disabled={isSoldOut}
-                                >
-                                  {event.title} {isSoldOut && "(Hết vé)"}
+                            {events
+                              ?.filter((event) => {
+                                const status = getEventStatus(event);
+                                const availableTickets = getAvailableTickets(event);
+                                const isSoldOut = availableTickets !== null && availableTickets <= 0;
+                                return status.status === "on-sale" && !isSoldOut;
+                              })
+                              .map((event) => (
+                                <SelectItem key={event.id} value={event.id}>
+                                  {event.title}
                                 </SelectItem>
-                              );
-                            })}
+                              ))}
                           </SelectContent>
                         </Select>
                       </div>
