@@ -93,7 +93,7 @@ const EventCard = ({
         isSelected
           ? "border-primary shadow-[var(--shadow-medium)]"
           : "border-transparent hover:border-primary/50"
-      } ${!canBuyTickets ? "opacity-60" : ""}`}
+      }`}
       onClick={onSelect}
     >
       <CardHeader>
