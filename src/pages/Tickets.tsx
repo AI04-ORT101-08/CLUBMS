@@ -6,9 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Ticket, Download, Calendar, MapPin, QrCode } from "lucide-react";
 import { format } from "date-fns";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useToast } from "@/hooks/use-toast";
 
@@ -209,13 +210,13 @@ const TicketCard = ({ ticket }: { ticket: TicketData }) => {
 
 const Tickets = () => {
   const { user } = useAuth();
+  const [searchEmail, setSearchEmail] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
 
-  const { data: tickets, isLoading } = useQuery({
-    queryKey: ["tickets", user?.id],
+  const { data: tickets, isLoading, refetch } = useQuery({
+    queryKey: ["tickets", user?.id, searchEmail],
     queryFn: async () => {
-      if (!user) return [];
-      
-      const { data, error } = await supabase
+      let query = supabase
         .from("tickets")
         .select(`
           *,
@@ -228,8 +229,17 @@ const Tickets = () => {
             ticket_code_marker_color
           )
         `)
-        .eq("user_id", user.id)
         .order("created_at", { ascending: false });
+
+      if (user) {
+        query = query.eq("user_id", user.id);
+      } else if (searchEmail) {
+        query = query.eq("user_email", searchEmail);
+      } else {
+        return [];
+      }
+
+      const { data, error } = await query;
 
       if (error) throw error;
       return data?.map(ticket => ({
@@ -237,7 +247,7 @@ const Tickets = () => {
         qr_data: ticket.qr_data as any
       })) as TicketData[];
     },
-    enabled: !!user,
+    enabled: !!user || !!searchEmail,
   });
 
   return (
@@ -247,12 +257,56 @@ const Tickets = () => {
         <div className="mb-8">
           <h1 className="text-4xl font-bold mb-2 flex items-center gap-2">
             <Ticket className="w-8 h-8" />
-            Vé của tôi
+            {user ? "Vé của tôi" : "Tra cứu vé"}
           </h1>
           <p className="text-muted-foreground">
-            Quản lý và xem tất cả các vé sự kiện của bạn
+            {user 
+              ? "Quản lý và xem tất cả các vé sự kiện của bạn"
+              : "Nhập email để tra cứu vé đã mua"
+            }
           </p>
         </div>
+
+        {!user && (
+          <Card className="mb-6">
+            <CardContent className="pt-6">
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="searchEmail">Email đã dùng để mua vé</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="searchEmail"
+                      type="email"
+                      placeholder="Nhập email của bạn"
+                      value={searchEmail}
+                      onChange={(e) => setSearchEmail(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && searchEmail) {
+                          setShowSearch(true);
+                          refetch();
+                        }
+                      }}
+                    />
+                    <Button 
+                      onClick={() => {
+                        if (searchEmail) {
+                          setShowSearch(true);
+                          refetch();
+                        }
+                      }}
+                      disabled={!searchEmail}
+                    >
+                      Tra cứu
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Nhập email bạn đã sử dụng khi mua vé để xem danh sách vé
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {isLoading ? (
           <div className="text-center py-12">
@@ -268,9 +322,16 @@ const Tickets = () => {
           <Card className="text-center py-12">
             <CardContent>
               <Ticket className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-              <h3 className="text-xl font-semibold mb-2">Chưa có vé nào</h3>
+              <h3 className="text-xl font-semibold mb-2">
+                {user ? "Chưa có vé nào" : showSearch ? "Không tìm thấy vé" : "Nhập email để tra cứu"}
+              </h3>
               <p className="text-muted-foreground">
-                Bạn chưa mua vé nào. Hãy đăng ký tham gia sự kiện để nhận vé.
+                {user 
+                  ? "Bạn chưa mua vé nào. Hãy đăng ký tham gia sự kiện để nhận vé."
+                  : showSearch 
+                    ? "Không tìm thấy vé nào với email này. Vui lòng kiểm tra lại email."
+                    : "Vui lòng nhập email đã sử dụng khi mua vé."
+                }
               </p>
             </CardContent>
           </Card>
