@@ -119,7 +119,9 @@ export type Database = {
           location: string | null
           max_participants: number | null
           status: string
+          ticket_code_marker_color: string | null
           ticket_price: number | null
+          ticket_qr_marker_color: string | null
           ticket_sale_end: string | null
           ticket_sale_start: string | null
           ticket_template_url: string | null
@@ -137,7 +139,9 @@ export type Database = {
           location?: string | null
           max_participants?: number | null
           status?: string
+          ticket_code_marker_color?: string | null
           ticket_price?: number | null
+          ticket_qr_marker_color?: string | null
           ticket_sale_end?: string | null
           ticket_sale_start?: string | null
           ticket_template_url?: string | null
@@ -155,7 +159,9 @@ export type Database = {
           location?: string | null
           max_participants?: number | null
           status?: string
+          ticket_code_marker_color?: string | null
           ticket_price?: number | null
+          ticket_qr_marker_color?: string | null
           ticket_sale_end?: string | null
           ticket_sale_start?: string | null
           ticket_template_url?: string | null
@@ -495,6 +501,69 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tickets: {
+        Row: {
+          checked_in_at: string | null
+          created_at: string
+          event_id: string
+          id: string
+          is_checked_in: boolean
+          qr_data: Json
+          registration_id: string
+          ticket_code: string
+          ticket_image_url: string | null
+          updated_at: string
+          user_email: string
+          user_id: string
+          user_name: string
+        }
+        Insert: {
+          checked_in_at?: string | null
+          created_at?: string
+          event_id: string
+          id?: string
+          is_checked_in?: boolean
+          qr_data: Json
+          registration_id: string
+          ticket_code: string
+          ticket_image_url?: string | null
+          updated_at?: string
+          user_email: string
+          user_id: string
+          user_name: string
+        }
+        Update: {
+          checked_in_at?: string | null
+          created_at?: string
+          event_id?: string
+          id?: string
+          is_checked_in?: boolean
+          qr_data?: Json
+          registration_id?: string
+          ticket_code?: string
+          ticket_image_url?: string | null
+          updated_at?: string
+          user_email?: string
+          user_id?: string
+          user_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tickets_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_registration_id_fkey"
+            columns: ["registration_id"]
+            isOneToOne: false
+            referencedRelation: "event_registrations"
             referencedColumns: ["id"]
           },
         ]

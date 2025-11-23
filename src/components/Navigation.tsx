@@ -14,7 +14,8 @@ import {
   KeyRound,
   UserX,
   Users,
-  Calendar
+  Calendar,
+  Ticket
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -88,6 +89,14 @@ const Navigation = () => {
       >
         <Wallet className="h-4 w-4" />
         <span>Quỹ CLB</span>
+      </NavLink>
+      <NavLink
+        to="/tickets"
+        className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+        activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+      >
+        <Ticket className="h-4 w-4" />
+        <span>Vé của tôi</span>
       </NavLink>
       <NavLink
         to="/notifications"
