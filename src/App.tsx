@@ -153,11 +153,7 @@ const App = () => (
             />
             <Route 
               path="/tickets" 
-              element={
-                <ProtectedRoute>
-                  <Tickets />
-                </ProtectedRoute>
-              } 
+              element={<Tickets />} 
             />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

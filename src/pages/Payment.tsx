@@ -164,6 +164,9 @@ const Payment = () => {
   const [selectedEventId, setSelectedEventId] = useState<string>("");
   const [quantity, setQuantity] = useState(1);
   const [totalAmount, setTotalAmount] = useState(0);
+  const [guestName, setGuestName] = useState("");
+  const [guestEmail, setGuestEmail] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
 
   // Query for all upcoming events
   const { data: events, isLoading } = useQuery({
@@ -203,27 +206,43 @@ const Payment = () => {
 
   const createRegistrationMutation = useMutation({
     mutationFn: async () => {
-      if (!user) throw new Error("User not authenticated");
       if (!selectedEventId) throw new Error("No event selected");
 
       const selectedEvent = events?.find((e) => e.id === selectedEventId);
       if (!selectedEvent) throw new Error("Event not found");
 
-      // Get user profile
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("full_name, email")
-        .eq("id", user.id)
-        .single();
+      let userName = "";
+      let userEmail = "";
+      let userId = null;
+
+      if (user) {
+        // Authenticated user
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name, email")
+          .eq("id", user.id)
+          .single();
+        
+        userName = profile?.full_name || "Unknown";
+        userEmail = profile?.email || "";
+        userId = user.id;
+      } else {
+        // Guest user
+        if (!guestName || !guestEmail) {
+          throw new Error("Vui lòng nhập đầy đủ thông tin");
+        }
+        userName = guestName;
+        userEmail = guestEmail;
+      }
 
       const { data, error } = await supabase
         .from("event_registrations")
         .insert([
           {
             event_id: selectedEventId,
-            user_id: user.id,
-            user_name: profile?.full_name || "Unknown",
-            user_email: profile?.email || "",
+            user_id: userId,
+            user_name: userName,
+            user_email: userEmail,
             quantity,
             total_amount: totalAmount,
             payment_status: "pending",
@@ -240,10 +259,15 @@ const Payment = () => {
       queryClient.invalidateQueries({ queryKey: ["registration-counts"] });
       toast({
         title: "Thành công",
-        description: "Đã tạo đơn đăng ký. Vui lòng thanh toán để hoàn tất.",
+        description: user 
+          ? "Đã tạo đơn đăng ký. Vui lòng thanh toán để hoàn tất."
+          : "Đã tạo đơn đăng ký. Kiểm tra email để xem thông tin thanh toán.",
       });
       setSelectedEventId("");
       setQuantity(1);
+      setGuestName("");
+      setGuestEmail("");
+      setGuestPhone("");
     },
     onError: (error: Error) => {
       toast({
@@ -449,6 +473,47 @@ const Payment = () => {
 
                       {selectedEvent && (
                         <>
+                          {!user && (
+                            <div className="space-y-4 p-4 border rounded-lg bg-secondary/50">
+                              <p className="text-sm font-medium">Thông tin người mua</p>
+                              <div className="space-y-2">
+                                <Label htmlFor="guestName">Họ và tên *</Label>
+                                <Input
+                                  id="guestName"
+                                  type="text"
+                                  value={guestName}
+                                  onChange={(e) => setGuestName(e.target.value)}
+                                  placeholder="Nhập họ và tên"
+                                  required={!user}
+                                />
+                              </div>
+                              <div className="space-y-2">
+                                <Label htmlFor="guestEmail">Email *</Label>
+                                <Input
+                                  id="guestEmail"
+                                  type="email"
+                                  value={guestEmail}
+                                  onChange={(e) => setGuestEmail(e.target.value)}
+                                  placeholder="Nhập email"
+                                  required={!user}
+                                />
+                                <p className="text-xs text-muted-foreground">
+                                  Vé sẽ được gửi đến email này
+                                </p>
+                              </div>
+                              <div className="space-y-2">
+                                <Label htmlFor="guestPhone">Số điện thoại (tùy chọn)</Label>
+                                <Input
+                                  id="guestPhone"
+                                  type="tel"
+                                  value={guestPhone}
+                                  onChange={(e) => setGuestPhone(e.target.value)}
+                                  placeholder="Nhập số điện thoại"
+                                />
+                              </div>
+                            </div>
+                          )}
+                          
                           <div className="space-y-2">
                             <Label htmlFor="quantity">Số lượng vé *</Label>
                             <Input

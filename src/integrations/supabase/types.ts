@@ -67,7 +67,7 @@ export type Database = {
           transaction_code: string | null
           updated_at: string
           user_email: string
-          user_id: string
+          user_id: string | null
           user_name: string
         }
         Insert: {
@@ -81,7 +81,7 @@ export type Database = {
           transaction_code?: string | null
           updated_at?: string
           user_email: string
-          user_id: string
+          user_id?: string | null
           user_name: string
         }
         Update: {
@@ -95,7 +95,7 @@ export type Database = {
           transaction_code?: string | null
           updated_at?: string
           user_email?: string
-          user_id?: string
+          user_id?: string | null
           user_name?: string
         }
         Relationships: [
@@ -518,7 +518,7 @@ export type Database = {
           ticket_image_url: string | null
           updated_at: string
           user_email: string
-          user_id: string
+          user_id: string | null
           user_name: string
         }
         Insert: {
@@ -533,7 +533,7 @@ export type Database = {
           ticket_image_url?: string | null
           updated_at?: string
           user_email: string
-          user_id: string
+          user_id?: string | null
           user_name: string
         }
         Update: {
@@ -548,7 +548,7 @@ export type Database = {
           ticket_image_url?: string | null
           updated_at?: string
           user_email?: string
-          user_id?: string
+          user_id?: string | null
           user_name?: string
         }
         Relationships: [
