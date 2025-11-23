@@ -52,6 +52,8 @@ const Events = () => {
     is_unlimited_tickets: false,
     ticket_type: "default",
     ticket_price: "",
+    qr_marker_color: "#FF0000",
+    code_marker_color: "#00FF00",
   });
   const [ticketTemplate, setTicketTemplate] = useState<File | null>(null);
   const [uploadingTemplate, setUploadingTemplate] = useState(false);
@@ -102,6 +104,8 @@ const Events = () => {
           ticket_type: newEvent.ticket_type,
           ticket_template_url,
           ticket_price: newEvent.ticket_price ? parseFloat(newEvent.ticket_price) : 0,
+          ticket_qr_marker_color: newEvent.qr_marker_color,
+          ticket_code_marker_color: newEvent.code_marker_color,
           created_by: user?.id,
         }])
         .select()
@@ -167,6 +171,8 @@ const Events = () => {
           ticket_type: updates.ticket_type,
           ticket_template_url,
           ticket_price: updates.ticket_price ? parseFloat(updates.ticket_price) : 0,
+          ticket_qr_marker_color: updates.qr_marker_color,
+          ticket_code_marker_color: updates.code_marker_color,
         })
         .eq("id", id)
         .select()
@@ -231,6 +237,8 @@ const Events = () => {
       is_unlimited_tickets: false,
       ticket_type: "default",
       ticket_price: "",
+      qr_marker_color: "#FF0000",
+      code_marker_color: "#00FF00",
     });
     setTicketTemplate(null);
     setEditingEvent(null);
@@ -258,6 +266,8 @@ const Events = () => {
       is_unlimited_tickets: event.is_unlimited_tickets,
       ticket_type: event.ticket_type,
       ticket_price: event.ticket_price?.toString() || "",
+      qr_marker_color: (event as any).ticket_qr_marker_color || "#FF0000",
+      code_marker_color: (event as any).ticket_code_marker_color || "#00FF00",
     });
     setTicketTemplate(null);
     setIsDialogOpen(true);
@@ -452,8 +462,57 @@ const Events = () => {
                         </p>
                       )}
                       <p className="text-xs text-muted-foreground">
-                        Định dạng file sẽ được thảo luận thêm
+                        Tải lên template vé với 2 ô màu khác nhau để đánh dấu vị trí QR code và mã vé
                       </p>
+                    </div>
+                  )}
+
+                  {formData.ticket_type === "custom" && (
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="qr_marker_color">Màu đánh dấu QR Code</Label>
+                        <div className="flex gap-2">
+                          <Input
+                            id="qr_marker_color"
+                            type="color"
+                            value={formData.qr_marker_color}
+                            onChange={(e) => setFormData({ ...formData, qr_marker_color: e.target.value })}
+                            className="w-20 h-10"
+                          />
+                          <Input
+                            type="text"
+                            value={formData.qr_marker_color}
+                            onChange={(e) => setFormData({ ...formData, qr_marker_color: e.target.value })}
+                            placeholder="#FF0000"
+                            className="flex-1"
+                          />
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Màu của ô đánh dấu vị trí QR code trên template
+                        </p>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="code_marker_color">Màu đánh dấu mã vé</Label>
+                        <div className="flex gap-2">
+                          <Input
+                            id="code_marker_color"
+                            type="color"
+                            value={formData.code_marker_color}
+                            onChange={(e) => setFormData({ ...formData, code_marker_color: e.target.value })}
+                            className="w-20 h-10"
+                          />
+                          <Input
+                            type="text"
+                            value={formData.code_marker_color}
+                            onChange={(e) => setFormData({ ...formData, code_marker_color: e.target.value })}
+                            placeholder="#00FF00"
+                            className="flex-1"
+                          />
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Màu của ô đánh dấu vị trí mã vé trên template
+                        </p>
+                      </div>
                     </div>
                   )}
                 </div>
