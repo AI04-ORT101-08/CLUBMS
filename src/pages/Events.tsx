@@ -12,8 +12,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket } from "lucide-react";
+import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered } from "lucide-react";
 import { format } from "date-fns";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 interface Event {
   id: string;
@@ -40,6 +42,8 @@ const Events = () => {
   const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
+  const [viewingEventId, setViewingEventId] = useState<string | null>(null);
+  const [isManageDialogOpen, setIsManageDialogOpen] = useState(false);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -69,6 +73,30 @@ const Events = () => {
       if (error) throw error;
       return data as Event[];
     },
+  });
+
+  const { data: eventRegistrations } = useQuery({
+    queryKey: ["event-registrations", viewingEventId],
+    queryFn: async () => {
+      if (!viewingEventId) return [];
+      
+      const { data: registrations, error } = await supabase
+        .from("event_registrations")
+        .select(`
+          *,
+          tickets (
+            ticket_code,
+            qr_data,
+            is_checked_in
+          )
+        `)
+        .eq("event_id", viewingEventId)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return registrations;
+    },
+    enabled: !!viewingEventId,
   });
 
   const createEventMutation = useMutation({
@@ -567,6 +595,17 @@ const Events = () => {
                       </span>
                     </div>
                     <div className="flex gap-2">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        onClick={() => {
+                          setViewingEventId(event.id);
+                          setIsManageDialogOpen(true);
+                        }}
+                        title="Quản lý đơn đăng ký"
+                      >
+                        <ListOrdered className="h-4 w-4" />
+                      </Button>
                       <Button variant="ghost" size="icon" onClick={() => handleEdit(event)}>
                         <Pencil className="h-4 w-4" />
                       </Button>
@@ -621,6 +660,88 @@ const Events = () => {
             </CardContent>
           </Card>
         )}
+
+        {/* Event Management Dialog */}
+        <Dialog open={isManageDialogOpen} onOpenChange={setIsManageDialogOpen}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Quản lý đơn đăng ký</DialogTitle>
+              <DialogDescription>
+                Xem danh sách người mua vé và mã vé của sự kiện
+              </DialogDescription>
+            </DialogHeader>
+            
+            {eventRegistrations && eventRegistrations.length > 0 ? (
+              <div className="space-y-4">
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Người mua</TableHead>
+                        <TableHead>Email</TableHead>
+                        <TableHead>Số lượng</TableHead>
+                        <TableHead>Tổng tiền</TableHead>
+                        <TableHead>Trạng thái</TableHead>
+                        <TableHead>Mã vé</TableHead>
+                        <TableHead>Check-in</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {eventRegistrations.map((registration: any) => (
+                        <TableRow key={registration.id}>
+                          <TableCell className="font-medium">{registration.user_name}</TableCell>
+                          <TableCell>{registration.user_email}</TableCell>
+                          <TableCell>{registration.quantity}</TableCell>
+                          <TableCell>{registration.total_amount.toLocaleString("vi-VN")} VNĐ</TableCell>
+                          <TableCell>
+                            <Badge 
+                              variant={registration.payment_status === 'completed' ? 'default' : 'secondary'}
+                            >
+                              {registration.payment_status === 'completed' ? 'Đã thanh toán' : 'Chờ thanh toán'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            {registration.tickets && registration.tickets.length > 0 ? (
+                              <div className="space-y-1">
+                                {registration.tickets.map((ticket: any, idx: number) => (
+                                  <div key={idx} className="text-sm font-mono">
+                                    {ticket.ticket_code}
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground text-sm">Chưa tạo</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {registration.tickets && registration.tickets.length > 0 ? (
+                              <div className="space-y-1">
+                                {registration.tickets.map((ticket: any, idx: number) => (
+                                  <Badge 
+                                    key={idx}
+                                    variant={ticket.is_checked_in ? 'default' : 'secondary'}
+                                  >
+                                    {ticket.is_checked_in ? 'Đã check-in' : 'Chưa check-in'}
+                                  </Badge>
+                                ))}
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground text-sm">-</span>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                Chưa có đơn đăng ký nào
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
