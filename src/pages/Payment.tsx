@@ -167,6 +167,8 @@ const Payment = () => {
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
+  const [pendingRegistrationId, setPendingRegistrationId] = useState<string | null>(null);
+  const [isVerifying, setIsVerifying] = useState(false);
 
   // Query for all upcoming events
   const { data: events, isLoading } = useQuery({
@@ -255,13 +257,12 @@ const Payment = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["registration-counts"] });
+      setPendingRegistrationId(data.id);
       toast({
         title: "Thành công",
-        description: user 
-          ? "Đã tạo đơn đăng ký. Vui lòng thanh toán để hoàn tất."
-          : "Đã tạo đơn đăng ký. Kiểm tra email để xem thông tin thanh toán.",
+        description: "Đã tạo đơn đăng ký. Vui lòng thanh toán và xác nhận.",
       });
       setSelectedEventId("");
       setQuantity(1);
@@ -378,6 +379,42 @@ const Payment = () => {
       return;
     }
     createRegistrationMutation.mutate();
+  };
+
+  const handleVerifyPayment = async () => {
+    if (!pendingRegistrationId) return;
+
+    setIsVerifying(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('verify-event-payment', {
+        body: { registration_id: pendingRegistrationId },
+      });
+
+      if (error) throw error;
+
+      if (data.verified) {
+        toast({
+          title: "Thanh toán thành công!",
+          description: "Vé của bạn đã được tạo. Kiểm tra trang 'Vé của tôi'.",
+        });
+        setPendingRegistrationId(null);
+        queryClient.invalidateQueries({ queryKey: ["registration-counts"] });
+      } else {
+        toast({
+          title: "Chưa xác nhận được thanh toán",
+          description: data.message || "Vui lòng thử lại sau khi đã chuyển khoản.",
+          variant: "destructive",
+        });
+      }
+    } catch (error: any) {
+      toast({
+        title: "Lỗi",
+        description: error.message || "Không thể xác nhận thanh toán",
+        variant: "destructive",
+      });
+    } finally {
+      setIsVerifying(false);
+    }
   };
 
   return (
@@ -555,9 +592,6 @@ const Payment = () => {
                             <QrCode className="mr-2 h-5 w-5" />
                             {createRegistrationMutation.isPending ? "Đang xử lý..." : "Tạo đơn đặt vé"}
                           </Button>
-                          <p className="text-xs text-center text-muted-foreground">
-                            Thanh toán qua SePay sẽ được tích hợp sau
-                          </p>
                         </>
                       )}
 
@@ -569,6 +603,39 @@ const Payment = () => {
                     </form>
                   </CardContent>
                 </Card>
+
+                {pendingRegistrationId && (
+                  <Card className="border-primary/20 shadow-[var(--shadow-medium)]">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <QrCode className="h-5 w-5 text-primary" />
+                        Xác nhận thanh toán
+                      </CardTitle>
+                      <CardDescription>
+                        Thông tin chuyển khoản
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="p-4 bg-secondary/50 rounded-lg space-y-2">
+                        <p className="text-sm"><strong>Số tài khoản:</strong> [Số tài khoản của bạn]</p>
+                        <p className="text-sm"><strong>Ngân hàng:</strong> [Tên ngân hàng]</p>
+                        <p className="text-sm"><strong>Chủ tài khoản:</strong> [Tên chủ tài khoản]</p>
+                        <p className="text-sm"><strong>Số tiền:</strong> {totalAmount.toLocaleString("vi-VN")} VNĐ</p>
+                        <p className="text-sm"><strong>Nội dung:</strong> {pendingRegistrationId}</p>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Sau khi chuyển khoản với nội dung chính xác, nhấn nút bên dưới để xác nhận thanh toán.
+                      </p>
+                      <Button 
+                        onClick={handleVerifyPayment} 
+                        className="w-full"
+                        disabled={isVerifying}
+                      >
+                        {isVerifying ? "Đang xác nhận..." : "Xác nhận thanh toán"}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )}
 
                 <div className="mt-6 p-4 bg-secondary rounded-lg border border-primary/10">
                   <p className="text-sm text-center text-muted-foreground">
