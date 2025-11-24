@@ -14,8 +14,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered } from "lucide-react";
 import { format } from "date-fns";
+import { toZonedTime, fromZonedTime } from "date-fns-tz";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
 
 interface Event {
   id: string;
@@ -117,17 +120,28 @@ const Events = () => {
         ticket_template_url = filePath;
       }
 
+      // Convert Vietnam timezone to UTC for storage
+      const eventDateUTC = newEvent.event_date 
+        ? fromZonedTime(newEvent.event_date, VN_TIMEZONE).toISOString()
+        : null;
+      const saleStartUTC = newEvent.ticket_sale_start
+        ? fromZonedTime(newEvent.ticket_sale_start, VN_TIMEZONE).toISOString()
+        : null;
+      const saleEndUTC = newEvent.ticket_sale_end
+        ? fromZonedTime(newEvent.ticket_sale_end, VN_TIMEZONE).toISOString()
+        : null;
+
       const { data, error } = await supabase
         .from("events")
         .insert([{
           title: newEvent.title,
           description: newEvent.description,
-          event_date: newEvent.event_date,
+          event_date: eventDateUTC,
           location: newEvent.location,
           max_participants: newEvent.is_unlimited_tickets ? null : (newEvent.max_participants ? parseInt(newEvent.max_participants) : null),
           status: "upcoming",
-          ticket_sale_start: newEvent.ticket_sale_start || null,
-          ticket_sale_end: newEvent.ticket_sale_end || null,
+          ticket_sale_start: saleStartUTC,
+          ticket_sale_end: saleEndUTC,
           is_unlimited_tickets: newEvent.is_unlimited_tickets,
           ticket_type: newEvent.ticket_type,
           ticket_template_url,
@@ -184,17 +198,28 @@ const Events = () => {
         ticket_template_url = filePath;
       }
 
+      // Convert Vietnam timezone to UTC for storage
+      const eventDateUTC = updates.event_date 
+        ? fromZonedTime(updates.event_date, VN_TIMEZONE).toISOString()
+        : null;
+      const saleStartUTC = updates.ticket_sale_start
+        ? fromZonedTime(updates.ticket_sale_start, VN_TIMEZONE).toISOString()
+        : null;
+      const saleEndUTC = updates.ticket_sale_end
+        ? fromZonedTime(updates.ticket_sale_end, VN_TIMEZONE).toISOString()
+        : null;
+
       const { data, error } = await supabase
         .from("events")
         .update({
           title: updates.title,
           description: updates.description,
-          event_date: updates.event_date,
+          event_date: eventDateUTC,
           location: updates.location,
           max_participants: updates.is_unlimited_tickets ? null : (updates.max_participants ? parseInt(updates.max_participants) : null),
           status: "upcoming",
-          ticket_sale_start: updates.ticket_sale_start || null,
-          ticket_sale_end: updates.ticket_sale_end || null,
+          ticket_sale_start: saleStartUTC,
+          ticket_sale_end: saleEndUTC,
           is_unlimited_tickets: updates.is_unlimited_tickets,
           ticket_type: updates.ticket_type,
           ticket_template_url,
@@ -283,14 +308,26 @@ const Events = () => {
 
   const handleEdit = (event: Event) => {
     setEditingEvent(event);
+    
+    // Convert UTC to Vietnam timezone for display in form
+    const eventDateVN = event.event_date 
+      ? format(toZonedTime(new Date(event.event_date), VN_TIMEZONE), "yyyy-MM-dd'T'HH:mm")
+      : "";
+    const saleStartVN = event.ticket_sale_start
+      ? format(toZonedTime(new Date(event.ticket_sale_start), VN_TIMEZONE), "yyyy-MM-dd'T'HH:mm")
+      : "";
+    const saleEndVN = event.ticket_sale_end
+      ? format(toZonedTime(new Date(event.ticket_sale_end), VN_TIMEZONE), "yyyy-MM-dd'T'HH:mm")
+      : "";
+    
     setFormData({
       title: event.title,
       description: event.description || "",
-      event_date: event.event_date,
+      event_date: eventDateVN,
       location: event.location || "",
       max_participants: event.max_participants?.toString() || "",
-      ticket_sale_start: event.ticket_sale_start || "",
-      ticket_sale_end: event.ticket_sale_end || "",
+      ticket_sale_start: saleStartVN,
+      ticket_sale_end: saleEndVN,
       is_unlimited_tickets: event.is_unlimited_tickets,
       ticket_type: event.ticket_type,
       ticket_price: event.ticket_price?.toString() || "",
@@ -622,7 +659,7 @@ const Events = () => {
                   <div className="space-y-2 text-sm">
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <Calendar className="h-4 w-4" />
-                      <span>{format(new Date(event.event_date), "dd/MM/yyyy HH:mm")}</span>
+                      <span>{format(toZonedTime(new Date(event.event_date), VN_TIMEZONE), "dd/MM/yyyy HH:mm")}</span>
                     </div>
                     {event.location && (
                       <div className="flex items-center gap-2 text-muted-foreground">
@@ -642,8 +679,8 @@ const Events = () => {
                     </div>
                     {event.ticket_sale_start && (
                       <div className="text-xs text-muted-foreground pt-2 border-t">
-                        Bán vé: {format(new Date(event.ticket_sale_start), "dd/MM/yyyy")}
-                        {event.ticket_sale_end && ` - ${format(new Date(event.ticket_sale_end), "dd/MM/yyyy")}`}
+                        Bán vé: {format(toZonedTime(new Date(event.ticket_sale_start), VN_TIMEZONE), "dd/MM/yyyy")}
+                        {event.ticket_sale_end && ` - ${format(toZonedTime(new Date(event.ticket_sale_end), VN_TIMEZONE), "dd/MM/yyyy")}`}
                       </div>
                     )}
                   </div>

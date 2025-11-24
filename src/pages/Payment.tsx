@@ -12,7 +12,10 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { CreditCard, QrCode, Ticket, Calendar, MapPin, Users, Clock } from "lucide-react";
 import { format } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
 import miraiLogo from "@/assets/mirai-logo.jpg";
+
+const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
 
 interface EventStatus {
   status: string;
@@ -116,7 +119,7 @@ const EventCard = ({
 
         <div className="flex items-center gap-2 text-muted-foreground">
           <Calendar className="h-4 w-4" />
-          <span>{format(new Date(event.event_date), "dd/MM/yyyy HH:mm")}</span>
+          <span>{format(toZonedTime(new Date(event.event_date), VN_TIMEZONE), "dd/MM/yyyy HH:mm")}</span>
         </div>
         {event.location && (
           <div className="flex items-center gap-2 text-muted-foreground">
