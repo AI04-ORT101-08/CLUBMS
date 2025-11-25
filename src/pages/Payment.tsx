@@ -233,19 +233,20 @@ const Payment = () => {
               </CardContent>
             </Card>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="flex flex-wrap justify-center gap-6">
               {events?.map((event) => {
                 const availableTickets = getAvailableTickets(event);
                 const isSoldOut = availableTickets !== null && availableTickets <= 0;
 
                 return (
-                  <EventCard
-                    key={event.id}
-                    event={event}
-                    availableTickets={availableTickets}
-                    isSoldOut={isSoldOut}
-                    onBuyClick={() => navigate(`/payment/${event.id}/register`)}
-                  />
+                  <div key={event.id} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] max-w-md">
+                    <EventCard
+                      event={event}
+                      availableTickets={availableTickets}
+                      isSoldOut={isSoldOut}
+                      onBuyClick={() => navigate(`/payment/${event.id}/register`)}
+                    />
+                  </div>
                 );
               })}
             </div>
