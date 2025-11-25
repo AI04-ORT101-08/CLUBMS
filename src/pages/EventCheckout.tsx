@@ -7,8 +7,6 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { QrCode, CheckCircle2, Copy } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
-import QRCode from "qrcode";
-import { useEffect } from "react";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 
 interface LocationState {
@@ -25,7 +23,6 @@ const EventCheckout = () => {
   const location = useLocation();
   const queryClient = useQueryClient();
   const [isVerifying, setIsVerifying] = useState(false);
-  const [qrCodeUrl, setQrCodeUrl] = useState<string>("");
 
   const state = location.state as LocationState;
 
@@ -46,7 +43,15 @@ const EventCheckout = () => {
         .eq("key", "sepay_info")
         .single();
 
-      if (error) throw error;
+      if (error) {
+        // If no sepay_info in database, use default values
+        return {
+          account_number: "VQRQAELYF2308",
+          account_name: "Mirai JC",
+          bank_name: "MBBank",
+          bank_id: "970422"
+        };
+      }
       return data.value as {
         account_number: string;
         account_name: string;
@@ -56,17 +61,20 @@ const EventCheckout = () => {
     },
   });
 
-  // Generate QR code
-  useEffect(() => {
-    if (sepaySettings) {
-      const qrContent = `00020101021238570010A00000072701270006970436011${sepaySettings.account_number}0208QRIBFTTA5303704540${totalAmount}5802VN62170813${registrationId}6304`;
-      
-      QRCode.toDataURL(qrContent, {
-        width: 300,
-        margin: 2,
-      }).then(setQrCodeUrl);
-    }
-  }, [sepaySettings, totalAmount, registrationId]);
+  // Generate QR URL using SePay embedded link
+  const generateQRUrl = (amount: number, transactionCode: string) => {
+    if (!sepaySettings) return "";
+    const baseUrl = 'https://qr.sepay.vn/img';
+    const params = new URLSearchParams({
+      acc: sepaySettings.account_number,
+      bank: sepaySettings.bank_name,
+      amount: amount.toString(),
+      des: transactionCode
+    });
+    return `${baseUrl}?${params.toString()}`;
+  };
+
+  const qrCodeUrl = generateQRUrl(totalAmount, registrationId);
 
   const handleVerifyPayment = async () => {
     setIsVerifying(true);
@@ -166,9 +174,14 @@ const EventCheckout = () => {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {/* QR Code */}
-                  {qrCodeUrl && (
+                  {qrCodeUrl && sepaySettings && (
                     <div className="flex justify-center p-4 bg-white rounded-lg">
-                      <img src={qrCodeUrl} alt="QR Code" className="w-64 h-64" />
+                      <img 
+                        src={qrCodeUrl} 
+                        alt="QR Code thanh toán" 
+                        className="w-full max-w-sm h-auto"
+                        loading="lazy"
+                      />
                     </div>
                   )}
 
