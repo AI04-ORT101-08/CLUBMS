@@ -26,49 +26,14 @@ interface Event {
   ticket_sale_end: string | null;
 }
 
-const Payment = () => {
-  const navigate = useNavigate();
+interface EventCardProps {
+  event: Event;
+  availableTickets: number | null;
+  isSoldOut: boolean;
+  onBuyClick: () => void;
+}
 
-  const { data: events, isLoading } = useQuery({
-    queryKey: ["available-events"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("events")
-        .select("*")
-        .eq("status", "upcoming")
-        .order("event_date", { ascending: true });
-
-      if (error) throw error;
-      return data as Event[];
-    },
-  });
-
-  const { data: registrationCounts } = useQuery({
-    queryKey: ["registration-counts"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("event_registrations")
-        .select("event_id, quantity")
-        .eq("payment_status", "completed");
-
-      if (error) throw error;
-
-      const counts: Record<string, number> = {};
-      data.forEach((reg) => {
-        counts[reg.event_id] = (counts[reg.event_id] || 0) + reg.quantity;
-      });
-      return counts;
-    },
-    enabled: !!events,
-  });
-
-  const getAvailableTickets = (event: Event) => {
-    if (event.is_unlimited_tickets) return null;
-    const sold = registrationCounts?.[event.id] || 0;
-    const max = event.max_participants || 0;
-    return max - sold;
-  };
-
+const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCardProps) => {
   const getEventStatus = (event: Event) => {
     const now = new Date();
     const saleStart = event.ticket_sale_start ? new Date(event.ticket_sale_start) : null;
@@ -141,6 +106,111 @@ const Payment = () => {
     return timeLeft;
   };
 
+  const eventStatus = getEventStatus(event);
+  const countdown = getCountdownTarget(event);
+  const canBuyTickets = eventStatus.status === "on-sale" && !isSoldOut;
+  const timeLeft = useCountdown(countdown?.target || null);
+
+  return (
+    <Card className="cursor-pointer transition-all hover:border-primary/50 hover:shadow-[var(--shadow-medium)]">
+      <CardHeader>
+        <div className="flex justify-between items-start gap-2">
+          <CardTitle className="text-lg">{event.title}</CardTitle>
+          <Badge className={eventStatus.color}>{eventStatus.label}</Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {event.description && (
+          <p className="text-muted-foreground text-sm line-clamp-2">{event.description}</p>
+        )}
+        
+        {countdown && timeLeft && (
+          <div className="flex items-center gap-2 text-primary font-semibold bg-primary/10 p-2 rounded text-sm">
+            <Clock className="h-4 w-4" />
+            <span>{countdown.label}: {timeLeft}</span>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+          <Calendar className="h-4 w-4" />
+          <span>{format(toZonedTime(new Date(event.event_date), VN_TIMEZONE), "dd/MM/yyyy HH:mm")}</span>
+        </div>
+        {event.location && (
+          <div className="flex items-center gap-2 text-muted-foreground text-sm">
+            <MapPin className="h-4 w-4" />
+            <span>{event.location}</span>
+          </div>
+        )}
+        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+          <Users className="h-4 w-4" />
+          <span>
+            {event.is_unlimited_tickets
+              ? "Không giới hạn"
+              : isSoldOut
+              ? "Hết vé"
+              : `Còn ${availableTickets}/${event.max_participants} vé`}
+          </span>
+        </div>
+        <div className="pt-2 border-t">
+          <p className="text-lg font-bold text-primary">
+            {event.ticket_price?.toLocaleString("vi-VN") || 0} VNĐ
+          </p>
+        </div>
+        <Button
+          className="w-full bg-gradient-to-r from-primary to-primary-light hover:opacity-90 transition-opacity"
+          disabled={!canBuyTickets}
+          onClick={onBuyClick}
+        >
+          {canBuyTickets ? "Đăng ký mua vé" : "Không thể mua"}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+};
+
+const Payment = () => {
+  const navigate = useNavigate();
+
+  const { data: events, isLoading } = useQuery({
+    queryKey: ["available-events"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("events")
+        .select("*")
+        .eq("status", "upcoming")
+        .order("event_date", { ascending: true });
+
+      if (error) throw error;
+      return data as Event[];
+    },
+  });
+
+  const { data: registrationCounts } = useQuery({
+    queryKey: ["registration-counts"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("event_registrations")
+        .select("event_id, quantity")
+        .eq("payment_status", "completed");
+
+      if (error) throw error;
+
+      const counts: Record<string, number> = {};
+      data.forEach((reg) => {
+        counts[reg.event_id] = (counts[reg.event_id] || 0) + reg.quantity;
+      });
+      return counts;
+    },
+    enabled: !!events,
+  });
+
+  const getAvailableTickets = (event: Event) => {
+    if (event.is_unlimited_tickets) return null;
+    const sold = registrationCounts?.[event.id] || 0;
+    const max = event.max_participants || 0;
+    return max - sold;
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -167,68 +237,15 @@ const Payment = () => {
               {events?.map((event) => {
                 const availableTickets = getAvailableTickets(event);
                 const isSoldOut = availableTickets !== null && availableTickets <= 0;
-                const eventStatus = getEventStatus(event);
-                const countdown = getCountdownTarget(event);
-                const canBuyTickets = eventStatus.status === "on-sale" && !isSoldOut;
-                const timeLeft = useCountdown(countdown?.target || null);
 
                 return (
-                  <Card
+                  <EventCard
                     key={event.id}
-                    className="cursor-pointer transition-all hover:border-primary/50 hover:shadow-[var(--shadow-medium)]"
-                  >
-                    <CardHeader>
-                      <div className="flex justify-between items-start gap-2">
-                        <CardTitle className="text-lg">{event.title}</CardTitle>
-                        <Badge className={eventStatus.color}>{eventStatus.label}</Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      {event.description && (
-                        <p className="text-muted-foreground text-sm line-clamp-2">{event.description}</p>
-                      )}
-                      
-                      {countdown && timeLeft && (
-                        <div className="flex items-center gap-2 text-primary font-semibold bg-primary/10 p-2 rounded text-sm">
-                          <Clock className="h-4 w-4" />
-                          <span>{countdown.label}: {timeLeft}</span>
-                        </div>
-                      )}
-
-                      <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                        <Calendar className="h-4 w-4" />
-                        <span>{format(toZonedTime(new Date(event.event_date), VN_TIMEZONE), "dd/MM/yyyy HH:mm")}</span>
-                      </div>
-                      {event.location && (
-                        <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                          <MapPin className="h-4 w-4" />
-                          <span>{event.location}</span>
-                        </div>
-                      )}
-                      <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                        <Users className="h-4 w-4" />
-                        <span>
-                          {event.is_unlimited_tickets
-                            ? "Không giới hạn"
-                            : isSoldOut
-                            ? "Hết vé"
-                            : `Còn ${availableTickets}/${event.max_participants} vé`}
-                        </span>
-                      </div>
-                      <div className="pt-2 border-t">
-                        <p className="text-lg font-bold text-primary">
-                          {event.ticket_price?.toLocaleString("vi-VN") || 0} VNĐ
-                        </p>
-                      </div>
-                      <Button
-                        className="w-full bg-gradient-to-r from-primary to-primary-light hover:opacity-90 transition-opacity"
-                        disabled={!canBuyTickets}
-                        onClick={() => navigate(`/payment/${event.id}/register`)}
-                      >
-                        {canBuyTickets ? "Đăng ký mua vé" : "Không thể mua"}
-                      </Button>
-                    </CardContent>
-                  </Card>
+                    event={event}
+                    availableTickets={availableTickets}
+                    isSoldOut={isSoldOut}
+                    onBuyClick={() => navigate(`/payment/${event.id}/register`)}
+                  />
                 );
               })}
             </div>
