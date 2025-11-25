@@ -13,6 +13,8 @@ import Auth from "./pages/Auth";
 import Setup from "./pages/Setup";
 import Admin from "./pages/Admin";
 import Payment from "./pages/Payment";
+import EventRegister from "./pages/EventRegister";
+import EventCheckout from "./pages/EventCheckout";
 import Kiosk from "./pages/Kiosk";
 import NotFound from "./pages/NotFound";
 import Members from "./pages/Members";
@@ -55,8 +57,10 @@ const App = () => (
               } 
             />
             <Route path="/payment" element={<Payment />} />
+            <Route path="/payment/:eventId/register" element={<EventRegister />} />
+            <Route path="/payment/:eventId/checkout" element={<EventCheckout />} />
             <Route 
-              path="/kiosk" 
+              path="/kiosk"
               element={
                 <ProtectedRoute>
                   <Kiosk />
