@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { QrCode, CheckCircle2, Copy } from "lucide-react";
+import { QrCode, CheckCircle2, Copy, Clock, AlertTriangle } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import miraiLogo from "@/assets/mirai-logo.jpg";
+
+const PAYMENT_TIMEOUT_SECONDS = 5 * 60; // 5 minutes
 
 interface LocationState {
   registrationId: string;
@@ -23,15 +25,18 @@ const EventCheckout = () => {
   const location = useLocation();
   const queryClient = useQueryClient();
   const [isVerifying, setIsVerifying] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(PAYMENT_TIMEOUT_SECONDS);
+  const [isExpired, setIsExpired] = useState(false);
+  const [startTime] = useState(() => Date.now());
 
   const state = location.state as LocationState;
 
-  if (!state?.registrationId) {
-    navigate("/payment");
-    return null;
-  }
-
-  const { registrationId, userName, userEmail, quantity, totalAmount } = state;
+  // Check if state is valid before using hooks
+  const registrationId = state?.registrationId || "";
+  const userName = state?.userName || "";
+  const userEmail = state?.userEmail || "";
+  const quantity = state?.quantity || 0;
+  const totalAmount = state?.totalAmount || 0;
 
   // Fetch SePay settings from system_settings
   const { data: sepaySettings } = useQuery({
@@ -76,8 +81,10 @@ const EventCheckout = () => {
 
   const qrCodeUrl = generateQRUrl(totalAmount, registrationId);
 
-  const handleVerifyPayment = async () => {
-    setIsVerifying(true);
+  // Verify payment function
+  const verifyPayment = useCallback(async (showToast = true) => {
+    if (isExpired || !registrationId) return false;
+    
     try {
       const { data, error } = await supabase.functions.invoke('verify-event-payment', {
         body: { registration_id: registrationId },
@@ -86,28 +93,96 @@ const EventCheckout = () => {
       if (error) throw error;
 
       if (data.verified) {
-        toast({
-          title: "Thanh toán thành công!",
-          description: "Vé của bạn đã được tạo. Kiểm tra trang 'Vé của tôi'.",
-        });
+        if (showToast) {
+          toast({
+            title: "Thanh toán thành công!",
+            description: "Vé của bạn đã được tạo. Đang chuyển đến trang vé...",
+          });
+        }
         queryClient.invalidateQueries({ queryKey: ["registration-counts"] });
         navigate("/tickets");
-      } else {
+        return true;
+      }
+      return false;
+    } catch (error: any) {
+      console.error('Error verifying payment:', error);
+      return false;
+    }
+  }, [isExpired, registrationId, queryClient, navigate, toast]);
+
+  // Countdown timer
+  useEffect(() => {
+    if (isExpired || !registrationId) return;
+
+    const interval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const remaining = PAYMENT_TIMEOUT_SECONDS - elapsed;
+      
+      if (remaining <= 0) {
+        setTimeLeft(0);
+        setIsExpired(true);
+        clearInterval(interval);
         toast({
-          title: "Chưa xác nhận được thanh toán",
-          description: data.message || "Vui lòng thử lại sau khi đã chuyển khoản.",
+          title: "Hết thời gian thanh toán",
+          description: "Phiên thanh toán đã hết hạn. Vui lòng đăng ký lại.",
           variant: "destructive",
         });
+      } else {
+        setTimeLeft(remaining);
       }
-    } catch (error: any) {
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [startTime, isExpired, registrationId, toast]);
+
+  // Auto polling every 3 seconds
+  useEffect(() => {
+    if (isExpired || !registrationId) return;
+
+    const pollInterval = setInterval(async () => {
+      const verified = await verifyPayment(true);
+      if (verified) {
+        clearInterval(pollInterval);
+      }
+    }, 3000);
+
+    return () => clearInterval(pollInterval);
+  }, [verifyPayment, isExpired, registrationId]);
+
+  // Redirect if no state
+  if (!state?.registrationId) {
+    navigate("/payment");
+    return null;
+  }
+
+  // Format time for display
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const handleVerifyPayment = async () => {
+    if (isExpired) {
       toast({
-        title: "Lỗi",
-        description: error.message || "Không thể xác nhận thanh toán",
+        title: "Hết thời gian",
+        description: "Phiên thanh toán đã hết hạn. Vui lòng đăng ký lại.",
         variant: "destructive",
       });
-    } finally {
-      setIsVerifying(false);
+      return;
     }
+    
+    setIsVerifying(true);
+    const verified = await verifyPayment(false);
+    
+    if (!verified) {
+      toast({
+        title: "Chưa xác nhận được thanh toán",
+        description: "Vui lòng thử lại sau khi đã chuyển khoản.",
+        variant: "destructive",
+      });
+    }
+    setIsVerifying(false);
   };
 
   const copyToClipboard = (text: string, label: string) => {
@@ -130,6 +205,32 @@ const EventCheckout = () => {
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground">Quét mã QR hoặc chuyển khoản theo thông tin bên dưới</p>
           </div>
+
+          {/* Countdown Timer */}
+          <Card className={`border-2 ${isExpired ? 'border-destructive bg-destructive/10' : timeLeft <= 60 ? 'border-yellow-500 bg-yellow-500/10' : 'border-primary/20'}`}>
+            <CardContent className="py-4">
+              <div className="flex items-center justify-center gap-3">
+                {isExpired ? (
+                  <AlertTriangle className="h-6 w-6 text-destructive" />
+                ) : (
+                  <Clock className={`h-6 w-6 ${timeLeft <= 60 ? 'text-yellow-500 animate-pulse' : 'text-primary'}`} />
+                )}
+                <div className="text-center">
+                  <p className={`text-2xl font-bold font-mono ${isExpired ? 'text-destructive' : timeLeft <= 60 ? 'text-yellow-500' : 'text-primary'}`}>
+                    {isExpired ? 'Hết hạn' : formatTime(timeLeft)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {isExpired ? 'Vui lòng đăng ký lại' : 'Thời gian còn lại để thanh toán'}
+                  </p>
+                </div>
+              </div>
+              {!isExpired && (
+                <p className="text-xs text-center text-muted-foreground mt-2">
+                  🔄 Đang tự động kiểm tra thanh toán...
+                </p>
+              )}
+            </CardContent>
+          </Card>
 
           <div className="space-y-6">
             {/* Thông tin đơn hàng */}
@@ -261,11 +362,22 @@ const EventCheckout = () => {
                   <Button 
                     onClick={handleVerifyPayment} 
                     className="w-full bg-gradient-to-r from-primary to-primary-light hover:opacity-90 transition-opacity"
-                    disabled={isVerifying}
+                    disabled={isVerifying || isExpired}
                     size="lg"
                   >
-                    {isVerifying ? "Đang xác nhận..." : "Xác nhận thanh toán"}
+                    {isExpired ? "Hết thời gian thanh toán" : isVerifying ? "Đang xác nhận..." : "Xác nhận thanh toán"}
                   </Button>
+                  
+                  {isExpired && (
+                    <Button 
+                      onClick={() => navigate("/payment")}
+                      variant="outline"
+                      className="w-full"
+                      size="lg"
+                    >
+                      Quay lại đăng ký
+                    </Button>
+                  )}
 
                   <div className="text-center">
                     <p className="text-sm text-muted-foreground">
