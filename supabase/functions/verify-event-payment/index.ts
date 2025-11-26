@@ -132,6 +132,21 @@ Deno.serve(async (req) => {
       } else {
         console.log('Tickets generated successfully:', ticketData);
       }
+
+      // Send confirmation email
+      console.log('Sending ticket confirmation email...');
+      const { data: emailData, error: emailError } = await supabaseAdmin.functions.invoke(
+        'send-ticket-email',
+        {
+          body: { registrationId: registration.id }
+        }
+      );
+
+      if (emailError) {
+        console.error('Error sending confirmation email:', emailError);
+      } else {
+        console.log('Confirmation email sent successfully:', emailData);
+      }
       
       return new Response(
         JSON.stringify({

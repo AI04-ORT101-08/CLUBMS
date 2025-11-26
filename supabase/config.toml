@@ -2,3 +2,6 @@ project_id = "dzvfqvfqndajavhgyzod"
 
 [functions.submit-password-reset-request]
 verify_jwt = false
+
+[functions.send-ticket-email]
+verify_jwt = false
