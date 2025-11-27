@@ -94,6 +94,7 @@ const Events = () => {
           )
         `)
         .eq("event_id", viewingEventId)
+        .eq("payment_status", "completed")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
