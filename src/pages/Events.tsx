@@ -12,11 +12,12 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered } from "lucide-react";
+import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime, fromZonedTime } from "date-fns-tz";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import CheckInDialog from "@/components/CheckInDialog";
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
 
@@ -47,6 +48,8 @@ const Events = () => {
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const [viewingEventId, setViewingEventId] = useState<string | null>(null);
   const [isManageDialogOpen, setIsManageDialogOpen] = useState(false);
+  const [checkInEventId, setCheckInEventId] = useState<string | null>(null);
+  const [checkInEventTitle, setCheckInEventTitle] = useState<string>("");
 
   const [formData, setFormData] = useState({
     title: "",
@@ -644,6 +647,17 @@ const Events = () => {
                       >
                         <ListOrdered className="h-4 w-4" />
                       </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon"
+                        onClick={() => {
+                          setCheckInEventId(event.id);
+                          setCheckInEventTitle(event.title);
+                        }}
+                        title="Check-in"
+                      >
+                        <ScanLine className="h-4 w-4" />
+                      </Button>
                       <Button variant="ghost" size="icon" onClick={() => handleEdit(event)}>
                         <Pencil className="h-4 w-4" />
                       </Button>
@@ -780,6 +794,21 @@ const Events = () => {
             )}
           </DialogContent>
         </Dialog>
+
+        {/* Check-in Dialog */}
+        {checkInEventId && (
+          <CheckInDialog
+            eventId={checkInEventId}
+            eventTitle={checkInEventTitle}
+            open={!!checkInEventId}
+            onOpenChange={(open) => {
+              if (!open) {
+                setCheckInEventId(null);
+                setCheckInEventTitle("");
+              }
+            }}
+          />
+        )}
       </div>
     </div>
   );
