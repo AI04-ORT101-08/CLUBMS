@@ -304,10 +304,7 @@ export default function CheckInDialog({
                 <div 
                   id="qr-reader" 
                   ref={scannerContainerRef}
-                  className="w-full aspect-square bg-muted rounded-lg overflow-hidden relative [&>div]:!border-none [&_video]:!object-cover [&_#qr-shaded-region]:!border-[40px] [&_#qr-shaded-region]:!border-solid [&_#qr-shaded-region]:sm:!border-[60px]"
-                  style={{
-                    position: 'relative',
-                  }}
+                  className="w-full aspect-square bg-muted rounded-lg overflow-hidden relative [&>div]:!border-none [&_video]:!object-cover [&_#qr-shaded-region]:!border-[40px] [&_#qr-shaded-region]:!border-solid [&_#qr-shaded-region]:sm:!border-[60px] [&_#html5-qrcode-anchor-scan-type-change]:!hidden [&_#html5-qrcode-button-camera-permission]:!hidden [&_#html5-qrcode-button-camera-start]:!hidden [&_#html5-qrcode-button-camera-stop]:!hidden [&_img]:!hidden"
                 />
                 {isScanning && (
                   <p className="text-center text-sm text-muted-foreground">
