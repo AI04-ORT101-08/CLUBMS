@@ -121,11 +121,16 @@ export default function CheckInDialog({
       const scanner = new Html5Qrcode("qr-reader");
       scannerRef.current = scanner;
 
+      // Calculate qrbox size based on container
+      const containerWidth = scannerContainerRef.current.offsetWidth;
+      const qrboxSize = Math.floor(containerWidth * 0.6);
+
       await scanner.start(
         { facingMode: "environment" },
         {
           fps: 10,
-          qrbox: { width: 250, height: 250 },
+          qrbox: { width: qrboxSize, height: qrboxSize },
+          aspectRatio: 1,
         },
         (decodedText) => {
           // Try to parse QR data
@@ -299,7 +304,10 @@ export default function CheckInDialog({
                 <div 
                   id="qr-reader" 
                   ref={scannerContainerRef}
-                  className="w-full aspect-square bg-muted rounded-lg overflow-hidden"
+                  className="w-full aspect-square bg-muted rounded-lg overflow-hidden relative [&>div]:!border-none [&_video]:!object-cover [&_#qr-shaded-region]:!border-[40px] [&_#qr-shaded-region]:!border-solid [&_#qr-shaded-region]:sm:!border-[60px]"
+                  style={{
+                    position: 'relative',
+                  }}
                 />
                 {isScanning && (
                   <p className="text-center text-sm text-muted-foreground">
