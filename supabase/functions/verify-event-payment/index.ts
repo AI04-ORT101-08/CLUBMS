@@ -92,11 +92,22 @@ Deno.serve(async (req) => {
     const sepayData: SepayResponse = await sepayResponse.json();
     console.log(`Received ${sepayData.transactions?.length || 0} transactions from SePay`);
 
+    // Normalize registration ID for matching (remove hyphens and convert to lowercase)
+    const normalizedRegistrationId = registration.id.toLowerCase().replace(/-/g, '');
+    console.log(`Looking for normalized registration ID: ${normalizedRegistrationId}`);
+
     // Check if payment exists (look for registration_id in transaction content)
-    const matchingTransaction = sepayData.transactions?.find(
-      (tx) => tx.transaction_content.includes(registration.id) &&
-             parseFloat(tx.amount_in) >= registration.total_amount
-    );
+    const matchingTransaction = sepayData.transactions?.find((tx) => {
+      const normalizedContent = tx.transaction_content.toLowerCase().replace(/\s+/g, '').replace(/-/g, '');
+      const amountMatch = parseFloat(tx.amount_in) >= registration.total_amount;
+      
+      // Log each transaction for debugging
+      if (amountMatch && normalizedContent.includes(normalizedRegistrationId.substring(0, 8))) {
+        console.log(`Potential match - Content: ${tx.transaction_content}, Amount: ${tx.amount_in}`);
+      }
+      
+      return normalizedContent.includes(normalizedRegistrationId) && amountMatch;
+    });
 
     if (matchingTransaction) {
       console.log(`Found matching transaction for registration: ${registration.id}`);
