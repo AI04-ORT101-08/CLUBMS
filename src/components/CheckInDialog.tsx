@@ -32,6 +32,14 @@ interface CheckInResult {
   };
 }
 
+interface TicketInfo {
+  id: string;
+  ticket_code: string;
+  user_name: string;
+  user_email: string;
+  is_checked_in: boolean;
+}
+
 export default function CheckInDialog({
   eventId,
   eventTitle,
@@ -43,13 +51,14 @@ export default function CheckInDialog({
   const [activeTab, setActiveTab] = useState("code");
   const [ticketCode, setTicketCode] = useState("");
   const [checkInResult, setCheckInResult] = useState<CheckInResult | null>(null);
+  const [scannedTicket, setScannedTicket] = useState<TicketInfo | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const scannerContainerRef = useRef<HTMLDivElement>(null);
 
-  const checkInMutation = useMutation({
+  // Mutation to fetch ticket info (without checking in)
+  const fetchTicketMutation = useMutation({
     mutationFn: async (code: string) => {
-      // Find ticket by code and event
       const { data: ticket, error: findError } = await supabase
         .from("tickets")
         .select("*")
@@ -59,6 +68,38 @@ export default function CheckInDialog({
 
       if (findError || !ticket) {
         throw new Error("Mã vé không hợp lệ hoặc không thuộc sự kiện này");
+      }
+
+      return {
+        id: ticket.id,
+        ticket_code: ticket.ticket_code,
+        user_name: ticket.user_name,
+        user_email: ticket.user_email,
+        is_checked_in: ticket.is_checked_in,
+      };
+    },
+    onSuccess: (data) => {
+      setScannedTicket(data);
+    },
+    onError: (error: Error) => {
+      setCheckInResult({
+        success: false,
+        message: error.message,
+      });
+    },
+  });
+
+  const checkInMutation = useMutation({
+    mutationFn: async (ticketId: string) => {
+      // Get current ticket data
+      const { data: ticket, error: getError } = await supabase
+        .from("tickets")
+        .select("*")
+        .eq("id", ticketId)
+        .single();
+
+      if (getError || !ticket) {
+        throw new Error("Không tìm thấy vé");
       }
 
       if (ticket.is_checked_in) {
@@ -72,7 +113,7 @@ export default function CheckInDialog({
           is_checked_in: true,
           checked_in_at: new Date().toISOString(),
         })
-        .eq("id", ticket.id);
+        .eq("id", ticketId);
 
       if (updateError) throw updateError;
 
@@ -88,6 +129,7 @@ export default function CheckInDialog({
         message: "Check-in thành công!",
         ticketInfo: data,
       });
+      setScannedTicket(null);
       queryClient.invalidateQueries({ queryKey: ["event-registrations", eventId] });
       setTicketCode("");
     },
@@ -110,7 +152,13 @@ export default function CheckInDialog({
       return;
     }
     setCheckInResult(null);
-    checkInMutation.mutate(ticketCode);
+    setScannedTicket(null);
+    fetchTicketMutation.mutate(ticketCode);
+  };
+
+  const handleConfirmCheckIn = () => {
+    if (!scannedTicket) return;
+    checkInMutation.mutate(scannedTicket.id);
   };
 
   const startScanner = async () => {
@@ -146,7 +194,8 @@ export default function CheckInDialog({
           
           stopScanner();
           setCheckInResult(null);
-          checkInMutation.mutate(ticketCode);
+          setScannedTicket(null);
+          fetchTicketMutation.mutate(ticketCode);
         },
         () => {
           // QR code scan error - ignore
@@ -197,6 +246,7 @@ export default function CheckInDialog({
     if (!openState) {
       stopScanner();
       setCheckInResult(null);
+      setScannedTicket(null);
       setTicketCode("");
     }
     onOpenChange(openState);
@@ -204,6 +254,7 @@ export default function CheckInDialog({
 
   const resetResult = () => {
     setCheckInResult(null);
+    setScannedTicket(null);
     if (activeTab === "qr" && !isScanning) {
       startScanner();
     }
@@ -222,7 +273,60 @@ export default function CheckInDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {checkInResult ? (
+        {scannedTicket ? (
+          <div className="py-6">
+            <div className="space-y-4 p-6 rounded-lg bg-primary/5 border border-primary/20">
+              <div className="text-center">
+                <h3 className="text-lg font-semibold mb-4">Thông tin người mua vé</h3>
+                <div className="space-y-3 text-left">
+                  <div className="flex justify-between items-center p-3 bg-background rounded-md">
+                    <span className="text-sm text-muted-foreground">Mã vé:</span>
+                    <span className="font-mono font-semibold">{scannedTicket.ticket_code}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-3 bg-background rounded-md">
+                    <span className="text-sm text-muted-foreground">Họ tên:</span>
+                    <span className="font-semibold">{scannedTicket.user_name}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-3 bg-background rounded-md">
+                    <span className="text-sm text-muted-foreground">Email:</span>
+                    <span className="text-sm">{scannedTicket.user_email}</span>
+                  </div>
+                  {scannedTicket.is_checked_in && (
+                    <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-center">
+                      <p className="text-sm font-semibold text-destructive">⚠️ Vé đã được check-in trước đó</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="flex gap-2 mt-6">
+                <Button 
+                  onClick={resetResult} 
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Hủy
+                </Button>
+                <Button 
+                  onClick={handleConfirmCheckIn}
+                  disabled={scannedTicket.is_checked_in || checkInMutation.isPending}
+                  className="flex-1"
+                >
+                  {checkInMutation.isPending ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Đang xử lý...
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle className="mr-2 h-4 w-4" />
+                      Xác nhận Check-in
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : checkInResult ? (
           <div className="py-6">
             <div className={`text-center space-y-4 p-6 rounded-lg ${
               checkInResult.success 
@@ -282,17 +386,17 @@ export default function CheckInDialog({
                 <Button 
                   type="submit" 
                   className="w-full"
-                  disabled={checkInMutation.isPending}
+                  disabled={fetchTicketMutation.isPending}
                 >
-                  {checkInMutation.isPending ? (
+                  {fetchTicketMutation.isPending ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Đang xử lý...
+                      Đang tìm kiếm...
                     </>
                   ) : (
                     <>
                       <CheckCircle className="mr-2 h-4 w-4" />
-                      Check-in
+                      Tìm kiếm vé
                     </>
                   )}
                 </Button>
