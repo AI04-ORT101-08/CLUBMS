@@ -59,23 +59,37 @@ export default function CheckInDialog({
   // Mutation to fetch ticket info (without checking in)
   const fetchTicketMutation = useMutation({
     mutationFn: async (code: string) => {
+      console.log("Searching for ticket with code:", code);
+      console.log("Event ID:", eventId);
+      
+      const normalizedCode = code.toUpperCase().trim();
+      
       const { data: ticket, error: findError } = await supabase
         .from("tickets")
         .select("*")
         .eq("event_id", eventId)
-        .eq("ticket_code", code.toUpperCase().trim())
-        .single();
+        .eq("ticket_code", normalizedCode);
 
-      if (findError || !ticket) {
+      console.log("Query result:", { ticket, error: findError });
+
+      if (findError) {
+        console.error("Database error:", findError);
+        throw new Error("Lỗi truy vấn cơ sở dữ liệu");
+      }
+
+      if (!ticket || ticket.length === 0) {
         throw new Error("Mã vé không hợp lệ hoặc không thuộc sự kiện này");
       }
 
+      const foundTicket = ticket[0];
+      console.log("Found ticket:", foundTicket);
+
       return {
-        id: ticket.id,
-        ticket_code: ticket.ticket_code,
-        user_name: ticket.user_name,
-        user_email: ticket.user_email,
-        is_checked_in: ticket.is_checked_in,
+        id: foundTicket.id,
+        ticket_code: foundTicket.ticket_code,
+        user_name: foundTicket.user_name,
+        user_email: foundTicket.user_email,
+        is_checked_in: foundTicket.is_checked_in,
       };
     },
     onSuccess: (data) => {
@@ -181,16 +195,27 @@ export default function CheckInDialog({
           aspectRatio: 1,
         },
         (decodedText) => {
+          console.log("QR decoded:", decodedText);
+          
           // Try to parse QR data
           let ticketCode = decodedText;
           try {
             const qrData = JSON.parse(decodedText);
+            console.log("Parsed QR data:", qrData);
+            
+            // Try different possible keys
             if (qrData.ticket_code) {
               ticketCode = qrData.ticket_code;
+            } else if (qrData.ticketCode) {
+              ticketCode = qrData.ticketCode;
+            } else if (qrData.code) {
+              ticketCode = qrData.code;
             }
-          } catch {
-            // If not JSON, use raw text as ticket code
+          } catch (e) {
+            console.log("Not JSON, using raw text:", decodedText);
           }
+          
+          console.log("Final ticket code to search:", ticketCode);
           
           stopScanner();
           setCheckInResult(null);
