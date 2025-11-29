@@ -12,12 +12,13 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine } from "lucide-react";
+import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine, TestTube2 } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime, fromZonedTime } from "date-fns-tz";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import CheckInDialog from "@/components/CheckInDialog";
+import TestQRDialog from "@/components/TestQRDialog";
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
 
@@ -50,6 +51,7 @@ const Events = () => {
   const [isManageDialogOpen, setIsManageDialogOpen] = useState(false);
   const [checkInEventId, setCheckInEventId] = useState<string | null>(null);
   const [checkInEventTitle, setCheckInEventTitle] = useState<string>("");
+  const [isTestQROpen, setIsTestQROpen] = useState(false);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -383,18 +385,23 @@ const Events = () => {
             <h1 className="text-3xl font-bold mb-2">Quản lý sự kiện</h1>
             <p className="text-muted-foreground">Tạo và quản lý các sự kiện của câu lạc bộ</p>
           </div>
-          <Dialog open={isDialogOpen} onOpenChange={(open) => {
-            setIsDialogOpen(open);
-            if (!open) {
-              resetForm();
-            }
-          }}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Thêm sự kiện
-              </Button>
-            </DialogTrigger>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setIsTestQROpen(true)}>
+              <TestTube2 className="mr-2 h-4 w-4" />
+              Test QR
+            </Button>
+            <Dialog open={isDialogOpen} onOpenChange={(open) => {
+              setIsDialogOpen(open);
+              if (!open) {
+                resetForm();
+              }
+            }}>
+              <DialogTrigger asChild>
+                <Button>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Thêm sự kiện
+                </Button>
+              </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>{editingEvent ? "Chỉnh sửa sự kiện" : "Thêm sự kiện mới"}</DialogTitle>
@@ -619,7 +626,13 @@ const Events = () => {
               </form>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
+
+        <TestQRDialog 
+          open={isTestQROpen} 
+          onOpenChange={setIsTestQROpen}
+        />
 
         {isLoading ? (
           <div className="text-center py-8">Đang tải...</div>
