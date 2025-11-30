@@ -32,6 +32,7 @@ interface Ticket {
   user_name: string;
   user_email: string;
   event_id: string;
+  registration_id: string;
 }
 
 export default function TestQRDialog({ open, onOpenChange }: TestQRDialogProps) {
@@ -64,7 +65,7 @@ export default function TestQRDialog({ open, onOpenChange }: TestQRDialogProps) 
       
       const { data, error } = await supabase
         .from("tickets")
-        .select("id, ticket_code, user_name, user_email, event_id")
+        .select("id, ticket_code, user_name, user_email, event_id, registration_id")
         .eq("event_id", selectedEventId)
         .limit(20);
 
@@ -73,6 +74,8 @@ export default function TestQRDialog({ open, onOpenChange }: TestQRDialogProps) 
     },
     enabled: !!selectedEventId && open,
   });
+
+  const selectedEvent = events?.find(e => e.id === selectedEventId);
 
   const generateQRCode = async () => {
     const codeToUse = manualTicketCode || selectedTicketCode;
@@ -87,11 +90,19 @@ export default function TestQRDialog({ open, onOpenChange }: TestQRDialogProps) 
     }
 
     try {
-      // Create QR data object matching the format in database
+      // Find selected ticket data
+      const selectedTicket = tickets?.find(t => t.ticket_code === selectedTicketCode);
+      
+      // Create QR data object matching the format from generate-ticket edge function
       const qrDataObject = {
-        ticket_code: codeToUse.toUpperCase(),
-        event_id: selectedEventId,
-        timestamp: new Date().toISOString(),
+        ticketCode: codeToUse.toUpperCase(),
+        eventId: selectedEventId,
+        eventTitle: selectedEvent?.title || "Test Event",
+        userName: selectedTicket?.user_name || "Test User",
+        userEmail: selectedTicket?.user_email || "test@example.com",
+        registrationId: selectedTicket?.registration_id || "test-registration-id",
+        ticketNumber: 1,
+        totalTickets: 1
       };
 
       setQrData(qrDataObject);

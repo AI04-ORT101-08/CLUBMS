@@ -203,11 +203,11 @@ export default function CheckInDialog({
             const qrData = JSON.parse(decodedText);
             console.log("Parsed QR data:", qrData);
             
-            // Try different possible keys
-            if (qrData.ticket_code) {
-              ticketCode = qrData.ticket_code;
-            } else if (qrData.ticketCode) {
+            // Prioritize camelCase (real ticket format from edge function)
+            if (qrData.ticketCode) {
               ticketCode = qrData.ticketCode;
+            } else if (qrData.ticket_code) {
+              ticketCode = qrData.ticket_code;
             } else if (qrData.code) {
               ticketCode = qrData.code;
             }
