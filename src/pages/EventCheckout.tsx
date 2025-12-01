@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { QrCode, CheckCircle2, Copy, Clock, AlertTriangle } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import miraiLogo from "@/assets/mirai-logo.jpg";
+import { PaymentSuccessDialog } from "@/components/PaymentSuccessDialog";
 
 const PAYMENT_TIMEOUT_SECONDS = 5 * 60; // 5 minutes
 
@@ -28,6 +29,7 @@ const EventCheckout = () => {
   const [timeLeft, setTimeLeft] = useState(PAYMENT_TIMEOUT_SECONDS);
   const [isExpired, setIsExpired] = useState(false);
   const [startTime] = useState(() => Date.now());
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
   const state = location.state as LocationState;
 
@@ -103,20 +105,11 @@ const EventCheckout = () => {
       }
 
       if (data?.verified) {
-        console.log('✅ Payment verified! Redirecting to tickets page...');
-        if (showToast) {
-          toast({
-            title: "Thanh toán thành công!",
-            description: "Vé của bạn đã được tạo. Đang chuyển đến trang vé...",
-          });
-        }
+        console.log('✅ Payment verified! Opening success dialog...');
         queryClient.invalidateQueries({ queryKey: ["registration-counts"] });
         
-        // Use setTimeout to ensure toast is shown before redirect
-        setTimeout(() => {
-          console.log('Redirecting to /tickets now...');
-          navigate("/tickets");
-        }, 1000);
+        // Show success dialog instead of immediate redirect
+        setShowSuccessDialog(true);
         
         return true;
       } else {
@@ -222,6 +215,17 @@ const EventCheckout = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      
+      <PaymentSuccessDialog
+        open={showSuccessDialog}
+        onOpenChange={setShowSuccessDialog}
+        userName={userName}
+        userEmail={userEmail}
+        quantity={quantity}
+        totalAmount={totalAmount}
+        transactionCode={registrationId}
+      />
+      
       <main className="container mx-auto px-4 py-4 sm:py-8">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-6 sm:mb-8">
