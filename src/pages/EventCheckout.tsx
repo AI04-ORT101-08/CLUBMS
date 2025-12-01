@@ -83,16 +83,27 @@ const EventCheckout = () => {
 
   // Verify payment function
   const verifyPayment = useCallback(async (showToast = true) => {
-    if (isExpired || !registrationId) return false;
+    if (isExpired || !registrationId) {
+      console.log('Skipping verification - expired or no registration ID');
+      return false;
+    }
+    
+    console.log('Starting payment verification for:', registrationId);
     
     try {
       const { data, error } = await supabase.functions.invoke('verify-event-payment', {
         body: { registration_id: registrationId },
       });
 
-      if (error) throw error;
+      console.log('Verification response:', { data, error });
 
-      if (data.verified) {
+      if (error) {
+        console.error('Edge function error:', error);
+        throw error;
+      }
+
+      if (data?.verified) {
+        console.log('✅ Payment verified! Redirecting to tickets page...');
         if (showToast) {
           toast({
             title: "Thanh toán thành công!",
@@ -100,12 +111,27 @@ const EventCheckout = () => {
           });
         }
         queryClient.invalidateQueries({ queryKey: ["registration-counts"] });
-        navigate("/tickets");
+        
+        // Use setTimeout to ensure toast is shown before redirect
+        setTimeout(() => {
+          console.log('Redirecting to /tickets now...');
+          navigate("/tickets");
+        }, 1000);
+        
         return true;
+      } else {
+        console.log('Payment not verified yet:', data?.message);
       }
       return false;
     } catch (error: any) {
       console.error('Error verifying payment:', error);
+      if (showToast) {
+        toast({
+          title: "Lỗi xác thực",
+          description: error.message || "Không thể kết nối với hệ thống thanh toán",
+          variant: "destructive",
+        });
+      }
       return false;
     }
   }, [isExpired, registrationId, queryClient, navigate, toast]);
