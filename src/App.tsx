@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ThemeProvider } from "./components/ThemeProvider";
+import { SystemThemeProvider } from "./components/SystemThemeProvider";
 import ProtectedRoute from "./components/ProtectedRoute";
 import SakuraFalling from "./components/SakuraFalling";
 import BackgroundMusic from "./components/BackgroundMusic";
@@ -36,13 +37,14 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-      <TooltipProvider>
-        <AuthProvider>
-          <SakuraFalling />
-          <BackgroundMusic />
-          <Toaster />
-          <Sonner />
-          <Footer />
+      <SystemThemeProvider>
+        <TooltipProvider>
+          <AuthProvider>
+            <SakuraFalling />
+            <BackgroundMusic />
+            <Toaster />
+            <Sonner />
+            <Footer />
           <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
@@ -163,8 +165,9 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
-      </AuthProvider>
-    </TooltipProvider>
+        </AuthProvider>
+      </TooltipProvider>
+      </SystemThemeProvider>
     </ThemeProvider>
   </QueryClientProvider>
 );
