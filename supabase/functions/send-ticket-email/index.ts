@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import QRCode from "https://esm.sh/qrcode@1.5.3";
 
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -11,21 +12,22 @@ interface TicketEmailRequest {
   registrationId: string;
 }
 
-// Generate QR code as base64 data URL
-async function generateQRCodeBase64(data: string): Promise<string> {
+// Generate QR code as PNG buffer
+async function generateQRCodeBuffer(data: string): Promise<Uint8Array> {
   try {
-    const qrDataUrl = await QRCode.toDataURL(JSON.stringify(data), {
+    const buffer = await QRCode.toBuffer(JSON.stringify(data), {
       width: 200,
       margin: 1,
       color: {
         dark: '#000000',
         light: '#ffffff',
       },
+      type: 'png',
     });
-    return qrDataUrl;
+    return new Uint8Array(buffer);
   } catch (error) {
     console.error('Error generating QR code:', error);
-    return '';
+    throw error;
   }
 }
 
@@ -92,92 +94,44 @@ Deno.serve(async (req) => {
       minute: '2-digit'
     });
 
-    // Generate QR codes for each ticket and build ticket cards HTML
-    const ticketCardsPromises = tickets?.map(async (ticket, index) => {
-      const qrDataUrl = await generateQRCodeBase64(ticket.qr_data);
+    // Generate QR codes for each ticket and prepare attachments
+    const attachments: Array<{
+      filename: string;
+      content: Uint8Array;
+      encoding: "binary";
+      contentType: string;
+      cid: string;
+    }> = [];
+
+    const ticketCardsHtmlArray: string[] = [];
+
+    for (let index = 0; index < (tickets?.length || 0); index++) {
+      const ticket = tickets![index];
+      const cid = `qrcode-${index}@ticket`;
       
-      return `<div style="background:white;border:2px solid #e5e7eb;border-radius:12px;margin:20px 0;overflow:hidden;page-break-inside:avoid">
-<div style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);padding:20px;color:white">
-<h3 style="margin:0;font-size:18px">Vé ${index + 1} / ${tickets.length}</h3>
-<p style="margin:5px 0 0 0;opacity:0.9;font-size:14px">${registration.events.title}</p>
-</div>
-<div style="padding:20px">
-<table style="width:100%">
-<tr>
-<td style="vertical-align:top;padding-right:20px">
-<p style="margin:0 0 10px 0;color:#666;font-size:12px">MÃ VÉ</p>
-<p style="margin:0 0 20px 0;font-size:32px;font-weight:bold;font-family:monospace;color:#667eea;letter-spacing:2px">${ticket.ticket_code}</p>
-<p style="margin:0 0 5px 0;color:#666;font-size:12px">NGƯỜI THAM DỰ</p>
-<p style="margin:0 0 15px 0;font-weight:600">${ticket.user_name}</p>
-<p style="margin:0 0 5px 0;color:#666;font-size:12px">EMAIL</p>
-<p style="margin:0 0 15px 0;color:#333">${ticket.user_email}</p>
-<p style="margin:0 0 5px 0;color:#666;font-size:12px">THỜI GIAN</p>
-<p style="margin:0;color:#333">${formattedDate}</p>
-${registration.events.location ? `<p style="margin:15px 0 5px 0;color:#666;font-size:12px">ĐỊA ĐIỂM</p><p style="margin:0;color:#333">${registration.events.location}</p>` : ''}
-</td>
-<td style="text-align:center;vertical-align:top;width:180px">
-<img src="${qrDataUrl}" alt="QR Code" style="width:150px;height:150px;border:1px solid #eee;border-radius:8px;display:block;margin:0 auto" />
-<p style="margin:10px 0 0 0;color:#666;font-size:12px">Quét mã để check-in</p>
-</td>
-</tr>
-</table>
-</div>
-<div style="background:#f8f9fa;padding:12px 20px;border-top:1px dashed #e5e7eb">
-<p style="margin:0;color:#666;font-size:11px;text-align:center">Vui lòng xuất trình mã vé hoặc mã QR khi check-in tại sự kiện</p>
-</div>
-</div>`;
-    }) || [];
+      try {
+        const qrBuffer = await generateQRCodeBuffer(ticket.qr_data);
+        
+        attachments.push({
+          filename: `qr-${ticket.ticket_code}.png`,
+          content: qrBuffer,
+          encoding: "binary",
+          contentType: 'image/png',
+          cid: cid,
+        });
 
-    const ticketCardsHtml = (await Promise.all(ticketCardsPromises)).join('');
+        const ticketHtml = `<div style="background:white;border:2px solid #e5e7eb;border-radius:12px;margin:20px 0;overflow:hidden;page-break-inside:avoid"><div style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);padding:20px;color:white"><h3 style="margin:0;font-size:18px">Ve ${index + 1} / ${tickets!.length}</h3><p style="margin:5px 0 0 0;opacity:0.9;font-size:14px">${registration.events.title}</p></div><div style="padding:20px"><table style="width:100%"><tr><td style="vertical-align:top;padding-right:20px"><p style="margin:0 0 10px 0;color:#666;font-size:12px">MA VE</p><p style="margin:0 0 20px 0;font-size:32px;font-weight:bold;font-family:monospace;color:#667eea;letter-spacing:2px">${ticket.ticket_code}</p><p style="margin:0 0 5px 0;color:#666;font-size:12px">NGUOI THAM DU</p><p style="margin:0 0 15px 0;font-weight:600">${ticket.user_name}</p><p style="margin:0 0 5px 0;color:#666;font-size:12px">EMAIL</p><p style="margin:0 0 15px 0;color:#333">${ticket.user_email}</p><p style="margin:0 0 5px 0;color:#666;font-size:12px">THOI GIAN</p><p style="margin:0;color:#333">${formattedDate}</p>${registration.events.location ? `<p style="margin:15px 0 5px 0;color:#666;font-size:12px">DIA DIEM</p><p style="margin:0;color:#333">${registration.events.location}</p>` : ''}</td><td style="text-align:center;vertical-align:top;width:180px"><img src="cid:${cid}" alt="QR Code" width="150" height="150" style="width:150px;height:150px;border:1px solid #eee;border-radius:8px;display:block;margin:0 auto" /><p style="margin:10px 0 0 0;color:#666;font-size:12px">Quet ma de check-in</p></td></tr></table></div><div style="background:#f8f9fa;padding:12px 20px;border-top:1px dashed #e5e7eb"><p style="margin:0;color:#666;font-size:11px;text-align:center">Vui long xuat trinh ma ve hoac ma QR khi check-in tai su kien</p></div></div>`;
+        
+        ticketCardsHtmlArray.push(ticketHtml);
+      } catch (qrError) {
+        console.error(`Error generating QR for ticket ${index}:`, qrError);
+      }
+    }
 
-    // Create email HTML with proper formatting to avoid encoding issues
-    const emailHtml = `<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vé Sự Kiện</title>
-</head>
-<body style="margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background-color:#f5f5f5">
-<div style="max-width:650px;margin:0 auto;padding:20px">
-<div style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);padding:30px;border-radius:12px 12px 0 0;text-align:center">
-<h1 style="color:white;margin:0;font-size:28px">Xác Nhận Vé Thành Công!</h1>
-<p style="color:rgba(255,255,255,0.9);margin:10px 0 0 0">Thanh toán đã được xác nhận</p>
-</div>
-<div style="background:white;padding:30px;border-radius:0 0 12px 12px;box-shadow:0 4px 6px rgba(0,0,0,0.1)">
-<p style="color:#333;font-size:16px;margin-bottom:20px">Xin chào <strong>${registration.user_name}</strong>,</p>
-<p style="color:#666;line-height:1.6">Cảm ơn bạn đã đăng ký tham gia sự kiện <strong>${registration.events.title}</strong>. Thanh toán của bạn đã được xác nhận thành công!</p>
-<div style="background:#f8f9fa;padding:20px;border-radius:8px;margin:20px 0">
-<h3 style="margin:0 0 15px 0;color:#333">Thông tin đơn hàng</h3>
-<table style="width:100%;border-collapse:collapse">
-<tr><td style="padding:8px 0;color:#666">Sự kiện:</td><td style="padding:8px 0;text-align:right;font-weight:600">${registration.events.title}</td></tr>
-<tr><td style="padding:8px 0;color:#666">Số lượng vé:</td><td style="padding:8px 0;text-align:right;font-weight:600">${registration.quantity}</td></tr>
-<tr><td style="padding:8px 0;color:#666">Tổng tiền:</td><td style="padding:8px 0;text-align:right;font-weight:600;color:#667eea">${registration.total_amount.toLocaleString('vi-VN')}đ</td></tr>
-<tr><td style="padding:8px 0;color:#666">Mã giao dịch:</td><td style="padding:8px 0;text-align:right;font-family:monospace">${registration.transaction_code || registrationId.slice(0, 8).toUpperCase()}</td></tr>
-</table>
-</div>
-<h2 style="color:#333;margin:30px 0 15px 0;font-size:20px">Vé của bạn</h2>
-<p style="color:#666;margin-bottom:20px;font-size:14px">Dưới đây là ${tickets?.length || 0} vé của bạn. Mỗi vé có mã QR riêng để check-in.</p>
-${ticketCardsHtml}
-<div style="background:#fff3cd;border:1px solid #ffc107;padding:15px;border-radius:8px;margin-top:25px">
-<h4 style="color:#856404;margin:0 0 10px 0">Lưu ý quan trọng</h4>
-<ul style="color:#856404;margin:0;padding-left:20px;font-size:14px">
-<li style="margin-bottom:5px">Vui lòng giữ lại email này hoặc lưu ảnh vé để xuất trình khi check-in</li>
-<li style="margin-bottom:5px">Mỗi mã vé chỉ được sử dụng một lần</li>
-<li style="margin-bottom:5px">Đến đúng giờ để không bỏ lỡ sự kiện</li>
-<li>Nếu có thắc mắc, vui lòng liên hệ ban tổ chức</li>
-</ul>
-</div>
-<p style="color:#666;margin-top:25px;line-height:1.6">Chúng tôi rất mong được gặp bạn tại sự kiện!</p>
-<p style="color:#666;margin-top:20px">Trân trọng,<br><strong>Ban Tổ Chức</strong></p>
-</div>
-<div style="text-align:center;padding:20px;color:#999;font-size:12px">
-<p>Email này được gửi tự động. Vui lòng không trả lời email này.</p>
-<p style="margin-top:5px">© ${new Date().getFullYear()} - All rights reserved</p>
-</div>
-</div>
-</body>
-</html>`;
+    const ticketCardsHtml = ticketCardsHtmlArray.join('');
+
+    // Create email HTML
+    const emailHtml = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Ve Su Kien</title></head><body style="margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background-color:#f5f5f5"><div style="max-width:650px;margin:0 auto;padding:20px"><div style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);padding:30px;border-radius:12px 12px 0 0;text-align:center"><h1 style="color:white;margin:0;font-size:28px">Xac Nhan Ve Thanh Cong!</h1><p style="color:rgba(255,255,255,0.9);margin:10px 0 0 0">Thanh toan da duoc xac nhan</p></div><div style="background:white;padding:30px;border-radius:0 0 12px 12px;box-shadow:0 4px 6px rgba(0,0,0,0.1)"><p style="color:#333;font-size:16px;margin-bottom:20px">Xin chao <strong>${registration.user_name}</strong>,</p><p style="color:#666;line-height:1.6">Cam on ban da dang ky tham gia su kien <strong>${registration.events.title}</strong>. Thanh toan cua ban da duoc xac nhan thanh cong!</p><div style="background:#f8f9fa;padding:20px;border-radius:8px;margin:20px 0"><h3 style="margin:0 0 15px 0;color:#333">Thong tin don hang</h3><table style="width:100%;border-collapse:collapse"><tr><td style="padding:8px 0;color:#666">Su kien:</td><td style="padding:8px 0;text-align:right;font-weight:600">${registration.events.title}</td></tr><tr><td style="padding:8px 0;color:#666">So luong ve:</td><td style="padding:8px 0;text-align:right;font-weight:600">${registration.quantity}</td></tr><tr><td style="padding:8px 0;color:#666">Tong tien:</td><td style="padding:8px 0;text-align:right;font-weight:600;color:#667eea">${registration.total_amount.toLocaleString('vi-VN')}d</td></tr><tr><td style="padding:8px 0;color:#666">Ma giao dich:</td><td style="padding:8px 0;text-align:right;font-family:monospace">${registration.transaction_code || registrationId.slice(0, 8).toUpperCase()}</td></tr></table></div><h2 style="color:#333;margin:30px 0 15px 0;font-size:20px">Ve cua ban</h2><p style="color:#666;margin-bottom:20px;font-size:14px">Duoi day la ${tickets?.length || 0} ve cua ban. Moi ve co ma QR rieng de check-in.</p>${ticketCardsHtml}<div style="background:#fff3cd;border:1px solid #ffc107;padding:15px;border-radius:8px;margin-top:25px"><h4 style="color:#856404;margin:0 0 10px 0">Luu y quan trong</h4><ul style="color:#856404;margin:0;padding-left:20px;font-size:14px"><li style="margin-bottom:5px">Vui long giu lai email nay hoac luu anh ve de xuat trinh khi check-in</li><li style="margin-bottom:5px">Moi ma ve chi duoc su dung mot lan</li><li style="margin-bottom:5px">Den dung gio de khong bo lo su kien</li><li>Neu co thac mac, vui long lien he ban to chuc</li></ul></div><p style="color:#666;margin-top:25px;line-height:1.6">Chung toi rat mong duoc gap ban tai su kien!</p><p style="color:#666;margin-top:20px">Tran trong,<br><strong>Ban To Chuc</strong></p></div><div style="text-align:center;padding:20px;color:#999;font-size:12px"><p>Email nay duoc gui tu dong. Vui long khong tra loi email nay.</p><p style="margin-top:5px">© ${new Date().getFullYear()} - All rights reserved</p></div></div></body></html>`;
 
     // Send email via Gmail SMTP
     const smtpUser = Deno.env.get('SMTP_USER');
@@ -188,6 +142,7 @@ ${ticketCardsHtml}
     }
 
     console.log('Connecting to Gmail SMTP...');
+    console.log(`Prepared ${attachments.length} QR code attachments`);
     
     const client = new SMTPClient({
       connection: {
@@ -206,14 +161,14 @@ ${ticketCardsHtml}
     await client.send({
       from: smtpUser,
       to: registration.user_email,
-      subject: `Vé sự kiện - ${registration.events.title} (${tickets?.length || 0} vé)`,
+      subject: `Ve su kien - ${registration.events.title} (${tickets?.length || 0} ve)`,
       html: emailHtml,
-      priority: "normal",
+      attachments: attachments,
     });
 
     await client.close();
 
-    console.log('Email sent successfully with ticket QR codes!');
+    console.log('Email sent successfully with inline QR code attachments!');
 
     return new Response(
       JSON.stringify({ 
