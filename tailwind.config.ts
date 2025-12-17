@@ -122,7 +122,7 @@ export default {
         },
         "f1-race": {
           "0%": {
-            transform: "translateX(-100px)",
+            transform: "translateX(calc(100vw + 100px))",
             opacity: "0",
           },
           "10%": {
@@ -132,7 +132,7 @@ export default {
             opacity: "1",
           },
           "100%": {
-            transform: "translateX(calc(100vw + 100px))",
+            transform: "translateX(-100px)",
             opacity: "0",
           },
         },
