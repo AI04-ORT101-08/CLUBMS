@@ -230,6 +230,72 @@ export type Database = {
           },
         ]
       }
+      kiosk_transactions: {
+        Row: {
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string | null
+          id: string
+          kiosk_id: string
+          payment_method: string
+          payment_status: string
+          quantity: number
+          total_amount: number
+          transaction_code: string | null
+          updated_at: string
+        }
+        Insert: {
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          customer_email: string
+          customer_name: string
+          customer_phone?: string | null
+          id?: string
+          kiosk_id: string
+          payment_method?: string
+          payment_status?: string
+          quantity?: number
+          total_amount: number
+          transaction_code?: string | null
+          updated_at?: string
+        }
+        Update: {
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          customer_email?: string
+          customer_name?: string
+          customer_phone?: string | null
+          id?: string
+          kiosk_id?: string
+          payment_method?: string
+          payment_status?: string
+          quantity?: number
+          total_amount?: number
+          transaction_code?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kiosk_transactions_confirmed_by_fkey"
+            columns: ["confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kiosk_transactions_kiosk_id_fkey"
+            columns: ["kiosk_id"]
+            isOneToOne: false
+            referencedRelation: "kiosks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kiosks: {
         Row: {
           created_at: string
@@ -239,6 +305,7 @@ export type Database = {
           is_active: boolean
           name: string
           password_hash: string
+          ticket_price: number
           updated_at: string
         }
         Insert: {
@@ -249,6 +316,7 @@ export type Database = {
           is_active?: boolean
           name: string
           password_hash: string
+          ticket_price?: number
           updated_at?: string
         }
         Update: {
@@ -259,6 +327,7 @@ export type Database = {
           is_active?: boolean
           name?: string
           password_hash?: string
+          ticket_price?: number
           updated_at?: string
         }
         Relationships: [
