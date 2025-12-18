@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
     // Get the kiosk
     const { data: kiosk, error: kioskError } = await supabase
       .from('kiosks')
-      .select('id, name, password_hash, is_active')
+      .select('id, name, password_hash, is_active, ticket_price')
       .eq('id', kioskId)
       .single();
 
@@ -62,7 +62,8 @@ Deno.serve(async (req) => {
         success: true, 
         kiosk: { 
           id: kiosk.id, 
-          name: kiosk.name 
+          name: kiosk.name,
+          ticket_price: kiosk.ticket_price 
         } 
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -34,7 +35,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Monitor, Plus, Trash2, Copy, Eye, EyeOff, RefreshCw } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Monitor, Plus, Trash2, Copy, Eye, EyeOff, RefreshCw, Banknote, CheckCircle2, Clock, Bell } from "lucide-react";
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useAuth } from "@/contexts/AuthContext";
@@ -45,8 +47,25 @@ interface Kiosk {
   description: string | null;
   password_hash: string;
   is_active: boolean;
+  ticket_price: number;
   created_at: string;
   updated_at: string;
+}
+
+interface KioskTransaction {
+  id: string;
+  kiosk_id: string;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string | null;
+  quantity: number;
+  total_amount: number;
+  payment_method: string;
+  payment_status: string;
+  transaction_code: string | null;
+  created_at: string;
+  confirmed_at: string | null;
+  kiosks?: { name: string };
 }
 
 const generatePassword = () => {
@@ -62,8 +81,10 @@ const KioskManagement = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [ticketPrice, setTicketPrice] = useState<number>(0);
   const [generatedPassword, setGeneratedPassword] = useState(generatePassword());
   const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
+  const [pendingCashPayments, setPendingCashPayments] = useState<KioskTransaction[]>([]);
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
@@ -80,12 +101,75 @@ const KioskManagement = () => {
     },
   });
 
+  // Fetch pending cash payments
+  const { data: cashPayments = [] } = useQuery({
+    queryKey: ["pending-cash-payments"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("kiosk_transactions")
+        .select("*, kiosks(name)")
+        .eq("payment_method", "cash")
+        .eq("payment_status", "pending")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data as KioskTransaction[];
+    },
+  });
+
+  // Real-time subscription for new cash payments
+  useEffect(() => {
+    const channel = supabase
+      .channel("kiosk-transactions")
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "kiosk_transactions",
+          filter: "payment_method=eq.cash",
+        },
+        (payload) => {
+          const newPayment = payload.new as KioskTransaction;
+          if (newPayment.payment_status === "pending") {
+            toast.info("Có giao dịch tiền mặt mới cần xác nhận!", {
+              duration: 10000,
+              action: {
+                label: "Xem",
+                onClick: () => {
+                  queryClient.invalidateQueries({ queryKey: ["pending-cash-payments"] });
+                },
+              },
+            });
+            queryClient.invalidateQueries({ queryKey: ["pending-cash-payments"] });
+          }
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "kiosk_transactions",
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["pending-cash-payments"] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+
   const createKiosk = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from("kiosks").insert({
         name,
         description: description || null,
         password_hash: generatedPassword,
+        ticket_price: ticketPrice,
         created_by: user?.id,
       });
 
@@ -97,6 +181,7 @@ const KioskManagement = () => {
       setIsCreateOpen(false);
       setName("");
       setDescription("");
+      setTicketPrice(0);
       setGeneratedPassword(generatePassword());
     },
     onError: (error) => {
@@ -121,6 +206,25 @@ const KioskManagement = () => {
     onError: (error) => {
       console.error("Error toggling kiosk:", error);
       toast.error("Không thể cập nhật trạng thái kiosk");
+    },
+  });
+
+  const updateKioskPrice = useMutation({
+    mutationFn: async ({ id, ticket_price }: { id: string; ticket_price: number }) => {
+      const { error } = await supabase
+        .from("kiosks")
+        .update({ ticket_price })
+        .eq("id", id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["kiosks"] });
+      toast.success("Cập nhật giá vé thành công!");
+    },
+    onError: (error) => {
+      console.error("Error updating price:", error);
+      toast.error("Không thể cập nhật giá vé");
     },
   });
 
@@ -160,6 +264,52 @@ const KioskManagement = () => {
     },
   });
 
+  const confirmCashPayment = useMutation({
+    mutationFn: async (transactionId: string) => {
+      const { error } = await supabase
+        .from("kiosk_transactions")
+        .update({
+          payment_status: "completed",
+          confirmed_by: user?.id,
+          confirmed_at: new Date().toISOString(),
+        })
+        .eq("id", transactionId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["pending-cash-payments"] });
+      toast.success("Đã xác nhận thanh toán!");
+    },
+    onError: (error) => {
+      console.error("Error confirming payment:", error);
+      toast.error("Không thể xác nhận thanh toán");
+    },
+  });
+
+  const cancelCashPayment = useMutation({
+    mutationFn: async (transactionId: string) => {
+      const { error } = await supabase
+        .from("kiosk_transactions")
+        .update({
+          payment_status: "cancelled",
+          confirmed_by: user?.id,
+          confirmed_at: new Date().toISOString(),
+        })
+        .eq("id", transactionId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["pending-cash-payments"] });
+      toast.success("Đã hủy giao dịch!");
+    },
+    onError: (error) => {
+      console.error("Error cancelling payment:", error);
+      toast.error("Không thể hủy giao dịch");
+    },
+  });
+
   const copyPassword = (password: string) => {
     navigator.clipboard.writeText(password);
     toast.success("Đã sao chép mật khẩu!");
@@ -181,6 +331,12 @@ const KioskManagement = () => {
         <CardTitle className="flex items-center gap-2">
           <Monitor className="h-5 w-5" />
           Quản lý Kiosk
+          {cashPayments.length > 0 && (
+            <Badge variant="destructive" className="animate-pulse">
+              <Bell className="h-3 w-3 mr-1" />
+              {cashPayments.length}
+            </Badge>
+          )}
         </CardTitle>
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
@@ -210,6 +366,16 @@ const KioskManagement = () => {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Mô tả vị trí hoặc mục đích của kiosk"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ticketPrice">Giá vé (VNĐ)</Label>
+                <Input
+                  id="ticketPrice"
+                  type="number"
+                  value={ticketPrice}
+                  onChange={(e) => setTicketPrice(parseInt(e.target.value) || 0)}
+                  placeholder="Nhập giá vé"
                 />
               </div>
               <div className="space-y-2">
@@ -249,126 +415,220 @@ const KioskManagement = () => {
         </Dialog>
       </CardHeader>
       <CardContent>
-        {isLoading ? (
-          <div className="text-center py-8 text-muted-foreground">
-            Đang tải...
-          </div>
-        ) : kiosks.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            Chưa có kiosk nào. Nhấn "Tạo Kiosk" để bắt đầu.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Tên</TableHead>
-                  <TableHead>Mô tả</TableHead>
-                  <TableHead>Mật khẩu</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead>Ngày tạo</TableHead>
-                  <TableHead className="text-right">Thao tác</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {kiosks.map((kiosk) => (
-                  <TableRow key={kiosk.id}>
-                    <TableCell className="font-medium">{kiosk.name}</TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {kiosk.description || "-"}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono">
-                          {visiblePasswords[kiosk.id]
-                            ? kiosk.password_hash
-                            : "••••••••"}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-6 w-6"
-                          onClick={() => togglePasswordVisibility(kiosk.id)}
-                        >
-                          {visiblePasswords[kiosk.id] ? (
-                            <EyeOff className="h-3 w-3" />
-                          ) : (
-                            <Eye className="h-3 w-3" />
-                          )}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-6 w-6"
-                          onClick={() => copyPassword(kiosk.password_hash)}
-                        >
-                          <Copy className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Switch
-                        checked={kiosk.is_active}
-                        onCheckedChange={(checked) =>
-                          toggleKiosk.mutate({ id: kiosk.id, is_active: checked })
-                        }
-                      />
-                    </TableCell>
-                    <TableCell>
-                      {format(new Date(kiosk.created_at), "dd/MM/yyyy HH:mm", {
-                        locale: vi,
-                      })}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => copyKioskUrl(kiosk.id)}
-                        >
-                          <Copy className="h-3 w-3 mr-1" />
-                          URL
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => regeneratePassword.mutate(kiosk.id)}
-                        >
-                          <RefreshCw className="h-3 w-3 mr-1" />
-                          Đổi mật khẩu
-                        </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="destructive" size="sm">
-                              <Trash2 className="h-3 w-3" />
+        <Tabs defaultValue="kiosks">
+          <TabsList className="mb-4">
+            <TabsTrigger value="kiosks">Danh sách Kiosk</TabsTrigger>
+            <TabsTrigger value="cash-payments" className="relative">
+              Thanh toán tiền mặt
+              {cashPayments.length > 0 && (
+                <Badge variant="destructive" className="ml-2 h-5 w-5 p-0 flex items-center justify-center text-xs">
+                  {cashPayments.length}
+                </Badge>
+              )}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="kiosks">
+            {isLoading ? (
+              <div className="text-center py-8 text-muted-foreground">
+                Đang tải...
+              </div>
+            ) : kiosks.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                Chưa có kiosk nào. Nhấn "Tạo Kiosk" để bắt đầu.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Tên</TableHead>
+                      <TableHead>Giá vé</TableHead>
+                      <TableHead>Mật khẩu</TableHead>
+                      <TableHead>Trạng thái</TableHead>
+                      <TableHead>Ngày tạo</TableHead>
+                      <TableHead className="text-right">Thao tác</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {kiosks.map((kiosk) => (
+                      <TableRow key={kiosk.id}>
+                        <TableCell>
+                          <div>
+                            <span className="font-medium">{kiosk.name}</span>
+                            {kiosk.description && (
+                              <p className="text-xs text-muted-foreground">{kiosk.description}</p>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              type="number"
+                              className="w-28 h-8 text-sm"
+                              value={kiosk.ticket_price}
+                              onChange={(e) => {
+                                const newPrice = parseInt(e.target.value) || 0;
+                                updateKioskPrice.mutate({ id: kiosk.id, ticket_price: newPrice });
+                              }}
+                            />
+                            <span className="text-xs text-muted-foreground">VNĐ</span>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-sm">
+                              {visiblePasswords[kiosk.id]
+                                ? kiosk.password_hash
+                                : "••••••••"}
+                            </span>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => togglePasswordVisibility(kiosk.id)}
+                            >
+                              {visiblePasswords[kiosk.id] ? (
+                                <EyeOff className="h-3 w-3" />
+                              ) : (
+                                <Eye className="h-3 w-3" />
+                              )}
                             </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Xóa Kiosk?</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Bạn có chắc muốn xóa kiosk "{kiosk.name}"? Hành
-                                động này không thể hoàn tác.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Hủy</AlertDialogCancel>
-                              <AlertDialogAction
-                                onClick={() => deleteKiosk.mutate(kiosk.id)}
-                              >
-                                Xóa
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => copyPassword(kiosk.password_hash)}
+                            >
+                              <Copy className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Switch
+                            checked={kiosk.is_active}
+                            onCheckedChange={(checked) =>
+                              toggleKiosk.mutate({ id: kiosk.id, is_active: checked })
+                            }
+                          />
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {format(new Date(kiosk.created_at), "dd/MM/yyyy HH:mm", {
+                            locale: vi,
+                          })}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => copyKioskUrl(kiosk.id)}
+                            >
+                              <Copy className="h-3 w-3 mr-1" />
+                              URL
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => regeneratePassword.mutate(kiosk.id)}
+                            >
+                              <RefreshCw className="h-3 w-3 mr-1" />
+                              Đổi MK
+                            </Button>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button variant="destructive" size="sm">
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Xóa Kiosk?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Bạn có chắc muốn xóa kiosk "{kiosk.name}"? Hành
+                                    động này không thể hoàn tác.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Hủy</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => deleteKiosk.mutate(kiosk.id)}
+                                  >
+                                    Xóa
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="cash-payments">
+            {cashPayments.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <Banknote className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                <p>Không có giao dịch tiền mặt nào đang chờ xác nhận</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {cashPayments.map((payment) => (
+                  <Card key={payment.id} className="border-primary/20">
+                    <CardContent className="p-4">
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600 border-yellow-500/30">
+                              <Clock className="h-3 w-3 mr-1" />
+                              Chờ xác nhận
+                            </Badge>
+                            <span className="text-sm text-muted-foreground">
+                              {payment.kiosks?.name || "Kiosk"}
+                            </span>
+                          </div>
+                          <p className="font-medium">{payment.customer_name}</p>
+                          <p className="text-sm text-muted-foreground">{payment.customer_email}</p>
+                          {payment.customer_phone && (
+                            <p className="text-sm text-muted-foreground">{payment.customer_phone}</p>
+                          )}
+                          <div className="flex items-center gap-4 text-sm">
+                            <span>Số lượng: <strong>{payment.quantity} vé</strong></span>
+                            <span>Tổng: <strong className="text-primary">{payment.total_amount.toLocaleString("vi-VN")} VNĐ</strong></span>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            {format(new Date(payment.created_at), "dd/MM/yyyy HH:mm:ss", { locale: vi })}
+                          </p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            onClick={() => cancelCashPayment.mutate(payment.id)}
+                            disabled={cancelCashPayment.isPending}
+                          >
+                            Hủy
+                          </Button>
+                          <Button
+                            onClick={() => confirmCashPayment.mutate(payment.id)}
+                            disabled={confirmCashPayment.isPending}
+                            className="bg-green-600 hover:bg-green-700"
+                          >
+                            <CheckCircle2 className="h-4 w-4 mr-2" />
+                            Xác nhận đã nhận tiền
+                          </Button>
+                        </div>
                       </div>
-                    </TableCell>
-                  </TableRow>
+                    </CardContent>
+                  </Card>
                 ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </CardContent>
     </Card>
   );

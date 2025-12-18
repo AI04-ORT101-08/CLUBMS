@@ -1,18 +1,36 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { QrCode, CheckCircle2, Lock, Monitor } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { QrCode, CheckCircle2, Lock, Monitor, Banknote, CreditCard, AlertTriangle, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import miraiLogo from "@/assets/mirai-logo.jpg";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
 
 interface KioskData {
   id: string;
   name: string;
+  ticket_price: number;
 }
+
+type PaymentMethod = "sepay" | "cash";
+type KioskStep = "info" | "payment" | "success";
+
+const INACTIVITY_TIMEOUT = 120; // 2 minutes in seconds
+const WARNING_THRESHOLD = 20; // Show warning when 20 seconds left
+const SUCCESS_COUNTDOWN = 10; // Seconds to show success before reset
 
 const Kiosk = () => {
   const [searchParams] = useSearchParams();
@@ -22,6 +40,134 @@ const Kiosk = () => {
   const [authenticatedKiosk, setAuthenticatedKiosk] = useState<KioskData | null>(null);
   const [kioskList, setKioskList] = useState<{ id: string; name: string }[]>([]);
   const [selectedKioskId, setSelectedKioskId] = useState<string | null>(kioskId);
+
+  // Form state
+  const [step, setStep] = useState<KioskStep>("info");
+  const [customerName, setCustomerName] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("sepay");
+  const [transactionId, setTransactionId] = useState<string | null>(null);
+  const [transactionCode, setTransactionCode] = useState<string>("");
+
+  // Countdown states
+  const [inactivityCountdown, setInactivityCountdown] = useState(INACTIVITY_TIMEOUT);
+  const [showWarning, setShowWarning] = useState(false);
+  const [successCountdown, setSuccessCountdown] = useState(SUCCESS_COUNTDOWN);
+
+  const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const successTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Reset inactivity timer
+  const resetInactivityTimer = useCallback(() => {
+    setInactivityCountdown(INACTIVITY_TIMEOUT);
+    setShowWarning(false);
+  }, []);
+
+  // Handle any user interaction
+  const handleUserActivity = useCallback(() => {
+    if (step !== "success") {
+      resetInactivityTimer();
+    }
+  }, [step, resetInactivityTimer]);
+
+  // Set up global event listeners for user activity
+  useEffect(() => {
+    if (!authenticatedKiosk || step === "success") return;
+
+    const events = ["mousedown", "mousemove", "keydown", "touchstart", "scroll", "click"];
+    
+    events.forEach((event) => {
+      window.addEventListener(event, handleUserActivity);
+    });
+
+    return () => {
+      events.forEach((event) => {
+        window.removeEventListener(event, handleUserActivity);
+      });
+    };
+  }, [authenticatedKiosk, step, handleUserActivity]);
+
+  // Inactivity countdown timer
+  useEffect(() => {
+    if (!authenticatedKiosk || step === "success") return;
+
+    inactivityTimerRef.current = setInterval(() => {
+      setInactivityCountdown((prev) => {
+        if (prev <= 1) {
+          // Time's up - reset to info step
+          resetForm();
+          toast.error("Phiên đã hết hạn do không hoạt động");
+          return INACTIVITY_TIMEOUT;
+        }
+        if (prev <= WARNING_THRESHOLD && !showWarning) {
+          setShowWarning(true);
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => {
+      if (inactivityTimerRef.current) {
+        clearInterval(inactivityTimerRef.current);
+      }
+    };
+  }, [authenticatedKiosk, step, showWarning]);
+
+  // Success countdown timer
+  useEffect(() => {
+    if (step !== "success") return;
+
+    successTimerRef.current = setInterval(() => {
+      setSuccessCountdown((prev) => {
+        if (prev <= 1) {
+          resetForm();
+          return SUCCESS_COUNTDOWN;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => {
+      if (successTimerRef.current) {
+        clearInterval(successTimerRef.current);
+      }
+    };
+  }, [step]);
+
+  // Listen for payment confirmation (for cash payments)
+  useEffect(() => {
+    if (!transactionId || paymentMethod !== "cash") return;
+
+    const channel = supabase
+      .channel(`transaction-${transactionId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "kiosk_transactions",
+          filter: `id=eq.${transactionId}`,
+        },
+        (payload) => {
+          const updated = payload.new as any;
+          if (updated.payment_status === "completed") {
+            setStep("success");
+            setSuccessCountdown(SUCCESS_COUNTDOWN);
+            toast.success("Thanh toán thành công!");
+          } else if (updated.payment_status === "cancelled") {
+            toast.error("Giao dịch đã bị hủy");
+            resetForm();
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [transactionId, paymentMethod]);
 
   // Check sessionStorage for previously authenticated kiosk
   useEffect(() => {
@@ -53,6 +199,20 @@ const Kiosk = () => {
     };
     fetchKiosks();
   }, [kioskId]);
+
+  const resetForm = () => {
+    setStep("info");
+    setCustomerName("");
+    setCustomerEmail("");
+    setCustomerPhone("");
+    setQuantity(1);
+    setPaymentMethod("sepay");
+    setTransactionId(null);
+    setTransactionCode("");
+    setInactivityCountdown(INACTIVITY_TIMEOUT);
+    setShowWarning(false);
+    setSuccessCountdown(SUCCESS_COUNTDOWN);
+  };
 
   const handleLogin = async () => {
     const targetKioskId = kioskId || selectedKioskId;
@@ -88,6 +248,77 @@ const Kiosk = () => {
     sessionStorage.removeItem("authenticatedKiosk");
     setAuthenticatedKiosk(null);
     setPassword("");
+    resetForm();
+  };
+
+  const generateTransactionCode = () => {
+    const timestamp = Date.now().toString(36).toUpperCase();
+    const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+    return `K${timestamp}${random}`;
+  };
+
+  const handleSubmitInfo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customerName || !customerEmail || !authenticatedKiosk) {
+      toast.error("Vui lòng nhập đầy đủ thông tin");
+      return;
+    }
+
+    const code = generateTransactionCode();
+    setTransactionCode(code);
+
+    // Create transaction record
+    const { data, error } = await supabase
+      .from("kiosk_transactions")
+      .insert({
+        kiosk_id: authenticatedKiosk.id,
+        customer_name: customerName,
+        customer_email: customerEmail,
+        customer_phone: customerPhone || null,
+        quantity,
+        total_amount: authenticatedKiosk.ticket_price * quantity,
+        payment_method: paymentMethod,
+        payment_status: "pending",
+        transaction_code: code,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error("Error creating transaction:", error);
+      toast.error("Không thể tạo giao dịch");
+      return;
+    }
+
+    setTransactionId(data.id);
+    setStep("payment");
+    resetInactivityTimer();
+  };
+
+  const handleSepayPaymentComplete = async () => {
+    if (!transactionId) return;
+
+    // For sepay, we would normally verify the payment
+    // For now, we'll simulate success
+    const { error } = await supabase
+      .from("kiosk_transactions")
+      .update({ payment_status: "completed" })
+      .eq("id", transactionId);
+
+    if (error) {
+      toast.error("Không thể cập nhật trạng thái thanh toán");
+      return;
+    }
+
+    setStep("success");
+    setSuccessCountdown(SUCCESS_COUNTDOWN);
+    toast.success("Thanh toán thành công!");
+  };
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
   // If not authenticated, show login screen
@@ -160,100 +391,308 @@ const Kiosk = () => {
     );
   }
 
-  // Authenticated kiosk view
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 flex items-center justify-center p-4">
-      <div className="max-w-4xl w-full">
-        <div className="text-center mb-8">
-          <img
-            src={miraiLogo}
-            alt="Mirai JC"
-            className="h-32 w-32 mx-auto mb-6 rounded-full object-cover shadow-[var(--shadow-medium)] border-4 border-primary/20"
-          />
-          <h1 className="text-5xl font-bold mb-3 bg-gradient-to-r from-primary via-primary to-primary-light bg-clip-text text-transparent">
-            {authenticatedKiosk.name}
-          </h1>
-          <p className="text-xl text-muted-foreground">
-            Quét mã để thanh toán nhanh chóng
-          </p>
-        </div>
+  // Inactivity warning dialog
+  const WarningDialog = () => (
+    <AlertDialog open={showWarning && step !== "success"}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle className="flex items-center gap-2 text-yellow-600">
+            <AlertTriangle className="h-6 w-6" />
+            Phiên sắp hết hạn
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-center">
+            <div className="text-4xl font-bold text-primary my-4">
+              {formatTime(inactivityCountdown)}
+            </div>
+            <p>Chạm vào màn hình để tiếp tục</p>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogAction onClick={resetInactivityTimer}>
+            Tiếp tục
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
 
-        <div className="grid md:grid-cols-2 gap-6">
-          <Card className="border-primary/20 shadow-[var(--shadow-medium)] hover:shadow-[var(--shadow-soft)] transition-shadow">
-            <CardContent className="p-8 text-center">
-              <div className="mb-6">
-                <div className="inline-flex p-6 bg-gradient-to-br from-primary/10 to-primary-light/10 rounded-2xl">
-                  <QrCode className="h-24 w-24 text-primary" />
+  // Info step - customer information form
+  if (step === "info") {
+    return (
+      <div 
+        className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 flex items-center justify-center p-4"
+        onClick={handleUserActivity}
+      >
+        <WarningDialog />
+        <div className="w-full max-w-2xl">
+          <div className="text-center mb-6">
+            <img
+              src={miraiLogo}
+              alt="Mirai JC"
+              className="h-24 w-24 mx-auto mb-4 rounded-full object-cover shadow-[var(--shadow-medium)] border-4 border-primary/20"
+            />
+            <h1 className="text-3xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+              {authenticatedKiosk.name}
+            </h1>
+            <p className="text-muted-foreground">Đăng ký mua vé</p>
+            <div className="flex items-center justify-center gap-2 mt-2 text-sm text-muted-foreground">
+              <Clock className="h-4 w-4" />
+              <span>Thời gian còn lại: {formatTime(inactivityCountdown)}</span>
+            </div>
+          </div>
+
+          <Card className="border-primary/20 shadow-[var(--shadow-medium)]">
+            <CardHeader>
+              <CardTitle>Thông tin khách hàng</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmitInfo} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="customerName">Họ và tên *</Label>
+                  <Input
+                    id="customerName"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="Nhập họ và tên"
+                    required
+                    className="text-lg"
+                  />
                 </div>
-              </div>
-              <h2 className="text-2xl font-bold mb-2">Mã QR thanh toán</h2>
-              <p className="text-muted-foreground mb-4">
-                Quét mã QR để thực hiện thanh toán
-              </p>
-              <div className="p-6 bg-secondary rounded-lg">
-                <p className="text-sm text-muted-foreground">
-                  Mã QR sẽ được hiển thị ở đây
-                </p>
-              </div>
+                <div className="space-y-2">
+                  <Label htmlFor="customerEmail">Email *</Label>
+                  <Input
+                    id="customerEmail"
+                    type="email"
+                    value={customerEmail}
+                    onChange={(e) => setCustomerEmail(e.target.value)}
+                    placeholder="Nhập email"
+                    required
+                    className="text-lg"
+                  />
+                  <p className="text-xs text-muted-foreground">Vé sẽ được gửi đến email này</p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="customerPhone">Số điện thoại (tùy chọn)</Label>
+                  <Input
+                    id="customerPhone"
+                    type="tel"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="Nhập số điện thoại"
+                    className="text-lg"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="quantity">Số lượng vé *</Label>
+                  <Input
+                    id="quantity"
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={quantity}
+                    onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
+                    required
+                    className="text-lg"
+                  />
+                </div>
+
+                <div className="space-y-3 pt-4 border-t">
+                  <Label>Phương thức thanh toán</Label>
+                  <RadioGroup
+                    value={paymentMethod}
+                    onValueChange={(v) => setPaymentMethod(v as PaymentMethod)}
+                    className="grid grid-cols-2 gap-4"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="sepay" id="sepay" />
+                      <Label htmlFor="sepay" className="flex items-center gap-2 cursor-pointer">
+                        <CreditCard className="h-5 w-5 text-primary" />
+                        Chuyển khoản (SePay)
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="cash" id="cash" />
+                      <Label htmlFor="cash" className="flex items-center gap-2 cursor-pointer">
+                        <Banknote className="h-5 w-5 text-green-600" />
+                        Tiền mặt
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+
+                <div className="space-y-2 pt-4 border-t">
+                  <div className="flex justify-between text-sm">
+                    <span>Đơn giá:</span>
+                    <span>{authenticatedKiosk.ticket_price.toLocaleString("vi-VN")} VNĐ</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Số lượng:</span>
+                    <span>x {quantity}</span>
+                  </div>
+                  <div className="flex justify-between text-xl font-bold text-primary pt-2 border-t">
+                    <span>Tổng cộng:</span>
+                    <span>{(authenticatedKiosk.ticket_price * quantity).toLocaleString("vi-VN")} VNĐ</span>
+                  </div>
+                </div>
+
+                <Button type="submit" className="w-full" size="lg">
+                  Tiếp tục thanh toán
+                </Button>
+              </form>
             </CardContent>
           </Card>
 
-          <Card className="border-primary/20 shadow-[var(--shadow-medium)] hover:shadow-[var(--shadow-soft)] transition-shadow">
-            <CardContent className="p-8">
-              <div className="mb-6 text-center">
-                <div className="inline-flex p-6 bg-gradient-to-br from-primary/10 to-primary-light/10 rounded-2xl">
-                  <CheckCircle2 className="h-24 w-24 text-primary" />
-                </div>
-              </div>
-              <h2 className="text-2xl font-bold mb-4 text-center">
-                Hướng dẫn sử dụng
-              </h2>
-              <ol className="space-y-3 text-sm">
-                <li className="flex items-start gap-3">
-                  <span className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">
-                    1
-                  </span>
-                  <span>Mở ứng dụng ngân hàng hoặc ví điện tử của bạn</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">
-                    2
-                  </span>
-                  <span>Chọn chức năng quét mã QR</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">
-                    3
-                  </span>
-                  <span>Quét mã QR hiển thị trên màn hình</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">
-                    4
-                  </span>
-                  <span>Xác nhận thanh toán trên ứng dụng của bạn</span>
-                </li>
-              </ol>
-            </CardContent>
-          </Card>
+          <div className="text-center mt-4">
+            <Button variant="ghost" size="sm" onClick={handleLogout}>
+              Đăng xuất Kiosk
+            </Button>
+          </div>
         </div>
+      </div>
+    );
+  }
 
-        <div className="mt-8 text-center space-y-4">
-          <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-primary-light/5">
+  // Payment step
+  if (step === "payment") {
+    return (
+      <div 
+        className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 flex items-center justify-center p-4"
+        onClick={handleUserActivity}
+      >
+        <WarningDialog />
+        <div className="w-full max-w-2xl">
+          <div className="text-center mb-6">
+            <img
+              src={miraiLogo}
+              alt="Mirai JC"
+              className="h-20 w-20 mx-auto mb-4 rounded-full object-cover shadow-[var(--shadow-medium)] border-4 border-primary/20"
+            />
+            <h1 className="text-2xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+              Thanh toán
+            </h1>
+            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              <Clock className="h-4 w-4" />
+              <span>Thời gian còn lại: {formatTime(inactivityCountdown)}</span>
+            </div>
+          </div>
+
+          <Card className="border-primary/20 shadow-[var(--shadow-medium)]">
             <CardContent className="p-6">
-              <p className="text-sm text-muted-foreground">
-                💡 Chức năng Kiosk sẽ hiển thị mã QR thanh toán động được tích
-                hợp với SePay
-              </p>
+              <div className="text-center space-y-4">
+                <div className="p-4 bg-secondary rounded-lg">
+                  <p className="text-sm text-muted-foreground mb-1">Mã giao dịch</p>
+                  <p className="text-2xl font-mono font-bold text-primary">{transactionCode}</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div className="text-left">
+                    <p className="text-muted-foreground">Khách hàng</p>
+                    <p className="font-medium">{customerName}</p>
+                  </div>
+                  <div className="text-left">
+                    <p className="text-muted-foreground">Email</p>
+                    <p className="font-medium">{customerEmail}</p>
+                  </div>
+                  <div className="text-left">
+                    <p className="text-muted-foreground">Số lượng</p>
+                    <p className="font-medium">{quantity} vé</p>
+                  </div>
+                  <div className="text-left">
+                    <p className="text-muted-foreground">Tổng tiền</p>
+                    <p className="font-bold text-primary">
+                      {(authenticatedKiosk.ticket_price * quantity).toLocaleString("vi-VN")} VNĐ
+                    </p>
+                  </div>
+                </div>
+
+                {paymentMethod === "sepay" ? (
+                  <div className="space-y-4 pt-4 border-t">
+                    <div className="inline-flex p-6 bg-gradient-to-br from-primary/10 to-primary-light/10 rounded-2xl">
+                      <QrCode className="h-32 w-32 text-primary" />
+                    </div>
+                    <p className="text-muted-foreground">
+                      Quét mã QR để thanh toán qua ứng dụng ngân hàng
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Nội dung chuyển khoản: <strong>{transactionCode}</strong>
+                    </p>
+                    <Button onClick={handleSepayPaymentComplete} className="w-full" size="lg">
+                      Tôi đã thanh toán
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-4 pt-4 border-t">
+                    <div className="inline-flex p-6 bg-gradient-to-br from-green-500/10 to-green-600/10 rounded-2xl">
+                      <Banknote className="h-32 w-32 text-green-600" />
+                    </div>
+                    <div className="p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                      <p className="text-yellow-700 font-medium">
+                        Vui lòng thanh toán {(authenticatedKiosk.ticket_price * quantity).toLocaleString("vi-VN")} VNĐ cho nhân viên
+                      </p>
+                      <p className="text-sm text-yellow-600 mt-1">
+                        Đang chờ nhân viên xác nhận thanh toán...
+                      </p>
+                    </div>
+                    <div className="animate-pulse flex items-center justify-center gap-2 text-muted-foreground">
+                      <div className="h-2 w-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                      <div className="h-2 w-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                      <div className="h-2 w-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                    </div>
+                  </div>
+                )}
+
+                <Button variant="outline" onClick={resetForm} className="mt-4">
+                  Hủy giao dịch
+                </Button>
+              </div>
             </CardContent>
           </Card>
-          <Button variant="outline" onClick={handleLogout}>
-            Đăng xuất Kiosk
+        </div>
+      </div>
+    );
+  }
+
+  // Success step
+  if (step === "success") {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-500/5 via-background to-green-600/10 flex items-center justify-center p-4">
+        <div className="w-full max-w-2xl text-center">
+          <div className="mb-8">
+            <div className="inline-flex p-8 bg-gradient-to-br from-green-500/20 to-green-600/20 rounded-full mb-6">
+              <CheckCircle2 className="h-24 w-24 text-green-600" />
+            </div>
+            <h1 className="text-4xl font-bold mb-4 text-green-600">
+              Thanh toán thành công!
+            </h1>
+            <p className="text-xl text-muted-foreground mb-2">
+              Vé sẽ được gửi đến email: <strong>{customerEmail}</strong>
+            </p>
+            <p className="text-muted-foreground">
+              Mã giao dịch: <strong className="font-mono">{transactionCode}</strong>
+            </p>
+          </div>
+
+          <Card className="border-green-500/20 bg-green-500/5">
+            <CardContent className="p-6">
+              <p className="text-muted-foreground">
+                Màn hình sẽ tự động quay về sau
+              </p>
+              <div className="text-5xl font-bold text-primary my-4">
+                {successCountdown}
+              </div>
+              <p className="text-sm text-muted-foreground">giây</p>
+            </CardContent>
+          </Card>
+
+          <Button variant="outline" onClick={resetForm} className="mt-6">
+            Mua vé mới ngay
           </Button>
         </div>
       </div>
-    </div>
-  );
+    );
+  }
+
+  return null;
 };
 
 export default Kiosk;
