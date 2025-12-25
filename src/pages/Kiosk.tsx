@@ -216,7 +216,8 @@ const Kiosk = () => {
 
   const handleLogin = async () => {
     const targetKioskId = kioskId || selectedKioskId;
-    if (!targetKioskId || !password) {
+    const trimmedPassword = password.trim();
+    if (!targetKioskId || !trimmedPassword) {
       toast.error("Vui lòng nhập mật khẩu");
       return;
     }
@@ -224,7 +225,7 @@ const Kiosk = () => {
     setIsLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("verify-kiosk-password", {
-        body: { kioskId: targetKioskId, password },
+        body: { kioskId: targetKioskId, password: trimmedPassword },
       });
 
       if (error) throw error;
