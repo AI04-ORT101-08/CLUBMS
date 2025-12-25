@@ -420,46 +420,46 @@ const Kiosk = () => {
   if (step === "info") {
     return (
       <div 
-        className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 flex items-center justify-center p-4"
+        className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 flex items-center justify-center p-3 sm:p-4"
         onClick={handleUserActivity}
       >
         <WarningDialog />
         <div className="w-full max-w-2xl">
-          <div className="text-center mb-6">
+          <div className="text-center mb-4 sm:mb-6">
             <img
               src={miraiLogo}
               alt="Mirai JC"
-              className="h-24 w-24 mx-auto mb-4 rounded-full object-cover shadow-[var(--shadow-medium)] border-4 border-primary/20"
+              className="h-16 w-16 sm:h-24 sm:w-24 mx-auto mb-3 sm:mb-4 rounded-full object-cover shadow-[var(--shadow-medium)] border-4 border-primary/20"
             />
-            <h1 className="text-3xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+            <h1 className="text-xl sm:text-3xl font-bold mb-1 sm:mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
               {authenticatedKiosk.name}
             </h1>
-            <p className="text-muted-foreground">Đăng ký mua vé</p>
-            <div className="flex items-center justify-center gap-2 mt-2 text-sm text-muted-foreground">
-              <Clock className="h-4 w-4" />
+            <p className="text-sm sm:text-base text-muted-foreground">Đăng ký mua vé</p>
+            <div className="flex items-center justify-center gap-2 mt-2 text-xs sm:text-sm text-muted-foreground">
+              <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
               <span>Thời gian còn lại: {formatTime(inactivityCountdown)}</span>
             </div>
           </div>
 
           <Card className="border-primary/20 shadow-[var(--shadow-medium)]">
-            <CardHeader>
-              <CardTitle>Thông tin khách hàng</CardTitle>
+            <CardHeader className="pb-2 sm:pb-4">
+              <CardTitle className="text-base sm:text-lg">Thông tin khách hàng</CardTitle>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleSubmitInfo} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="customerName">Họ và tên *</Label>
+              <form onSubmit={handleSubmitInfo} className="space-y-3 sm:space-y-4">
+                <div className="space-y-1.5 sm:space-y-2">
+                  <Label htmlFor="customerName" className="text-sm">Họ và tên *</Label>
                   <Input
                     id="customerName"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Nhập họ và tên"
                     required
-                    className="text-lg"
+                    className="text-base sm:text-lg"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="customerEmail">Email *</Label>
+                <div className="space-y-1.5 sm:space-y-2">
+                  <Label htmlFor="customerEmail" className="text-sm">Email *</Label>
                   <Input
                     id="customerEmail"
                     type="email"
@@ -467,23 +467,23 @@ const Kiosk = () => {
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     placeholder="Nhập email"
                     required
-                    className="text-lg"
+                    className="text-base sm:text-lg"
                   />
-                  <p className="text-xs text-muted-foreground">Vé sẽ được gửi đến email này</p>
+                  <p className="text-[10px] sm:text-xs text-muted-foreground">Vé sẽ được gửi đến email này</p>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="customerPhone">Số điện thoại (tùy chọn)</Label>
+                <div className="space-y-1.5 sm:space-y-2">
+                  <Label htmlFor="customerPhone" className="text-sm">Số điện thoại (tùy chọn)</Label>
                   <Input
                     id="customerPhone"
                     type="tel"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="Nhập số điện thoại"
-                    className="text-lg"
+                    className="text-base sm:text-lg"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="quantity">Số lượng vé *</Label>
+                <div className="space-y-1.5 sm:space-y-2">
+                  <Label htmlFor="quantity" className="text-sm">Số lượng vé *</Label>
                   <Input
                     id="quantity"
                     type="number"
@@ -492,44 +492,44 @@ const Kiosk = () => {
                     value={quantity}
                     onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
                     required
-                    className="text-lg"
+                    className="text-base sm:text-lg"
                   />
                 </div>
 
-                <div className="space-y-3 pt-4 border-t">
-                  <Label>Phương thức thanh toán</Label>
+                <div className="space-y-2 sm:space-y-3 pt-3 sm:pt-4 border-t">
+                  <Label className="text-sm">Phương thức thanh toán</Label>
                   <RadioGroup
                     value={paymentMethod}
                     onValueChange={(v) => setPaymentMethod(v as PaymentMethod)}
-                    className="grid grid-cols-2 gap-4"
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"
                   >
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-secondary/50 cursor-pointer">
                       <RadioGroupItem value="sepay" id="sepay" />
-                      <Label htmlFor="sepay" className="flex items-center gap-2 cursor-pointer">
-                        <CreditCard className="h-5 w-5 text-primary" />
-                        Chuyển khoản (SePay)
+                      <Label htmlFor="sepay" className="flex items-center gap-2 cursor-pointer text-sm sm:text-base flex-1">
+                        <CreditCard className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+                        <span>Chuyển khoản (SePay)</span>
                       </Label>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-secondary/50 cursor-pointer">
                       <RadioGroupItem value="cash" id="cash" />
-                      <Label htmlFor="cash" className="flex items-center gap-2 cursor-pointer">
-                        <Banknote className="h-5 w-5 text-green-600" />
-                        Tiền mặt
+                      <Label htmlFor="cash" className="flex items-center gap-2 cursor-pointer text-sm sm:text-base flex-1">
+                        <Banknote className="h-4 w-4 sm:h-5 sm:w-5 text-green-600" />
+                        <span>Tiền mặt</span>
                       </Label>
                     </div>
                   </RadioGroup>
                 </div>
 
-                <div className="space-y-2 pt-4 border-t">
-                  <div className="flex justify-between text-sm">
+                <div className="space-y-2 pt-3 sm:pt-4 border-t">
+                  <div className="flex justify-between text-xs sm:text-sm">
                     <span>Đơn giá:</span>
                     <span>{authenticatedKiosk.ticket_price.toLocaleString("vi-VN")} VNĐ</span>
                   </div>
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-xs sm:text-sm">
                     <span>Số lượng:</span>
                     <span>x {quantity}</span>
                   </div>
-                  <div className="flex justify-between text-xl font-bold text-primary pt-2 border-t">
+                  <div className="flex justify-between text-lg sm:text-xl font-bold text-primary pt-2 border-t">
                     <span>Tổng cộng:</span>
                     <span>{(authenticatedKiosk.ticket_price * quantity).toLocaleString("vi-VN")} VNĐ</span>
                   </div>
@@ -542,7 +542,7 @@ const Kiosk = () => {
             </CardContent>
           </Card>
 
-          <div className="text-center mt-4">
+          <div className="text-center mt-3 sm:mt-4">
             <Button variant="ghost" size="sm" onClick={handleLogout}>
               Đăng xuất Kiosk
             </Button>
@@ -556,42 +556,42 @@ const Kiosk = () => {
   if (step === "payment") {
     return (
       <div 
-        className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 flex items-center justify-center p-4"
+        className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 flex items-center justify-center p-3 sm:p-4"
         onClick={handleUserActivity}
       >
         <WarningDialog />
         <div className="w-full max-w-2xl">
-          <div className="text-center mb-6">
+          <div className="text-center mb-4 sm:mb-6">
             <img
               src={miraiLogo}
               alt="Mirai JC"
-              className="h-20 w-20 mx-auto mb-4 rounded-full object-cover shadow-[var(--shadow-medium)] border-4 border-primary/20"
+              className="h-14 w-14 sm:h-20 sm:w-20 mx-auto mb-3 sm:mb-4 rounded-full object-cover shadow-[var(--shadow-medium)] border-4 border-primary/20"
             />
-            <h1 className="text-2xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+            <h1 className="text-lg sm:text-2xl font-bold mb-1 sm:mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
               Thanh toán
             </h1>
-            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Clock className="h-4 w-4" />
+            <div className="flex items-center justify-center gap-2 text-xs sm:text-sm text-muted-foreground">
+              <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
               <span>Thời gian còn lại: {formatTime(inactivityCountdown)}</span>
             </div>
           </div>
 
           <Card className="border-primary/20 shadow-[var(--shadow-medium)]">
-            <CardContent className="p-6">
-              <div className="text-center space-y-4">
-                <div className="p-4 bg-secondary rounded-lg">
-                  <p className="text-sm text-muted-foreground mb-1">Mã giao dịch</p>
-                  <p className="text-2xl font-mono font-bold text-primary">{transactionCode}</p>
+            <CardContent className="p-4 sm:p-6">
+              <div className="text-center space-y-3 sm:space-y-4">
+                <div className="p-3 sm:p-4 bg-secondary rounded-lg">
+                  <p className="text-xs sm:text-sm text-muted-foreground mb-1">Mã giao dịch</p>
+                  <p className="text-lg sm:text-2xl font-mono font-bold text-primary break-all">{transactionCode}</p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 text-sm">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">
                   <div className="text-left">
                     <p className="text-muted-foreground">Khách hàng</p>
-                    <p className="font-medium">{customerName}</p>
+                    <p className="font-medium truncate">{customerName}</p>
                   </div>
                   <div className="text-left">
                     <p className="text-muted-foreground">Email</p>
-                    <p className="font-medium">{customerEmail}</p>
+                    <p className="font-medium truncate">{customerEmail}</p>
                   </div>
                   <div className="text-left">
                     <p className="text-muted-foreground">Số lượng</p>
@@ -606,14 +606,14 @@ const Kiosk = () => {
                 </div>
 
                 {paymentMethod === "sepay" ? (
-                  <div className="space-y-4 pt-4 border-t">
-                    <div className="inline-flex p-6 bg-gradient-to-br from-primary/10 to-primary-light/10 rounded-2xl">
-                      <QrCode className="h-32 w-32 text-primary" />
+                  <div className="space-y-3 sm:space-y-4 pt-3 sm:pt-4 border-t">
+                    <div className="inline-flex p-4 sm:p-6 bg-gradient-to-br from-primary/10 to-primary-light/10 rounded-2xl">
+                      <QrCode className="h-24 w-24 sm:h-32 sm:w-32 text-primary" />
                     </div>
-                    <p className="text-muted-foreground">
+                    <p className="text-xs sm:text-base text-muted-foreground">
                       Quét mã QR để thanh toán qua ứng dụng ngân hàng
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-[10px] sm:text-xs text-muted-foreground">
                       Nội dung chuyển khoản: <strong>{transactionCode}</strong>
                     </p>
                     <Button onClick={handleSepayPaymentComplete} className="w-full" size="lg">
@@ -621,15 +621,15 @@ const Kiosk = () => {
                     </Button>
                   </div>
                 ) : (
-                  <div className="space-y-4 pt-4 border-t">
-                    <div className="inline-flex p-6 bg-gradient-to-br from-green-500/10 to-green-600/10 rounded-2xl">
-                      <Banknote className="h-32 w-32 text-green-600" />
+                  <div className="space-y-3 sm:space-y-4 pt-3 sm:pt-4 border-t">
+                    <div className="inline-flex p-4 sm:p-6 bg-gradient-to-br from-green-500/10 to-green-600/10 rounded-2xl">
+                      <Banknote className="h-24 w-24 sm:h-32 sm:w-32 text-green-600" />
                     </div>
-                    <div className="p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                      <p className="text-yellow-700 font-medium">
+                    <div className="p-3 sm:p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                      <p className="text-sm sm:text-base text-yellow-700 font-medium">
                         Vui lòng thanh toán {(authenticatedKiosk.ticket_price * quantity).toLocaleString("vi-VN")} VNĐ cho nhân viên
                       </p>
-                      <p className="text-sm text-yellow-600 mt-1">
+                      <p className="text-xs sm:text-sm text-yellow-600 mt-1">
                         Đang chờ nhân viên xác nhận thanh toán...
                       </p>
                     </div>
@@ -641,7 +641,7 @@ const Kiosk = () => {
                   </div>
                 )}
 
-                <Button variant="outline" onClick={resetForm} className="mt-4">
+                <Button variant="outline" onClick={resetForm} className="mt-3 sm:mt-4">
                   Hủy giao dịch
                 </Button>
               </div>
@@ -655,36 +655,37 @@ const Kiosk = () => {
   // Success step
   if (step === "success") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-500/5 via-background to-green-600/10 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-green-500/5 via-background to-green-600/10 flex items-center justify-center p-3 sm:p-4">
         <div className="w-full max-w-2xl text-center">
-          <div className="mb-8">
-            <div className="inline-flex p-8 bg-gradient-to-br from-green-500/20 to-green-600/20 rounded-full mb-6">
-              <CheckCircle2 className="h-24 w-24 text-green-600" />
+          <div className="mb-6 sm:mb-8">
+            <div className="inline-flex p-5 sm:p-8 bg-gradient-to-br from-green-500/20 to-green-600/20 rounded-full mb-4 sm:mb-6">
+              <CheckCircle2 className="h-16 w-16 sm:h-24 sm:w-24 text-green-600" />
             </div>
-            <h1 className="text-4xl font-bold mb-4 text-green-600">
+            <h1 className="text-2xl sm:text-4xl font-bold mb-3 sm:mb-4 text-green-600">
               Thanh toán thành công!
             </h1>
-            <p className="text-xl text-muted-foreground mb-2">
-              Vé sẽ được gửi đến email: <strong>{customerEmail}</strong>
+            <p className="text-base sm:text-xl text-muted-foreground mb-2">
+              Vé sẽ được gửi đến email:
             </p>
-            <p className="text-muted-foreground">
+            <p className="text-sm sm:text-lg font-medium break-all">{customerEmail}</p>
+            <p className="text-xs sm:text-base text-muted-foreground mt-2">
               Mã giao dịch: <strong className="font-mono">{transactionCode}</strong>
             </p>
           </div>
 
           <Card className="border-green-500/20 bg-green-500/5">
-            <CardContent className="p-6">
-              <p className="text-muted-foreground">
+            <CardContent className="p-4 sm:p-6">
+              <p className="text-sm sm:text-base text-muted-foreground">
                 Màn hình sẽ tự động quay về sau
               </p>
-              <div className="text-5xl font-bold text-primary my-4">
+              <div className="text-4xl sm:text-5xl font-bold text-primary my-3 sm:my-4">
                 {successCountdown}
               </div>
-              <p className="text-sm text-muted-foreground">giây</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">giây</p>
             </CardContent>
           </Card>
 
-          <Button variant="outline" onClick={resetForm} className="mt-6">
+          <Button variant="outline" onClick={resetForm} className="mt-4 sm:mt-6">
             Mua vé mới ngay
           </Button>
         </div>
