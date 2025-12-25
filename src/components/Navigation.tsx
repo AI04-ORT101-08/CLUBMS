@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { NavLink } from "./NavLink";
 import { 
   Bell, 
@@ -51,6 +52,32 @@ const Navigation = () => {
   const navigate = useNavigate();
   const { data: unreadCount } = useUnreadNotifications();
   const isMobile = useIsMobile();
+  const [isF1Theme, setIsF1Theme] = useState(false);
+
+  useEffect(() => {
+    const checkTheme = () => {
+      const theme = document.documentElement.getAttribute("data-theme");
+      setIsF1Theme(theme === "f1");
+    };
+
+    checkTheme();
+
+    // Observer to detect theme changes
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (mutation.attributeName === "data-theme") {
+          checkTheme();
+        }
+      });
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   const handleLogout = async () => {
     await signOut();
@@ -140,8 +167,12 @@ const Navigation = () => {
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-1.5 sm:gap-2">
             <img src={miraiLogo} alt="Mirai JC Logo" className="h-8 w-8 sm:h-10 sm:w-10 rounded-full object-cover" />
-            <span className="text-sm sm:text-base font-bold text-muted-foreground">×</span>
-            <img src={f1Logo} alt="F1 Logo" className="h-5 sm:h-6 object-contain" />
+            {isF1Theme && (
+              <>
+                <span className="text-sm sm:text-base font-bold text-muted-foreground">×</span>
+                <img src={f1Logo} alt="F1 Logo" className="h-5 sm:h-6 object-contain" />
+              </>
+            )}
             <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent ml-1">
               MiraiPay
             </span>
