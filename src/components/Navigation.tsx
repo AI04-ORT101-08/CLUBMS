@@ -21,6 +21,7 @@ import { Button } from "./ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import miraiLogo from "@/assets/mirai-logo.jpg";
+import f1Logo from "@/assets/f1-logo.png";
 import { ThemeToggle } from "./ThemeToggle";
 import { MusicToggle } from "./MusicToggle";
 import {
@@ -137,9 +138,11 @@ const Navigation = () => {
     <nav className="bg-card border-b border-border shadow-sm sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <img src={miraiLogo} alt="Mirai JC Logo" className="h-8 w-8 sm:h-10 sm:w-10 rounded-full object-cover" />
-            <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <img src={miraiLogo} alt="Mirai JC Logo" className="h-7 w-7 sm:h-9 sm:w-9 rounded-full object-cover" />
+            <span className="text-sm sm:text-base font-bold text-muted-foreground">×</span>
+            <img src={f1Logo} alt="F1 Logo" className="h-5 sm:h-6 object-contain" />
+            <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent ml-1">
               MiraiPay
             </span>
           </div>
