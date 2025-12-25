@@ -7,11 +7,11 @@ import {
   Key, 
   LogOut, 
   Menu, 
+  MoreHorizontal,
   QrCode, 
   RefreshCw, 
   UserCog, 
   Wallet,
-  KeyRound,
   UserX,
   Users,
   Calendar,
@@ -59,14 +59,6 @@ const Navigation = () => {
   const NavigationLinks = () => (
     <div className="flex md:flex-row flex-col md:items-center gap-1">
       <NavLink
-        to="/admin"
-        className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-        activeClassName="bg-primary text-primary-foreground hover:bg-primary"
-      >
-        <Home className="h-4 w-4" />
-        <span>Admin</span>
-      </NavLink>
-      <NavLink
         to="/payment"
         className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
         activeClassName="bg-primary text-primary-foreground hover:bg-primary"
@@ -90,14 +82,41 @@ const Navigation = () => {
         <Wallet className="h-4 w-4" />
         <span>Quỹ CLB</span>
       </NavLink>
-      <NavLink
-        to="/tickets"
-        className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-        activeClassName="bg-primary text-primary-foreground hover:bg-primary"
-      >
-        <Ticket className="h-4 w-4" />
-        <span>Vé của tôi</span>
-      </NavLink>
+      
+      {/* Other menu - between Quỹ CLB and Thông báo */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary h-auto">
+            <MoreHorizontal className="h-4 w-4" />
+            <span className="hidden md:inline">Khác</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="center">
+          <DropdownMenuItem onClick={() => navigate('/admin')}>
+            <Home className="mr-2 h-4 w-4" />
+            Admin
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => navigate('/tickets')}>
+            <Ticket className="mr-2 h-4 w-4" />
+            Vé của tôi
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => navigate('/my-department')}>
+            <Users className="mr-2 h-4 w-4" />
+            Thành viên cùng ban
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => navigate('/tasks')}>
+            <CheckSquare className="mr-2 h-4 w-4" />
+            Task
+          </DropdownMenuItem>
+          {isSuperAdmin && (
+            <DropdownMenuItem onClick={() => navigate('/registration-codes')}>
+              <Key className="mr-2 h-4 w-4" />
+              Mã đăng ký
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      
       <NavLink
         to="/notifications"
         className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
@@ -111,32 +130,6 @@ const Navigation = () => {
         </div>
         <span>Thông báo</span>
       </NavLink>
-      <NavLink
-        to="/my-department"
-        className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-        activeClassName="bg-primary text-primary-foreground hover:bg-primary"
-      >
-        <Users className="h-4 w-4" />
-        <span>Thành viên cùng ban</span>
-      </NavLink>
-      <NavLink
-        to="/tasks"
-        className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-        activeClassName="bg-primary text-primary-foreground hover:bg-primary"
-      >
-        <CheckSquare className="h-4 w-4" />
-        <span>Task</span>
-      </NavLink>
-      {isSuperAdmin && (
-        <NavLink
-          to="/registration-codes"
-          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-          activeClassName="bg-primary text-primary-foreground hover:bg-primary"
-        >
-          <Key className="h-4 w-4" />
-          <span>Mã đăng ký</span>
-        </NavLink>
-      )}
     </div>
   );
 
