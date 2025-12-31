@@ -19,7 +19,10 @@ import {
 } from "@/components/ui/drawer";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Trash2, Wallet, CreditCard, QrCode, Users } from "lucide-react";
+import { Plus, Trash2, Wallet, CreditCard, QrCode, Users, Mail, ChevronDown } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/contexts/AuthContext";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 import FundManagementDialog from "@/components/FundManagementDialog";
@@ -55,6 +58,11 @@ const ClubFunds = () => {
   const [paymentVerified, setPaymentVerified] = useState(false);
   const [managementDialogOpen, setManagementDialogOpen] = useState(false);
   const [selectedFundForManagement, setSelectedFundForManagement] = useState<any>(null);
+  
+  // Email settings states
+  const [emailNotificationsEnabled, setEmailNotificationsEnabled] = useState(false);
+  const [notifyAllOnCreate, setNotifyAllOnCreate] = useState(false);
+  const [sendPaymentReminders, setSendPaymentReminders] = useState(false);
 
   const canManageFunds = isAdmin || isSuperAdmin;
 
@@ -108,6 +116,23 @@ const ClubFunds = () => {
           setPaymentVerified(true);
           setIsPaymentDialogOpen(false);
           setIsVerifying(true);
+
+          // Send payment success email
+          if (selectedFund && user) {
+            try {
+              await supabase.functions.invoke('send-fund-email', {
+                body: {
+                  type: 'payment_success',
+                  fundId: selectedFund.id,
+                  recipientEmail: user.email,
+                  recipientName: user.user_metadata?.full_name || user.email,
+                  paymentAmount: data.verified[0].amount
+                }
+              });
+            } catch (emailError) {
+              console.error('Error sending payment success email:', emailError);
+            }
+          }
           
           // Wait 5 seconds before showing success
           setTimeout(() => {
@@ -176,19 +201,45 @@ const ClubFunds = () => {
   const paidFundIds = new Set((userPayments || []).map(p => p.fund_id));
 
   const createFundMutation = useMutation({
-    mutationFn: async (newFund: { name: string; amount: number; description: string }) => {
+    mutationFn: async (newFund: { 
+      name: string; 
+      amount: number; 
+      description: string;
+      email_notifications_enabled: boolean;
+      notify_all_on_create: boolean;
+      send_payment_reminders: boolean;
+    }) => {
       const { data: { user } } = await supabase.auth.getUser();
       
-      const { error } = await supabase
+      const { data: fundData, error } = await supabase
         .from('club_funds')
         .insert({
           name: newFund.name,
           amount: newFund.amount,
           description: newFund.description,
-          created_by: user?.id
-        });
+          created_by: user?.id,
+          email_notifications_enabled: newFund.email_notifications_enabled,
+          notify_all_on_create: newFund.notify_all_on_create,
+          send_payment_reminders: newFund.send_payment_reminders
+        })
+        .select()
+        .single();
       
       if (error) throw error;
+
+      // Send notification email if enabled
+      if (newFund.email_notifications_enabled && newFund.notify_all_on_create && fundData) {
+        try {
+          await supabase.functions.invoke('send-fund-email', {
+            body: {
+              type: 'fund_created',
+              fundId: fundData.id
+            }
+          });
+        } catch (emailError) {
+          console.error('Error sending fund creation emails:', emailError);
+        }
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['club-funds'] });
@@ -200,6 +251,9 @@ const ClubFunds = () => {
       setFundName("");
       setFundAmount("");
       setFundDescription("");
+      setEmailNotificationsEnabled(false);
+      setNotifyAllOnCreate(false);
+      setSendPaymentReminders(false);
     },
     onError: (error: any) => {
       toast({
@@ -249,7 +303,10 @@ const ClubFunds = () => {
     createFundMutation.mutate({
       name: fundName,
       amount: amount,
-      description: fundDescription
+      description: fundDescription,
+      email_notifications_enabled: emailNotificationsEnabled,
+      notify_all_on_create: notifyAllOnCreate,
+      send_payment_reminders: sendPaymentReminders
     });
   };
 
@@ -413,6 +470,71 @@ const ClubFunds = () => {
                             value={fundDescription}
                             onChange={(e) => setFundDescription(e.target.value)}
                           />
+                        </div>
+                        
+                        {/* Email Settings */}
+                        <div className="space-y-3 pt-2 border-t">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Mail className="h-4 w-4 text-muted-foreground" />
+                              <Label htmlFor="email-notifications" className="font-medium">
+                                Thông báo email
+                              </Label>
+                            </div>
+                            <Switch
+                              id="email-notifications"
+                              checked={emailNotificationsEnabled}
+                              onCheckedChange={(checked) => {
+                                setEmailNotificationsEnabled(checked);
+                                if (!checked) {
+                                  setNotifyAllOnCreate(false);
+                                  setSendPaymentReminders(false);
+                                }
+                              }}
+                            />
+                          </div>
+                          
+                          {emailNotificationsEnabled && (
+                            <div className="ml-6 space-y-3 animate-in slide-in-from-top-2 duration-200">
+                              <div className="flex items-start gap-3">
+                                <Checkbox
+                                  id="notify-all"
+                                  checked={notifyAllOnCreate}
+                                  onCheckedChange={(checked) => setNotifyAllOnCreate(checked as boolean)}
+                                />
+                                <div className="grid gap-1.5 leading-none">
+                                  <label
+                                    htmlFor="notify-all"
+                                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                  >
+                                    Thông báo khi tạo quỹ
+                                  </label>
+                                  <p className="text-xs text-muted-foreground">
+                                    Gửi email thông báo cho toàn bộ thành viên khi quỹ được tạo
+                                  </p>
+                                </div>
+                              </div>
+                              
+                              <div className="flex items-start gap-3">
+                                <Checkbox
+                                  id="payment-reminders"
+                                  checked={sendPaymentReminders}
+                                  onCheckedChange={(checked) => setSendPaymentReminders(checked as boolean)}
+                                />
+                                <div className="grid gap-1.5 leading-none">
+                                  <label
+                                    htmlFor="payment-reminders"
+                                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                  >
+                                    Nhắc nhở nộp quỹ
+                                  </label>
+                                  <p className="text-xs text-muted-foreground">
+                                    Tự động gửi email nhắc nhở những người chưa nộp quỹ mỗi 3 ngày (bắt đầu sau 3 ngày kể từ ngày tạo)
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                       <DialogFooter>

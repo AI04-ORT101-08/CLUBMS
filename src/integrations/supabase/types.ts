@@ -20,9 +20,13 @@ export type Database = {
           created_at: string
           created_by: string | null
           description: string | null
+          email_notifications_enabled: boolean
           id: string
           is_active: boolean
+          last_reminder_sent_at: string | null
           name: string
+          notify_all_on_create: boolean
+          send_payment_reminders: boolean
           updated_at: string
         }
         Insert: {
@@ -30,9 +34,13 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          email_notifications_enabled?: boolean
           id?: string
           is_active?: boolean
+          last_reminder_sent_at?: string | null
           name: string
+          notify_all_on_create?: boolean
+          send_payment_reminders?: boolean
           updated_at?: string
         }
         Update: {
@@ -40,9 +48,13 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          email_notifications_enabled?: boolean
           id?: string
           is_active?: boolean
+          last_reminder_sent_at?: string | null
           name?: string
+          notify_all_on_create?: boolean
+          send_payment_reminders?: boolean
           updated_at?: string
         }
         Relationships: [
