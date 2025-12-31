@@ -8,3 +8,9 @@ verify_jwt = false
 
 [functions.verify-kiosk-password]
 verify_jwt = false
+
+[functions.send-fund-email]
+verify_jwt = false
+
+[functions.check-fund-reminders]
+verify_jwt = false
