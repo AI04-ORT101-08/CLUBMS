@@ -3,8 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Move, QrCode, Hash, Eye, Settings } from "lucide-react";
+import { Move, QrCode, Hash, Eye } from "lucide-react";
 import QRCode from "qrcode";
 
 export interface Position {
@@ -52,15 +51,12 @@ const TemplatePositionEditor = ({
   onSave,
 }: TemplatePositionEditorProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const previewContainerRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
-  const previewImageRef = useRef<HTMLImageElement>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageDimensions, setImageDimensions] = useState({ width: 0, height: 0, scale: 1 });
-  const [previewDimensions, setPreviewDimensions] = useState({ width: 0, height: 0, scale: 1 });
   const [templateSrc, setTemplateSrc] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
-  const [activeTab, setActiveTab] = useState<string>("editor");
+  const [showPreview, setShowPreview] = useState(false);
   
   const [qrPosition, setQrPosition] = useState<Position>(
     initialQrPosition || { x: 50, y: 50, ...DEFAULT_SIZE }
@@ -112,7 +108,7 @@ const TemplatePositionEditor = ({
       setCodePosition(initialCodePosition || { x: 200, y: 50, width: 150, height: 40 });
       setStyles(initialStyles || DEFAULT_STYLES);
       setImageLoaded(false);
-      setActiveTab("editor");
+      setShowPreview(false);
     }
   }, [open, initialQrPosition, initialCodePosition, initialStyles]);
 
@@ -137,27 +133,8 @@ const TemplatePositionEditor = ({
     }
   };
 
-  const handlePreviewImageLoad = () => {
-    if (previewImageRef.current && previewContainerRef.current) {
-      const img = previewImageRef.current;
-      const container = previewContainerRef.current;
-      
-      const containerWidth = container.clientWidth;
-      const containerHeight = container.clientHeight;
-      
-      const scaleX = containerWidth / img.naturalWidth;
-      const scaleY = containerHeight / img.naturalHeight;
-      const scale = Math.min(scaleX, scaleY, 1);
-      
-      setPreviewDimensions({
-        width: img.naturalWidth * scale,
-        height: img.naturalHeight * scale,
-        scale,
-      });
-    }
-  };
-
   const handleMouseDown = (e: React.MouseEvent, type: "qr" | "code", isResize: boolean = false) => {
+    if (showPreview) return; // Disable drag in preview mode
     e.preventDefault();
     e.stopPropagation();
     
@@ -231,6 +208,14 @@ const TemplatePositionEditor = ({
     onOpenChange(false);
   };
 
+  const getContainerOffset = () => {
+    if (!containerRef.current) return { left: 0, top: 0 };
+    return {
+      left: (containerRef.current.clientWidth - imageDimensions.width) / 2,
+      top: (containerRef.current.clientHeight - imageDimensions.height) / 2,
+    };
+  };
+
   const renderDraggable = (
     type: "qr" | "code",
     position: Position,
@@ -244,13 +229,14 @@ const TemplatePositionEditor = ({
       width: position.width * imageDimensions.scale,
       height: position.height * imageDimensions.scale,
     };
+    const offset = getContainerOffset();
 
     return (
       <div
         className={`absolute cursor-move border-2 border-dashed ${bgColor} flex items-center justify-center select-none`}
         style={{
-          left: scaledPosition.x + (containerRef.current ? (containerRef.current.clientWidth - imageDimensions.width) / 2 : 0),
-          top: scaledPosition.y + (containerRef.current ? (containerRef.current.clientHeight - imageDimensions.height) / 2 : 0),
+          left: scaledPosition.x + offset.left,
+          top: scaledPosition.y + offset.top,
           width: scaledPosition.width,
           height: scaledPosition.height,
         }}
@@ -269,29 +255,22 @@ const TemplatePositionEditor = ({
     );
   };
 
-  const renderPreviewElement = (
-    type: "qr" | "code",
-    position: Position,
-    dimensions: { width: number; height: number; scale: number },
-    containerRefEl: React.RefObject<HTMLDivElement>
-  ) => {
+  const renderPreviewElement = (type: "qr" | "code", position: Position) => {
     const scaledPosition = {
-      x: position.x * dimensions.scale,
-      y: position.y * dimensions.scale,
-      width: position.width * dimensions.scale,
-      height: position.height * dimensions.scale,
+      x: position.x * imageDimensions.scale,
+      y: position.y * imageDimensions.scale,
+      width: position.width * imageDimensions.scale,
+      height: position.height * imageDimensions.scale,
     };
-
-    const containerWidth = containerRefEl.current?.clientWidth || 0;
-    const containerHeight = containerRefEl.current?.clientHeight || 0;
+    const offset = getContainerOffset();
 
     if (type === "qr") {
       return (
         <div
           className="absolute overflow-hidden flex items-center justify-center"
           style={{
-            left: scaledPosition.x + (containerWidth - dimensions.width) / 2,
-            top: scaledPosition.y + (containerHeight - dimensions.height) / 2,
+            left: scaledPosition.x + offset.left,
+            top: scaledPosition.y + offset.top,
             width: scaledPosition.width,
             height: scaledPosition.height,
             backgroundColor: styles.qrBgColor,
@@ -312,8 +291,8 @@ const TemplatePositionEditor = ({
       <div
         className="absolute overflow-hidden flex items-center justify-center font-mono font-bold"
         style={{
-          left: scaledPosition.x + (containerWidth - dimensions.width) / 2,
-          top: scaledPosition.y + (containerHeight - dimensions.height) / 2,
+          left: scaledPosition.x + offset.left,
+          top: scaledPosition.y + offset.top,
           width: scaledPosition.width,
           height: scaledPosition.height,
           backgroundColor: styles.codeBgColor,
@@ -328,223 +307,201 @@ const TemplatePositionEditor = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-6xl max-h-[95vh] overflow-y-auto">
+      <DialogContent className="max-w-5xl max-h-[95vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Thiết lập vị trí QR Code và Mã vé</DialogTitle>
           <DialogDescription>
-            Kéo thả để di chuyển, tùy chỉnh màu sắc và xem trước kết quả
+            Kéo thả để di chuyển, kéo góc để thay đổi kích thước
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="editor" className="flex items-center gap-2">
-              <Settings className="h-4 w-4" />
-              Thiết lập vị trí
-            </TabsTrigger>
-            <TabsTrigger value="preview" className="flex items-center gap-2">
-              <Eye className="h-4 w-4" />
-              Xem trước
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="editor" className="space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              {/* Editor Canvas */}
-              <div className="lg:col-span-2">
-                <div 
-                  ref={containerRef}
-                  className="relative w-full h-[400px] bg-muted rounded-lg overflow-hidden"
-                >
-                  {templateSrc && (
-                    <img
-                      ref={imageRef}
-                      src={templateSrc}
-                      alt="Template"
-                      onLoad={handleImageLoad}
-                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-full max-h-full object-contain"
-                      style={{
-                        width: imageDimensions.width || "auto",
-                        height: imageDimensions.height || "auto",
-                      }}
-                      draggable={false}
-                    />
-                  )}
-                  
-                  {imageLoaded && (
-                    <>
-                      {renderDraggable(
-                        "qr",
-                        qrPosition,
-                        "QR Code",
-                        <QrCode className="h-6 w-6" />,
-                        "border-red-500 bg-red-500/20"
-                      )}
-                      {renderDraggable(
-                        "code",
-                        codePosition,
-                        "Mã vé",
-                        <Hash className="h-6 w-6" />,
-                        "border-green-500 bg-green-500/20"
-                      )}
-                    </>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-2">
-                    <Move className="h-4 w-4" />
-                    <span>Kéo để di chuyển</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-foreground" />
-                    <span>Kéo góc để resize</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Color Settings */}
-              <div className="space-y-4">
-                <div className="p-4 border rounded-lg space-y-4">
-                  <h4 className="font-medium flex items-center gap-2">
-                    <QrCode className="h-4 w-4 text-red-500" />
-                    Màu QR Code
-                  </h4>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <Label className="text-xs">Màu nền</Label>
-                      <div className="flex gap-1">
-                        <Input
-                          type="color"
-                          value={styles.qrBgColor}
-                          onChange={(e) => setStyles({ ...styles, qrBgColor: e.target.value })}
-                          className="w-10 h-8 p-0.5"
-                        />
-                        <Input
-                          type="text"
-                          value={styles.qrBgColor}
-                          onChange={(e) => setStyles({ ...styles, qrBgColor: e.target.value })}
-                          className="flex-1 h-8 text-xs"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs">Màu QR</Label>
-                      <div className="flex gap-1">
-                        <Input
-                          type="color"
-                          value={styles.qrColor}
-                          onChange={(e) => setStyles({ ...styles, qrColor: e.target.value })}
-                          className="w-10 h-8 p-0.5"
-                        />
-                        <Input
-                          type="text"
-                          value={styles.qrColor}
-                          onChange={(e) => setStyles({ ...styles, qrColor: e.target.value })}
-                          className="flex-1 h-8 text-xs"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-4 border rounded-lg space-y-4">
-                  <h4 className="font-medium flex items-center gap-2">
-                    <Hash className="h-4 w-4 text-green-500" />
-                    Màu Mã vé
-                  </h4>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <Label className="text-xs">Màu nền</Label>
-                      <div className="flex gap-1">
-                        <Input
-                          type="color"
-                          value={styles.codeBgColor}
-                          onChange={(e) => setStyles({ ...styles, codeBgColor: e.target.value })}
-                          className="w-10 h-8 p-0.5"
-                        />
-                        <Input
-                          type="text"
-                          value={styles.codeBgColor}
-                          onChange={(e) => setStyles({ ...styles, codeBgColor: e.target.value })}
-                          className="flex-1 h-8 text-xs"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs">Màu chữ</Label>
-                      <div className="flex gap-1">
-                        <Input
-                          type="color"
-                          value={styles.codeColor}
-                          onChange={(e) => setStyles({ ...styles, codeColor: e.target.value })}
-                          className="w-10 h-8 p-0.5"
-                        />
-                        <Input
-                          type="text"
-                          value={styles.codeColor}
-                          onChange={(e) => setStyles({ ...styles, codeColor: e.target.value })}
-                          className="flex-1 h-8 text-xs"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Mini Preview */}
-                <div className="p-4 border rounded-lg space-y-2">
-                  <h4 className="font-medium text-sm">Xem nhanh</h4>
-                  <div className="flex items-center gap-4">
-                    <div 
-                      className="w-16 h-16 flex items-center justify-center rounded"
-                      style={{ backgroundColor: styles.qrBgColor }}
-                    >
-                      {qrDataUrl && <img src={qrDataUrl} alt="QR" className="w-14 h-14" />}
-                    </div>
-                    <div 
-                      className="px-3 py-2 rounded font-mono font-bold text-sm"
-                      style={{ backgroundColor: styles.codeBgColor, color: styles.codeColor }}
-                    >
-                      {SAMPLE_TICKET_CODE}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="preview" className="space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Editor Canvas */}
+          <div className="lg:col-span-2 space-y-2">
             <div 
-              ref={previewContainerRef}
-              className="relative w-full h-[500px] bg-muted rounded-lg overflow-hidden"
+              ref={containerRef}
+              className="relative w-full h-[450px] bg-muted rounded-lg overflow-hidden"
             >
               {templateSrc && (
                 <img
-                  ref={previewImageRef}
+                  ref={imageRef}
                   src={templateSrc}
-                  alt="Template Preview"
-                  onLoad={handlePreviewImageLoad}
+                  alt="Template"
+                  onLoad={handleImageLoad}
                   className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-full max-h-full object-contain"
                   style={{
-                    width: previewDimensions.width || "auto",
-                    height: previewDimensions.height || "auto",
+                    width: imageDimensions.width || "auto",
+                    height: imageDimensions.height || "auto",
                   }}
                   draggable={false}
                 />
               )}
               
-              {previewDimensions.width > 0 && (
+              {imageLoaded && !showPreview && (
                 <>
-                  {renderPreviewElement("qr", qrPosition, previewDimensions, previewContainerRef)}
-                  {renderPreviewElement("code", codePosition, previewDimensions, previewContainerRef)}
+                  {renderDraggable(
+                    "qr",
+                    qrPosition,
+                    "QR Code",
+                    <QrCode className="h-6 w-6" />,
+                    "border-red-500 bg-red-500/20"
+                  )}
+                  {renderDraggable(
+                    "code",
+                    codePosition,
+                    "Mã vé",
+                    <Hash className="h-6 w-6" />,
+                    "border-green-500 bg-green-500/20"
+                  )}
+                </>
+              )}
+
+              {imageLoaded && showPreview && (
+                <>
+                  {renderPreviewElement("qr", qrPosition)}
+                  {renderPreviewElement("code", codePosition)}
                 </>
               )}
             </div>
-            <p className="text-sm text-muted-foreground text-center">
-              Đây là bản xem trước vé với QR code mẫu và mã vé mẫu "{SAMPLE_TICKET_CODE}"
-            </p>
-          </TabsContent>
-        </Tabs>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <Move className="h-4 w-4" />
+                  <span>Kéo để di chuyển</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 bg-foreground" />
+                  <span>Kéo góc để resize</span>
+                </div>
+              </div>
+              
+              <Button
+                type="button"
+                variant={showPreview ? "default" : "outline"}
+                size="sm"
+                onClick={() => setShowPreview(!showPreview)}
+              >
+                <Eye className="mr-2 h-4 w-4" />
+                {showPreview ? "Tắt preview" : "Xem preview"}
+              </Button>
+            </div>
+          </div>
+
+          {/* Color Settings */}
+          <div className="space-y-4">
+            <div className="p-4 border rounded-lg space-y-4">
+              <h4 className="font-medium flex items-center gap-2">
+                <QrCode className="h-4 w-4 text-red-500" />
+                Màu QR Code
+              </h4>
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label className="text-xs">Màu nền</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      type="color"
+                      value={styles.qrBgColor}
+                      onChange={(e) => setStyles({ ...styles, qrBgColor: e.target.value })}
+                      className="w-12 h-9 p-1"
+                    />
+                    <Input
+                      type="text"
+                      value={styles.qrBgColor}
+                      onChange={(e) => setStyles({ ...styles, qrBgColor: e.target.value })}
+                      className="flex-1 h-9 text-xs"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">Màu QR</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      type="color"
+                      value={styles.qrColor}
+                      onChange={(e) => setStyles({ ...styles, qrColor: e.target.value })}
+                      className="w-12 h-9 p-1"
+                    />
+                    <Input
+                      type="text"
+                      value={styles.qrColor}
+                      onChange={(e) => setStyles({ ...styles, qrColor: e.target.value })}
+                      className="flex-1 h-9 text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 border rounded-lg space-y-4">
+              <h4 className="font-medium flex items-center gap-2">
+                <Hash className="h-4 w-4 text-green-500" />
+                Màu Mã vé
+              </h4>
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label className="text-xs">Màu nền</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      type="color"
+                      value={styles.codeBgColor}
+                      onChange={(e) => setStyles({ ...styles, codeBgColor: e.target.value })}
+                      className="w-12 h-9 p-1"
+                    />
+                    <Input
+                      type="text"
+                      value={styles.codeBgColor}
+                      onChange={(e) => setStyles({ ...styles, codeBgColor: e.target.value })}
+                      className="flex-1 h-9 text-xs"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">Màu chữ</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      type="color"
+                      value={styles.codeColor}
+                      onChange={(e) => setStyles({ ...styles, codeColor: e.target.value })}
+                      className="w-12 h-9 p-1"
+                    />
+                    <Input
+                      type="text"
+                      value={styles.codeColor}
+                      onChange={(e) => setStyles({ ...styles, codeColor: e.target.value })}
+                      className="flex-1 h-9 text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Preview */}
+            <div className="p-4 border rounded-lg space-y-2">
+              <h4 className="font-medium text-sm">Xem nhanh</h4>
+              <div className="flex items-center gap-3">
+                <div 
+                  className="w-14 h-14 flex items-center justify-center rounded"
+                  style={{ backgroundColor: styles.qrBgColor }}
+                >
+                  {qrDataUrl && <img src={qrDataUrl} alt="QR" className="w-12 h-12" />}
+                </div>
+                <div 
+                  className="px-2 py-1.5 rounded font-mono font-bold text-sm"
+                  style={{ backgroundColor: styles.codeBgColor, color: styles.codeColor }}
+                >
+                  {SAMPLE_TICKET_CODE}
+                </div>
+              </div>
+            </div>
+
+            {/* Position info */}
+            <div className="p-3 bg-muted/50 rounded-lg text-xs text-muted-foreground space-y-1">
+              <div>QR: {Math.round(qrPosition.x)}, {Math.round(qrPosition.y)} ({Math.round(qrPosition.width)}x{Math.round(qrPosition.height)})</div>
+              <div>Mã: {Math.round(codePosition.x)}, {Math.round(codePosition.y)} ({Math.round(codePosition.width)}x{Math.round(codePosition.height)})</div>
+            </div>
+          </div>
+        </div>
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
