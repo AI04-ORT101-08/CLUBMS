@@ -177,13 +177,23 @@ const TemplatePositionEditor = ({
       const position = resizing === "qr" ? qrPosition : codePosition;
       
       const newWidth = Math.max(30, x - position.x);
-      const newHeight = Math.max(20, y - position.y);
       
-      setPosition({
-        ...position,
-        width: newWidth,
-        height: newHeight,
-      });
+      if (resizing === "qr") {
+        // QR code: fixed square ratio
+        setPosition({
+          ...position,
+          width: newWidth,
+          height: newWidth, // Keep square
+        });
+      } else {
+        // Ticket code: rectangle
+        const newHeight = Math.max(20, y - position.y);
+        setPosition({
+          ...position,
+          width: newWidth,
+          height: newHeight,
+        });
+      }
     }
   }, [dragging, resizing, dragOffset, imageDimensions, qrPosition, codePosition]);
 
