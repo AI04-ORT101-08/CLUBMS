@@ -122,6 +122,7 @@ export type Database = {
       }
       events: {
         Row: {
+          code_position: Json | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -130,7 +131,9 @@ export type Database = {
           is_unlimited_tickets: boolean
           location: string | null
           max_participants: number | null
+          qr_position: Json | null
           status: string
+          template_setup_mode: string | null
           ticket_code_marker_color: string | null
           ticket_price: number | null
           ticket_qr_marker_color: string | null
@@ -142,6 +145,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          code_position?: Json | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -150,7 +154,9 @@ export type Database = {
           is_unlimited_tickets?: boolean
           location?: string | null
           max_participants?: number | null
+          qr_position?: Json | null
           status?: string
+          template_setup_mode?: string | null
           ticket_code_marker_color?: string | null
           ticket_price?: number | null
           ticket_qr_marker_color?: string | null
@@ -162,6 +168,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          code_position?: Json | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -170,7 +177,9 @@ export type Database = {
           is_unlimited_tickets?: boolean
           location?: string | null
           max_participants?: number | null
+          qr_position?: Json | null
           status?: string
+          template_setup_mode?: string | null
           ticket_code_marker_color?: string | null
           ticket_price?: number | null
           ticket_qr_marker_color?: string | null
