@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -11,14 +11,23 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine, TestTube2 } from "lucide-react";
+import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine, TestTube2, Settings2 } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime, fromZonedTime } from "date-fns-tz";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import CheckInDialog from "@/components/CheckInDialog";
 import TestQRDialog from "@/components/TestQRDialog";
+import TemplatePositionEditor from "@/components/TemplatePositionEditor";
+
+interface Position {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
 
@@ -66,9 +75,25 @@ const Events = () => {
     ticket_price: "",
     qr_marker_color: "#FF0000",
     code_marker_color: "#00FF00",
+    template_setup_mode: "color" as "color" | "manual",
   });
   const [ticketTemplate, setTicketTemplate] = useState<File | null>(null);
   const [uploadingTemplate, setUploadingTemplate] = useState(false);
+  const [qrPosition, setQrPosition] = useState<Position | null>(null);
+  const [codePosition, setCodePosition] = useState<Position | null>(null);
+  const [isPositionEditorOpen, setIsPositionEditorOpen] = useState(false);
+  const [templatePreviewUrl, setTemplatePreviewUrl] = useState<string | null>(null);
+
+  // Generate preview URL when template file changes
+  useEffect(() => {
+    if (ticketTemplate) {
+      const url = URL.createObjectURL(ticketTemplate);
+      setTemplatePreviewUrl(url);
+      return () => URL.revokeObjectURL(url);
+    } else {
+      setTemplatePreviewUrl(null);
+    }
+  }, [ticketTemplate]);
 
   const { data: events, isLoading } = useQuery({
     queryKey: ["events"],
@@ -154,6 +179,9 @@ const Events = () => {
           ticket_price: newEvent.ticket_price ? parseFloat(newEvent.ticket_price) : 0,
           ticket_qr_marker_color: newEvent.qr_marker_color,
           ticket_code_marker_color: newEvent.code_marker_color,
+          template_setup_mode: newEvent.template_setup_mode,
+          qr_position: qrPosition ? JSON.parse(JSON.stringify(qrPosition)) : null,
+          code_position: codePosition ? JSON.parse(JSON.stringify(codePosition)) : null,
           created_by: user?.id,
         }])
         .select()
@@ -232,6 +260,9 @@ const Events = () => {
           ticket_price: updates.ticket_price ? parseFloat(updates.ticket_price) : 0,
           ticket_qr_marker_color: updates.qr_marker_color,
           ticket_code_marker_color: updates.code_marker_color,
+          template_setup_mode: updates.template_setup_mode,
+          qr_position: qrPosition ? JSON.parse(JSON.stringify(qrPosition)) : null,
+          code_position: codePosition ? JSON.parse(JSON.stringify(codePosition)) : null,
         })
         .eq("id", id)
         .select()
@@ -298,13 +329,37 @@ const Events = () => {
       ticket_price: "",
       qr_marker_color: "#FF0000",
       code_marker_color: "#00FF00",
+      template_setup_mode: "color",
     });
     setTicketTemplate(null);
     setEditingEvent(null);
+    setQrPosition(null);
+    setCodePosition(null);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validate template setup for custom type with manual mode
+    if (formData.ticket_type === "custom" && formData.template_setup_mode === "manual") {
+      if (!ticketTemplate && !editingEvent?.ticket_template_url) {
+        toast({
+          title: "Lỗi",
+          description: "Vui lòng tải lên template vé",
+          variant: "destructive",
+        });
+        return;
+      }
+      if (!qrPosition || !codePosition) {
+        toast({
+          title: "Lỗi", 
+          description: "Vui lòng thiết lập vị trí QR code và mã vé trên template",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+    
     if (editingEvent) {
       updateEventMutation.mutate({ id: editingEvent.id, updates: formData });
     } else {
@@ -339,7 +394,10 @@ const Events = () => {
       ticket_price: event.ticket_price?.toString() || "",
       qr_marker_color: (event as any).ticket_qr_marker_color || "#FF0000",
       code_marker_color: (event as any).ticket_code_marker_color || "#00FF00",
+      template_setup_mode: ((event as any).template_setup_mode as "color" | "manual") || "color",
     });
+    setQrPosition((event as any).qr_position || null);
+    setCodePosition((event as any).code_position || null);
     setTicketTemplate(null);
     setIsDialogOpen(true);
   };
@@ -512,83 +570,156 @@ const Events = () => {
                   </div>
 
                   {formData.ticket_type === "custom" && (
-                    <div className="space-y-2">
-                      <Label htmlFor="ticket_template">Template vé</Label>
-                      <div className="flex items-center gap-2">
-                        <Input
-                          id="ticket_template"
-                          type="file"
-                          accept="image/*,.pdf"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) setTicketTemplate(file);
-                          }}
-                          className="cursor-pointer"
-                        />
-                        <Upload className="h-4 w-4 text-muted-foreground" />
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="ticket_template">Template vé</Label>
+                        <div className="flex items-center gap-2">
+                          <Input
+                            id="ticket_template"
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                setTicketTemplate(file);
+                                // Reset positions when new template is uploaded
+                                if (formData.template_setup_mode === "manual") {
+                                  setQrPosition(null);
+                                  setCodePosition(null);
+                                }
+                              }
+                            }}
+                            className="cursor-pointer"
+                          />
+                          <Upload className="h-4 w-4 text-muted-foreground" />
+                        </div>
+                        {ticketTemplate && (
+                          <p className="text-sm text-muted-foreground">
+                            Đã chọn: {ticketTemplate.name}
+                          </p>
+                        )}
+                        {editingEvent?.ticket_template_url && !ticketTemplate && (
+                          <p className="text-sm text-muted-foreground">
+                            Template hiện tại đã được tải lên
+                          </p>
+                        )}
                       </div>
-                      {ticketTemplate && (
-                        <p className="text-sm text-muted-foreground">
-                          Đã chọn: {ticketTemplate.name}
-                        </p>
-                      )}
-                      {editingEvent?.ticket_template_url && !ticketTemplate && (
-                        <p className="text-sm text-muted-foreground">
-                          Template hiện tại đã được tải lên
-                        </p>
-                      )}
-                      <p className="text-xs text-muted-foreground">
-                        Tải lên template vé với 2 ô màu khác nhau để đánh dấu vị trí QR code và mã vé
-                      </p>
-                    </div>
-                  )}
 
-                  {formData.ticket_type === "custom" && (
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="qr_marker_color">Màu đánh dấu QR Code</Label>
-                        <div className="flex gap-2">
-                          <Input
-                            id="qr_marker_color"
-                            type="color"
-                            value={formData.qr_marker_color}
-                            onChange={(e) => setFormData({ ...formData, qr_marker_color: e.target.value })}
-                            className="w-20 h-10"
-                          />
-                          <Input
-                            type="text"
-                            value={formData.qr_marker_color}
-                            onChange={(e) => setFormData({ ...formData, qr_marker_color: e.target.value })}
-                            placeholder="#FF0000"
-                            className="flex-1"
-                          />
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          Màu của ô đánh dấu vị trí QR code trên template
-                        </p>
+                      <div className="space-y-3">
+                        <Label>Phương thức thiết lập vị trí</Label>
+                        <RadioGroup
+                          value={formData.template_setup_mode}
+                          onValueChange={(value: "color" | "manual") => {
+                            setFormData({ ...formData, template_setup_mode: value });
+                            if (value === "color") {
+                              setQrPosition(null);
+                              setCodePosition(null);
+                            }
+                          }}
+                          className="flex flex-col gap-2"
+                        >
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="color" id="mode-color" />
+                            <Label htmlFor="mode-color" className="font-normal cursor-pointer">
+                              Dùng ô màu đánh dấu (tự động nhận diện)
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="manual" id="mode-manual" />
+                            <Label htmlFor="mode-manual" className="font-normal cursor-pointer">
+                              Thiết lập thủ công (kéo thả vị trí)
+                            </Label>
+                          </div>
+                        </RadioGroup>
                       </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="code_marker_color">Màu đánh dấu mã vé</Label>
-                        <div className="flex gap-2">
-                          <Input
-                            id="code_marker_color"
-                            type="color"
-                            value={formData.code_marker_color}
-                            onChange={(e) => setFormData({ ...formData, code_marker_color: e.target.value })}
-                            className="w-20 h-10"
-                          />
-                          <Input
-                            type="text"
-                            value={formData.code_marker_color}
-                            onChange={(e) => setFormData({ ...formData, code_marker_color: e.target.value })}
-                            placeholder="#00FF00"
-                            className="flex-1"
-                          />
+
+                      {formData.template_setup_mode === "color" && (
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="qr_marker_color">Màu đánh dấu QR Code</Label>
+                            <div className="flex gap-2">
+                              <Input
+                                id="qr_marker_color"
+                                type="color"
+                                value={formData.qr_marker_color}
+                                onChange={(e) => setFormData({ ...formData, qr_marker_color: e.target.value })}
+                                className="w-20 h-10"
+                              />
+                              <Input
+                                type="text"
+                                value={formData.qr_marker_color}
+                                onChange={(e) => setFormData({ ...formData, qr_marker_color: e.target.value })}
+                                placeholder="#FF0000"
+                                className="flex-1"
+                              />
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              Màu của ô đánh dấu vị trí QR code trên template
+                            </p>
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="code_marker_color">Màu đánh dấu mã vé</Label>
+                            <div className="flex gap-2">
+                              <Input
+                                id="code_marker_color"
+                                type="color"
+                                value={formData.code_marker_color}
+                                onChange={(e) => setFormData({ ...formData, code_marker_color: e.target.value })}
+                                className="w-20 h-10"
+                              />
+                              <Input
+                                type="text"
+                                value={formData.code_marker_color}
+                                onChange={(e) => setFormData({ ...formData, code_marker_color: e.target.value })}
+                                placeholder="#00FF00"
+                                className="flex-1"
+                              />
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              Màu của ô đánh dấu vị trí mã vé trên template
+                            </p>
+                          </div>
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          Màu của ô đánh dấu vị trí mã vé trên template
-                        </p>
-                      </div>
+                      )}
+
+                      {formData.template_setup_mode === "manual" && (
+                        <div className="space-y-3 p-4 bg-muted/50 rounded-lg">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="font-medium">Vị trí QR Code và Mã vé</p>
+                              <p className="text-sm text-muted-foreground">
+                                {qrPosition && codePosition 
+                                  ? "Đã thiết lập vị trí" 
+                                  : "Chưa thiết lập - Bấm nút để cấu hình"}
+                              </p>
+                            </div>
+                            <Button
+                              type="button"
+                              variant={qrPosition && codePosition ? "outline" : "default"}
+                              onClick={() => {
+                                if (!ticketTemplate && !editingEvent?.ticket_template_url) {
+                                  toast({
+                                    title: "Lỗi",
+                                    description: "Vui lòng tải lên template vé trước",
+                                    variant: "destructive",
+                                  });
+                                  return;
+                                }
+                                setIsPositionEditorOpen(true);
+                              }}
+                            >
+                              <Settings2 className="mr-2 h-4 w-4" />
+                              {qrPosition && codePosition ? "Chỉnh sửa" : "Thiết lập"}
+                            </Button>
+                          </div>
+                          {qrPosition && codePosition && (
+                            <div className="text-xs text-muted-foreground grid grid-cols-2 gap-2">
+                              <div>QR: {Math.round(qrPosition.x)}, {Math.round(qrPosition.y)} ({Math.round(qrPosition.width)}x{Math.round(qrPosition.height)})</div>
+                              <div>Mã vé: {Math.round(codePosition.x)}, {Math.round(codePosition.y)} ({Math.round(codePosition.width)}x{Math.round(codePosition.height)})</div>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -822,6 +953,22 @@ const Events = () => {
             }}
           />
         )}
+
+        {/* Template Position Editor */}
+        <TemplatePositionEditor
+          open={isPositionEditorOpen}
+          onOpenChange={setIsPositionEditorOpen}
+          templateFile={ticketTemplate}
+          templateUrl={editingEvent?.ticket_template_url 
+            ? `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/authenticated/ticket-templates/${editingEvent.ticket_template_url}`
+            : null}
+          initialQrPosition={qrPosition}
+          initialCodePosition={codePosition}
+          onSave={(qr, code) => {
+            setQrPosition(qr);
+            setCodePosition(code);
+          }}
+        />
       </div>
     </div>
   );
