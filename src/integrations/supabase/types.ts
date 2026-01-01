@@ -134,6 +134,7 @@ export type Database = {
           qr_position: Json | null
           status: string
           template_setup_mode: string | null
+          template_styles: Json | null
           ticket_code_marker_color: string | null
           ticket_price: number | null
           ticket_qr_marker_color: string | null
@@ -157,6 +158,7 @@ export type Database = {
           qr_position?: Json | null
           status?: string
           template_setup_mode?: string | null
+          template_styles?: Json | null
           ticket_code_marker_color?: string | null
           ticket_price?: number | null
           ticket_qr_marker_color?: string | null
@@ -180,6 +182,7 @@ export type Database = {
           qr_position?: Json | null
           status?: string
           template_setup_mode?: string | null
+          template_styles?: Json | null
           ticket_code_marker_color?: string | null
           ticket_price?: number | null
           ticket_qr_marker_color?: string | null

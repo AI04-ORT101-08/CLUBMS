@@ -20,16 +20,16 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import CheckInDialog from "@/components/CheckInDialog";
 import TestQRDialog from "@/components/TestQRDialog";
-import TemplatePositionEditor from "@/components/TemplatePositionEditor";
-
-interface Position {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+import TemplatePositionEditor, { Position, TemplateStyles } from "@/components/TemplatePositionEditor";
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
+
+const DEFAULT_TEMPLATE_STYLES: TemplateStyles = {
+  qrBgColor: "#FFFFFF",
+  qrColor: "#000000",
+  codeBgColor: "#FFFFFF",
+  codeColor: "#000000",
+};
 
 interface Event {
   id: string;
@@ -81,6 +81,7 @@ const Events = () => {
   const [uploadingTemplate, setUploadingTemplate] = useState(false);
   const [qrPosition, setQrPosition] = useState<Position | null>(null);
   const [codePosition, setCodePosition] = useState<Position | null>(null);
+  const [templateStyles, setTemplateStyles] = useState<TemplateStyles>(DEFAULT_TEMPLATE_STYLES);
   const [isPositionEditorOpen, setIsPositionEditorOpen] = useState(false);
   const [templatePreviewUrl, setTemplatePreviewUrl] = useState<string | null>(null);
 
@@ -182,6 +183,7 @@ const Events = () => {
           template_setup_mode: newEvent.template_setup_mode,
           qr_position: qrPosition ? JSON.parse(JSON.stringify(qrPosition)) : null,
           code_position: codePosition ? JSON.parse(JSON.stringify(codePosition)) : null,
+          template_styles: templateStyles ? JSON.parse(JSON.stringify(templateStyles)) : null,
           created_by: user?.id,
         }])
         .select()
@@ -263,6 +265,7 @@ const Events = () => {
           template_setup_mode: updates.template_setup_mode,
           qr_position: qrPosition ? JSON.parse(JSON.stringify(qrPosition)) : null,
           code_position: codePosition ? JSON.parse(JSON.stringify(codePosition)) : null,
+          template_styles: templateStyles ? JSON.parse(JSON.stringify(templateStyles)) : null,
         })
         .eq("id", id)
         .select()
@@ -335,6 +338,7 @@ const Events = () => {
     setEditingEvent(null);
     setQrPosition(null);
     setCodePosition(null);
+    setTemplateStyles(DEFAULT_TEMPLATE_STYLES);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -398,6 +402,7 @@ const Events = () => {
     });
     setQrPosition((event as any).qr_position || null);
     setCodePosition((event as any).code_position || null);
+    setTemplateStyles((event as any).template_styles || DEFAULT_TEMPLATE_STYLES);
     setTicketTemplate(null);
     setIsDialogOpen(true);
   };
@@ -964,9 +969,11 @@ const Events = () => {
             : null}
           initialQrPosition={qrPosition}
           initialCodePosition={codePosition}
-          onSave={(qr, code) => {
+          initialStyles={templateStyles}
+          onSave={(qr, code, styles) => {
             setQrPosition(qr);
             setCodePosition(code);
+            setTemplateStyles(styles);
           }}
         />
       </div>
