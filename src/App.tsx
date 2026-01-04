@@ -30,6 +30,7 @@ import PasswordResetRequests from "./pages/PasswordResetRequests";
 import MyDepartment from "./pages/MyDepartment";
 import Events from "./pages/Events";
 import Tickets from "./pages/Tickets";
+import GoogleSheets from "./pages/GoogleSheets";
 import Footer from "./components/Footer";
 
 const queryClient = new QueryClient();
@@ -160,6 +161,14 @@ const App = () => (
             <Route 
               path="/tickets" 
               element={<Tickets />} 
+            />
+            <Route 
+              path="/google-sheets" 
+              element={
+                <ProtectedRoute requireAdmin>
+                  <GoogleSheets />
+                </ProtectedRoute>
+              } 
             />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
