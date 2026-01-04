@@ -135,16 +135,44 @@ const GoogleSheetsManagement = () => {
     },
   });
 
+  // Extract sheet ID from URL or use as-is if it's already an ID
+  const extractSheetId = (input: string): string | null => {
+    const trimmed = input.trim();
+    
+    // Try to extract from URL patterns
+    // https://docs.google.com/spreadsheets/d/SHEET_ID/edit
+    // https://docs.google.com/spreadsheets/d/SHEET_ID/edit#gid=0
+    const urlPattern = /\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/;
+    const match = trimmed.match(urlPattern);
+    
+    if (match) {
+      return match[1];
+    }
+    
+    // If no URL pattern found, check if it looks like a valid ID (alphanumeric with dashes/underscores)
+    if (/^[a-zA-Z0-9-_]+$/.test(trimmed) && trimmed.length > 10) {
+      return trimmed;
+    }
+    
+    return null;
+  };
+
   const checkAccessAndAdd = async () => {
     if (!newSheetId.trim()) {
-      toast.error("Vui lòng nhập Sheet ID");
+      toast.error("Vui lòng nhập link Google Sheet");
+      return;
+    }
+
+    const sheetId = extractSheetId(newSheetId);
+    if (!sheetId) {
+      toast.error("Link không hợp lệ. Vui lòng copy đúng link Google Sheet.");
       return;
     }
 
     setIsCheckingAccess(true);
     try {
       const { data, error } = await supabase.functions.invoke('google-sheets', {
-        body: { action: 'getMetadata', sheetId: newSheetId.trim() }
+        body: { action: 'getMetadata', sheetId: sheetId }
       });
 
       if (error) throw error;
@@ -162,7 +190,7 @@ const GoogleSheetsManagement = () => {
       // Use sheet title as default name if not provided
       const name = newSheetName.trim() || data.title || "Untitled Sheet";
       
-      await addSheetMutation.mutateAsync({ sheetId: newSheetId.trim(), name });
+      await addSheetMutation.mutateAsync({ sheetId: sheetId, name });
     } catch (error: any) {
       console.error('Error checking access:', error);
       toast.error("Lỗi khi kiểm tra quyền truy cập: " + error.message);
@@ -536,7 +564,7 @@ const GoogleSheetsManagement = () => {
               <DialogHeader>
                 <DialogTitle>Thêm Google Sheet</DialogTitle>
                 <DialogDescription>
-                  Nhập Sheet ID từ URL của Google Sheet
+                  Dán link Google Sheet vào đây
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
@@ -561,15 +589,15 @@ const GoogleSheetsManagement = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="sheetId">Sheet ID *</Label>
+                  <Label htmlFor="sheetId">Link Google Sheet *</Label>
                   <Input
                     id="sheetId"
                     value={newSheetId}
                     onChange={(e) => setNewSheetId(e.target.value)}
-                    placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"
+                    placeholder="https://docs.google.com/spreadsheets/d/.../edit"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Lấy từ URL: docs.google.com/spreadsheets/d/<strong>[SHEET_ID]</strong>/edit
+                    Copy link từ thanh địa chỉ trình duyệt khi mở Google Sheet
                   </p>
                 </div>
 
