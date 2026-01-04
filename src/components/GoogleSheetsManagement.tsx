@@ -445,10 +445,13 @@ const GoogleSheetsManagement = () => {
                       
                       {/* Data rows */}
                       {sheetData.map((row, rowIndex) => (
-                        <div key={rowIndex} className="flex relative">
-                          {/* Row number cell with resize handle */}
+                        <div 
+                          key={rowIndex} 
+                          className={`flex relative ${rowIndex % 2 === 0 ? 'bg-background' : 'bg-muted/30'}`}
+                        >
+                          {/* Row number cell */}
                           <div 
-                            className="relative w-12 min-w-[48px] flex items-center justify-center border-r border-b bg-muted font-medium text-xs shrink-0"
+                            className="relative w-12 min-w-[48px] flex items-center justify-center border-r-2 border-b border-border bg-muted font-medium text-xs shrink-0"
                             style={{ height: getRowHeight(rowIndex), minHeight: getRowHeight(rowIndex) }}
                           >
                             {rowIndex + 1}
@@ -457,7 +460,7 @@ const GoogleSheetsManagement = () => {
                           {columnIndices.map((colIndex) => (
                             <div 
                               key={colIndex} 
-                              className="border-r border-b shrink-0 relative"
+                              className="border-r border-b border-border shrink-0 relative"
                               style={{ 
                                 width: getColumnWidth(colIndex), 
                                 minWidth: getColumnWidth(colIndex),
@@ -468,8 +471,10 @@ const GoogleSheetsManagement = () => {
                               <textarea
                                 value={row?.[colIndex] || ""}
                                 onChange={(e) => handleCellChange(rowIndex, colIndex, e.target.value)}
-                                className={`w-full h-full px-2 py-1 text-sm border-0 resize-none focus:outline-none focus:ring-1 focus:ring-primary bg-background ${
-                                  editedCells.has(`${rowIndex}-${colIndex}`) ? 'bg-yellow-50 dark:bg-yellow-900/20' : ''
+                                className={`w-full h-full px-2 py-1 text-sm border-0 resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 ${
+                                  editedCells.has(`${rowIndex}-${colIndex}`) 
+                                    ? 'bg-yellow-50 dark:bg-yellow-900/20' 
+                                    : rowIndex % 2 === 0 ? 'bg-background' : 'bg-muted/30'
                                 }`}
                                 style={{ minHeight: getRowHeight(rowIndex) }}
                               />
