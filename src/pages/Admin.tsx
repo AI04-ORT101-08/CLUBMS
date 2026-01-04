@@ -1,7 +1,8 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Trash2, Shield, Settings, Calendar, Monitor } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Trash2, Shield, Settings, Calendar, Monitor, FileSpreadsheet } from "lucide-react";
 import KioskManagement from "@/components/KioskManagement";
+import GoogleSheetsManagement from "@/components/GoogleSheetsManagement";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -515,6 +516,10 @@ const Admin = () => {
         </div>
 
         <KioskManagement />
+
+        <div className="mt-6">
+          <GoogleSheetsManagement />
+        </div>
 
         <Card className="border-primary/20 shadow-[var(--shadow-soft)] mt-6">
           <CardHeader>

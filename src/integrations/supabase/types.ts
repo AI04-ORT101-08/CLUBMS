@@ -254,6 +254,41 @@ export type Database = {
           },
         ]
       }
+      google_sheets: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          sheet_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          sheet_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          sheet_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "google_sheets_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kiosk_transactions: {
         Row: {
           confirmed_at: string | null
