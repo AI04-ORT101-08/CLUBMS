@@ -16,7 +16,8 @@ import {
   UserX,
   Users,
   Calendar,
-  Ticket
+  Ticket,
+  ShoppingCart
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -36,6 +37,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUnreadNotifications } from "@/hooks/useUnreadNotifications";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Drawer,
   DrawerClose,
@@ -47,12 +50,70 @@ import {
 import { ChangePasswordDialog } from "./ChangePasswordDialog";
 import { AvatarUploadDialog } from "./AvatarUploadDialog";
 
+interface ShoppingModeConfig {
+  enabled: boolean;
+  columns: {
+    product_name: string;
+    price: string;
+    quantity: string;
+    total: string;
+  };
+  assigned_members: string[];
+  assigned_departments: string[];
+}
+
 const Navigation = () => {
   const { user, userProfile, signOut, refreshProfile, isSuperAdmin, isAdmin, isDepartmentLeader, userRole } = useAuth();
   const navigate = useNavigate();
   const { data: unreadCount } = useUnreadNotifications();
   const isMobile = useIsMobile();
   const [isF1Theme, setIsF1Theme] = useState(false);
+
+  // Fetch member info for shopping access check
+  const { data: currentMember } = useQuery({
+    queryKey: ["nav-current-member", user?.email],
+    queryFn: async () => {
+      if (!user?.email) return null;
+      const { data, error } = await supabase
+        .from("members")
+        .select("id, department")
+        .eq("email", user.email)
+        .single();
+
+      if (error) return null;
+      return data;
+    },
+    enabled: !!user?.email,
+  });
+
+  // Check if user has any assigned shopping sheets
+  const { data: hasShoppingAccess } = useQuery({
+    queryKey: ["nav-shopping-access", currentMember?.id, currentMember?.department],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("google_sheets")
+        .select("shopping_mode_config")
+        .not("shopping_mode_config", "is", null);
+
+      if (error || !data) return false;
+
+      return data.some(sheet => {
+        const config = sheet.shopping_mode_config as unknown as ShoppingModeConfig | null;
+        if (!config || !config.enabled) return false;
+
+        if (currentMember?.id && config.assigned_members?.includes(currentMember.id)) {
+          return true;
+        }
+
+        if (currentMember?.department && config.assigned_departments?.includes(currentMember.department)) {
+          return true;
+        }
+
+        return false;
+      });
+    },
+    enabled: !!currentMember,
+  });
 
   useEffect(() => {
     const checkTheme = () => {
@@ -136,6 +197,12 @@ const Navigation = () => {
             <CheckSquare className="mr-2 h-4 w-4" />
             Task
           </DropdownMenuItem>
+          {hasShoppingAccess && (
+            <DropdownMenuItem onClick={() => navigate('/shopping')}>
+              <ShoppingCart className="mr-2 h-4 w-4" />
+              Mua hàng
+            </DropdownMenuItem>
+          )}
           {isSuperAdmin && (
             <DropdownMenuItem onClick={() => navigate('/registration-codes')}>
               <Key className="mr-2 h-4 w-4" />

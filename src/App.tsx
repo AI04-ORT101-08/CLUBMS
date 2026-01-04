@@ -31,6 +31,7 @@ import MyDepartment from "./pages/MyDepartment";
 import Events from "./pages/Events";
 import Tickets from "./pages/Tickets";
 import GoogleSheets from "./pages/GoogleSheets";
+import Shopping from "./pages/Shopping";
 import Footer from "./components/Footer";
 
 const queryClient = new QueryClient();
@@ -167,6 +168,14 @@ const App = () => (
               element={
                 <ProtectedRoute requireAdmin>
                   <GoogleSheets />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/shopping" 
+              element={
+                <ProtectedRoute>
+                  <Shopping />
                 </ProtectedRoute>
               } 
             />
