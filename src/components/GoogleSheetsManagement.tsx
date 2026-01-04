@@ -412,72 +412,80 @@ const GoogleSheetsManagement = () => {
                   + Thêm cột
                 </Button>
               </div>
-              <div className={`overflow-auto max-h-[600px] border rounded-lg ${resizingCol !== null || resizingRow !== null ? 'select-none' : ''}`}>
-                <div className="inline-block min-w-full">
-                  {/* Header row */}
-                  <div className="flex sticky top-0 z-10 bg-muted">
-                    {/* Corner cell */}
-                    <div className="w-12 min-w-[48px] h-8 flex items-center justify-center border-r border-b bg-muted font-bold text-xs">
-                      #
-                    </div>
-                    {/* Column headers */}
-                    {(sheetData[0] || []).map((_, colIndex) => (
-                      <div 
-                        key={colIndex} 
-                        className="relative flex items-center justify-center border-r border-b bg-muted font-bold text-xs"
-                        style={{ width: getColumnWidth(colIndex), minWidth: getColumnWidth(colIndex) }}
-                      >
-                        {getColumnLetter(colIndex)}
-                        {/* Column resize handle */}
-                        <div
-                          className="absolute right-0 top-0 h-full w-1 cursor-col-resize hover:bg-primary/50 active:bg-primary"
-                          onMouseDown={(e) => handleColumnResizeStart(e, colIndex)}
-                        />
+              {(() => {
+                // Calculate max columns from all rows
+                const maxCols = Math.max(...sheetData.map(row => row?.length || 0), 0);
+                const columnIndices = Array.from({ length: maxCols }, (_, i) => i);
+                
+                return (
+                  <div className={`overflow-auto max-h-[600px] border rounded-lg ${resizingCol !== null || resizingRow !== null ? 'select-none' : ''}`}>
+                    <div className="inline-block min-w-full">
+                      {/* Header row */}
+                      <div className="flex sticky top-0 z-10 bg-muted">
+                        {/* Corner cell */}
+                        <div className="w-12 min-w-[48px] h-8 flex items-center justify-center border-r border-b bg-muted font-bold text-xs shrink-0">
+                          #
+                        </div>
+                        {/* Column headers */}
+                        {columnIndices.map((colIndex) => (
+                          <div 
+                            key={colIndex} 
+                            className="relative flex items-center justify-center border-r border-b bg-muted font-bold text-xs shrink-0 h-8"
+                            style={{ width: getColumnWidth(colIndex), minWidth: getColumnWidth(colIndex) }}
+                          >
+                            {getColumnLetter(colIndex)}
+                            {/* Column resize handle */}
+                            <div
+                              className="absolute right-0 top-0 h-full w-2 cursor-col-resize hover:bg-primary/50 active:bg-primary z-20"
+                              onMouseDown={(e) => handleColumnResizeStart(e, colIndex)}
+                            />
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                  
-                  {/* Data rows */}
-                  {sheetData.map((row, rowIndex) => (
-                    <div key={rowIndex} className="flex">
-                      {/* Row number cell with resize handle */}
-                      <div 
-                        className="relative w-12 min-w-[48px] flex items-center justify-center border-r border-b bg-muted font-medium text-xs"
-                        style={{ height: getRowHeight(rowIndex), minHeight: getRowHeight(rowIndex) }}
-                      >
-                        {rowIndex + 1}
-                        {/* Row resize handle */}
-                        <div
-                          className="absolute bottom-0 left-0 w-full h-1 cursor-row-resize hover:bg-primary/50 active:bg-primary"
-                          onMouseDown={(e) => handleRowResizeStart(e, rowIndex)}
-                        />
-                      </div>
-                      {/* Data cells */}
-                      {(row || []).map((cell, colIndex) => (
-                        <div 
-                          key={colIndex} 
-                          className="border-r border-b"
-                          style={{ 
-                            width: getColumnWidth(colIndex), 
-                            minWidth: getColumnWidth(colIndex),
-                            height: getRowHeight(rowIndex),
-                            minHeight: getRowHeight(rowIndex)
-                          }}
-                        >
-                          <textarea
-                            value={cell || ""}
-                            onChange={(e) => handleCellChange(rowIndex, colIndex, e.target.value)}
-                            className={`w-full h-full px-2 py-1 text-sm border-0 resize-none focus:outline-none focus:ring-1 focus:ring-primary bg-background ${
-                              editedCells.has(`${rowIndex}-${colIndex}`) ? 'bg-yellow-50 dark:bg-yellow-900/20' : ''
-                            }`}
-                            style={{ minHeight: getRowHeight(rowIndex) }}
-                          />
+                      
+                      {/* Data rows */}
+                      {sheetData.map((row, rowIndex) => (
+                        <div key={rowIndex} className="flex">
+                          {/* Row number cell with resize handle */}
+                          <div 
+                            className="relative w-12 min-w-[48px] flex items-center justify-center border-r border-b bg-muted font-medium text-xs shrink-0"
+                            style={{ height: getRowHeight(rowIndex), minHeight: getRowHeight(rowIndex) }}
+                          >
+                            {rowIndex + 1}
+                            {/* Row resize handle */}
+                            <div
+                              className="absolute bottom-0 left-0 w-full h-2 cursor-row-resize hover:bg-primary/50 active:bg-primary z-20"
+                              onMouseDown={(e) => handleRowResizeStart(e, rowIndex)}
+                            />
+                          </div>
+                          {/* Data cells - render for all columns */}
+                          {columnIndices.map((colIndex) => (
+                            <div 
+                              key={colIndex} 
+                              className="border-r border-b shrink-0"
+                              style={{ 
+                                width: getColumnWidth(colIndex), 
+                                minWidth: getColumnWidth(colIndex),
+                                height: getRowHeight(rowIndex),
+                                minHeight: getRowHeight(rowIndex)
+                              }}
+                            >
+                              <textarea
+                                value={row?.[colIndex] || ""}
+                                onChange={(e) => handleCellChange(rowIndex, colIndex, e.target.value)}
+                                className={`w-full h-full px-2 py-1 text-sm border-0 resize-none focus:outline-none focus:ring-1 focus:ring-primary bg-background ${
+                                  editedCells.has(`${rowIndex}-${colIndex}`) ? 'bg-yellow-50 dark:bg-yellow-900/20' : ''
+                                }`}
+                                style={{ minHeight: getRowHeight(rowIndex) }}
+                              />
+                            </div>
+                          ))}
                         </div>
                       ))}
                     </div>
-                  ))}
-                </div>
-              </div>
+                  </div>
+                );
+              })()}
             </div>
           ) : (
             <div className="text-center py-12 text-muted-foreground">
