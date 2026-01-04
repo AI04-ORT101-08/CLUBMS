@@ -50,18 +50,6 @@ import {
 import { ChangePasswordDialog } from "./ChangePasswordDialog";
 import { AvatarUploadDialog } from "./AvatarUploadDialog";
 
-interface ShoppingModeConfig {
-  enabled: boolean;
-  columns: {
-    product_name: string;
-    price: string;
-    quantity: string;
-    total: string;
-  };
-  assigned_members: string[];
-  assigned_departments: string[];
-}
-
 const Navigation = () => {
   const { user, userProfile, signOut, refreshProfile, isSuperAdmin, isAdmin, isDepartmentLeader, userRole } = useAuth();
   const navigate = useNavigate();
@@ -69,50 +57,20 @@ const Navigation = () => {
   const isMobile = useIsMobile();
   const [isF1Theme, setIsF1Theme] = useState(false);
 
-  // Fetch member info for shopping access check
-  const { data: currentMember } = useQuery({
-    queryKey: ["nav-current-member", user?.email],
-    queryFn: async () => {
-      if (!user?.email) return null;
-      const { data, error } = await supabase
-        .from("members")
-        .select("id, department")
-        .eq("email", user.email)
-        .single();
-
-      if (error) return null;
-      return data;
-    },
-    enabled: !!user?.email,
-  });
-
-  // Check if user has any assigned shopping sheets
+  // Check if user has any assigned shopping sheets (RLS will restrict results to assigned users)
   const { data: hasShoppingAccess } = useQuery({
-    queryKey: ["nav-shopping-access", currentMember?.id, currentMember?.department],
+    queryKey: ["nav-shopping-access", user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("google_sheets")
-        .select("shopping_mode_config")
-        .not("shopping_mode_config", "is", null);
+        .select("id")
+        .not("shopping_mode_config", "is", null)
+        .limit(1);
 
-      if (error || !data) return false;
-
-      return data.some(sheet => {
-        const config = sheet.shopping_mode_config as unknown as ShoppingModeConfig | null;
-        if (!config || !config.enabled) return false;
-
-        if (currentMember?.id && config.assigned_members?.includes(currentMember.id)) {
-          return true;
-        }
-
-        if (currentMember?.department && config.assigned_departments?.includes(currentMember.department)) {
-          return true;
-        }
-
-        return false;
-      });
+      if (error) return false;
+      return (data?.length || 0) > 0;
     },
-    enabled: !!currentMember,
+    enabled: !!user,
   });
 
   useEffect(() => {
