@@ -11,7 +11,20 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Plus, Trash2, FileSpreadsheet, ExternalLink, Copy, RefreshCw, Save, ArrowLeft, Loader2 } from "lucide-react";
+import { Plus, Trash2, FileSpreadsheet, ExternalLink, Copy, RefreshCw, Save, ArrowLeft, Loader2, ShoppingCart } from "lucide-react";
+import ShoppingModeSetup from "./ShoppingModeSetup";
+
+interface ShoppingModeConfig {
+  enabled: boolean;
+  columns: {
+    product_name: string;
+    price: string;
+    quantity: string;
+    total: string;
+  };
+  assigned_members: string[];
+  assigned_departments: string[];
+}
 
 interface GoogleSheet {
   id: string;
@@ -19,6 +32,7 @@ interface GoogleSheet {
   name: string;
   created_by: string | null;
   created_at: string;
+  shopping_mode_config: ShoppingModeConfig | null;
 }
 
 interface SheetTab {
@@ -50,6 +64,7 @@ const GoogleSheetsManagement = () => {
   const [startY, setStartY] = useState(0);
   const [startWidth, setStartWidth] = useState(0);
   const [startHeight, setStartHeight] = useState(0);
+  const [showShoppingModeSetup, setShowShoppingModeSetup] = useState(false);
 
   // Fetch service email on mount
   useEffect(() => {
@@ -78,7 +93,10 @@ const GoogleSheetsManagement = () => {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return data as GoogleSheet[];
+      return data.map(sheet => ({
+        ...sheet,
+        shopping_mode_config: sheet.shopping_mode_config as unknown as ShoppingModeConfig | null
+      })) as GoogleSheet[];
     },
   });
 
@@ -294,6 +312,27 @@ const GoogleSheetsManagement = () => {
     toast.success("Đã sao chép!");
   };
 
+  const saveShoppingModeConfig = async (config: ShoppingModeConfig) => {
+    if (!selectedSheet) return;
+
+    const { error } = await supabase
+      .from("google_sheets")
+      .update({ shopping_mode_config: JSON.parse(JSON.stringify(config)) })
+      .eq("id", selectedSheet.id);
+
+    if (error) throw error;
+    
+    // Update local state
+    setSelectedSheet({ ...selectedSheet, shopping_mode_config: config });
+    queryClient.invalidateQueries({ queryKey: ["google-sheets"] });
+  };
+
+  // Get column letters for shopping mode setup
+  const getColumnLettersArray = (): string[] => {
+    const maxCols = Math.max(...sheetData.map(row => row?.length || 0), 0);
+    return Array.from({ length: maxCols }, (_, i) => getColumnLetter(i));
+  };
+
   const getColumnWidth = (colIndex: number): number => {
     return columnWidths.get(colIndex) || 120;
   };
@@ -378,7 +417,16 @@ const GoogleSheetsManagement = () => {
                 </CardDescription>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button
+                variant={selectedSheet.shopping_mode_config?.enabled ? "default" : "outline"}
+                size="sm"
+                onClick={() => setShowShoppingModeSetup(true)}
+                className={selectedSheet.shopping_mode_config?.enabled ? "bg-green-600 hover:bg-green-700" : ""}
+              >
+                <ShoppingCart className="h-4 w-4 mr-2" />
+                {selectedSheet.shopping_mode_config?.enabled ? "Chế độ mua hàng" : "Cài đặt mua hàng"}
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -408,6 +456,16 @@ const GoogleSheetsManagement = () => {
               </Button>
             </div>
           </div>
+
+          {/* Shopping Mode Setup Dialog */}
+          <ShoppingModeSetup
+            open={showShoppingModeSetup}
+            onOpenChange={setShowShoppingModeSetup}
+            sheetId={selectedSheet.id}
+            columnLetters={getColumnLettersArray()}
+            currentConfig={selectedSheet.shopping_mode_config}
+            onSave={saveShoppingModeConfig}
+          />
         </CardHeader>
         <CardContent>
           {sheetTabs.length > 0 && (
