@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { QrCode, CheckCircle2, Lock, Monitor, Banknote, CreditCard, AlertTriangle, Clock } from "lucide-react";
+import { QrCode, CheckCircle2, Lock, Monitor, Banknote, CreditCard, AlertTriangle, Clock, Copy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import miraiLogo from "@/assets/mirai-logo.jpg";
@@ -50,6 +51,7 @@ const Kiosk = () => {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("sepay");
   const [transactionId, setTransactionId] = useState<string | null>(null);
   const [transactionCode, setTransactionCode] = useState<string>("");
+  const [isVerifying, setIsVerifying] = useState(false);
 
   // Countdown states
   const [inactivityCountdown, setInactivityCountdown] = useState(INACTIVITY_TIMEOUT);
@@ -58,6 +60,51 @@ const Kiosk = () => {
 
   const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
   const successTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Fetch SePay settings
+  const { data: sepaySettings } = useQuery({
+    queryKey: ["system-settings", "sepay_info"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("system_settings")
+        .select("value")
+        .eq("key", "sepay_info")
+        .single();
+
+      if (error) {
+        return {
+          account_number: "VQRQAELYF2308",
+          account_name: "Mirai JC",
+          bank_name: "MBBank",
+          bank_id: "970422"
+        };
+      }
+      return data.value as {
+        account_number: string;
+        account_name: string;
+        bank_name: string;
+        bank_id?: string;
+      };
+    },
+  });
+
+  // Generate QR URL using SePay
+  const generateQRUrl = (amount: number, content: string) => {
+    if (!sepaySettings) return "";
+    const baseUrl = 'https://qr.sepay.vn/img';
+    const params = new URLSearchParams({
+      acc: sepaySettings.account_number,
+      bank: sepaySettings.bank_name,
+      amount: amount.toString(),
+      des: content
+    });
+    return `${baseUrl}?${params.toString()}`;
+  };
+
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    toast.success(`Đã sao chép ${label}`);
+  };
 
   // Reset inactivity timer
   const resetInactivityTimer = useCallback(() => {
@@ -606,22 +653,107 @@ const Kiosk = () => {
                   </div>
                 </div>
 
-                {paymentMethod === "sepay" ? (
+                {paymentMethod === "sepay" && sepaySettings ? (
                   <div className="space-y-3 sm:space-y-4 pt-3 sm:pt-4 border-t">
-                    <div className="inline-flex p-4 sm:p-6 bg-gradient-to-br from-primary/10 to-primary-light/10 rounded-2xl">
-                      <QrCode className="h-24 w-24 sm:h-32 sm:w-32 text-primary" />
+                    {/* QR Code */}
+                    <div className="flex justify-center p-3 sm:p-4 bg-white rounded-lg">
+                      <img 
+                        src={generateQRUrl(authenticatedKiosk.ticket_price * quantity, transactionCode)} 
+                        alt="QR Code thanh toán" 
+                        className="w-full max-w-[240px] sm:max-w-[300px] h-auto"
+                        loading="lazy"
+                      />
                     </div>
-                    <p className="text-xs sm:text-base text-muted-foreground">
-                      Quét mã QR để thanh toán qua ứng dụng ngân hàng
-                    </p>
+
+                    {/* Thông tin ngân hàng */}
+                    <div className="space-y-2 p-3 sm:p-4 bg-secondary/50 rounded-lg text-left text-xs sm:text-sm">
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <p className="text-muted-foreground">Ngân hàng</p>
+                          <p className="font-medium">{sepaySettings.bank_name}</p>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => copyToClipboard(sepaySettings.bank_name, "tên ngân hàng")}
+                        >
+                          <Copy className="h-4 w-4" />
+                        </Button>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <p className="text-muted-foreground">Số tài khoản</p>
+                          <p className="font-medium">{sepaySettings.account_number}</p>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => copyToClipboard(sepaySettings.account_number, "số tài khoản")}
+                        >
+                          <Copy className="h-4 w-4" />
+                        </Button>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <p className="text-muted-foreground">Chủ tài khoản</p>
+                          <p className="font-medium">{sepaySettings.account_name}</p>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => copyToClipboard(sepaySettings.account_name, "tên chủ TK")}
+                        >
+                          <Copy className="h-4 w-4" />
+                        </Button>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <p className="text-muted-foreground">Số tiền</p>
+                          <p className="font-medium text-primary">
+                            {(authenticatedKiosk.ticket_price * quantity).toLocaleString("vi-VN")} VNĐ
+                          </p>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => copyToClipboard((authenticatedKiosk.ticket_price * quantity).toString(), "số tiền")}
+                        >
+                          <Copy className="h-4 w-4" />
+                        </Button>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <p className="text-muted-foreground">Nội dung CK</p>
+                          <p className="font-medium text-red-500">{transactionCode}</p>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => copyToClipboard(transactionCode, "nội dung CK")}
+                        >
+                          <Copy className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+
                     <p className="text-[10px] sm:text-xs text-muted-foreground">
-                      Nội dung chuyển khoản: <strong>{transactionCode}</strong>
+                      ⚠️ Nhập đúng nội dung chuyển khoản để hệ thống tự động xác nhận
                     </p>
-                    <Button onClick={handleSepayPaymentComplete} className="w-full" size="lg">
-                      Tôi đã thanh toán
+                    
+                    <p className="text-[10px] sm:text-xs text-muted-foreground">
+                      🔄 Đang tự động kiểm tra thanh toán...
+                    </p>
+
+                    <Button 
+                      onClick={handleSepayPaymentComplete} 
+                      className="w-full" 
+                      size="lg"
+                      disabled={isVerifying}
+                    >
+                      {isVerifying ? "Đang xác nhận..." : "Xác nhận thanh toán"}
                     </Button>
                   </div>
-                ) : (
+                ) : paymentMethod === "cash" ? (
                   <div className="space-y-3 sm:space-y-4 pt-3 sm:pt-4 border-t">
                     <div className="inline-flex p-4 sm:p-6 bg-gradient-to-br from-green-500/10 to-green-600/10 rounded-2xl">
                       <Banknote className="h-24 w-24 sm:h-32 sm:w-32 text-green-600" />
@@ -640,7 +772,7 @@ const Kiosk = () => {
                       <div className="h-2 w-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
                     </div>
                   </div>
-                )}
+                ) : null}
 
                 <Button variant="outline" onClick={resetForm} className="mt-3 sm:mt-4">
                   Hủy giao dịch
