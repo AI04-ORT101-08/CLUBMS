@@ -445,24 +445,19 @@ const GoogleSheetsManagement = () => {
                       
                       {/* Data rows */}
                       {sheetData.map((row, rowIndex) => (
-                        <div key={rowIndex} className="flex">
+                        <div key={rowIndex} className="flex relative">
                           {/* Row number cell with resize handle */}
                           <div 
                             className="relative w-12 min-w-[48px] flex items-center justify-center border-r border-b bg-muted font-medium text-xs shrink-0"
                             style={{ height: getRowHeight(rowIndex), minHeight: getRowHeight(rowIndex) }}
                           >
                             {rowIndex + 1}
-                            {/* Row resize handle */}
-                            <div
-                              className="absolute bottom-0 left-0 w-full h-2 cursor-row-resize hover:bg-primary/50 active:bg-primary z-20"
-                              onMouseDown={(e) => handleRowResizeStart(e, rowIndex)}
-                            />
                           </div>
                           {/* Data cells - render for all columns */}
                           {columnIndices.map((colIndex) => (
                             <div 
                               key={colIndex} 
-                              className="border-r border-b shrink-0"
+                              className="border-r border-b shrink-0 relative"
                               style={{ 
                                 width: getColumnWidth(colIndex), 
                                 minWidth: getColumnWidth(colIndex),
@@ -480,6 +475,13 @@ const GoogleSheetsManagement = () => {
                               />
                             </div>
                           ))}
+                          {/* Row resize handle - spans entire row at bottom */}
+                          <div
+                            className="absolute bottom-0 left-0 right-0 h-1 cursor-row-resize hover:bg-primary z-20 group"
+                            onMouseDown={(e) => handleRowResizeStart(e, rowIndex)}
+                          >
+                            <div className="w-full h-full opacity-0 group-hover:opacity-100 bg-primary transition-opacity" />
+                          </div>
                         </div>
                       ))}
                     </div>
