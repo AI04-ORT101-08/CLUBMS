@@ -289,6 +289,18 @@ const Navigation = () => {
                             <ChangePasswordDialog />
                           </div>
                         </DrawerClose>
+                        {hasShoppingAccess && (
+                          <DrawerClose asChild>
+                            <Button 
+                              variant="ghost" 
+                              className="justify-start w-full" 
+                              onClick={() => navigate('/shopping')}
+                            >
+                              <ShoppingCart className="mr-2 h-4 w-4" />
+                              Mua hàng
+                            </Button>
+                          </DrawerClose>
+                        )}
                         {isAdmin && (
                           <>
                             <DrawerClose asChild>
