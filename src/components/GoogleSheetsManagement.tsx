@@ -42,6 +42,14 @@ const GoogleSheetsManagement = () => {
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [editedCells, setEditedCells] = useState<Map<string, string>>(new Map());
+  const [columnWidths, setColumnWidths] = useState<Map<number, number>>(new Map());
+  const [rowHeights, setRowHeights] = useState<Map<number, number>>(new Map());
+  const [resizingCol, setResizingCol] = useState<number | null>(null);
+  const [resizingRow, setResizingRow] = useState<number | null>(null);
+  const [startX, setStartX] = useState(0);
+  const [startY, setStartY] = useState(0);
+  const [startWidth, setStartWidth] = useState(0);
+  const [startHeight, setStartHeight] = useState(0);
 
   // Fetch service email on mount
   useEffect(() => {
@@ -258,6 +266,57 @@ const GoogleSheetsManagement = () => {
     toast.success("Đã sao chép!");
   };
 
+  const getColumnWidth = (colIndex: number): number => {
+    return columnWidths.get(colIndex) || 120;
+  };
+
+  const getRowHeight = (rowIndex: number): number => {
+    return rowHeights.get(rowIndex) || 32;
+  };
+
+  const handleColumnResizeStart = (e: React.MouseEvent, colIndex: number) => {
+    e.preventDefault();
+    setResizingCol(colIndex);
+    setStartX(e.clientX);
+    setStartWidth(getColumnWidth(colIndex));
+  };
+
+  const handleRowResizeStart = (e: React.MouseEvent, rowIndex: number) => {
+    e.preventDefault();
+    setResizingRow(rowIndex);
+    setStartY(e.clientY);
+    setStartHeight(getRowHeight(rowIndex));
+  };
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (resizingCol !== null) {
+        const diff = e.clientX - startX;
+        const newWidth = Math.max(60, startWidth + diff);
+        setColumnWidths(prev => new Map(prev).set(resizingCol, newWidth));
+      }
+      if (resizingRow !== null) {
+        const diff = e.clientY - startY;
+        const newHeight = Math.max(24, startHeight + diff);
+        setRowHeights(prev => new Map(prev).set(resizingRow, newHeight));
+      }
+    };
+
+    const handleMouseUp = () => {
+      setResizingCol(null);
+      setResizingRow(null);
+    };
+
+    if (resizingCol !== null || resizingRow !== null) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [resizingCol, resizingRow, startX, startY, startWidth, startHeight]);
+
   const getColumnLetter = (index: number): string => {
     let letter = '';
     while (index >= 0) {
@@ -353,39 +412,71 @@ const GoogleSheetsManagement = () => {
                   + Thêm cột
                 </Button>
               </div>
-              <div className="overflow-auto max-h-[600px] border rounded-lg">
-                <Table>
-                  <TableHeader className="sticky top-0 bg-secondary z-10">
-                    <TableRow>
-                      <TableHead className="w-12 text-center bg-muted font-bold">#</TableHead>
-                      {(sheetData[0] || []).map((_, colIndex) => (
-                        <TableHead key={colIndex} className="min-w-[120px] text-center bg-muted font-bold">
-                          {getColumnLetter(colIndex)}
-                        </TableHead>
-                      ))}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {sheetData.map((row, rowIndex) => (
-                      <TableRow key={rowIndex}>
-                        <TableCell className="text-center bg-muted font-medium">
-                          {rowIndex + 1}
-                        </TableCell>
-                        {(row || []).map((cell, colIndex) => (
-                          <TableCell key={colIndex} className="p-0">
-                            <Input
-                              value={cell || ""}
-                              onChange={(e) => handleCellChange(rowIndex, colIndex, e.target.value)}
-                              className={`border-0 rounded-none h-8 text-sm ${
-                                editedCells.has(`${rowIndex}-${colIndex}`) ? 'bg-yellow-50 dark:bg-yellow-900/20' : ''
-                              }`}
-                            />
-                          </TableCell>
-                        ))}
-                      </TableRow>
+              <div className={`overflow-auto max-h-[600px] border rounded-lg ${resizingCol !== null || resizingRow !== null ? 'select-none' : ''}`}>
+                <div className="inline-block min-w-full">
+                  {/* Header row */}
+                  <div className="flex sticky top-0 z-10 bg-muted">
+                    {/* Corner cell */}
+                    <div className="w-12 min-w-[48px] h-8 flex items-center justify-center border-r border-b bg-muted font-bold text-xs">
+                      #
+                    </div>
+                    {/* Column headers */}
+                    {(sheetData[0] || []).map((_, colIndex) => (
+                      <div 
+                        key={colIndex} 
+                        className="relative flex items-center justify-center border-r border-b bg-muted font-bold text-xs"
+                        style={{ width: getColumnWidth(colIndex), minWidth: getColumnWidth(colIndex) }}
+                      >
+                        {getColumnLetter(colIndex)}
+                        {/* Column resize handle */}
+                        <div
+                          className="absolute right-0 top-0 h-full w-1 cursor-col-resize hover:bg-primary/50 active:bg-primary"
+                          onMouseDown={(e) => handleColumnResizeStart(e, colIndex)}
+                        />
+                      </div>
                     ))}
-                  </TableBody>
-                </Table>
+                  </div>
+                  
+                  {/* Data rows */}
+                  {sheetData.map((row, rowIndex) => (
+                    <div key={rowIndex} className="flex">
+                      {/* Row number cell with resize handle */}
+                      <div 
+                        className="relative w-12 min-w-[48px] flex items-center justify-center border-r border-b bg-muted font-medium text-xs"
+                        style={{ height: getRowHeight(rowIndex), minHeight: getRowHeight(rowIndex) }}
+                      >
+                        {rowIndex + 1}
+                        {/* Row resize handle */}
+                        <div
+                          className="absolute bottom-0 left-0 w-full h-1 cursor-row-resize hover:bg-primary/50 active:bg-primary"
+                          onMouseDown={(e) => handleRowResizeStart(e, rowIndex)}
+                        />
+                      </div>
+                      {/* Data cells */}
+                      {(row || []).map((cell, colIndex) => (
+                        <div 
+                          key={colIndex} 
+                          className="border-r border-b"
+                          style={{ 
+                            width: getColumnWidth(colIndex), 
+                            minWidth: getColumnWidth(colIndex),
+                            height: getRowHeight(rowIndex),
+                            minHeight: getRowHeight(rowIndex)
+                          }}
+                        >
+                          <textarea
+                            value={cell || ""}
+                            onChange={(e) => handleCellChange(rowIndex, colIndex, e.target.value)}
+                            className={`w-full h-full px-2 py-1 text-sm border-0 resize-none focus:outline-none focus:ring-1 focus:ring-primary bg-background ${
+                              editedCells.has(`${rowIndex}-${colIndex}`) ? 'bg-yellow-50 dark:bg-yellow-900/20' : ''
+                            }`}
+                            style={{ minHeight: getRowHeight(rowIndex) }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           ) : (
