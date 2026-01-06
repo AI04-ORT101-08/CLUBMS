@@ -5,7 +5,7 @@ import Navigation from '@/components/Navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Mail, Phone, User } from 'lucide-react';
+import { Loader2, Phone, User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface DepartmentMember {
@@ -159,7 +159,7 @@ export default function MyDepartment() {
                     <CardTitle className="text-lg truncate">{member.name}</CardTitle>
                     <div className="flex gap-2 mt-1 flex-wrap">
                       <Badge variant="secondary" className="text-xs">
-                        {member.mssv}
+                        {member.mssv.slice(0, 2) + member.mssv.slice(2).replace(/[0-9]/g, 'X')}
                       </Badge>
                       {member.khoa && (
                         <Badge variant="outline" className="text-xs">
@@ -177,19 +177,13 @@ export default function MyDepartment() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2 text-sm">
-                  {member.email && (
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Mail className="h-4 w-4 flex-shrink-0" />
-                      <span className="truncate">{member.email}</span>
-                    </div>
-                  )}
                   {member.phone && (
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <Phone className="h-4 w-4 flex-shrink-0" />
                       <span>{member.phone}</span>
                     </div>
                   )}
-                  {!member.email && !member.phone && (
+                  {!member.phone && (
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <User className="h-4 w-4 flex-shrink-0" />
                       <span className="text-xs">Chưa có thông tin liên hệ</span>
