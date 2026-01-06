@@ -9,47 +9,45 @@ import { useToast } from '@/hooks/use-toast';
 import miraiLogo from '@/assets/mirai-logo.jpg';
 import { Loader2 } from 'lucide-react';
 import { ForgotPasswordDialog } from '@/components/ForgotPasswordDialog';
-
 const Auth = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const navigate = useNavigate();
-  const { signIn } = useAuth();
-  const { toast } = useToast();
-
+  const {
+    signIn
+  } = useAuth();
+  const {
+    toast
+  } = useToast();
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
     try {
       // Normalize email to lowercase
       const normalizedEmail = email.toLowerCase().trim();
-      const { error } = await signIn(normalizedEmail, password);
+      const {
+        error
+      } = await signIn(normalizedEmail, password);
       if (error) throw error;
-      
       toast({
         title: 'Đăng nhập thành công',
-        description: 'Chào mừng bạn trở lại!',
+        description: 'Chào mừng bạn trở lại!'
       });
       navigate('/admin');
     } catch (error: any) {
       console.error('Login error:', error);
       toast({
         title: 'Lỗi',
-        description: error.message === 'Invalid login credentials' 
-          ? 'Email hoặc mật khẩu không đúng. Mật khẩu mặc định là MSSV của bạn.'
-          : error.message || 'Có lỗi xảy ra, vui lòng thử lại',
-        variant: 'destructive',
+        description: error.message === 'Invalid login credentials' ? 'Email hoặc mật khẩu không đúng. Mật khẩu mặc định là MSSV của bạn.' : error.message || 'Có lỗi xảy ra, vui lòng thử lại',
+        variant: 'destructive'
       });
     } finally {
       setLoading(false);
     }
   };
-
-  return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+  return <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md border-primary/20 shadow-[var(--shadow-soft)]">
         <CardHeader className="space-y-4">
           <div className="flex justify-center">
@@ -68,46 +66,24 @@ const Auth = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="example@miraijc.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
+              <Input id="email" type="email" placeholder="example@miraijc.com" value={email} onChange={e => setEmail(e.target.value)} required />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="password">Mật khẩu</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Nhập MSSV của bạn"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+              <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="Nh\u1EADp m\u1EADt kh\u1EA9u c\u1EE7a b\u1EA1n" />
               <p className="text-sm text-muted-foreground">
                 Mật khẩu mặc định là MSSV của bạn
               </p>
             </div>
 
-            <Button 
-              type="submit" 
-              className="w-full bg-gradient-to-r from-primary to-primary-light hover:opacity-90 text-white shadow-[var(--shadow-glow)]"
-              disabled={loading}
-            >
+            <Button type="submit" className="w-full bg-gradient-to-r from-primary to-primary-light hover:opacity-90 text-white shadow-[var(--shadow-glow)]" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Đăng nhập
             </Button>
 
             <div className="flex flex-col gap-2 text-center text-sm">
-              <button
-                type="button"
-                onClick={() => setForgotPasswordOpen(true)}
-                className="text-primary hover:underline"
-              >
+              <button type="button" onClick={() => setForgotPasswordOpen(true)} className="text-primary hover:underline">
                 Quên mật khẩu?
               </button>
               <p className="text-muted-foreground">
@@ -118,12 +94,7 @@ const Auth = () => {
         </CardContent>
       </Card>
 
-      <ForgotPasswordDialog 
-        open={forgotPasswordOpen} 
-        onOpenChange={setForgotPasswordOpen} 
-      />
-    </div>
-  );
+      <ForgotPasswordDialog open={forgotPasswordOpen} onOpenChange={setForgotPasswordOpen} />
+    </div>;
 };
-
 export default Auth;
