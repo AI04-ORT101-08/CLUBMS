@@ -275,60 +275,6 @@ const Admin = () => {
               </CardContent>
             </Card>
 
-
-            {member && (
-              <Card className="border-primary/20 shadow-[var(--shadow-soft)]">
-                <CardHeader>
-                  <CardTitle>Thành viên cùng ban</CardTitle>
-                  <CardDescription>
-                    Danh sách thành viên ban {member.department}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {departmentError && (
-                    <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-sm">
-                      Không thể tải danh sách thành viên. Vui lòng thử lại sau.
-                    </div>
-                  )}
-                  {!departmentError && !departmentMembers && (
-                    <div className="text-center text-muted-foreground py-4">
-                      Đang tải danh sách thành viên...
-                    </div>
-                  )}
-                  {departmentMembers && departmentMembers.length === 0 && (
-                    <div className="text-center text-muted-foreground py-4">
-                      Chưa có thành viên nào trong ban này
-                    </div>
-                  )}
-                  {departmentMembers && departmentMembers.length > 0 && (
-                    <div className="space-y-2">
-                      {departmentMembers.map((m: any) => (
-                        <div
-                          key={m.id}
-                          className="flex items-center justify-between p-3 border border-border rounded-lg hover:bg-secondary/50 transition-colors"
-                        >
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <p className="font-medium">{m.name}</p>
-                              {m.isLeader && (
-                                <Badge variant="default" className="gap-1 text-xs">
-                                  <Shield className="h-3 w-3" />
-                                  Trưởng ban
-                                </Badge>
-                              )}
-                            </div>
-                            <p className="text-sm text-muted-foreground">{m.mssv} • {m.khoa}</p>
-                          </div>
-                          {m.email && (
-                            <p className="text-sm text-muted-foreground">{m.email}</p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
           </div>
         </main>
       </div>
