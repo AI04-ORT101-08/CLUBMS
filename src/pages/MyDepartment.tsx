@@ -180,7 +180,10 @@ export default function MyDepartment() {
                   {member.phone && (
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <Phone className="h-4 w-4 flex-shrink-0" />
-                      <span>{member.phone}</span>
+                      <span>{member.phone.length > 4 
+                        ? member.phone.slice(0, 2) + 'x'.repeat(member.phone.length - 4) + member.phone.slice(-2)
+                        : member.phone}
+                      </span>
                     </div>
                   )}
                   {!member.phone && (
