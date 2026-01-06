@@ -71,7 +71,7 @@ const Auth = () => {
 
             <div className="space-y-2">
               <Label htmlFor="password">Mật khẩu</Label>
-              <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="Nh\u1EADp m\u1EADt kh\u1EA9u c\u1EE7a b\u1EA1n" />
+              <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="Nhập mật khẩu của bạn" />
               <p className="text-sm text-muted-foreground">
                 Mật khẩu mặc định là MSSV của bạn
               </p>
