@@ -1,6 +1,6 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus } from "lucide-react";
 import KioskManagement from "@/components/KioskManagement";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
@@ -389,6 +389,20 @@ const Admin = () => {
             <CardContent>
               <div className="text-2xl font-bold text-green-600">Quản lý</div>
               <p className="text-xs text-muted-foreground">Kết nối & chỉnh sửa</p>
+            </CardContent>
+          </Card>
+
+          <Card 
+            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
+            onClick={() => navigate("/registration-requests")}
+          >
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Quản lý đăng ký</CardTitle>
+              <UserPlus className="h-4 w-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-primary">Duyệt thành viên</div>
+              <p className="text-xs text-muted-foreground">Phê duyệt yêu cầu đăng ký</p>
             </CardContent>
           </Card>
         </div>

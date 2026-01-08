@@ -32,6 +32,8 @@ import Events from "./pages/Events";
 import Tickets from "./pages/Tickets";
 import GoogleSheets from "./pages/GoogleSheets";
 import Shopping from "./pages/Shopping";
+import Register from "./pages/Register";
+import RegistrationRequests from "./pages/RegistrationRequests";
 import Footer from "./components/Footer";
 
 const queryClient = new QueryClient();
@@ -50,6 +52,7 @@ const App = () => (
           <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/register" element={<Register />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/setup" element={<Setup />} />
             <Route 
@@ -176,6 +179,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Shopping />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/registration-requests" 
+              element={
+                <ProtectedRoute requireAdmin>
+                  <RegistrationRequests />
                 </ProtectedRoute>
               } 
             />
