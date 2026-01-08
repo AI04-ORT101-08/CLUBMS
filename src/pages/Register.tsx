@@ -12,10 +12,10 @@ import miraiLogo from "@/assets/mirai-logo.jpg";
 
 const departments = [
   { value: "design", label: "Design" },
-  { value: "hr", label: "Nhân sự" },
+  { value: "nhân sự", label: "Nhân sự" },
   { value: "media", label: "Media" },
   { value: "content", label: "Content" },
-  { value: "finance", label: "Tài chính" },
+  { value: "tài chính", label: "Tài chính" },
 ];
 
 const Register = () => {
