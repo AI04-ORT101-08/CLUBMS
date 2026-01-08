@@ -44,6 +44,14 @@ const Index = () => {
           >
             Đăng nhập (Thành viên CLB)
           </Button>
+          <Button
+            size="lg"
+            onClick={() => navigate("/register")}
+            variant="outline"
+            className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-[var(--shadow-medium)] hover:shadow-[var(--shadow-large)] transition-all"
+          >
+            Đăng ký
+          </Button>
         </div>
       </div>
     </div>
