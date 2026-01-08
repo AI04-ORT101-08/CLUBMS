@@ -11,12 +11,11 @@ import { ArrowLeft, UserPlus } from "lucide-react";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 
 const departments = [
-  { value: "event", label: "Event" },
-  { value: "marketing", label: "Marketing" },
-  { value: "hr", label: "HR" },
   { value: "design", label: "Design" },
-  { value: "sponsorship", label: "Sponsorship" },
-  { value: "academic", label: "Academic" },
+  { value: "hr", label: "Nhân sự" },
+  { value: "media", label: "Media" },
+  { value: "content", label: "Content" },
+  { value: "finance", label: "Tài chính" },
 ];
 
 const Register = () => {
