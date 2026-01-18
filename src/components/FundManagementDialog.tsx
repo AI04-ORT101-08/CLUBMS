@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Dialog,
@@ -9,9 +9,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Check, X, User } from "lucide-react";
+import { Check, X, User, Edit } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface FundManagementDialogProps {
   fundId: string;
@@ -44,6 +47,8 @@ export default function FundManagementDialog({
   onOpenChange,
 }: FundManagementDialogProps) {
   const [activeTab, setActiveTab] = useState("all");
+  const queryClient = useQueryClient();
+  const { isAdmin, isSuperAdmin } = useAuth();
 
   // Fetch all members
   const { data: members = [] } = useQuery({
@@ -114,6 +119,69 @@ export default function FundManagementDialog({
 
   const totalPaid = payments.reduce((sum, p) => sum + Number(p.amount), 0);
 
+  // Mutation to manually toggle payment status
+  const togglePaymentMutation = useMutation({
+    mutationFn: async ({ memberId, memberEmail, shouldMarkAsPaid }: { memberId: string; memberEmail: string | null; shouldMarkAsPaid: boolean }) => {
+      if (!memberEmail) {
+        throw new Error("Thành viên chưa có email liên kết");
+      }
+
+      // Get user_id from email
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('email', memberEmail)
+        .single();
+
+      if (profileError || !profile) {
+        throw new Error("Không tìm thấy tài khoản người dùng với email này");
+      }
+
+      const userId = profile.id;
+
+      if (shouldMarkAsPaid) {
+        // Create a completed payment record
+        const { error } = await supabase
+          .from('fund_payments')
+          .insert({
+            fund_id: fundId,
+            user_id: userId,
+            amount: fundAmount,
+            status: 'completed',
+            transaction_code: `MANUAL-${Date.now()}`,
+            expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+          });
+
+        if (error) throw error;
+      } else {
+        // Delete the completed payment record
+        const { error } = await supabase
+          .from('fund_payments')
+          .delete()
+          .eq('fund_id', fundId)
+          .eq('user_id', userId)
+          .eq('status', 'completed');
+
+        if (error) throw error;
+      }
+    },
+    onSuccess: (_, variables) => {
+      toast.success(variables.shouldMarkAsPaid ? "Đã xác nhận thanh toán thành công" : "Đã hủy xác nhận thanh toán");
+      queryClient.invalidateQueries({ queryKey: ['fund-payments', fundId] });
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Có lỗi xảy ra khi cập nhật trạng thái thanh toán");
+    },
+  });
+
+  const handleTogglePayment = (member: any) => {
+    togglePaymentMutation.mutate({
+      memberId: member.id,
+      memberEmail: member.email,
+      shouldMarkAsPaid: !member.hasPaid,
+    });
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[80vh]">
@@ -163,19 +231,40 @@ export default function FundManagementDialog({
           <ScrollArea className="h-[400px] mt-4">
             <TabsContent value="all" className="space-y-2 mt-0">
               {membersWithPaymentStatus.map(member => (
-                <MemberCard key={member.id} member={member} fundAmount={fundAmount} />
+                <MemberCard 
+                  key={member.id} 
+                  member={member} 
+                  fundAmount={fundAmount} 
+                  canEdit={isAdmin || isSuperAdmin}
+                  onTogglePayment={handleTogglePayment}
+                  isLoading={togglePaymentMutation.isPending}
+                />
               ))}
             </TabsContent>
 
             <TabsContent value="paid" className="space-y-2 mt-0">
               {paidMembers.map(member => (
-                <MemberCard key={member.id} member={member} fundAmount={fundAmount} />
+                <MemberCard 
+                  key={member.id} 
+                  member={member} 
+                  fundAmount={fundAmount} 
+                  canEdit={isAdmin || isSuperAdmin}
+                  onTogglePayment={handleTogglePayment}
+                  isLoading={togglePaymentMutation.isPending}
+                />
               ))}
             </TabsContent>
 
             <TabsContent value="unpaid" className="space-y-2 mt-0">
               {unpaidMembers.map(member => (
-                <MemberCard key={member.id} member={member} fundAmount={fundAmount} />
+                <MemberCard 
+                  key={member.id} 
+                  member={member} 
+                  fundAmount={fundAmount} 
+                  canEdit={isAdmin || isSuperAdmin}
+                  onTogglePayment={handleTogglePayment}
+                  isLoading={togglePaymentMutation.isPending}
+                />
               ))}
             </TabsContent>
           </ScrollArea>
@@ -185,7 +274,19 @@ export default function FundManagementDialog({
   );
 }
 
-function MemberCard({ member, fundAmount }: { member: any; fundAmount: number }) {
+function MemberCard({ 
+  member, 
+  fundAmount, 
+  canEdit, 
+  onTogglePayment, 
+  isLoading 
+}: { 
+  member: any; 
+  fundAmount: number; 
+  canEdit: boolean;
+  onTogglePayment: (member: any) => void;
+  isLoading: boolean;
+}) {
   return (
     <div className="flex items-center justify-between p-3 border rounded-lg bg-card hover:bg-accent/50 transition-colors">
       <div className="flex-1">
@@ -214,15 +315,29 @@ function MemberCard({ member, fundAmount }: { member: any; fundAmount: number })
           </p>
         )}
       </div>
-      <div className="text-right">
-        {member.hasPaid ? (
-          <p className="text-sm font-semibold text-green-600 dark:text-green-400">
-            {Number(member.payment?.amount).toLocaleString('vi-VN')}đ
-          </p>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {fundAmount.toLocaleString('vi-VN')}đ
-          </p>
+      <div className="flex items-center gap-3">
+        <div className="text-right">
+          {member.hasPaid ? (
+            <p className="text-sm font-semibold text-green-600 dark:text-green-400">
+              {Number(member.payment?.amount).toLocaleString('vi-VN')}đ
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {fundAmount.toLocaleString('vi-VN')}đ
+            </p>
+          )}
+        </div>
+        {canEdit && member.email && (
+          <Button
+            variant={member.hasPaid ? "outline" : "default"}
+            size="sm"
+            onClick={() => onTogglePayment(member)}
+            disabled={isLoading}
+            className="min-w-[100px]"
+          >
+            <Edit className="h-3 w-3 mr-1" />
+            {member.hasPaid ? "Hủy xác nhận" : "Xác nhận"}
+          </Button>
         )}
       </div>
     </div>
