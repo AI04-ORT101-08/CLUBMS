@@ -103,32 +103,69 @@ const Navigation = () => {
     navigate('/auth');
   };
 
-  const NavigationLinks = () => (
+  const NavigationLinks = ({ closeOnClick = false }: { closeOnClick?: boolean }) => (
     <div className="flex md:flex-row flex-col md:items-center gap-1">
-      <NavLink
-        to="/payment"
-        className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-        activeClassName="bg-primary text-primary-foreground hover:bg-primary"
-      >
-        <CreditCard className="h-4 w-4" />
-        <span>Payment</span>
-      </NavLink>
-      <NavLink
-        to="/kiosk"
-        className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-        activeClassName="bg-primary text-primary-foreground hover:bg-primary"
-      >
-        <QrCode className="h-4 w-4" />
-        <span>Kiosk</span>
-      </NavLink>
-      <NavLink
-        to="/club-funds"
-        className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-        activeClassName="bg-primary text-primary-foreground hover:bg-primary"
-      >
-        <Wallet className="h-4 w-4" />
-        <span>Quỹ CLB</span>
-      </NavLink>
+      {closeOnClick ? (
+        <>
+          <DrawerClose asChild>
+            <NavLink
+              to="/payment"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+              activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+            >
+              <CreditCard className="h-4 w-4" />
+              <span>Payment</span>
+            </NavLink>
+          </DrawerClose>
+          <DrawerClose asChild>
+            <NavLink
+              to="/kiosk"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+              activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+            >
+              <QrCode className="h-4 w-4" />
+              <span>Kiosk</span>
+            </NavLink>
+          </DrawerClose>
+          <DrawerClose asChild>
+            <NavLink
+              to="/club-funds"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+              activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+            >
+              <Wallet className="h-4 w-4" />
+              <span>Quỹ CLB</span>
+            </NavLink>
+          </DrawerClose>
+        </>
+      ) : (
+        <>
+          <NavLink
+            to="/payment"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+            activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+          >
+            <CreditCard className="h-4 w-4" />
+            <span>Payment</span>
+          </NavLink>
+          <NavLink
+            to="/kiosk"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+            activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+          >
+            <QrCode className="h-4 w-4" />
+            <span>Kiosk</span>
+          </NavLink>
+          <NavLink
+            to="/club-funds"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+            activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+          >
+            <Wallet className="h-4 w-4" />
+            <span>Quỹ CLB</span>
+          </NavLink>
+        </>
+      )}
       
       {/* Other menu - between Quỹ CLB and Thông báo */}
       <DropdownMenu>
@@ -170,19 +207,37 @@ const Navigation = () => {
         </DropdownMenuContent>
       </DropdownMenu>
       
-      <NavLink
-        to="/notifications"
-        className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-        activeClassName="bg-primary text-primary-foreground hover:bg-primary"
-      >
-        <div className="relative inline-flex">
-          <Bell className="h-4 w-4" />
-          {unreadCount && unreadCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 h-2 w-2 bg-destructive rounded-full animate-pulse" />
-          )}
-        </div>
-        <span>Thông báo</span>
-      </NavLink>
+      {closeOnClick ? (
+        <DrawerClose asChild>
+          <NavLink
+            to="/notifications"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+            activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+          >
+            <div className="relative inline-flex">
+              <Bell className="h-4 w-4" />
+              {unreadCount && unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 bg-destructive rounded-full animate-pulse" />
+              )}
+            </div>
+            <span>Thông báo</span>
+          </NavLink>
+        </DrawerClose>
+      ) : (
+        <NavLink
+          to="/notifications"
+          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
+          activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+        >
+          <div className="relative inline-flex">
+            <Bell className="h-4 w-4" />
+            {unreadCount && unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 h-2 w-2 bg-destructive rounded-full animate-pulse" />
+            )}
+          </div>
+          <span>Thông báo</span>
+        </NavLink>
+      )}
     </div>
   );
 
@@ -227,11 +282,7 @@ const Navigation = () => {
                         <DrawerTitle className="text-center">Menu</DrawerTitle>
                       </DrawerHeader>
                       <div className="flex flex-col p-4 space-y-1">
-                        <DrawerClose asChild>
-                          <div>
-                            <NavigationLinks />
-                          </div>
-                        </DrawerClose>
+                        <NavigationLinks closeOnClick={true} />
                         <div className="border-t border-border my-2" />
                         <AvatarUploadDialog 
                           currentAvatarUrl={userProfile?.avatar_url}
