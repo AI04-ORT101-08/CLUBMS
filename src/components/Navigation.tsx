@@ -138,7 +138,7 @@ const Navigation = () => {
             <span className="hidden md:inline">Khác</span>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="center">
+        <DropdownMenuContent align="center" onClick={(e) => e.stopPropagation()}>
           <DropdownMenuItem onClick={() => navigate('/admin')}>
             <Home className="mr-2 h-4 w-4" />
             Admin
