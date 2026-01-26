@@ -233,20 +233,12 @@ const Navigation = () => {
                           </div>
                         </DrawerClose>
                         <div className="border-t border-border my-2" />
-                        <DrawerClose asChild>
-                          <div>
-                            <AvatarUploadDialog 
-                              currentAvatarUrl={userProfile?.avatar_url}
-                              userEmail={user?.email}
-                              onAvatarUpdated={refreshProfile}
-                            />
-                          </div>
-                        </DrawerClose>
-                        <DrawerClose asChild>
-                          <div>
-                            <ChangePasswordDialog />
-                          </div>
-                        </DrawerClose>
+                        <AvatarUploadDialog 
+                          currentAvatarUrl={userProfile?.avatar_url}
+                          userEmail={user?.email}
+                          onAvatarUpdated={refreshProfile}
+                        />
+                        <ChangePasswordDialog />
                         {hasShoppingAccess && (
                           <DrawerClose asChild>
                             <Button 
