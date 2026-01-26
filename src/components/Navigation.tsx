@@ -178,7 +178,7 @@ const Navigation = () => {
         <DropdownMenuContent align="center" onClick={(e) => e.stopPropagation()}>
           <DropdownMenuItem onClick={() => navigate('/admin')}>
             <Home className="mr-2 h-4 w-4" />
-            Admin
+            Trang chủ
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => navigate('/tickets')}>
             <Ticket className="mr-2 h-4 w-4" />
