@@ -37,6 +37,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUnreadNotifications } from "@/hooks/useUnreadNotifications";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -54,20 +64,27 @@ import { ChangePasswordDialog } from "./ChangePasswordDialog";
 import { AvatarUploadDialog } from "./AvatarUploadDialog";
 
 // Maintenance Toggle Item component
-const MaintenanceToggleItem = () => {
+const MaintenanceToggleItem = ({ onSignOut }: { onSignOut: () => Promise<void> }) => {
   const { isMaintenanceMode, toggleMaintenance, isToggling } = useMaintenanceMode();
   const { toast } = useToast();
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
 
-  const handleToggle = () => {
+  const handleConfirm = async () => {
     const newState = !isMaintenanceMode;
     toggleMaintenance(newState, {
-      onSuccess: () => {
+      onSuccess: async () => {
         toast({
           title: newState ? "Chế độ bảo trì đã bật" : "Chế độ bảo trì đã tắt",
           description: newState 
-            ? "Người dùng thông thường sẽ không thể truy cập hệ thống" 
+            ? "Đang đăng xuất tất cả người dùng..." 
             : "Hệ thống đã hoạt động bình thường",
         });
+        setShowConfirmDialog(false);
+        
+        // If enabling maintenance, sign out all users including current admin
+        if (newState) {
+          await onSignOut();
+        }
       },
       onError: (error: Error) => {
         toast({
@@ -75,19 +92,50 @@ const MaintenanceToggleItem = () => {
           description: error.message || "Không thể thay đổi chế độ bảo trì",
           variant: "destructive",
         });
+        setShowConfirmDialog(false);
       }
     });
   };
 
   return (
-    <DropdownMenuItem 
-      onClick={handleToggle}
-      disabled={isToggling}
-      className={isMaintenanceMode ? "text-orange-600 dark:text-orange-400" : ""}
-    >
-      <Wrench className="mr-2 h-4 w-4" />
-      {isToggling ? "Đang xử lý..." : isMaintenanceMode ? "Tắt bảo trì" : "Bật bảo trì"}
-    </DropdownMenuItem>
+    <>
+      <DropdownMenuItem 
+        onClick={(e) => {
+          e.preventDefault();
+          setShowConfirmDialog(true);
+        }}
+        disabled={isToggling}
+        className={isMaintenanceMode ? "text-orange-600 dark:text-orange-400" : ""}
+      >
+        <Wrench className="mr-2 h-4 w-4" />
+        {isToggling ? "Đang xử lý..." : isMaintenanceMode ? "Tắt bảo trì" : "Bật bảo trì"}
+      </DropdownMenuItem>
+      
+      <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {isMaintenanceMode ? "Tắt chế độ bảo trì?" : "Bật chế độ bảo trì?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {isMaintenanceMode 
+                ? "Hệ thống sẽ hoạt động trở lại bình thường và tất cả người dùng có thể truy cập."
+                : "Tất cả người dùng (bao gồm cả bạn) sẽ bị đăng xuất khỏi hệ thống. Chỉ admin/superadmin mới có thể đăng nhập lại trong thời gian bảo trì."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isToggling}>Hủy</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleConfirm}
+              disabled={isToggling}
+              className={isMaintenanceMode ? "" : "bg-destructive hover:bg-destructive/90"}
+            >
+              {isToggling ? "Đang xử lý..." : isMaintenanceMode ? "Tắt bảo trì" : "Bật bảo trì"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 };
 
@@ -247,7 +295,7 @@ const Navigation = () => {
           )}
           {/* Maintenance toggle - only for superadmin on desktop */}
           {isSuperAdmin && !isMobile && (
-            <MaintenanceToggleItem />
+            <MaintenanceToggleItem onSignOut={handleLogout} />
           )}
         </DropdownMenuContent>
       </DropdownMenu>
