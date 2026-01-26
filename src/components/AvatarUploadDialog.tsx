@@ -19,12 +19,14 @@ interface AvatarUploadDialogProps {
   currentAvatarUrl?: string | null;
   userEmail?: string;
   onAvatarUpdated?: () => void;
+  inDrawer?: boolean;
 }
 
 export const AvatarUploadDialog = ({ 
   currentAvatarUrl, 
   userEmail,
-  onAvatarUpdated 
+  onAvatarUpdated,
+  inDrawer = false
 }: AvatarUploadDialogProps) => {
   const [open, setOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -131,13 +133,22 @@ export const AvatarUploadDialog = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" className="justify-start w-full">
-          <User className="mr-2 h-4 w-4" />
-          Đổi ảnh đại diện
-        </Button>
-      </DialogTrigger>
+    <>
+      <Button 
+        variant="ghost" 
+        className="justify-start w-full"
+        onClick={(e) => {
+          if (inDrawer) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          setOpen(true);
+        }}
+      >
+        <User className="mr-2 h-4 w-4" />
+        Đổi ảnh đại diện
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen} modal={true}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Đổi ảnh đại diện</DialogTitle>
@@ -186,5 +197,6 @@ export const AvatarUploadDialog = ({
         </form>
       </DialogContent>
     </Dialog>
+    </>
   );
 };
