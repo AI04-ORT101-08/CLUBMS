@@ -245,7 +245,10 @@ const Navigation = () => {
     <nav className="bg-card border-b border-border shadow-sm sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div 
+            className="flex items-center gap-1.5 sm:gap-2 cursor-pointer"
+            onClick={() => navigate('/admin')}
+          >
             <img src={miraiLogo} alt="Mirai JC Logo" className="h-8 w-8 sm:h-10 sm:w-10 rounded-full object-cover" />
             {isF1Theme && (
               <>
