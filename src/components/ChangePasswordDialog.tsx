@@ -7,7 +7,11 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, KeyRound } from 'lucide-react';
 
-export const ChangePasswordDialog = () => {
+interface ChangePasswordDialogProps {
+  inDrawer?: boolean;
+}
+
+export const ChangePasswordDialog = ({ inDrawer = false }: ChangePasswordDialogProps) => {
   const [open, setOpen] = useState(false);
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -90,13 +94,22 @@ export const ChangePasswordDialog = () => {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" className="justify-start w-full">
-          <KeyRound className="mr-2 h-4 w-4" />
-          Đổi mật khẩu
-        </Button>
-      </DialogTrigger>
+    <>
+      <Button 
+        variant="ghost" 
+        className="justify-start w-full"
+        onClick={(e) => {
+          if (inDrawer) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          setOpen(true);
+        }}
+      >
+        <KeyRound className="mr-2 h-4 w-4" />
+        Đổi mật khẩu
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen} modal={true}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Đổi mật khẩu</DialogTitle>
@@ -160,5 +173,6 @@ export const ChangePasswordDialog = () => {
         </form>
       </DialogContent>
     </Dialog>
+    </>
   );
 };

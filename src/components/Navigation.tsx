@@ -237,8 +237,9 @@ const Navigation = () => {
                           currentAvatarUrl={userProfile?.avatar_url}
                           userEmail={user?.email}
                           onAvatarUpdated={refreshProfile}
+                          inDrawer={true}
                         />
-                        <ChangePasswordDialog />
+                        <ChangePasswordDialog inDrawer={true} />
                         {hasShoppingAccess && (
                           <DrawerClose asChild>
                             <Button 
