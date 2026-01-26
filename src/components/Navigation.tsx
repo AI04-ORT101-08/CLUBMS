@@ -17,8 +17,11 @@ import {
   Users,
   Calendar,
   Ticket,
-  ShoppingCart
+  ShoppingCart,
+  Wrench
 } from "lucide-react";
+import { useMaintenanceMode } from "@/hooks/useMaintenanceMode";
+import { useToast } from "@/hooks/use-toast";
 import { Button } from "./ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -49,6 +52,44 @@ import {
 } from "@/components/ui/drawer";
 import { ChangePasswordDialog } from "./ChangePasswordDialog";
 import { AvatarUploadDialog } from "./AvatarUploadDialog";
+
+// Maintenance Toggle Item component
+const MaintenanceToggleItem = () => {
+  const { isMaintenanceMode, toggleMaintenance, isToggling } = useMaintenanceMode();
+  const { toast } = useToast();
+
+  const handleToggle = () => {
+    const newState = !isMaintenanceMode;
+    toggleMaintenance(newState, {
+      onSuccess: () => {
+        toast({
+          title: newState ? "Chế độ bảo trì đã bật" : "Chế độ bảo trì đã tắt",
+          description: newState 
+            ? "Người dùng thông thường sẽ không thể truy cập hệ thống" 
+            : "Hệ thống đã hoạt động bình thường",
+        });
+      },
+      onError: (error: Error) => {
+        toast({
+          title: "Lỗi",
+          description: error.message || "Không thể thay đổi chế độ bảo trì",
+          variant: "destructive",
+        });
+      }
+    });
+  };
+
+  return (
+    <DropdownMenuItem 
+      onClick={handleToggle}
+      disabled={isToggling}
+      className={isMaintenanceMode ? "text-orange-600 dark:text-orange-400" : ""}
+    >
+      <Wrench className="mr-2 h-4 w-4" />
+      {isToggling ? "Đang xử lý..." : isMaintenanceMode ? "Tắt bảo trì" : "Bật bảo trì"}
+    </DropdownMenuItem>
+  );
+};
 
 const Navigation = () => {
   const { user, userProfile, signOut, refreshProfile, isSuperAdmin, isAdmin, isDepartmentLeader, userRole } = useAuth();
@@ -203,6 +244,10 @@ const Navigation = () => {
               <Key className="mr-2 h-4 w-4" />
               Mã đăng ký
             </DropdownMenuItem>
+          )}
+          {/* Maintenance toggle - only for superadmin on desktop */}
+          {isSuperAdmin && !isMobile && (
+            <MaintenanceToggleItem />
           )}
         </DropdownMenuContent>
       </DropdownMenu>

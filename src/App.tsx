@@ -7,6 +7,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { SystemThemeProvider } from "./components/SystemThemeProvider";
 import ProtectedRoute from "./components/ProtectedRoute";
+import MaintenanceWrapper from "./components/MaintenanceWrapper";
 import SakuraFalling from "./components/SakuraFalling";
 import BackgroundMusic from "./components/BackgroundMusic";
 import Index from "./pages/Index";
@@ -44,158 +45,160 @@ const App = () => (
       <SystemThemeProvider>
         <TooltipProvider>
           <AuthProvider>
-            <SakuraFalling />
-            <BackgroundMusic />
-            <Toaster />
-            <Sonner />
-            <Footer />
-          <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/setup" element={<Setup />} />
-            <Route 
-              path="/admin" 
-              element={
-                <ProtectedRoute>
-                  <Admin />
-                </ProtectedRoute>
-              } 
-            />
-            <Route path="/payment" element={<Payment />} />
-            <Route path="/payment/:eventId/register" element={<EventRegister />} />
-            <Route path="/payment/:eventId/checkout" element={<EventCheckout />} />
-            <Route 
-              path="/kiosk"
-              element={
-                <ProtectedRoute>
-                  <Kiosk />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/members" 
-              element={
-                <ProtectedRoute requireAdmin>
-                  <Members />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/registration-codes" 
-              element={
-                <ProtectedRoute requireSuperAdmin>
-                  <RegistrationCodes />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/sync-accounts" 
-              element={
-                <ProtectedRoute requireSuperAdmin>
-                  <SyncAccounts />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/user-management" 
-              element={
-                <ProtectedRoute requireAdmin>
-                  <UserManagement />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/club-funds" 
-              element={
-                <ProtectedRoute>
-                  <ClubFunds />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/notifications" 
-              element={
-                <ProtectedRoute>
-                  <Notifications />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/tasks" 
-              element={
-                <ProtectedRoute>
-                  <Tasks />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/system-settings" 
-              element={
-                <ProtectedRoute requireAdmin>
-                  <SystemSettings />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/password-reset-requests" 
-              element={
-                <ProtectedRoute requireAdmin>
-                  <PasswordResetRequests />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/my-department" 
-              element={
-                <ProtectedRoute>
-                  <MyDepartment />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/events" 
-              element={
-                <ProtectedRoute requireAdmin>
-                  <Events />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/tickets" 
-              element={<Tickets />} 
-            />
-            <Route 
-              path="/google-sheets" 
-              element={
-                <ProtectedRoute requireAdmin>
-                  <GoogleSheets />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/shopping" 
-              element={
-                <ProtectedRoute>
-                  <Shopping />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/registration-requests" 
-              element={
-                <ProtectedRoute requireAdmin>
-                  <RegistrationRequests />
-                </ProtectedRoute>
-              } 
-            />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-        </AuthProvider>
-      </TooltipProvider>
+            <MaintenanceWrapper>
+              <SakuraFalling />
+              <BackgroundMusic />
+              <Toaster />
+              <Sonner />
+              <Footer />
+              <BrowserRouter>
+                <Routes>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/register" element={<Register />} />
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/setup" element={<Setup />} />
+                  <Route 
+                    path="/admin" 
+                    element={
+                      <ProtectedRoute>
+                        <Admin />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route path="/payment" element={<Payment />} />
+                  <Route path="/payment/:eventId/register" element={<EventRegister />} />
+                  <Route path="/payment/:eventId/checkout" element={<EventCheckout />} />
+                  <Route 
+                    path="/kiosk"
+                    element={
+                      <ProtectedRoute>
+                        <Kiosk />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/members" 
+                    element={
+                      <ProtectedRoute requireAdmin>
+                        <Members />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/registration-codes" 
+                    element={
+                      <ProtectedRoute requireSuperAdmin>
+                        <RegistrationCodes />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/sync-accounts" 
+                    element={
+                      <ProtectedRoute requireSuperAdmin>
+                        <SyncAccounts />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/user-management" 
+                    element={
+                      <ProtectedRoute requireAdmin>
+                        <UserManagement />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/club-funds" 
+                    element={
+                      <ProtectedRoute>
+                        <ClubFunds />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/notifications" 
+                    element={
+                      <ProtectedRoute>
+                        <Notifications />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/tasks" 
+                    element={
+                      <ProtectedRoute>
+                        <Tasks />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/system-settings" 
+                    element={
+                      <ProtectedRoute requireAdmin>
+                        <SystemSettings />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/password-reset-requests" 
+                    element={
+                      <ProtectedRoute requireAdmin>
+                        <PasswordResetRequests />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/my-department" 
+                    element={
+                      <ProtectedRoute>
+                        <MyDepartment />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/events" 
+                    element={
+                      <ProtectedRoute requireAdmin>
+                        <Events />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/tickets" 
+                    element={<Tickets />} 
+                  />
+                  <Route 
+                    path="/google-sheets" 
+                    element={
+                      <ProtectedRoute requireAdmin>
+                        <GoogleSheets />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/shopping" 
+                    element={
+                      <ProtectedRoute>
+                        <Shopping />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/registration-requests" 
+                    element={
+                      <ProtectedRoute requireAdmin>
+                        <RegistrationRequests />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </BrowserRouter>
+            </MaintenanceWrapper>
+          </AuthProvider>
+        </TooltipProvider>
       </SystemThemeProvider>
     </ThemeProvider>
   </QueryClientProvider>
