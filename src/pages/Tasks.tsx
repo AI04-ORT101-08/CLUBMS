@@ -52,6 +52,7 @@ const Tasks = () => {
     title: '',
     description: '',
     assignedTo: '',
+    department: '' as DepartmentType | '',
   });
 
   // Fetch user's department
@@ -84,15 +85,19 @@ const Tasks = () => {
     enabled: !!userProfile?.email,
   });
 
-  // Fetch department members (for department leaders)
+  // Fetch department members (for department leaders or admins creating tasks)
+  const selectedTaskDepartment = (isAdmin || isSuperAdmin) ? newTask.department : userDepartment;
+  
   const { data: departmentMembers } = useQuery({
-    queryKey: ['departmentMembers', userDepartment],
+    queryKey: ['departmentMembers', selectedTaskDepartment],
     queryFn: async () => {
+      if (!selectedTaskDepartment) return [];
+      
       // First get members in the department
       const { data: members, error: membersError } = await supabase
         .from('members')
         .select('email')
-        .eq('department', userDepartment);
+        .eq('department', selectedTaskDepartment);
       
       if (membersError) throw membersError;
       
@@ -114,7 +119,7 @@ const Tasks = () => {
         email: p.email,
       })) || [];
     },
-    enabled: isDepartmentLeader && !!userDepartment,
+    enabled: (isDepartmentLeader && !!userDepartment) || ((isAdmin || isSuperAdmin) && !!newTask.department),
   });
 
   // Fetch tasks
@@ -169,7 +174,7 @@ const Tasks = () => {
         description: 'Task đã được gửi thành công',
       });
       setIsCreateOpen(false);
-      setNewTask({ title: '', description: '', assignedTo: '' });
+      setNewTask({ title: '', description: '', assignedTo: '', department: '' });
     },
     onError: (error) => {
       toast({
@@ -234,13 +239,18 @@ const Tasks = () => {
   });
 
   const handleCreateTask = () => {
-    if (!newTask.title || !userDepartment || !user?.id) return;
+    // For admins, use selected department; for department leaders, use their department
+    const taskDepartment = (isAdmin || isSuperAdmin) 
+      ? newTask.department as DepartmentType
+      : userDepartment;
+    
+    if (!newTask.title || !taskDepartment || !user?.id) return;
 
     createTaskMutation.mutate({
       title: newTask.title,
       description: newTask.description || null,
       assigned_to: newTask.assignedTo === 'all' ? null : newTask.assignedTo || null,
-      department: userDepartment,
+      department: taskDepartment,
       created_by: user.id,
       status: 'in_progress',
     });
@@ -292,7 +302,7 @@ const Tasks = () => {
             <h1 className="text-3xl sm:text-4xl font-bold text-foreground">
               Quản lý Task
             </h1>
-            {isDepartmentLeader && (
+            {(isDepartmentLeader || isAdmin || isSuperAdmin) && (
             <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
               <DialogTrigger asChild>
                 <Button className="w-full sm:w-auto">
@@ -324,14 +334,36 @@ const Tasks = () => {
                       rows={4}
                     />
                   </div>
+                  {/* Department selection - only for admins/superadmins */}
+                  {(isAdmin || isSuperAdmin) && (
+                    <div>
+                      <Label htmlFor="taskDepartment">Ban *</Label>
+                      <Select
+                        value={newTask.department}
+                        onValueChange={(value) => setNewTask({ ...newTask, department: value as DepartmentType, assignedTo: '' })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Chọn ban" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="nhân sự">Nhân sự</SelectItem>
+                          <SelectItem value="media">Media</SelectItem>
+                          <SelectItem value="content">Content</SelectItem>
+                          <SelectItem value="tài chính">Tài chính</SelectItem>
+                          <SelectItem value="design">Design</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                   <div>
                     <Label htmlFor="assignedTo">Giao cho</Label>
                     <Select
                       value={newTask.assignedTo}
                       onValueChange={(value) => setNewTask({ ...newTask, assignedTo: value })}
+                      disabled={(isAdmin || isSuperAdmin) && !newTask.department}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Chọn người thực hiện" />
+                        <SelectValue placeholder={(isAdmin || isSuperAdmin) && !newTask.department ? "Chọn ban trước" : "Chọn người thực hiện"} />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">Toàn ban</SelectItem>
@@ -345,7 +377,11 @@ const Tasks = () => {
                   </div>
                   <Button
                     onClick={handleCreateTask}
-                    disabled={!newTask.title || createTaskMutation.isPending}
+                    disabled={
+                      !newTask.title || 
+                      createTaskMutation.isPending ||
+                      ((isAdmin || isSuperAdmin) && !newTask.department)
+                    }
                     className="w-full"
                   >
                     {createTaskMutation.isPending ? (
