@@ -52,7 +52,7 @@ const Tasks = () => {
     title: '',
     description: '',
     assignedTo: '',
-    department: '' as DepartmentType | '',
+    department: '' as DepartmentType | 'all' | '',
   });
 
   // Fetch user's department
@@ -91,13 +91,39 @@ const Tasks = () => {
   const { data: departmentMembers } = useQuery({
     queryKey: ['departmentMembers', selectedTaskDepartment],
     queryFn: async () => {
+      // If "all" is selected, fetch members from all departments
+      if (selectedTaskDepartment === 'all') {
+        const { data: members, error: membersError } = await supabase
+          .from('members')
+          .select('email');
+        
+        if (membersError) throw membersError;
+        
+        const emails = members?.map(m => m.email).filter(Boolean) || [];
+        
+        if (emails.length === 0) return [];
+        
+        const { data: profiles, error: profilesError } = await supabase
+          .from('profiles')
+          .select('id, full_name, email')
+          .in('email', emails);
+        
+        if (profilesError) throw profilesError;
+        
+        return profiles?.map(p => ({
+          id: p.id,
+          name: p.full_name || p.email,
+          email: p.email,
+        })) || [];
+      }
+      
       if (!selectedTaskDepartment) return [];
       
       // First get members in the department
       const { data: members, error: membersError } = await supabase
         .from('members')
         .select('email')
-        .eq('department', selectedTaskDepartment);
+        .eq('department', selectedTaskDepartment as DepartmentType);
       
       if (membersError) throw membersError;
       
@@ -241,8 +267,28 @@ const Tasks = () => {
   const handleCreateTask = () => {
     // For admins, use selected department; for department leaders, use their department
     const taskDepartment = (isAdmin || isSuperAdmin) 
-      ? newTask.department as DepartmentType
+      ? newTask.department
       : userDepartment;
+    
+    // If "all" departments selected, we need to handle differently
+    // For now, we'll create tasks for each department or use a special flag
+    if (taskDepartment === 'all') {
+      // When "all" is selected, we need to create the task - but DB requires a specific department
+      // So we'll need to create multiple tasks, one for each department
+      const departments: DepartmentType[] = ['nhân sự', 'media', 'content', 'tài chính', 'design'];
+      
+      departments.forEach(dept => {
+        createTaskMutation.mutate({
+          title: newTask.title,
+          description: newTask.description || null,
+          assigned_to: newTask.assignedTo === 'all' ? null : newTask.assignedTo || null,
+          department: dept,
+          created_by: user!.id,
+          status: 'in_progress',
+        });
+      });
+      return;
+    }
     
     if (!newTask.title || !taskDepartment || !user?.id) return;
 
@@ -250,7 +296,7 @@ const Tasks = () => {
       title: newTask.title,
       description: newTask.description || null,
       assigned_to: newTask.assignedTo === 'all' ? null : newTask.assignedTo || null,
-      department: taskDepartment,
+      department: taskDepartment as DepartmentType,
       created_by: user.id,
       status: 'in_progress',
     });
@@ -340,12 +386,13 @@ const Tasks = () => {
                       <Label htmlFor="taskDepartment">Ban *</Label>
                       <Select
                         value={newTask.department}
-                        onValueChange={(value) => setNewTask({ ...newTask, department: value as DepartmentType, assignedTo: '' })}
+                        onValueChange={(value) => setNewTask({ ...newTask, department: value as DepartmentType | 'all', assignedTo: '' })}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Chọn ban" />
                         </SelectTrigger>
                         <SelectContent>
+                          <SelectItem value="all">Toàn bộ các ban</SelectItem>
                           <SelectItem value="nhân sự">Nhân sự</SelectItem>
                           <SelectItem value="media">Media</SelectItem>
                           <SelectItem value="content">Content</SelectItem>
@@ -366,7 +413,9 @@ const Tasks = () => {
                         <SelectValue placeholder={(isAdmin || isSuperAdmin) && !newTask.department ? "Chọn ban trước" : "Chọn người thực hiện"} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">Toàn ban</SelectItem>
+                        <SelectItem value="all">
+                          {newTask.department === 'all' ? 'Toàn bộ thành viên' : 'Toàn bộ ban'}
+                        </SelectItem>
                         {departmentMembers?.map((member) => (
                           <SelectItem key={member.id} value={member.id}>
                             {member.name}
