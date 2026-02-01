@@ -59,9 +59,10 @@ const SpeakerDisplay = () => {
             const payment = payload.new as any;
             if (payment.status === 'completed' && !processedPayments.current.has(payment.id)) {
               processedPayments.current.add(payment.id);
-              // Play success sound and announce
-              announcePayment(payment.amount);
-              setCurrentPayment(null);
+              // Play success sound and announce, then hide QR
+              announcePayment(payment.amount).then(() => {
+                setCurrentPayment(null);
+              });
             } else if (payment.status === 'pending') {
               setCurrentPayment(payment);
             }
@@ -96,50 +97,70 @@ const SpeakerDisplay = () => {
     checkPendingPayments();
   }, [id]);
 
-  const announcePayment = async (amount: number) => {
+  const announcePayment = async (amount: number): Promise<void> => {
     const formattedAmount = new Intl.NumberFormat('vi-VN').format(amount);
     const text = `MiraiPay đã nhận ${formattedAmount} đồng`;
     
-    try {
-      // Use ElevenLabs TTS
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/elevenlabs-tts`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          },
-          body: JSON.stringify({ text }),
+    return new Promise(async (resolve) => {
+      try {
+        // Use ElevenLabs TTS
+        const response = await fetch(
+          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/elevenlabs-tts`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+              'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            },
+            body: JSON.stringify({ text }),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`TTS request failed: ${response.status}`);
         }
-      );
 
-      if (!response.ok) {
-        throw new Error(`TTS request failed: ${response.status}`);
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
+        const audio = new Audio(audioUrl);
+        
+        // Wait for audio to finish playing before resolving
+        audio.onended = () => {
+          URL.revokeObjectURL(audioUrl);
+          toast.success(text);
+          resolve();
+        };
+        
+        audio.onerror = () => {
+          URL.revokeObjectURL(audioUrl);
+          toast.success(text);
+          resolve();
+        };
+        
+        await audio.play();
+      } catch (error) {
+        console.error('ElevenLabs TTS error:', error);
+        // Fallback to Web Speech API
+        if ('speechSynthesis' in window) {
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'vi-VN';
+          utterance.rate = 0.9;
+          utterance.onend = () => {
+            toast.success(text);
+            resolve();
+          };
+          utterance.onerror = () => {
+            toast.success(text);
+            resolve();
+          };
+          window.speechSynthesis.speak(utterance);
+        } else {
+          toast.success(text);
+          resolve();
+        }
       }
-
-      const audioBlob = await response.blob();
-      const audioUrl = URL.createObjectURL(audioBlob);
-      const audio = new Audio(audioUrl);
-      await audio.play();
-      
-      // Cleanup after playing
-      audio.onended = () => {
-        URL.revokeObjectURL(audioUrl);
-      };
-    } catch (error) {
-      console.error('ElevenLabs TTS error:', error);
-      // Fallback to Web Speech API
-      if ('speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'vi-VN';
-        utterance.rate = 0.9;
-        window.speechSynthesis.speak(utterance);
-      }
-    }
-    
-    toast.success(text);
+    });
   };
 
   const generateQRUrl = () => {
