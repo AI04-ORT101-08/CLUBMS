@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Plus, Volume2, Trash2, Send, Eye, EyeOff, Copy } from "lucide-react";
+import { Plus, Volume2, Trash2, Send, Eye, EyeOff, X, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 const SpeakerManagement = () => {
@@ -26,6 +26,7 @@ const SpeakerManagement = () => {
   });
   const [paymentAmount, setPaymentAmount] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [cancellingPaymentId, setCancellingPaymentId] = useState<string | null>(null);
 
   const { data: speakers, isLoading } = useQuery({
     queryKey: ['speakers'],
@@ -38,6 +39,22 @@ const SpeakerManagement = () => {
       if (error) throw error;
       return data;
     },
+  });
+
+  // Fetch pending payments for all speakers
+  const { data: pendingPayments } = useQuery({
+    queryKey: ['pending-speaker-payments'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('speaker_payments')
+        .select('*')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      return data;
+    },
+    refetchInterval: 5000, // Refresh every 5 seconds
   });
 
   const createSpeakerMutation = useMutation({
@@ -119,6 +136,26 @@ const SpeakerManagement = () => {
     createSpeakerMutation.mutate(newSpeaker);
   };
 
+  const handleCancelPayment = async (paymentId: string) => {
+    setCancellingPaymentId(paymentId);
+    try {
+      const { error } = await supabase
+        .from('speaker_payments')
+        .update({ status: 'cancelled' })
+        .eq('id', paymentId);
+
+      if (error) throw error;
+
+      queryClient.invalidateQueries({ queryKey: ['pending-speaker-payments'] });
+      toast.success('Đã hủy thanh toán');
+    } catch (error) {
+      console.error('Error cancelling payment:', error);
+      toast.error('Có lỗi xảy ra khi hủy thanh toán');
+    } finally {
+      setCancellingPaymentId(null);
+    }
+  };
+
   const handleSendPayment = async () => {
     if (!selectedSpeaker || !paymentAmount) {
       toast.error('Vui lòng nhập số tiền');
@@ -151,6 +188,8 @@ const SpeakerManagement = () => {
 
       toast.success(`Đã gửi thanh toán ${amount.toLocaleString('vi-VN')} VNĐ đến loa`);
       setPaymentAmount('');
+      setShowControlDialog(false);
+      queryClient.invalidateQueries({ queryKey: ['pending-speaker-payments'] });
       
       // Start checking for payment
       checkPayment(transactionCode);
@@ -185,6 +224,7 @@ const SpeakerManagement = () => {
           clearInterval(interval);
           toast.success('Thanh toán đã được xác nhận!');
           queryClient.invalidateQueries({ queryKey: ['speakers'] });
+          queryClient.invalidateQueries({ queryKey: ['pending-speaker-payments'] });
         }
       } catch (error) {
         console.error('Error checking payment:', error);
@@ -200,6 +240,7 @@ const SpeakerManagement = () => {
           .eq('transaction_code', transactionCode);
           
         toast.error('Thanh toán đã hết hạn');
+        queryClient.invalidateQueries({ queryKey: ['pending-speaker-payments'] });
       }
     }, 10000); // Check every 10 seconds
   };
@@ -208,9 +249,9 @@ const SpeakerManagement = () => {
     setShowPassword(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success('Đã sao chép');
+  // Get pending payment for a specific speaker
+  const getPendingPaymentForSpeaker = (speakerId: string) => {
+    return pendingPayments?.find(p => p.speaker_id === speakerId);
   };
 
   return (
@@ -284,67 +325,97 @@ const SpeakerManagement = () => {
               <TableRow>
                 <TableHead>Tên loa</TableHead>
                 <TableHead>Trạng thái</TableHead>
+                <TableHead>Thanh toán đang chờ</TableHead>
                 <TableHead>Mật khẩu</TableHead>
                 <TableHead>Ngày tạo</TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {speakers?.map((speaker) => (
-                <TableRow key={speaker.id}>
-                  <TableCell className="font-medium">{speaker.name}</TableCell>
-                  <TableCell>
-                    <Badge variant={speaker.is_active ? "default" : "secondary"}>
-                      {speaker.is_active ? 'Hoạt động' : 'Tắt'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm">
-                        {showPassword[speaker.id] ? '********' : '••••••••'}
-                      </span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6"
-                        onClick={() => togglePasswordVisibility(speaker.id)}
-                      >
-                        {showPassword[speaker.id] ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                      </Button>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {new Date(speaker.created_at).toLocaleDateString('vi-VN')}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setSelectedSpeaker(speaker);
-                          setShowControlDialog(true);
-                        }}
-                      >
-                        <Send className="h-4 w-4 mr-1" />
-                        Gửi thanh toán
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-destructive hover:text-destructive"
-                        onClick={() => {
-                          if (confirm('Bạn có chắc muốn xóa loa này?')) {
-                            deleteSpeakerMutation.mutate(speaker.id);
-                          }
-                        }}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {speakers?.map((speaker) => {
+                const pendingPayment = getPendingPaymentForSpeaker(speaker.id);
+                
+                return (
+                  <TableRow key={speaker.id}>
+                    <TableCell className="font-medium">{speaker.name}</TableCell>
+                    <TableCell>
+                      <Badge variant={speaker.is_active ? "default" : "secondary"}>
+                        {speaker.is_active ? 'Hoạt động' : 'Tắt'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {pendingPayment ? (
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600 border-yellow-500/30">
+                            {Number(pendingPayment.amount).toLocaleString('vi-VN')} VNĐ
+                          </Badge>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6 text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => handleCancelPayment(pendingPayment.id)}
+                            disabled={cancellingPaymentId === pendingPayment.id}
+                          >
+                            {cancellingPaymentId === pendingPayment.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <X className="h-3 w-3" />
+                            )}
+                          </Button>
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground text-sm">Không có</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-sm">
+                          {showPassword[speaker.id] ? '********' : '••••••••'}
+                        </span>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6"
+                          onClick={() => togglePasswordVisibility(speaker.id)}
+                        >
+                          {showPassword[speaker.id] ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                        </Button>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {new Date(speaker.created_at).toLocaleDateString('vi-VN')}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedSpeaker(speaker);
+                            setShowControlDialog(true);
+                          }}
+                          disabled={!!pendingPayment}
+                        >
+                          <Send className="h-4 w-4 mr-1" />
+                          Gửi thanh toán
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => {
+                            if (confirm('Bạn có chắc muốn xóa loa này?')) {
+                              deleteSpeakerMutation.mutate(speaker.id);
+                            }
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         )}
