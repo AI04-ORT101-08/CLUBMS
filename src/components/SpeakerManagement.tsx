@@ -174,7 +174,10 @@ const SpeakerManagement = () => {
           body: { transactionCode }
         });
 
-        if (data?.verified) {
+        // Check if verified is true or an array with items
+        const isVerified = data?.verified === true || (Array.isArray(data?.verified) && data.verified.length > 0);
+        
+        if (isVerified) {
           clearInterval(interval);
           
           // Update payment status
