@@ -119,22 +119,22 @@ const SpeakerDisplay = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      <div className="min-h-screen bg-pink-500 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
       </div>
     );
   }
 
   if (!speaker) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center text-white">
+      <div className="min-h-screen bg-pink-500 flex items-center justify-center text-white">
         <p>Không tìm thấy loa</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center overflow-hidden">
+    <div className="min-h-screen bg-pink-500 flex items-center justify-center overflow-hidden">
       {currentPayment ? (
         <div className="text-center p-8 animate-fade-in">
           <h2 className="text-3xl font-bold text-white mb-4">
