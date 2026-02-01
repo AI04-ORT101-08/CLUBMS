@@ -22,14 +22,15 @@ serve(async (req) => {
       throw new Error('Text is required');
     }
 
-    // Using a female voice that works well with Vietnamese
-    // Jessica - cgSgspJ2msm6clMCkdW9 (female, good for multilingual)
-    const voiceId = 'cgSgspJ2msm6clMCkdW9';
+    // Using Lily voice - female, good for multilingual/Vietnamese
+    // Lily - pFZP5JQG7iQjIQuC4Bku
+    const voiceId = 'pFZP5JQG7iQjIQuC4Bku';
 
     console.log(`Generating TTS for text: ${text.substring(0, 50)}...`);
 
+    // Use streaming endpoint with turbo model for lower latency
     const response = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
+      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream?output_format=mp3_22050_32`,
       {
         method: 'POST',
         headers: {
@@ -38,13 +39,12 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           text,
-          model_id: 'eleven_multilingual_v2', // Supports Vietnamese
+          model_id: 'eleven_turbo_v2_5', // Faster model with good quality
           voice_settings: {
-            stability: 0.5,
-            similarity_boost: 0.75,
-            style: 0.3,
+            stability: 0.6,
+            similarity_boost: 0.8,
+            style: 0.2,
             use_speaker_boost: true,
-            speed: 0.9, // Slightly slower for better clarity
           },
         }),
       }
