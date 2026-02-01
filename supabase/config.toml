@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.google-sheets]
 verify_jwt = true
+
+[functions.verify-speaker-payment]
+verify_jwt = false

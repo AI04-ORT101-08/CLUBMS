@@ -170,26 +170,21 @@ const SpeakerManagement = () => {
       attempts++;
       
       try {
-        const { data, error } = await supabase.functions.invoke('verify-payment', {
+        const { data, error } = await supabase.functions.invoke('verify-speaker-payment', {
           body: { transactionCode }
         });
 
-        // Check if verified is true or an array with items
-        const isVerified = data?.verified === true || (Array.isArray(data?.verified) && data.verified.length > 0);
-        
-        if (isVerified) {
-          clearInterval(interval);
-          
-          // Update payment status
-          await supabase
-            .from('speaker_payments')
-            .update({ 
-              status: 'completed',
-              confirmed_at: new Date().toISOString()
-            })
-            .eq('transaction_code', transactionCode);
+        if (error) {
+          console.error('Error calling verify-speaker-payment:', error);
+          return;
+        }
 
+        console.log('verify-speaker-payment response:', data);
+
+        if (data?.verified === true) {
+          clearInterval(interval);
           toast.success('Thanh toán đã được xác nhận!');
+          queryClient.invalidateQueries({ queryKey: ['speakers'] });
         }
       } catch (error) {
         console.error('Error checking payment:', error);
@@ -203,6 +198,8 @@ const SpeakerManagement = () => {
           .from('speaker_payments')
           .update({ status: 'expired' })
           .eq('transaction_code', transactionCode);
+          
+        toast.error('Thanh toán đã hết hạn');
       }
     }, 10000); // Check every 10 seconds
   };
