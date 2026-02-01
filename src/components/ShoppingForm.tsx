@@ -193,8 +193,8 @@ const ShoppingForm = ({ sheet, memberName }: ShoppingFormProps) => {
           </div>
         )}
 
-        <ScrollArea className="max-h-[400px]">
-          <div className="space-y-4 pr-4">
+        <div className="max-h-[400px] overflow-y-auto">
+          <div className="space-y-4 pr-2">
             {items.map((item, index) => (
               <div 
                 key={item.id} 
@@ -260,7 +260,7 @@ const ShoppingForm = ({ sheet, memberName }: ShoppingFormProps) => {
               </div>
             ))}
           </div>
-        </ScrollArea>
+        </div>
 
         <Button variant="outline" onClick={addItem} className="w-full gap-2">
           <Plus className="h-4 w-4" />
