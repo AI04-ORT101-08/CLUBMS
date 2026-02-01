@@ -63,6 +63,9 @@ const SpeakerDisplay = () => {
               announcePayment(payment.amount).then(() => {
                 setCurrentPayment(null);
               });
+            } else if (payment.status === 'cancelled' || payment.status === 'expired') {
+              // Payment was cancelled or expired, return to banner
+              setCurrentPayment(null);
             } else if (payment.status === 'pending') {
               setCurrentPayment(payment);
             }
