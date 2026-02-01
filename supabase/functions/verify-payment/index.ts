@@ -24,7 +24,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { transaction_code } = await req.json();
+    const body = await req.json();
+    // Support both camelCase and snake_case
+    const transaction_code = body.transaction_code || body.transactionCode;
 
     if (!transaction_code) {
       throw new Error('transaction_code is required');
