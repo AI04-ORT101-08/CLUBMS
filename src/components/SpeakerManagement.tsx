@@ -5,18 +5,22 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Plus, Volume2, Trash2, Send, Eye, EyeOff, X, Loader2 } from "lucide-react";
+import { Plus, Volume2, Trash2, Send, Eye, EyeOff, X, Loader2, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const SpeakerManagement = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const isMobile = useIsMobile();
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showControlDialog, setShowControlDialog] = useState(false);
+  const [showCancelConfirmDialog, setShowCancelConfirmDialog] = useState(false);
+  const [paymentToCancel, setPaymentToCancel] = useState<{ id: string; amount: number; speakerName: string } | null>(null);
   const [selectedSpeaker, setSelectedSpeaker] = useState<any>(null);
   const [showPassword, setShowPassword] = useState<Record<string, boolean>>({});
   const [newSpeaker, setNewSpeaker] = useState({
@@ -136,18 +140,31 @@ const SpeakerManagement = () => {
     createSpeakerMutation.mutate(newSpeaker);
   };
 
-  const handleCancelPayment = async (paymentId: string) => {
-    setCancellingPaymentId(paymentId);
+  const openCancelConfirmDialog = (payment: any, speakerName: string) => {
+    setPaymentToCancel({
+      id: payment.id,
+      amount: Number(payment.amount),
+      speakerName
+    });
+    setShowCancelConfirmDialog(true);
+  };
+
+  const handleCancelPayment = async () => {
+    if (!paymentToCancel) return;
+    
+    setCancellingPaymentId(paymentToCancel.id);
     try {
       const { error } = await supabase
         .from('speaker_payments')
         .update({ status: 'cancelled' })
-        .eq('id', paymentId);
+        .eq('id', paymentToCancel.id);
 
       if (error) throw error;
 
       queryClient.invalidateQueries({ queryKey: ['pending-speaker-payments'] });
       toast.success('Đã hủy thanh toán');
+      setShowCancelConfirmDialog(false);
+      setPaymentToCancel(null);
     } catch (error) {
       console.error('Error cancelling payment:', error);
       toast.error('Có lỗi xảy ra khi hủy thanh toán');
@@ -319,7 +336,82 @@ const SpeakerManagement = () => {
           <div className="text-center py-8 text-muted-foreground">
             Chưa có loa nào. Tạo loa mới để bắt đầu.
           </div>
+        ) : isMobile ? (
+          // Mobile card layout
+          <div className="space-y-4">
+            {speakers?.map((speaker) => {
+              const pendingPayment = getPendingPaymentForSpeaker(speaker.id);
+              
+              return (
+                <div key={speaker.id} className="border rounded-lg p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-medium">{speaker.name}</p>
+                      <Badge variant={speaker.is_active ? "default" : "secondary"} className="mt-1">
+                        {speaker.is_active ? 'Hoạt động' : 'Tắt'}
+                      </Badge>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedSpeaker(speaker);
+                          setShowControlDialog(true);
+                        }}
+                        disabled={!!pendingPayment}
+                      >
+                        <Send className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => {
+                          if (confirm('Bạn có chắc muốn xóa loa này?')) {
+                            deleteSpeakerMutation.mutate(speaker.id);
+                          }
+                        }}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  {pendingPayment && (
+                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex-1">
+                          <p className="text-xs text-muted-foreground mb-1">Đang chờ thanh toán</p>
+                          <p className="text-lg font-bold text-yellow-600">
+                            {Number(pendingPayment.amount).toLocaleString('vi-VN')} VNĐ
+                          </p>
+                        </div>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          className="h-10 px-4"
+                          onClick={() => openCancelConfirmDialog(pendingPayment, speaker.name)}
+                          disabled={cancellingPaymentId === pendingPayment.id}
+                        >
+                          {cancellingPaymentId === pendingPayment.id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <>
+                              <X className="h-4 w-4 mr-1" />
+                              Hủy
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         ) : (
+          // Desktop table layout
           <Table>
             <TableHeader>
               <TableRow>
@@ -350,16 +442,19 @@ const SpeakerManagement = () => {
                             {Number(pendingPayment.amount).toLocaleString('vi-VN')} VNĐ
                           </Badge>
                           <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-6 w-6 text-destructive hover:text-destructive hover:bg-destructive/10"
-                            onClick={() => handleCancelPayment(pendingPayment.id)}
+                            variant="destructive"
+                            size="sm"
+                            className="h-7 px-2"
+                            onClick={() => openCancelConfirmDialog(pendingPayment, speaker.name)}
                             disabled={cancellingPaymentId === pendingPayment.id}
                           >
                             {cancellingPaymentId === pendingPayment.id ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
                             ) : (
-                              <X className="h-3 w-3" />
+                              <>
+                                <X className="h-3 w-3 mr-1" />
+                                Hủy
+                              </>
                             )}
                           </Button>
                         </div>
@@ -419,6 +514,52 @@ const SpeakerManagement = () => {
             </TableBody>
           </Table>
         )}
+
+        {/* Cancel Payment Confirm Dialog */}
+        <Dialog open={showCancelConfirmDialog} onOpenChange={setShowCancelConfirmDialog}>
+          <DialogContent className="max-w-sm">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-destructive">
+                <AlertTriangle className="h-5 w-5" />
+                Xác nhận hủy thanh toán
+              </DialogTitle>
+              <DialogDescription className="pt-2">
+                Bạn có chắc muốn hủy thanh toán{' '}
+                <span className="font-semibold text-foreground">
+                  {paymentToCancel?.amount.toLocaleString('vi-VN')} VNĐ
+                </span>{' '}
+                trên loa <span className="font-semibold text-foreground">{paymentToCancel?.speakerName}</span>?
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="flex-col sm:flex-row gap-2 mt-4">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowCancelConfirmDialog(false);
+                  setPaymentToCancel(null);
+                }}
+                className="w-full sm:w-auto"
+              >
+                Không, giữ lại
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={handleCancelPayment}
+                disabled={!!cancellingPaymentId}
+                className="w-full sm:w-auto"
+              >
+                {cancellingPaymentId ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Đang hủy...
+                  </>
+                ) : (
+                  'Có, hủy thanh toán'
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* Payment Control Dialog */}
         <Dialog open={showControlDialog} onOpenChange={setShowControlDialog}>
