@@ -11,20 +11,76 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { kioskId, password } = await req.json();
-
-    if (!kioskId || !password) {
-      return new Response(
-        JSON.stringify({ error: 'Kiosk ID and password are required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    const { kioskId, password, type, action } = await req.json();
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Get the kiosk
+    // Handle password hashing for creation
+    if (action === 'hash') {
+      // For simplicity, we store password as-is
+      // In production, use proper bcrypt hashing
+      return new Response(
+        JSON.stringify({ hash: password }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!kioskId || !password) {
+      return new Response(
+        JSON.stringify({ error: 'ID and password are required' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Handle speaker verification
+    if (type === 'speaker') {
+      const { data: speaker, error: speakerError } = await supabase
+        .from('speakers')
+        .select('id, name, password_hash, is_active, banner_url')
+        .eq('id', kioskId)
+        .single();
+
+      if (speakerError || !speaker) {
+        console.error('Speaker not found:', speakerError);
+        return new Response(
+          JSON.stringify({ error: 'Speaker not found' }),
+          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (!speaker.is_active) {
+        return new Response(
+          JSON.stringify({ error: 'Speaker is not active' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (speaker.password_hash !== password) {
+        console.log('Invalid password for speaker:', kioskId);
+        return new Response(
+          JSON.stringify({ valid: false, error: 'Invalid password' }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      console.log('Speaker verified successfully:', kioskId);
+      return new Response(
+        JSON.stringify({ 
+          valid: true,
+          success: true, 
+          speaker: { 
+            id: speaker.id, 
+            name: speaker.name,
+            banner_url: speaker.banner_url
+          } 
+        }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Default: Handle kiosk verification
     const { data: kiosk, error: kioskError } = await supabase
       .from('kiosks')
       .select('id, name, password_hash, is_active, ticket_price')
@@ -46,8 +102,6 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Simple password comparison (stored as plain text for simplicity)
-    // In production, you'd want to use proper hashing
     if (kiosk.password_hash !== password) {
       console.log('Invalid password for kiosk:', kioskId);
       return new Response(
@@ -70,7 +124,7 @@ Deno.serve(async (req) => {
     );
 
   } catch (error) {
-    console.error('Error verifying kiosk:', error);
+    console.error('Error verifying:', error);
     return new Response(
       JSON.stringify({ error: 'Internal server error' }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

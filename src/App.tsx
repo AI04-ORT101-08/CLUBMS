@@ -35,6 +35,8 @@ import GoogleSheets from "./pages/GoogleSheets";
 import Shopping from "./pages/Shopping";
 import Register from "./pages/Register";
 import RegistrationRequests from "./pages/RegistrationRequests";
+import Speakers from "./pages/Speakers";
+import SpeakerDisplay from "./pages/SpeakerDisplay";
 import Footer from "./components/Footer";
 
 const queryClient = new QueryClient();
@@ -192,6 +194,8 @@ const App = () => (
                       </ProtectedRoute>
                     } 
                   />
+                  <Route path="/speaker" element={<Speakers />} />
+                  <Route path="/speaker/:id" element={<SpeakerDisplay />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>

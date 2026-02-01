@@ -1,0 +1,182 @@
+import { useState, useEffect, useRef } from "react";
+import { useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+const SpeakerDisplay = () => {
+  const { id } = useParams<{ id: string }>();
+  const [currentPayment, setCurrentPayment] = useState<any>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const processedPayments = useRef<Set<string>>(new Set());
+
+  // Check access
+  useEffect(() => {
+    const hasAccess = sessionStorage.getItem(`speaker_${id}`);
+    if (!hasAccess) {
+      window.location.href = '/speaker';
+    }
+  }, [id]);
+
+  const { data: speaker, isLoading } = useQuery({
+    queryKey: ['speaker', id],
+    queryFn: async () => {
+      if (!id) return null;
+      const { data, error } = await supabase
+        .from('speakers')
+        .select('*')
+        .eq('id', id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!id,
+  });
+
+  // Subscribe to real-time payment updates
+  useEffect(() => {
+    if (!id) return;
+
+    const channel = supabase
+      .channel(`speaker-payments-${id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'speaker_payments',
+          filter: `speaker_id=eq.${id}`,
+        },
+        (payload) => {
+          console.log('Payment update:', payload);
+          if (payload.eventType === 'INSERT') {
+            const payment = payload.new as any;
+            if (payment.status === 'pending') {
+              setCurrentPayment(payment);
+            }
+          } else if (payload.eventType === 'UPDATE') {
+            const payment = payload.new as any;
+            if (payment.status === 'completed' && !processedPayments.current.has(payment.id)) {
+              processedPayments.current.add(payment.id);
+              // Play success sound and announce
+              announcePayment(payment.amount);
+              setCurrentPayment(null);
+            } else if (payment.status === 'pending') {
+              setCurrentPayment(payment);
+            }
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [id]);
+
+  // Check for pending payments on load
+  useEffect(() => {
+    const checkPendingPayments = async () => {
+      if (!id) return;
+      
+      const { data } = await supabase
+        .from('speaker_payments')
+        .select('*')
+        .eq('speaker_id', id)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+        .limit(1);
+      
+      if (data && data.length > 0) {
+        setCurrentPayment(data[0]);
+      }
+    };
+    
+    checkPendingPayments();
+  }, [id]);
+
+  const announcePayment = (amount: number) => {
+    const formattedAmount = new Intl.NumberFormat('vi-VN').format(amount);
+    const text = `MiraiPay đã nhận ${formattedAmount} đồng`;
+    
+    // Use Web Speech API
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'vi-VN';
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      window.speechSynthesis.speak(utterance);
+    }
+    
+    toast.success(text);
+  };
+
+  const generateQRUrl = () => {
+    if (!currentPayment) return '';
+    const bankInfo = {
+      bankId: 'mbbank',
+      accountNo: '0904195860',
+      accountName: 'NGUYEN HOANG TUAN MINH',
+      amount: currentPayment.amount,
+      description: currentPayment.transaction_code,
+    };
+    return `https://img.vietqr.io/image/${bankInfo.bankId}-${bankInfo.accountNo}-compact2.png?amount=${bankInfo.amount}&addInfo=${encodeURIComponent(bankInfo.description)}&accountName=${encodeURIComponent(bankInfo.accountName)}`;
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!speaker) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center text-white">
+        <p>Không tìm thấy loa</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-black flex items-center justify-center overflow-hidden">
+      {currentPayment ? (
+        <div className="text-center p-8 animate-fade-in">
+          <h2 className="text-3xl font-bold text-white mb-4">
+            Thanh toán: {new Intl.NumberFormat('vi-VN').format(currentPayment.amount)} VNĐ
+          </h2>
+          <div className="bg-white p-4 rounded-2xl inline-block mb-4">
+            <img 
+              src={generateQRUrl()} 
+              alt="QR Payment"
+              className="w-80 h-80 object-contain"
+            />
+          </div>
+          <p className="text-white text-lg">
+            Mã giao dịch: <span className="font-mono font-bold">{currentPayment.transaction_code}</span>
+          </p>
+          <p className="text-gray-400 mt-2">Quét mã QR để thanh toán</p>
+        </div>
+      ) : (
+        <div className="w-full h-screen flex items-center justify-center">
+          {speaker.banner_url ? (
+            <img 
+              src={speaker.banner_url} 
+              alt={speaker.name}
+              className="max-w-full max-h-full object-contain"
+            />
+          ) : (
+            <div className="text-center text-white">
+              <h1 className="text-4xl font-bold mb-4">{speaker.name}</h1>
+              <p className="text-gray-400">Đang chờ thanh toán...</p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default SpeakerDisplay;
