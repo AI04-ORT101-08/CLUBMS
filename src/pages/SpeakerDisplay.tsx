@@ -114,14 +114,7 @@ const SpeakerDisplay = () => {
 
   const generateQRUrl = () => {
     if (!currentPayment) return '';
-    const bankInfo = {
-      bankId: 'mbbank',
-      accountNo: '0904195860',
-      accountName: 'NGUYEN HOANG TUAN MINH',
-      amount: currentPayment.amount,
-      description: currentPayment.transaction_code,
-    };
-    return `https://img.vietqr.io/image/${bankInfo.bankId}-${bankInfo.accountNo}-compact2.png?amount=${bankInfo.amount}&addInfo=${encodeURIComponent(bankInfo.description)}&accountName=${encodeURIComponent(bankInfo.accountName)}`;
+    return `https://qr.sepay.vn/img?acc=VQRQAELYF2308&bank=MBBank&amount=${currentPayment.amount}&des=${encodeURIComponent(currentPayment.transaction_code)}`;
   };
 
   if (isLoading) {
