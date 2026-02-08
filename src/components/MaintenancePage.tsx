@@ -99,7 +99,7 @@ const MaintenancePage = ({ onAccessGranted }: MaintenancePageProps) => {
             className="h-24 w-24 rounded-full object-cover shadow-lg mb-4" 
           />
           <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
-            MiraiPay
+            MyMirai
           </h1>
         </div>
 

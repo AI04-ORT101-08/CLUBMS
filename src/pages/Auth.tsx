@@ -58,7 +58,7 @@ const Auth = () => {
               Đăng nhập
             </CardTitle>
             <CardDescription>
-              Đăng nhập vào hệ thống MiraiPay
+              Đăng nhập vào hệ thống MyMirai
             </CardDescription>
           </div>
         </CardHeader>

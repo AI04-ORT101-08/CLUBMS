@@ -21,7 +21,7 @@ const Index = () => {
         
         <div>
           <h1 className="text-4xl sm:text-6xl font-bold mb-3 sm:mb-4 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
-            MiraiPay
+            MyMirai
           </h1>
           <p className="text-base sm:text-xl text-muted-foreground px-4">
             Hệ thống thanh toán số hiện đại cho Câu lạc bộ Mirai JC

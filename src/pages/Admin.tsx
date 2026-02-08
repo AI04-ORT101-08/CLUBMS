@@ -239,7 +239,7 @@ const Admin = () => {
               <CardHeader>
                 <CardTitle>Thông tin thành viên</CardTitle>
                 <CardDescription>
-                  Chi tiết tài khoản MiraiPay của bạn
+                  Chi tiết tài khoản MyMirai của bạn
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -291,7 +291,7 @@ const Admin = () => {
           <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
             Admin Dashboard
           </h1>
-          <p className="text-muted-foreground">Quản lý hệ thống thanh toán MiraiPay</p>
+          <p className="text-muted-foreground">Quản lý hệ thống MyMirai</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -418,7 +418,7 @@ const Admin = () => {
           <CardHeader>
             <CardTitle>Chào mừng đến Admin Dashboard</CardTitle>
             <CardDescription>
-              Đây là nơi quản lý toàn bộ hệ thống thanh toán MiraiPay
+              Đây là nơi quản lý toàn bộ hệ thống MyMirai
             </CardDescription>
           </CardHeader>
           <CardContent>
