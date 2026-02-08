@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { NavLink } from "./NavLink";
 import { 
-  Bell, 
   CheckSquare,
   CreditCard, 
   Home, 
@@ -28,7 +27,7 @@ import { useNavigate } from "react-router-dom";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 import f1Logo from "@/assets/f1-logo.png";
 import { ThemeToggle } from "./ThemeToggle";
-import { MusicToggle } from "./MusicToggle";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -48,7 +47,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useUnreadNotifications } from "@/hooks/useUnreadNotifications";
+
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -142,7 +141,7 @@ const MaintenanceToggleItem = ({ onSignOut }: { onSignOut: () => Promise<void> }
 const Navigation = () => {
   const { user, userProfile, signOut, refreshProfile, isSuperAdmin, isAdmin, isDepartmentLeader, userRole } = useAuth();
   const navigate = useNavigate();
-  const { data: unreadCount } = useUnreadNotifications();
+  
   const isMobile = useIsMobile();
   const [isF1Theme, setIsF1Theme] = useState(false);
 
@@ -300,37 +299,6 @@ const Navigation = () => {
         </DropdownMenuContent>
       </DropdownMenu>
       
-      {closeOnClick ? (
-        <DrawerClose asChild>
-          <NavLink
-            to="/notifications"
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-            activeClassName="bg-primary text-primary-foreground hover:bg-primary"
-          >
-            <div className="relative inline-flex">
-              <Bell className="h-4 w-4" />
-              {unreadCount && unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 bg-destructive rounded-full animate-pulse" />
-              )}
-            </div>
-            <span>Thông báo</span>
-          </NavLink>
-        </DrawerClose>
-      ) : (
-        <NavLink
-          to="/notifications"
-          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-          activeClassName="bg-primary text-primary-foreground hover:bg-primary"
-        >
-          <div className="relative inline-flex">
-            <Bell className="h-4 w-4" />
-            {unreadCount && unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 h-2 w-2 bg-destructive rounded-full animate-pulse" />
-            )}
-          </div>
-          <span>Thông báo</span>
-        </NavLink>
-      )}
     </div>
   );
 
@@ -361,7 +329,7 @@ const Navigation = () => {
               </div>
             )}
             
-            <MusicToggle />
+            
             <ThemeToggle />
             
             {user && (
