@@ -8,8 +8,6 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { SystemThemeProvider } from "./components/SystemThemeProvider";
 import ProtectedRoute from "./components/ProtectedRoute";
 import MaintenanceWrapper from "./components/MaintenanceWrapper";
-import SakuraFalling from "./components/SakuraFalling";
-import BackgroundMusic from "./components/BackgroundMusic";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Setup from "./pages/Setup";
@@ -24,7 +22,7 @@ import RegistrationCodes from "./pages/RegistrationCodes";
 import SyncAccounts from "./pages/SyncAccounts";
 import UserManagement from "./pages/UserManagement";
 import ClubFunds from "./pages/ClubFunds";
-import Notifications from "./pages/Notifications";
+
 import Tasks from "./pages/Tasks";
 import SystemSettings from "./pages/SystemSettings";
 import PasswordResetRequests from "./pages/PasswordResetRequests";
@@ -48,8 +46,6 @@ const App = () => (
         <TooltipProvider>
           <AuthProvider>
             <MaintenanceWrapper>
-              <SakuraFalling />
-              <BackgroundMusic />
               <Toaster />
               <Sonner />
               <Footer />
@@ -115,14 +111,6 @@ const App = () => (
                     element={
                       <ProtectedRoute>
                         <ClubFunds />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/notifications" 
-                    element={
-                      <ProtectedRoute>
-                        <Notifications />
                       </ProtectedRoute>
                     } 
                   />
