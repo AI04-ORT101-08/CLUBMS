@@ -18,7 +18,7 @@ import EventCheckout from "./pages/EventCheckout";
 import Kiosk from "./pages/Kiosk";
 import NotFound from "./pages/NotFound";
 import Members from "./pages/Members";
-import RegistrationCodes from "./pages/RegistrationCodes";
+
 import SyncAccounts from "./pages/SyncAccounts";
 import UserManagement from "./pages/UserManagement";
 import ClubFunds from "./pages/ClubFunds";
@@ -79,14 +79,6 @@ const App = () => (
                     element={
                       <ProtectedRoute requireAdmin>
                         <Members />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/registration-codes" 
-                    element={
-                      <ProtectedRoute requireSuperAdmin>
-                        <RegistrationCodes />
                       </ProtectedRoute>
                     } 
                   />

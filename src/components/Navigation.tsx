@@ -4,7 +4,7 @@ import {
   CheckSquare,
   CreditCard, 
   Home, 
-  Key, 
+   
   LogOut, 
   Menu, 
   MoreHorizontal,
@@ -284,12 +284,6 @@ const Navigation = () => {
             <DropdownMenuItem onClick={() => navigate('/shopping')}>
               <ShoppingCart className="mr-2 h-4 w-4" />
               Mua hàng
-            </DropdownMenuItem>
-          )}
-          {isSuperAdmin && (
-            <DropdownMenuItem onClick={() => navigate('/registration-codes')}>
-              <Key className="mr-2 h-4 w-4" />
-              Mã đăng ký
             </DropdownMenuItem>
           )}
           {/* Maintenance toggle - only for superadmin on desktop */}
