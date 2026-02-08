@@ -312,7 +312,7 @@ const Navigation = () => {
               </>
             )}
             <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent ml-1">
-              MiraiPay
+              MyMirai
             </span>
           </div>
           

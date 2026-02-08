@@ -122,7 +122,7 @@ const SpeakerDisplay = () => {
 
   const announcePayment = async (amount: number): Promise<void> => {
     const formattedAmount = new Intl.NumberFormat('vi-VN').format(amount);
-    const text = `MiraiPay đã nhận ${formattedAmount} đồng`;
+    const text = `MyMirai đã nhận ${formattedAmount} đồng`;
     
     return new Promise(async (resolve) => {
       try {
