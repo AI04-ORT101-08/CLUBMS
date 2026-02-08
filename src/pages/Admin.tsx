@@ -414,20 +414,6 @@ const Admin = () => {
           <SpeakerManagement />
         </div>
 
-        <Card className="border-primary/20 shadow-[var(--shadow-soft)] mt-6">
-          <CardHeader>
-            <CardTitle>Chào mừng đến Admin Dashboard</CardTitle>
-            <CardDescription>
-              Đây là nơi quản lý toàn bộ hệ thống MyMirai
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              Các chức năng chi tiết sẽ được thêm vào sau. Hiện tại bạn có thể điều hướng giữa các trang
-              thông qua menu phía trên.
-            </p>
-          </CardContent>
-        </Card>
 
         {/* Transactions Dialog */}
         <Dialog open={showTransactionsDialog} onOpenChange={setShowTransactionsDialog}>
