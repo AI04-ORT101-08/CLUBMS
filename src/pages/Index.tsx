@@ -46,7 +46,7 @@ const Index = () => {
           <Button
             size="lg"
             onClick={() => navigate("/payment")}
-            className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-lg hover:shadow-xl transition-all !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30"
+            className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-lg hover:shadow-xl transition-all !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 min-w-[160px] sm:min-w-[200px]"
           >
             Mua vé
           </Button>
@@ -55,7 +55,7 @@ const Index = () => {
               <Button
                 size="lg"
                 variant="secondary"
-                className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-lg hover:shadow-xl transition-all bg-white/20 text-white border-white/30 hover:bg-white/30 backdrop-blur-sm"
+                className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-lg hover:shadow-xl transition-all bg-white/20 text-white border-white/30 hover:bg-white/30 backdrop-blur-sm min-w-[160px] sm:min-w-[200px]"
               >
                 Đăng nhập
               </Button>
