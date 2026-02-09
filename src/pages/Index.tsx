@@ -60,16 +60,16 @@ const Index = () => {
                 Đăng nhập
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent>
+            <AlertDialogContent className="bg-white/20 backdrop-blur-md border border-white/30 text-white">
               <AlertDialogHeader>
-                <AlertDialogTitle>Thông báo</AlertDialogTitle>
-                <AlertDialogDescription>
+                <AlertDialogTitle className="text-white">Thông báo</AlertDialogTitle>
+                <AlertDialogDescription className="text-white/80">
                   Chức năng này chỉ dành cho thành viên CLB Mirai JC. Bạn có muốn tiếp tục?
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Huỷ</AlertDialogCancel>
-                <AlertDialogAction onClick={() => navigate("/auth")}>Tiếp tục</AlertDialogAction>
+                <AlertDialogCancel className="bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">Huỷ</AlertDialogCancel>
+                <AlertDialogAction onClick={() => navigate("/auth")} className="bg-white/20 border border-white/30 text-white hover:bg-white/30">Tiếp tục</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
