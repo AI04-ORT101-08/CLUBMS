@@ -92,8 +92,8 @@ const App = () => (
               <MaintenanceWrapper>
                 <Toaster />
                 <Sonner />
-                <Footer />
                 <BrowserRouter>
+                  <Footer />
                   <AnimatedRoutes />
                 </BrowserRouter>
               </MaintenanceWrapper>
