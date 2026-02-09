@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Mail } from "lucide-react";
-import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction, AlertDialogOverlay, AlertDialogPortal } from "@/components/ui/alert-dialog";
+import { Mail, Loader2 } from "lucide-react";
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 import bgDesktop from "@/assets/bg-desktop.jpg";
 import bgMobile from "@/assets/bg-mobile.jpg";
@@ -13,6 +13,8 @@ const Index = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const isMobile = useIsMobile();
+  const [assetsLoaded, setAssetsLoaded] = useState(false);
+  const [fadeOut, setFadeOut] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -22,9 +24,54 @@ const Index = () => {
 
   const bgImage = isMobile ? bgMobile : bgDesktop;
 
+  const handleAssetsLoaded = useCallback(() => {
+    // Start fade out animation, then hide loading screen
+    setFadeOut(true);
+    setTimeout(() => setAssetsLoaded(true), 600);
+  }, []);
+
+  useEffect(() => {
+    const imageSources = [miraiLogo, bgImage];
+    let loaded = 0;
+
+    const checkAllLoaded = () => {
+      loaded++;
+      if (loaded >= imageSources.length) {
+        handleAssetsLoaded();
+      }
+    };
+
+    imageSources.forEach((src) => {
+      const img = new Image();
+      img.onload = checkAllLoaded;
+      img.onerror = checkAllLoaded; // Don't block on error
+      img.src = src;
+    });
+  }, [bgImage, handleAssetsLoaded]);
+
+  if (!assetsLoaded) {
+    return (
+      <div
+        className={`min-h-screen flex flex-col items-center justify-center bg-[#1a1a2e] transition-opacity duration-500 ${
+          fadeOut ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        <div className="flex flex-col items-center gap-6 animate-fade-in">
+          <div className="relative">
+            <div className="h-16 w-16 rounded-full border-4 border-white/10 border-t-primary animate-spin" />
+          </div>
+          <div className="text-center space-y-2">
+            <h2 className="text-xl font-semibold text-white">MyMirai is loading</h2>
+            <p className="text-sm text-white/50">please wait...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center p-4 relative bg-cover bg-center bg-no-repeat"
+      className="min-h-screen flex flex-col items-center justify-center p-4 relative bg-cover bg-center bg-no-repeat animate-fade-in"
       style={{ backgroundImage: `url(${bgImage})` }}
     >
       {/* Overlay */}
