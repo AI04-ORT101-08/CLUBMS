@@ -86,9 +86,9 @@ const Auth = () => {
               <button type="button" onClick={() => setForgotPasswordOpen(true)} className="text-primary hover:underline">
                 Quên mật khẩu?
               </button>
-              <p className="text-muted-foreground">
-                Nếu chưa có tài khoản, vui lòng liên hệ admin để được thêm vào hệ thống
-              </p>
+              <button type="button" onClick={() => navigate('/register')} className="text-primary hover:underline">
+                Đăng ký tài khoản thành viên CLB
+              </button>
             </div>
           </form>
         </CardContent>
