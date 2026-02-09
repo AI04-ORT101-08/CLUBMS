@@ -311,7 +311,7 @@ const Navigation = () => {
                 <img src={f1Logo} alt="F1 Logo" className="h-5 sm:h-6 object-contain" />
               </>
             )}
-            <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent ml-1">
+            <span className="text-lg sm:text-xl font-bold text-primary ml-1">
               MyMirai
             </span>
           </div>
