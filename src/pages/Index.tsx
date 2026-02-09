@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEffect } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Mail } from "lucide-react";
-import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction, AlertDialogOverlay, AlertDialogPortal } from "@/components/ui/alert-dialog";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 import bgDesktop from "@/assets/bg-desktop.jpg";
 import bgMobile from "@/assets/bg-mobile.jpg";
