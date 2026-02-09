@@ -21,6 +21,8 @@ interface BackgroundPaymentContextType {
   markActive: (id: string) => void;
   markInactive: (id: string) => void;
   removePayment: (id: string) => void;
+  pendingCount: number;
+  pendingPayments: PendingPayment[];
 }
 
 const BackgroundPaymentContext = createContext<BackgroundPaymentContextType>({
@@ -29,6 +31,8 @@ const BackgroundPaymentContext = createContext<BackgroundPaymentContextType>({
   markActive: () => {},
   markInactive: () => {},
   removePayment: () => {},
+  pendingCount: 0,
+  pendingPayments: [],
 });
 
 export const useBackgroundPayment = () => useContext(BackgroundPaymentContext);
@@ -189,7 +193,7 @@ export function BackgroundPaymentProvider({ children }: { children: React.ReactN
   }, [handleVerificationSuccess, sync]);
 
   return (
-    <BackgroundPaymentContext.Provider value={{ registerPayment, unregisterPayment, markActive, markInactive, removePayment }}>
+    <BackgroundPaymentContext.Provider value={{ registerPayment, unregisterPayment, markActive, markInactive, removePayment, pendingCount: paymentsRef.current.length, pendingPayments: paymentsRef.current }}>
       {children}
     </BackgroundPaymentContext.Provider>
   );

@@ -1,6 +1,6 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2 } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio } from "lucide-react";
 import KioskManagement from "@/components/KioskManagement";
 import SpeakerManagement from "@/components/SpeakerManagement";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useState } from "react";
+import { useBackgroundPayment } from "@/contexts/BackgroundPaymentContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, Area, AreaChart } from 'recharts';
@@ -20,6 +21,8 @@ const Admin = () => {
   const { user, isAdmin } = useAuth();
   const [showTransactionsDialog, setShowTransactionsDialog] = useState(false);
   const [showRevenueDialog, setShowRevenueDialog] = useState(false);
+  const [showBgPaymentsDialog, setShowBgPaymentsDialog] = useState(false);
+  const { pendingCount, pendingPayments } = useBackgroundPayment();
 
   const { data: profile } = useQuery({
     queryKey: ['profile', user?.id],
@@ -406,6 +409,28 @@ const Admin = () => {
               <p className="text-xs text-muted-foreground">Phê duyệt yêu cầu đăng ký</p>
             </CardContent>
           </Card>
+
+          <Card 
+            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
+            onClick={() => setShowBgPaymentsDialog(true)}
+          >
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Quét nền</CardTitle>
+              <div className="relative">
+                <Radio className="h-4 w-4 text-primary" />
+                {pendingCount > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                  </span>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-primary">{pendingCount}</div>
+              <p className="text-xs text-muted-foreground">Giao dịch đang quét</p>
+            </CardContent>
+          </Card>
         </div>
 
         <KioskManagement />
@@ -549,6 +574,54 @@ const Admin = () => {
                 </CardContent>
               </Card>
             </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Background Payments Dialog */}
+        <Dialog open={showBgPaymentsDialog} onOpenChange={setShowBgPaymentsDialog}>
+          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Giao dịch đang quét nền ({pendingCount})</DialogTitle>
+            </DialogHeader>
+            {pendingPayments.length === 0 ? (
+              <p className="text-muted-foreground text-center py-8">Không có giao dịch nào đang quét nền</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Loại</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead>Thời gian còn lại</TableHead>
+                    <TableHead>Mã GD</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {pendingPayments.map((p: any) => {
+                    const elapsed = Date.now() - p.registeredAt;
+                    const remaining = Math.max(0, Math.ceil((30 * 60_000 - elapsed) / 60_000));
+                    const typeLabel = p.type === "event" ? "Vé sự kiện" : p.type === "fund" ? "Quỹ CLB" : "Loa";
+                    return (
+                      <TableRow key={p.id}>
+                        <TableCell>
+                          <Badge variant="outline">{typeLabel}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          {p.isActive ? (
+                            <Badge className="bg-primary/20 text-primary">Đang mở</Badge>
+                          ) : (
+                            <Badge variant="secondary">Quét nền</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>{remaining} phút</TableCell>
+                        <TableCell className="font-mono text-xs">
+                          {p.payload?.transactionCode || p.payload?.registrationId || p.id}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            )}
           </DialogContent>
         </Dialog>
       </main>
