@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Plus, Volume2, Trash2, Send, Eye, EyeOff, X, Loader2, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useBackgroundPayment } from "@/contexts/BackgroundPaymentContext";
 
 const SpeakerManagement = () => {
   const queryClient = useQueryClient();
@@ -31,6 +32,7 @@ const SpeakerManagement = () => {
   const [paymentAmount, setPaymentAmount] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [cancellingPaymentId, setCancellingPaymentId] = useState<string | null>(null);
+  const { registerPayment, markInactive } = useBackgroundPayment();
 
   const { data: speakers, isLoading } = useQuery({
     queryKey: ['speakers'],
@@ -208,8 +210,11 @@ const SpeakerManagement = () => {
       setShowControlDialog(false);
       queryClient.invalidateQueries({ queryKey: ['pending-speaker-payments'] });
       
-      // Start checking for payment
-      checkPayment(transactionCode);
+      // Register with background verifier and start checking
+      const paymentId = `speaker-${transactionCode}`;
+      registerPayment(paymentId, "speaker", { transactionCode });
+      markInactive(paymentId); // Will be checked in background
+      checkPayment(transactionCode, paymentId);
     } catch (error) {
       console.error('Error sending payment:', error);
       toast.error('Có lỗi xảy ra khi gửi thanh toán');
@@ -218,7 +223,7 @@ const SpeakerManagement = () => {
     }
   };
 
-  const checkPayment = async (transactionCode: string) => {
+  const checkPayment = async (transactionCode: string, paymentId: string) => {
     const maxAttempts = 60; // 10 minutes with 10 second intervals
     let attempts = 0;
 
