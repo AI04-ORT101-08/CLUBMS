@@ -27,6 +27,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 import FundManagementDialog from "@/components/FundManagementDialog";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useBackgroundPayment } from "@/contexts/BackgroundPaymentContext";
 
 interface ClubFund {
   id: string;
@@ -65,6 +66,7 @@ const ClubFunds = () => {
   const [sendPaymentReminders, setSendPaymentReminders] = useState(false);
 
   const canManageFunds = isAdmin || isSuperAdmin;
+  const { registerPayment, markActive, markInactive, removePayment } = useBackgroundPayment();
 
   // Countdown timer effect
   useEffect(() => {
@@ -96,9 +98,22 @@ const ClubFunds = () => {
 
   // Payment verification polling
   useEffect(() => {
-    if (!isPaymentDialogOpen || !currentPayment || paymentVerified) {
+    if (!currentPayment || paymentVerified) {
       return;
     }
+
+    // Register with background verifier
+    const paymentId = `fund-${currentPayment.transactionCode}`;
+    registerPayment(paymentId, "fund", { transactionCode: currentPayment.transactionCode });
+    
+    if (isPaymentDialogOpen) {
+      markActive(paymentId);
+    } else {
+      markInactive(paymentId);
+    }
+
+    // Only do fast polling when dialog is open
+    if (!isPaymentDialogOpen) return;
 
     const verifyPayment = async () => {
       try {
@@ -112,10 +127,10 @@ const ClubFunds = () => {
         }
 
         if (data?.verified && data.verified.length > 0) {
-          // Payment verified! Mark as verified to stop polling
           setPaymentVerified(true);
           setIsPaymentDialogOpen(false);
           setIsVerifying(true);
+          removePayment(paymentId);
 
           // Send payment success email
           if (selectedFund && user) {
@@ -134,7 +149,6 @@ const ClubFunds = () => {
             }
           }
           
-          // Wait 5 seconds before showing success
           setTimeout(() => {
             setIsVerifying(false);
             setCurrentPayment(null);
@@ -151,14 +165,11 @@ const ClubFunds = () => {
       }
     };
 
-    // Verify immediately
     verifyPayment();
-
-    // Then poll every 3 seconds
     const interval = setInterval(verifyPayment, 3000);
 
     return () => clearInterval(interval);
-  }, [isPaymentDialogOpen, currentPayment, paymentVerified, toast, queryClient]);
+  }, [isPaymentDialogOpen, currentPayment, paymentVerified, toast, queryClient, registerPayment, markActive, markInactive, removePayment, selectedFund, user]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);

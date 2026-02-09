@@ -9,6 +9,7 @@ import { QrCode, CheckCircle2, Copy, Clock, AlertTriangle } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 import { PaymentSuccessDialog } from "@/components/PaymentSuccessDialog";
+import { useBackgroundPayment } from "@/contexts/BackgroundPaymentContext";
 
 const PAYMENT_TIMEOUT_SECONDS = 5 * 60; // 5 minutes
 
@@ -30,6 +31,7 @@ const EventCheckout = () => {
   const [isExpired, setIsExpired] = useState(false);
   const [startTime] = useState(() => Date.now());
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const { registerPayment, markActive, markInactive, removePayment } = useBackgroundPayment();
 
   const state = location.state as LocationState;
 
@@ -154,19 +156,30 @@ const EventCheckout = () => {
     return () => clearInterval(interval);
   }, [startTime, isExpired, registrationId, toast]);
 
-  // Auto polling every 3 seconds
+  // Register with background payment verifier and manage active state
+  useEffect(() => {
+    if (!registrationId) return;
+    registerPayment(registrationId, "event", { registrationId });
+    markActive(registrationId);
+    return () => {
+      markInactive(registrationId);
+    };
+  }, [registrationId, registerPayment, markActive, markInactive]);
+
+  // Auto polling every 3 seconds (while on page)
   useEffect(() => {
     if (isExpired || !registrationId) return;
 
     const pollInterval = setInterval(async () => {
       const verified = await verifyPayment(true);
       if (verified) {
+        removePayment(registrationId);
         clearInterval(pollInterval);
       }
     }, 3000);
 
     return () => clearInterval(pollInterval);
-  }, [verifyPayment, isExpired, registrationId]);
+  }, [verifyPayment, isExpired, registrationId, removePayment]);
 
   // Redirect if no state
   if (!state?.registrationId) {

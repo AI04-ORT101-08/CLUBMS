@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
+import { BackgroundPaymentProvider } from "./contexts/BackgroundPaymentContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { SystemThemeProvider } from "./components/SystemThemeProvider";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -87,14 +88,16 @@ const App = () => (
       <SystemThemeProvider>
         <TooltipProvider>
           <AuthProvider>
-            <MaintenanceWrapper>
-              <Toaster />
-              <Sonner />
-              <Footer />
-              <BrowserRouter>
-                <AnimatedRoutes />
-              </BrowserRouter>
-            </MaintenanceWrapper>
+            <BackgroundPaymentProvider>
+              <MaintenanceWrapper>
+                <Toaster />
+                <Sonner />
+                <Footer />
+                <BrowserRouter>
+                  <AnimatedRoutes />
+                </BrowserRouter>
+              </MaintenanceWrapper>
+            </BackgroundPaymentProvider>
           </AuthProvider>
         </TooltipProvider>
       </SystemThemeProvider>
