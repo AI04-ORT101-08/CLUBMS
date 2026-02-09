@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { SystemThemeProvider } from "./components/SystemThemeProvider";
@@ -36,8 +36,50 @@ import RegistrationRequests from "./pages/RegistrationRequests";
 import Speakers from "./pages/Speakers";
 import SpeakerDisplay from "./pages/SpeakerDisplay";
 import Footer from "./components/Footer";
+import PageTransition from "./components/PageTransition";
+import { AnimatePresence } from "framer-motion";
 
 const queryClient = new QueryClient();
+
+const P = ({ children }: { children: React.ReactNode }) => (
+  <PageTransition>{children}</PageTransition>
+);
+
+const AnimatedRoutes = () => {
+  const location = useLocation();
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={<P><Index /></P>} />
+        <Route path="/register" element={<P><Register /></P>} />
+        <Route path="/auth" element={<P><Auth /></P>} />
+        <Route path="/setup" element={<P><Setup /></P>} />
+        <Route path="/admin" element={<ProtectedRoute><P><Admin /></P></ProtectedRoute>} />
+        <Route path="/payment" element={<P><Payment /></P>} />
+        <Route path="/payment/:eventId/register" element={<P><EventRegister /></P>} />
+        <Route path="/payment/:eventId/checkout" element={<P><EventCheckout /></P>} />
+        <Route path="/kiosk" element={<ProtectedRoute><P><Kiosk /></P></ProtectedRoute>} />
+        <Route path="/members" element={<ProtectedRoute requireAdmin><P><Members /></P></ProtectedRoute>} />
+        <Route path="/sync-accounts" element={<ProtectedRoute requireSuperAdmin><P><SyncAccounts /></P></ProtectedRoute>} />
+        <Route path="/user-management" element={<ProtectedRoute requireAdmin><P><UserManagement /></P></ProtectedRoute>} />
+        <Route path="/club-funds" element={<ProtectedRoute><P><ClubFunds /></P></ProtectedRoute>} />
+        <Route path="/tasks" element={<ProtectedRoute><P><Tasks /></P></ProtectedRoute>} />
+        <Route path="/system-settings" element={<ProtectedRoute requireAdmin><P><SystemSettings /></P></ProtectedRoute>} />
+        <Route path="/password-reset-requests" element={<ProtectedRoute requireAdmin><P><PasswordResetRequests /></P></ProtectedRoute>} />
+        <Route path="/my-department" element={<ProtectedRoute><P><MyDepartment /></P></ProtectedRoute>} />
+        <Route path="/events" element={<ProtectedRoute requireAdmin><P><Events /></P></ProtectedRoute>} />
+        <Route path="/tickets" element={<P><Tickets /></P>} />
+        <Route path="/google-sheets" element={<ProtectedRoute requireAdmin><P><GoogleSheets /></P></ProtectedRoute>} />
+        <Route path="/shopping" element={<ProtectedRoute><P><Shopping /></P></ProtectedRoute>} />
+        <Route path="/registration-requests" element={<ProtectedRoute requireAdmin><P><RegistrationRequests /></P></ProtectedRoute>} />
+        <Route path="/speaker" element={<P><Speakers /></P>} />
+        <Route path="/speaker/:id" element={<P><SpeakerDisplay /></P>} />
+        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+        <Route path="*" element={<P><NotFound /></P>} />
+      </Routes>
+    </AnimatePresence>
+  );
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -50,135 +92,7 @@ const App = () => (
               <Sonner />
               <Footer />
               <BrowserRouter>
-                <Routes>
-                  <Route path="/" element={<Index />} />
-                  <Route path="/register" element={<Register />} />
-                  <Route path="/auth" element={<Auth />} />
-                  <Route path="/setup" element={<Setup />} />
-                  <Route 
-                    path="/admin" 
-                    element={
-                      <ProtectedRoute>
-                        <Admin />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route path="/payment" element={<Payment />} />
-                  <Route path="/payment/:eventId/register" element={<EventRegister />} />
-                  <Route path="/payment/:eventId/checkout" element={<EventCheckout />} />
-                  <Route 
-                    path="/kiosk"
-                    element={
-                      <ProtectedRoute>
-                        <Kiosk />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/members" 
-                    element={
-                      <ProtectedRoute requireAdmin>
-                        <Members />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/sync-accounts" 
-                    element={
-                      <ProtectedRoute requireSuperAdmin>
-                        <SyncAccounts />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/user-management" 
-                    element={
-                      <ProtectedRoute requireAdmin>
-                        <UserManagement />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/club-funds" 
-                    element={
-                      <ProtectedRoute>
-                        <ClubFunds />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/tasks" 
-                    element={
-                      <ProtectedRoute>
-                        <Tasks />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/system-settings" 
-                    element={
-                      <ProtectedRoute requireAdmin>
-                        <SystemSettings />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/password-reset-requests" 
-                    element={
-                      <ProtectedRoute requireAdmin>
-                        <PasswordResetRequests />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/my-department" 
-                    element={
-                      <ProtectedRoute>
-                        <MyDepartment />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/events" 
-                    element={
-                      <ProtectedRoute requireAdmin>
-                        <Events />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/tickets" 
-                    element={<Tickets />} 
-                  />
-                  <Route 
-                    path="/google-sheets" 
-                    element={
-                      <ProtectedRoute requireAdmin>
-                        <GoogleSheets />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/shopping" 
-                    element={
-                      <ProtectedRoute>
-                        <Shopping />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/registration-requests" 
-                    element={
-                      <ProtectedRoute requireAdmin>
-                        <RegistrationRequests />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route path="/speaker" element={<Speakers />} />
-                  <Route path="/speaker/:id" element={<SpeakerDisplay />} />
-                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
+                <AnimatedRoutes />
               </BrowserRouter>
             </MaintenanceWrapper>
           </AuthProvider>
