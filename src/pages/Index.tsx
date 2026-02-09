@@ -36,7 +36,7 @@ const Index = () => {
             MyMirai
           </h1>
           <p className="text-base sm:text-xl text-white/80 px-4 drop-shadow-md">
-            Hệ thống thanh toán số hiện đại cho Câu lạc bộ Mirai JC
+            Nền tảng quản lý thông minh dành cho Câu lạc bộ Mirai JC
           </p>
         </div>
 
