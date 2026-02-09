@@ -44,7 +44,7 @@ const Index = () => {
           <Button
             size="lg"
             onClick={() => navigate("/payment")}
-            className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-lg hover:shadow-xl transition-all bg-primary/80 text-primary-foreground hover:bg-primary/90 backdrop-blur-sm"
+            className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-lg hover:shadow-xl transition-all !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30"
           >
             Mua vé
           </Button>
