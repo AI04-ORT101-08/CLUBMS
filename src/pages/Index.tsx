@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEffect } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Mail } from "lucide-react";
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 import bgDesktop from "@/assets/bg-desktop.jpg";
 import bgMobile from "@/assets/bg-mobile.jpg";
@@ -49,14 +50,29 @@ const Index = () => {
           >
             Mua vé
           </Button>
-          <Button
-            size="lg"
-            onClick={() => navigate("/auth")}
-            variant="secondary"
-            className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-lg hover:shadow-xl transition-all bg-white/20 text-white border-white/30 hover:bg-white/30 backdrop-blur-sm"
-          >
-            Đăng nhập (Thành viên CLB)
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                size="lg"
+                variant="secondary"
+                className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-lg hover:shadow-xl transition-all bg-white/20 text-white border-white/30 hover:bg-white/30 backdrop-blur-sm"
+              >
+                Đăng nhập
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Thông báo</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Chức năng này chỉ dành cho thành viên CLB Mirai JC. Bạn có muốn tiếp tục?
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Huỷ</AlertDialogCancel>
+                <AlertDialogAction onClick={() => navigate("/auth")}>Tiếp tục</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
 
         <div className="flex gap-4 justify-center items-center">
