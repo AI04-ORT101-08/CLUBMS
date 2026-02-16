@@ -402,13 +402,23 @@ const Game = () => {
     <>
     <div className="h-dvh bg-background overflow-hidden flex flex-col">
       {/* Compact header bar */}
-      <div className="flex items-center justify-between px-3 py-1 border-b border-border shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={() => setSelectedRoom(null)}>
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <span className="text-sm font-bold truncate">🎲 {selectedRoom.name}</span>
-          <span className="text-xs text-muted-foreground whitespace-nowrap">
+      <div className="flex flex-col shrink-0 border-b border-border">
+        <div className="flex items-center justify-between px-2 py-1">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={() => setSelectedRoom(null)}>
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+            <span className="text-sm font-bold truncate">🎲 {selectedRoom.name}</span>
+          </div>
+          <div className="flex items-center gap-1.5 bg-primary/10 px-2.5 py-1 rounded-full shrink-0">
+            <Wallet className="h-3.5 w-3.5 text-primary" />
+            <span className="text-sm font-bold text-primary">
+              {(!bowlOpened && frozenBalance !== null) ? frozenBalance.toLocaleString() : (wallet?.balance?.toLocaleString() || 0)}
+            </span>
+          </div>
+        </div>
+        <div className="px-2 pb-1">
+          <span className="text-[11px] text-muted-foreground">
             Ván {currentRound?.round_number || '-'} • {
               currentRound?.status === 'waiting' ? '⏳ Chờ' :
               currentRound?.status === 'rolling' ? '🎲 Xóc...' :
@@ -417,12 +427,6 @@ const Game = () => {
               currentRound?.status === 'completed' ? '✅ Xong' :
               '⏳ Chờ'
             }
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5 bg-primary/10 px-2.5 py-1 rounded-full shrink-0">
-          <Wallet className="h-3.5 w-3.5 text-primary" />
-          <span className="text-sm font-bold text-primary">
-            {(!bowlOpened && frozenBalance !== null) ? frozenBalance.toLocaleString() : (wallet?.balance?.toLocaleString() || 0)}
           </span>
         </div>
       </div>
