@@ -418,6 +418,7 @@ const Game = () => {
             result={currentRound?.result ?? null}
             status={currentRound?.status ?? null}
             bettingEndsAt={currentRound?.betting_ends_at ?? null}
+            isRotated={isMobile && isPortrait}
           />
         </div>
 
@@ -509,33 +510,43 @@ const Game = () => {
 
     </div>
 
-      {/* Confirm bet dialog */}
-      <AlertDialog open={!!pendingBetChoice} onOpenChange={(open) => { if (!open) setPendingBetChoice(null); }}>
-        <AlertDialogContent className="z-[99999]">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Xác nhận đặt cược</AlertDialogTitle>
-            <AlertDialogDescription asChild>
-              <div>
-                Bạn có chắc muốn đặt <strong>{parseInt(betAmount).toLocaleString()} điểm</strong> vào{' '}
-                <strong className={pendingBetChoice === 'tai' ? 'text-red-500' : 'text-blue-500'}>
-                  {pendingBetChoice === 'tai' ? 'TÀI' : 'XỈU'}
-                </strong>? Bạn không thể thay đổi sau khi đặt.
-              </div>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Hủy</AlertDialogCancel>
-            <AlertDialogAction onClick={() => {
-              if (pendingBetChoice) {
-                placeBet(pendingBetChoice);
-                setPendingBetChoice(null);
-              }
-            }}>
-              Đồng ý đặt cược
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Confirm bet dialog - inside a rotated wrapper for mobile */}
+      {!!pendingBetChoice && (
+        <div style={isMobile && isPortrait ? {
+          position: 'fixed' as const,
+          top: 0,
+          left: 0,
+          width: '100vh',
+          height: '100vw',
+          transform: 'rotate(90deg)',
+          transformOrigin: 'top left',
+          marginLeft: '100vw',
+          zIndex: 99999,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        } : { position: 'fixed' as const, inset: 0, zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="fixed inset-0 bg-black/30" onClick={() => setPendingBetChoice(null)} />
+          <div className="relative bg-background border rounded-lg p-6 shadow-lg max-w-sm w-[90%] z-10">
+            <h2 className="text-lg font-semibold mb-2">Xác nhận đặt cược</h2>
+            <p className="text-sm text-muted-foreground mb-4">
+              Bạn có chắc muốn đặt <strong className="text-foreground">{parseInt(betAmount).toLocaleString()} điểm</strong> vào{' '}
+              <strong className={pendingBetChoice === 'tai' ? 'text-red-500' : 'text-blue-500'}>
+                {pendingBetChoice === 'tai' ? 'TÀI' : 'XỈU'}
+              </strong>? Bạn không thể thay đổi sau khi đặt.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" size="sm" onClick={() => setPendingBetChoice(null)}>Hủy</Button>
+              <Button size="sm" onClick={() => {
+                if (pendingBetChoice) {
+                  placeBet(pendingBetChoice);
+                  setPendingBetChoice(null);
+                }
+              }}>Đồng ý đặt cược</Button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };
