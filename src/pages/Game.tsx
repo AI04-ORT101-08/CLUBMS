@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Plus, Wallet, Trophy } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Navigation from "@/components/Navigation";
-import { useIsMobile } from "@/hooks/use-mobile";
+
 import GameManagement from "@/components/GameManagement";
 import DicePlate from "@/components/DicePlate";
 import GameChat from "@/components/GameChat";
@@ -27,8 +27,7 @@ const Game = () => {
   const { user, isSuperAdmin, isAdmin } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
-  const [isPortrait, setIsPortrait] = useState(false);
+  
 
   const [rooms, setRooms] = useState<any[]>([]);
   const [selectedRoom, setSelectedRoom] = useState<any | null>(null);
@@ -44,20 +43,8 @@ const Game = () => {
   const [bowlOpened, setBowlOpened] = useState(false);
   const [frozenBalance, setFrozenBalance] = useState<number | null>(null);
   const [profileName, setProfileName] = useState<string>('Player');
-  // Detect portrait orientation on mobile
-  useEffect(() => {
-    if (!isMobile) return;
-    const checkOrientation = () => {
-      setIsPortrait(window.innerHeight > window.innerWidth);
-    };
-    checkOrientation();
-    window.addEventListener('resize', checkOrientation);
-    window.addEventListener('orientationchange', checkOrientation);
-    return () => {
-      window.removeEventListener('resize', checkOrientation);
-      window.removeEventListener('orientationchange', checkOrientation);
-    };
-  }, [isMobile]);
+
+
 
   // Track presence for non-admin users
   useEffect(() => {
@@ -301,22 +288,9 @@ const Game = () => {
     return <GameManagement />;
   }
 
-  const landscapeStyle = isMobile && isPortrait ? {
-    position: 'fixed' as const,
-    top: 0,
-    left: 0,
-    width: '100vh',
-    height: '100vw',
-    transform: 'rotate(90deg)',
-    transformOrigin: 'top left',
-    marginLeft: '100vw',
-    zIndex: 9999,
-    overflow: 'auto',
-  } : {};
-
   if (!selectedRoom) {
     return (
-      <div style={landscapeStyle} className="min-h-screen bg-background">
+      <div className="min-h-screen bg-background">
         <Navigation />
         <div className="container mx-auto px-4 py-6 max-w-2xl">
           <div className="flex items-center gap-3 mb-6">
@@ -404,7 +378,7 @@ const Game = () => {
 
   return (
     <>
-    <div style={landscapeStyle} className="h-screen bg-background overflow-hidden flex flex-col">
+    <div className="h-screen bg-background overflow-hidden flex flex-col">
       {/* Compact header bar */}
       <div className="flex items-center justify-between px-3 py-1.5 border-b border-border shrink-0">
         <div className="flex items-center gap-2">
@@ -431,10 +405,10 @@ const Game = () => {
         </div>
       </div>
 
-      {/* Main content: landscape layout - dice left, controls right */}
-      <div className="flex-1 flex min-h-0">
-        {/* Left: Dice plate */}
-        <div className="flex-1 flex items-center justify-center p-2">
+      {/* Main content: vertical layout on mobile, horizontal on desktop */}
+      <div className="flex-1 flex flex-col md:flex-row min-h-0">
+        {/* Dice plate */}
+        <div className="flex-1 flex items-center justify-center p-2 min-h-0">
           <DicePlate
             dice1={currentRound?.dice1 ?? null}
             dice2={currentRound?.dice2 ?? null}
@@ -443,13 +417,13 @@ const Game = () => {
             result={currentRound?.result ?? null}
             status={currentRound?.status ?? null}
             bettingEndsAt={currentRound?.betting_ends_at ?? null}
-            isRotated={isMobile && isPortrait}
+            isRotated={false}
             onRevealed={() => setBowlOpened(true)}
           />
         </div>
 
-        {/* Right: Betting controls & info */}
-        <div className="w-52 sm:w-64 flex flex-col gap-2 p-2 border-l border-border overflow-y-auto">
+        {/* Betting controls & info */}
+        <div className="md:w-64 flex flex-col gap-2 p-2 border-t md:border-t-0 md:border-l border-border overflow-y-auto">
           {/* Bet result */}
           {(currentRound?.status === 'revealing' || currentRound?.status === 'completed') && myBet && myBet.won !== null && bowlOpened && (
             <div className={`rounded-lg p-3 text-center border ${myBet.won ? 'border-green-500 bg-green-500/5' : 'border-red-500 bg-red-500/5'}`}>
@@ -536,22 +510,9 @@ const Game = () => {
 
     </div>
 
-      {/* Confirm bet dialog - inside a rotated wrapper for mobile */}
+      {/* Confirm bet dialog */}
       {!!pendingBetChoice && (
-        <div style={isMobile && isPortrait ? {
-          position: 'fixed' as const,
-          top: 0,
-          left: 0,
-          width: '100vh',
-          height: '100vw',
-          transform: 'rotate(90deg)',
-          transformOrigin: 'top left',
-          marginLeft: '100vw',
-          zIndex: 99999,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        } : { position: 'fixed' as const, inset: 0, zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center">
           <div className="fixed inset-0 bg-black/30" onClick={() => setPendingBetChoice(null)} />
           <div className="relative bg-background border rounded-lg p-6 shadow-lg max-w-sm w-[90%] z-10">
             <h2 className="text-lg font-semibold mb-2">Xác nhận đặt cược</h2>
