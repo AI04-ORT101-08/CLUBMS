@@ -319,12 +319,51 @@ export type Database = {
         }
         Relationships: []
       }
+      game_event_winners: {
+        Row: {
+          created_at: string
+          final_balance: number
+          id: string
+          rank: number
+          room_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          final_balance: number
+          id?: string
+          rank: number
+          room_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          final_balance?: number
+          id?: string
+          rank?: number
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_event_winners_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_rooms: {
         Row: {
           created_at: string
           created_by: string | null
           id: string
+          is_finished: boolean
+          max_rounds: number | null
+          mode: string
           name: string
+          num_winners: number | null
           status: string
           updated_at: string
         }
@@ -332,7 +371,11 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          is_finished?: boolean
+          max_rounds?: number | null
+          mode?: string
           name: string
+          num_winners?: number | null
           status?: string
           updated_at?: string
         }
@@ -340,7 +383,11 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          is_finished?: boolean
+          max_rounds?: number | null
+          mode?: string
           name?: string
+          num_winners?: number | null
           status?: string
           updated_at?: string
         }
