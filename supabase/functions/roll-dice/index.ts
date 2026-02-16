@@ -81,6 +81,74 @@ serve(async (req) => {
     // Wait 90 seconds for betting
     await new Promise(resolve => setTimeout(resolve, 90000))
 
+    // Auto-bet for players who haven't bet yet
+    // Get all players in this room
+    let allPlayerIds: string[] = []
+    if (isEvent) {
+      const { data: eventBalances } = await supabaseAdmin
+        .from('game_event_balances')
+        .select('user_id')
+        .eq('room_id', round.room_id)
+      allPlayerIds = (eventBalances || []).map(b => b.user_id)
+    } else {
+      const { data: wallets } = await supabaseAdmin
+        .from('game_wallets')
+        .select('user_id')
+      allPlayerIds = (wallets || []).map(w => w.user_id)
+    }
+
+    // Get players who already bet
+    const { data: existingBets } = await supabaseAdmin
+      .from('game_bets')
+      .select('user_id')
+      .eq('round_id', roundId)
+    const bettedUserIds = new Set((existingBets || []).map(b => b.user_id))
+
+    // Auto-bet for missing players
+    const autoBets = allPlayerIds
+      .filter(uid => !bettedUserIds.has(uid))
+      .map(uid => ({
+        round_id: roundId,
+        user_id: uid,
+        amount: 5,
+        bet_choice: Math.random() < 0.5 ? 'tai' : 'xiu',
+      }))
+
+    if (autoBets.length > 0) {
+      await supabaseAdmin.from('game_bets').insert(autoBets)
+
+      // Deduct 5 from each auto-betted player's balance
+      for (const ab of autoBets) {
+        if (isEvent) {
+          const { data: eb } = await supabaseAdmin
+            .from('game_event_balances')
+            .select('balance')
+            .eq('user_id', ab.user_id)
+            .eq('room_id', round.room_id)
+            .single()
+          if (eb) {
+            await supabaseAdmin
+              .from('game_event_balances')
+              .update({ balance: eb.balance - 5 })
+              .eq('user_id', ab.user_id)
+              .eq('room_id', round.room_id)
+          }
+        } else {
+          const { data: w } = await supabaseAdmin
+            .from('game_wallets')
+            .select('balance')
+            .eq('user_id', ab.user_id)
+            .single()
+          if (w) {
+            await supabaseAdmin
+              .from('game_wallets')
+              .update({ balance: w.balance - 5 })
+              .eq('user_id', ab.user_id)
+          }
+        }
+      }
+    }
+
     // Transition to revealing phase - players can now open the bowl
     await supabaseAdmin
       .from('game_rounds')
