@@ -30,12 +30,12 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
   const [bowlLifted, setBowlLifted] = useState(false);
   const [timeLeft, setTimeLeft] = useState(30);
   const bowlY = useMotionValue(0);
-  // When rotated 90deg CW: local +y = physical left, so bowl slides left
-  const dragValue = bowlY;
-  const bowlScale = useTransform(bowlY, isRotated ? [0, 120] : [-120, 0], isRotated ? [1, 0.8] : [0.8, 1]);
-  const bowlOpacity = useTransform(bowlY, isRotated ? [0, 60, 120] : [-120, -60, 0], isRotated ? [1, 0.7, 0.3] : [0.3, 0.7, 1]);
+  const bowlScale = useTransform(bowlY, [-120, 0], [0.8, 1]);
+  const bowlOpacity = useTransform(bowlY, [-120, -60, 0], [0.3, 0.7, 1]);
   const constraintsRef = useRef(null);
   const hasRevealed = useRef(false);
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
+  const dragging = useRef(false);
 
   const isRolling = status === 'rolling';
   const isBetting = status === 'betting';
@@ -74,11 +74,39 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
   }, [status, bowlY]);
 
   const handleDragEnd = useCallback((_: any, info: { offset: { x: number; y: number } }) => {
-    // rotated 90deg CW: local +y = physical left swipe
-    const dragDistance = isRotated ? info.offset.y : info.offset.y;
-    const threshold = isRotated ? 60 : -60;
-    const shouldOpen = isRotated ? dragDistance > threshold : dragDistance < threshold;
-    if (shouldOpen) {
+    if (info.offset.y < -60) {
+      setBowlLifted(true);
+      if (!hasRevealed.current) {
+        hasRevealed.current = true;
+        onRevealed?.();
+      }
+    } else {
+      animate(bowlY, 0, { type: "spring", stiffness: 300, damping: 20 });
+    }
+  }, [bowlY, onRevealed]);
+
+  // Manual pointer handling for rotated mode (framer-motion drag doesn't understand CSS rotate)
+  const handlePointerDown = useCallback((e: React.PointerEvent) => {
+    if (!canDrag || !isRotated) return;
+    pointerStart.current = { x: e.clientX, y: e.clientY };
+    dragging.current = true;
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  }, [canDrag, isRotated]);
+
+  const handlePointerMove = useCallback((e: React.PointerEvent) => {
+    if (!dragging.current || !pointerStart.current || !isRotated) return;
+    // Physical left swipe = negative deltaX; map to negative bowlY (upward reveal)
+    const deltaX = e.clientX - pointerStart.current.x;
+    const clamped = Math.max(-150, Math.min(0, deltaX));
+    bowlY.set(clamped);
+  }, [bowlY, isRotated]);
+
+  const handlePointerUp = useCallback(() => {
+    if (!dragging.current || !isRotated) return;
+    dragging.current = false;
+    pointerStart.current = null;
+    const currentY = bowlY.get();
+    if (currentY < -60) {
       setBowlLifted(true);
       if (!hasRevealed.current) {
         hasRevealed.current = true;
@@ -118,11 +146,15 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
         {showBowl && (
           <motion.div
             style={{ y: bowlY, scale: bowlScale, opacity: bowlOpacity, touchAction: 'none' }}
-            drag={canDrag ? "y" : false}
-            dragConstraints={isRotated ? { top: 0, bottom: 150 } : { top: -150, bottom: 0 }}
+            drag={canDrag && !isRotated ? "y" : false}
+            dragConstraints={{ top: -150, bottom: 0 }}
             dragElastic={0.1}
             dragMomentum={false}
-            onDragEnd={handleDragEnd}
+            onDragEnd={!isRotated ? handleDragEnd : undefined}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
             className={`absolute inset-2 rounded-full z-10
               bg-gradient-to-b from-stone-600 via-stone-700 to-stone-800
               shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_2px_4px_rgba(255,255,255,0.1)]
