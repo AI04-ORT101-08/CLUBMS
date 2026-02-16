@@ -72,7 +72,7 @@ serve(async (req) => {
     // Wait 30 seconds for betting
     await new Promise(resolve => setTimeout(resolve, 30000))
 
-    // Transition to revealing phase - players can now drag the bowl
+    // Transition to revealing phase - players can now open the bowl
     await supabaseAdmin
       .from('game_rounds')
       .update({ status: 'revealing' })
@@ -81,13 +81,26 @@ serve(async (req) => {
     // Wait 10 seconds for reveal, then complete and process bets
     await new Promise(resolve => setTimeout(resolve, 10000))
 
+    // Re-fetch round to get possibly modified dice values (admin cheat)
+    const { data: finalRound } = await supabaseAdmin
+      .from('game_rounds')
+      .select('*')
+      .eq('id', roundId)
+      .single()
+
+    const finalResult = finalRound?.result ?? result
+    const finalTotal = finalRound?.total ?? total
+    const finalDice1 = finalRound?.dice1 ?? dice1
+    const finalDice2 = finalRound?.dice2 ?? dice2
+    const finalDice3 = finalRound?.dice3 ?? dice3
+
     // Update round to completed
     await supabaseAdmin
       .from('game_rounds')
       .update({ status: 'completed', completed_at: new Date().toISOString() })
       .eq('id', roundId)
 
-    // Process bets
+    // Process bets using final (possibly modified) result
     const { data: bets } = await supabaseAdmin
       .from('game_bets')
       .select('*')
@@ -95,7 +108,7 @@ serve(async (req) => {
 
     if (bets && bets.length > 0) {
       for (const bet of bets) {
-        const won = bet.bet_choice === result
+        const won = bet.bet_choice === finalResult
         const payout = won ? bet.amount * 2 : 0
 
         await supabaseAdmin
@@ -121,7 +134,7 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ success: true, dice1, dice2, dice3, total, result }),
+      JSON.stringify({ success: true, dice1: finalDice1, dice2: finalDice2, dice3: finalDice3, total: finalTotal, result: finalResult }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   } catch (error: any) {
