@@ -300,6 +300,7 @@ export type Database = {
           created_at: string
           id: string
           message: string
+          room_id: string | null
           user_id: string
           user_name: string
         }
@@ -307,6 +308,7 @@ export type Database = {
           created_at?: string
           id?: string
           message: string
+          room_id?: string | null
           user_id: string
           user_name: string
         }
@@ -314,10 +316,19 @@ export type Database = {
           created_at?: string
           id?: string
           message?: string
+          room_id?: string | null
           user_id?: string
           user_name?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "game_chat_messages_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       game_event_balances: {
         Row: {

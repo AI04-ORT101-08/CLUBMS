@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 interface GameChatProps {
   userId: string;
   userName: string;
+  roomId?: string;
   isCollapsed?: boolean;
 }
 
@@ -19,7 +20,7 @@ interface ChatMessage {
   created_at: string;
 }
 
-const GameChat = ({ userId, userName, isCollapsed: initialCollapsed = true }: GameChatProps) => {
+const GameChat = ({ userId, userName, roomId, isCollapsed: initialCollapsed = true }: GameChatProps) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [isOpen, setIsOpen] = useState(!initialCollapsed);
@@ -30,11 +31,14 @@ const GameChat = ({ userId, userName, isCollapsed: initialCollapsed = true }: Ga
 
   useEffect(() => {
     const fetchMessages = async () => {
-      const { data } = await supabase
+      let query = supabase
         .from('game_chat_messages')
         .select('*')
         .order('created_at', { ascending: true })
         .limit(100);
+      if (roomId) query = query.eq('room_id', roomId);
+      else query = query.is('room_id', null);
+      const { data } = await query;
       if (data) setMessages(data);
     };
     fetchMessages();
@@ -48,7 +52,7 @@ const GameChat = ({ userId, userName, isCollapsed: initialCollapsed = true }: Ga
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, []);
+  }, [roomId]);
 
   useEffect(() => {
     if (isOpen) {
@@ -64,6 +68,7 @@ const GameChat = ({ userId, userName, isCollapsed: initialCollapsed = true }: Ga
       user_id: userId,
       user_name: userName,
       message: newMessage.trim(),
+      room_id: roomId || null,
     });
     if (error) {
       toast({ title: "Lỗi", description: error.message, variant: "destructive" });
