@@ -13,6 +13,7 @@ import GameManagement from "@/components/GameManagement";
 import DicePlate from "@/components/DicePlate";
 import GameChat from "@/components/GameChat";
 import GameLeaderboard from "@/components/GameLeaderboard";
+import GameEventResult from "@/components/GameEventResult";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,6 +45,7 @@ const Game = () => {
   const [bowlOpened, setBowlOpened] = useState(false);
   const [frozenBalance, setFrozenBalance] = useState<number | null>(null);
   const [profileName, setProfileName] = useState<string>('Player');
+  const [showEventResult, setShowEventResult] = useState(false);
 
 
 
@@ -168,19 +170,28 @@ const Game = () => {
     return () => { supabase.removeChannel(channel); };
   }, []);
 
-  // Watch for event finish and redirect winners
+  // Watch for event finish - show result overlay for all players
   useEffect(() => {
-    if (!selectedRoom || !user) return;
+    if (!selectedRoom || !user || selectedRoom.mode !== 'event') return;
+    
+    // If room is already finished when entering, show result
+    if (selectedRoom.is_finished) {
+      setShowEventResult(true);
+      return;
+    }
+
+    // Listen for room being marked as finished
     const channel = supabase
-      .channel('event-winners-' + selectedRoom.id)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'game_event_winners', filter: `room_id=eq.${selectedRoom.id}` }, (payload: any) => {
-        if (payload.new.user_id === user.id) {
-          navigate(`/lucky-wheel?room=${selectedRoom.id}`);
+      .channel('event-finish-' + selectedRoom.id)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'game_rooms', filter: `id=eq.${selectedRoom.id}` }, (payload: any) => {
+        if (payload.new.is_finished) {
+          setSelectedRoom((prev: any) => prev ? { ...prev, is_finished: true } : prev);
+          setShowEventResult(true);
         }
       })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [selectedRoom, user, navigate]);
+  }, [selectedRoom?.id, selectedRoom?.is_finished, selectedRoom?.mode, user]);
 
   // Reset bowlOpened and frozenBalance on new round
   useEffect(() => {
@@ -605,6 +616,13 @@ const Game = () => {
           <GameLeaderboard roomId={selectedRoom?.mode === 'event' ? selectedRoom.id : undefined} />
           <GameChat userId={user.id} userName={profileName} />
         </>
+      )}
+      {showEventResult && user && selectedRoom?.mode === 'event' && (
+        <GameEventResult
+          roomId={selectedRoom.id}
+          userId={user.id}
+          roomName={selectedRoom.name}
+        />
       )}
     </>
   );
