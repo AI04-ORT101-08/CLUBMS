@@ -185,14 +185,16 @@ const GameManagement = () => {
 
   const finishEvent = async () => {
     if (!selectedRoom || selectedRoom.mode !== 'event') return;
-    const { data: wallets } = await supabase
-      .from('game_wallets')
+    // Use event balances for ranking
+    const { data: balances } = await supabase
+      .from('game_event_balances')
       .select('user_id, balance')
+      .eq('room_id', selectedRoom.id)
       .order('balance', { ascending: false })
       .limit(selectedRoom.num_winners);
 
-    if (wallets && wallets.length > 0) {
-      const winners = wallets.map((w: any, i: number) => ({
+    if (balances && balances.length > 0) {
+      const winners = balances.map((w: any, i: number) => ({
         room_id: selectedRoom.id,
         user_id: w.user_id,
         rank: i + 1,

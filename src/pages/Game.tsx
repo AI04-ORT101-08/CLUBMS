@@ -80,39 +80,75 @@ const Game = () => {
     });
   }, [user]);
 
-  // Fetch wallet
+  // Fetch wallet (normal mode) or event balance (event mode)
   useEffect(() => {
     if (!user) return;
-    const fetchWallet = async () => {
-      const { data } = await supabase
-        .from('game_wallets')
-        .select('*')
-        .eq('user_id', user.id)
-        .maybeSingle();
 
-      if (!data) {
-        await supabase.from('game_wallets').insert({ user_id: user.id, balance: 10000 });
-        const { data: newWallet } = await supabase
+    const isEvent = selectedRoom?.mode === 'event';
+    const roomId = selectedRoom?.id;
+
+    const fetchBalance = async () => {
+      if (isEvent && roomId) {
+        // Event mode: use per-room balance
+        const { data } = await supabase
+          .from('game_event_balances')
+          .select('*')
+          .eq('user_id', user.id)
+          .eq('room_id', roomId)
+          .maybeSingle();
+
+        if (!data) {
+          await supabase.from('game_event_balances').insert({ user_id: user.id, room_id: roomId, balance: 10000 });
+          const { data: newBalance } = await supabase
+            .from('game_event_balances')
+            .select('*')
+            .eq('user_id', user.id)
+            .eq('room_id', roomId)
+            .single();
+          setWallet(newBalance);
+        } else {
+          setWallet(data);
+        }
+      } else {
+        // Normal mode: use global wallet
+        const { data } = await supabase
           .from('game_wallets')
           .select('*')
           .eq('user_id', user.id)
-          .single();
-        setWallet(newWallet);
-      } else {
-        setWallet(data);
+          .maybeSingle();
+
+        if (!data) {
+          await supabase.from('game_wallets').insert({ user_id: user.id, balance: 10000 });
+          const { data: newWallet } = await supabase
+            .from('game_wallets')
+            .select('*')
+            .eq('user_id', user.id)
+            .single();
+          setWallet(newWallet);
+        } else {
+          setWallet(data);
+        }
       }
     };
-    fetchWallet();
+    fetchBalance();
+
+    // Listen to changes on the appropriate table
+    const table = isEvent ? 'game_event_balances' : 'game_wallets';
+    const filter = isEvent
+      ? `user_id=eq.${user.id}`
+      : `user_id=eq.${user.id}`;
 
     const channel = supabase
-      .channel('wallet-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_wallets', filter: `user_id=eq.${user.id}` }, (payload: any) => {
+      .channel('balance-changes-' + (roomId || 'global'))
+      .on('postgres_changes', { event: '*', schema: 'public', table, filter }, (payload: any) => {
+        // For event mode, only update if it's the right room
+        if (isEvent && payload.new?.room_id !== roomId) return;
         setWallet(payload.new);
       })
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, [user]);
+  }, [user, selectedRoom]);
 
   // Fetch rooms
   useEffect(() => {
@@ -251,11 +287,17 @@ const Game = () => {
 
     setPlacingBet(true);
 
-    // Deduct from wallet
+    // Deduct from wallet/event balance
+    const isEvent = selectedRoom?.mode === 'event';
+    const balanceTable = isEvent ? 'game_event_balances' : 'game_wallets';
+    const balanceFilter = isEvent
+      ? { user_id: user.id, room_id: selectedRoom.id }
+      : { user_id: user.id };
+
     const { error: walletError } = await supabase
-      .from('game_wallets')
+      .from(balanceTable)
       .update({ balance: wallet.balance - amount })
-      .eq('user_id', user.id);
+      .match(balanceFilter);
 
     if (walletError) {
       toast({ title: "Lỗi", description: walletError.message, variant: "destructive" });
@@ -272,7 +314,7 @@ const Game = () => {
 
     if (error) {
       // Refund on error
-      await supabase.from('game_wallets').update({ balance: wallet.balance }).eq('user_id', user.id);
+      await supabase.from(balanceTable).update({ balance: wallet.balance }).match(balanceFilter);
       toast({ title: "Lỗi", description: error.message?.includes('unique') ? "Bạn đã đặt cược rồi!" : error.message, variant: "destructive" });
     } else {
       toast({ title: `Bạn đã đặt ${amount.toLocaleString()} điểm vào ${choice === 'tai' ? 'TÀI' : 'XỈU'}!` });
@@ -560,7 +602,7 @@ const Game = () => {
       )}
       {user && (
         <>
-          <GameLeaderboard />
+          <GameLeaderboard roomId={selectedRoom?.mode === 'event' ? selectedRoom.id : undefined} />
           <GameChat userId={user.id} userName={profileName} />
         </>
       )}
