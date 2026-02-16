@@ -2,8 +2,11 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Users, Wifi, WifiOff } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ArrowLeft, Users, Wifi, Plus, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, Trash2, Eye } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 import Navigation from "@/components/Navigation";
 
 interface OnlinePlayer {
@@ -13,15 +16,26 @@ interface OnlinePlayer {
   joinedAt: string;
 }
 
+const diceIcons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
+
 const GameManagement = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const { isSuperAdmin } = useAuth();
   const [onlinePlayers, setOnlinePlayers] = useState<OnlinePlayer[]>([]);
+  const [rooms, setRooms] = useState<any[]>([]);
+  const [selectedRoom, setSelectedRoom] = useState<any | null>(null);
+  const [currentRound, setCurrentRound] = useState<any | null>(null);
+  const [allBets, setAllBets] = useState<any[]>([]);
+  const [newRoomName, setNewRoomName] = useState("");
+  const [showCreateRoom, setShowCreateRoom] = useState(false);
+  const [rolling, setRolling] = useState(false);
 
+  // Presence tracking
   useEffect(() => {
     const channel = supabase.channel('game-presence', {
       config: { presence: { key: 'players' } },
     });
-
     channel
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
@@ -39,63 +53,293 @@ const GameManagement = () => {
         setOnlinePlayers(players);
       })
       .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return () => { supabase.removeChannel(channel); };
   }, []);
+
+  // Fetch rooms
+  useEffect(() => {
+    const fetchRooms = async () => {
+      const { data } = await supabase.from('game_rooms').select('*').order('created_at', { ascending: false });
+      if (data) setRooms(data);
+    };
+    fetchRooms();
+    const channel = supabase
+      .channel('admin-room-changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_rooms' }, () => fetchRooms())
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, []);
+
+  // Watch current round for selected room
+  useEffect(() => {
+    if (!selectedRoom) return;
+    const fetchRound = async () => {
+      const { data } = await supabase
+        .from('game_rounds')
+        .select('*')
+        .eq('room_id', selectedRoom.id)
+        .order('round_number', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      setCurrentRound(data);
+      if (data) fetchAllBets(data.id);
+    };
+    const fetchAllBets = async (roundId: string) => {
+      const { data } = await supabase.from('game_bets').select('*').eq('round_id', roundId);
+      setAllBets(data || []);
+    };
+    fetchRound();
+    const channel = supabase
+      .channel('admin-round-' + selectedRoom.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_rounds', filter: `room_id=eq.${selectedRoom.id}` }, () => fetchRound())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_bets' }, () => {
+        if (currentRound) fetchAllBets(currentRound.id);
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [selectedRoom]);
+
+  const createRoom = async () => {
+    if (!newRoomName.trim()) return;
+    const { error } = await supabase.from('game_rooms').insert({ name: newRoomName, created_by: (await supabase.auth.getUser()).data.user?.id });
+    if (error) toast({ title: "Lỗi", description: error.message, variant: "destructive" });
+    else { setNewRoomName(""); setShowCreateRoom(false); toast({ title: "Tạo phòng thành công!" }); }
+  };
+
+  const deleteRoom = async (roomId: string) => {
+    const { error } = await supabase.from('game_rooms').delete().eq('id', roomId);
+    if (error) toast({ title: "Lỗi", description: error.message, variant: "destructive" });
+    if (selectedRoom?.id === roomId) setSelectedRoom(null);
+  };
+
+  const createRound = async () => {
+    if (!selectedRoom) return;
+    const roundNumber = currentRound ? currentRound.round_number + 1 : 1;
+    const { error } = await supabase.from('game_rounds').insert({
+      room_id: selectedRoom.id, round_number: roundNumber, status: 'waiting',
+    });
+    if (error) toast({ title: "Lỗi", description: error.message, variant: "destructive" });
+  };
+
+  const rollDice = async () => {
+    if (!currentRound) return;
+    setRolling(true);
+    const { error } = await supabase.functions.invoke('roll-dice', {
+      body: { roundId: currentRound.id }
+    });
+    if (error) toast({ title: "Lỗi", description: error.message, variant: "destructive" });
+    setRolling(false);
+  };
 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
+      <div className="container mx-auto px-4 py-6 max-w-3xl">
         <div className="flex items-center gap-3 mb-6">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/admin')}>
+          <Button variant="ghost" size="icon" onClick={() => selectedRoom ? setSelectedRoom(null) : navigate('/admin')}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="text-2xl font-bold">🎮 Quản lý trò chơi</h1>
+          <h1 className="text-2xl font-bold">🎮 {selectedRoom ? selectedRoom.name : 'Quản lý trò chơi'}</h1>
         </div>
 
-        {/* Online players */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Users className="h-5 w-5 text-primary" />
-              Người chơi đang online
-              <span className="ml-auto text-sm font-normal bg-primary/10 text-primary px-2 py-1 rounded-full">
-                {onlinePlayers.length} người
-              </span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {onlinePlayers.length === 0 ? (
-              <p className="text-center text-muted-foreground py-8">
-                Chưa có ai đang chơi game
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {onlinePlayers.map((player, idx) => (
-                  <div
-                    key={player.userId + '-' + idx}
-                    className="flex items-center gap-3 p-3 rounded-lg border bg-card"
-                  >
-                    <div className="relative">
-                      <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-lg font-bold text-primary">
-                        {player.fullName?.charAt(0)?.toUpperCase() || '?'}
+        {!selectedRoom ? (
+          <>
+            {/* Room management */}
+            {isSuperAdmin && (
+              <div className="mb-6">
+                {showCreateRoom ? (
+                  <Card>
+                    <CardContent className="pt-4 space-y-3">
+                      <Input placeholder="Tên phòng chơi..." value={newRoomName} onChange={(e) => setNewRoomName(e.target.value)} />
+                      <div className="flex gap-2">
+                        <Button onClick={createRoom} className="flex-1">Tạo phòng</Button>
+                        <Button variant="outline" onClick={() => setShowCreateRoom(false)}>Hủy</Button>
                       </div>
-                      <Wifi className="h-3 w-3 text-green-500 absolute -bottom-0.5 -right-0.5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium truncate">{player.fullName}</p>
-                      <p className="text-xs text-muted-foreground truncate">{player.email}</p>
-                    </div>
-                    <WifiOff className="h-4 w-4 text-green-500 hidden" />
-                  </div>
-                ))}
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <Button onClick={() => setShowCreateRoom(true)} className="w-full">
+                    <Plus className="h-4 w-4 mr-2" /> Tạo phòng mới
+                  </Button>
+                )}
               </div>
             )}
-          </CardContent>
-        </Card>
+
+            {/* Room list */}
+            <div className="space-y-3 mb-6">
+              {rooms.length === 0 && <p className="text-center text-muted-foreground py-4">Chưa có phòng chơi</p>}
+              {rooms.map((room) => (
+                <Card key={room.id} className="cursor-pointer hover:border-primary/50 transition-colors" onClick={() => setSelectedRoom(room)}>
+                  <CardContent className="flex items-center justify-between py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">🎲</div>
+                      <div>
+                        <p className="font-semibold">{room.name}</p>
+                        <p className="text-xs text-muted-foreground">{room.status === 'waiting' ? '⏳ Đang chờ' : '🎮 Đang chơi'}</p>
+                      </div>
+                    </div>
+                    {isSuperAdmin && (
+                      <Button variant="destructive" size="sm" onClick={(e) => { e.stopPropagation(); deleteRoom(room.id); }}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* Online players */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Users className="h-5 w-5 text-primary" />
+                  Người chơi online
+                  <span className="ml-auto text-sm font-normal bg-primary/10 text-primary px-2 py-1 rounded-full">
+                    {onlinePlayers.length}
+                  </span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {onlinePlayers.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-4">Chưa có ai online</p>
+                ) : (
+                  <div className="space-y-2">
+                    {onlinePlayers.map((player, idx) => (
+                      <div key={player.userId + '-' + idx} className="flex items-center gap-3 p-2.5 rounded-lg border bg-card">
+                        <div className="relative">
+                          <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
+                            {player.fullName?.charAt(0)?.toUpperCase() || '?'}
+                          </div>
+                          <Wifi className="h-2.5 w-2.5 text-green-500 absolute -bottom-0.5 -right-0.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium truncate">{player.fullName}</p>
+                          <p className="text-xs text-muted-foreground truncate">{player.email}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </>
+        ) : (
+          <>
+            {/* Room controls */}
+            <div className="grid gap-4">
+              {/* Dice result - CHEAT VIEW: always visible to admin */}
+              {currentRound && currentRound.dice1 && (
+                <Card className="border-yellow-500/30 bg-yellow-500/5">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <Eye className="h-4 w-4 text-yellow-500" />
+                      🔒 Kết quả xúc xắc (chỉ admin thấy)
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center gap-4">
+                      <div className="flex gap-2">
+                        {[currentRound.dice1, currentRound.dice2, currentRound.dice3].map((val: number, i: number) => {
+                          const Icon = diceIcons[val - 1];
+                          return (
+                            <div key={i} className="bg-white rounded-lg shadow p-1.5 border border-yellow-300">
+                              <Icon className="h-8 w-8 text-red-600" />
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="text-center">
+                        <p className="text-2xl font-bold">{currentRound.total}</p>
+                        <p className={`text-sm font-bold ${currentRound.result === 'tai' ? 'text-red-500' : 'text-blue-500'}`}>
+                          {currentRound.result === 'tai' ? '🔴 TÀI' : '🔵 XỈU'}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-xs text-yellow-600 mt-2">
+                      Trạng thái: {
+                        currentRound.status === 'rolling' ? '🎲 Đang xóc...' :
+                        currentRound.status === 'betting' ? '🟢 Đang chờ cược (30s)' :
+                        currentRound.status === 'revealing' ? '👀 Đang mở chén' :
+                        currentRound.status === 'completed' ? '✅ Hoàn thành' :
+                        '⏳ Chờ'
+                      }
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Admin actions */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">👑 Điều khiển</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {(!currentRound || currentRound.status === 'completed') && (
+                    <Button onClick={createRound} className="w-full">
+                      🎲 Tạo ván mới (Ván {(currentRound?.round_number || 0) + 1})
+                    </Button>
+                  )}
+                  {currentRound?.status === 'waiting' && (
+                    <Button onClick={rollDice} disabled={rolling} className="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white">
+                      {rolling ? 'Đang xóc...' : '🎲 XÓC XÚC XẮC'}
+                    </Button>
+                  )}
+                  {(currentRound?.status === 'rolling' || currentRound?.status === 'betting' || currentRound?.status === 'revealing') && (
+                    <p className="text-sm text-center text-muted-foreground">
+                      {currentRound.status === 'rolling' ? '🎲 Đang xóc...' :
+                       currentRound.status === 'betting' ? '⏳ Đang chờ người chơi đặt cược...' :
+                       '👀 Người chơi đang mở chén...'}
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Bets overview */}
+              {allBets.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">📊 Cược ván này ({allBets.length} lượt)</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex gap-4 text-sm">
+                      <span className="text-red-500 font-medium">
+                        🔴 TÀI: {allBets.filter(b => b.bet_choice === 'tai').reduce((s, b) => s + b.amount, 0).toLocaleString()} đ
+                      </span>
+                      <span className="text-blue-500 font-medium">
+                        🔵 XỈU: {allBets.filter(b => b.bet_choice === 'xiu').reduce((s, b) => s + b.amount, 0).toLocaleString()} đ
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Online players in room */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Users className="h-4 w-4 text-primary" />
+                    Online ({onlinePlayers.length})
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {onlinePlayers.length === 0 ? (
+                    <p className="text-sm text-muted-foreground text-center py-2">Không có ai online</p>
+                  ) : (
+                    <div className="space-y-1.5">
+                      {onlinePlayers.map((player, idx) => (
+                        <div key={player.userId + '-' + idx} className="flex items-center gap-2 text-sm">
+                          <Wifi className="h-3 w-3 text-green-500 shrink-0" />
+                          <span className="font-medium truncate">{player.fullName}</span>
+                          <span className="text-xs text-muted-foreground truncate">{player.email}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
