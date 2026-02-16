@@ -363,156 +363,130 @@ const Game = () => {
   }
 
   return (
-    <div style={landscapeStyle} className="min-h-screen bg-background">
-      <Navigation />
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-4">
-          <Button variant="ghost" size="icon" onClick={() => setSelectedRoom(null)}>
-            <ArrowLeft className="h-5 w-5" />
+    <div style={landscapeStyle} className="h-screen bg-background overflow-hidden flex flex-col">
+      {/* Compact header bar */}
+      <div className="flex items-center justify-between px-3 py-1.5 border-b border-border shrink-0">
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setSelectedRoom(null)}>
+            <ArrowLeft className="h-4 w-4" />
           </Button>
-          <div>
-            <h1 className="text-xl font-bold">🎲 {selectedRoom.name}</h1>
-            <p className="text-xs text-muted-foreground">
-              Ván {currentRound?.round_number || '-'} • {
-                currentRound?.status === 'waiting' ? '⏳ Chờ xóc' :
-                currentRound?.status === 'rolling' ? '🎲 Đang xóc...' :
-                currentRound?.status === 'betting' ? '🟢 Đang đặt cược' :
-                currentRound?.status === 'revealing' ? '👀 Mở chén' :
-                currentRound?.status === 'completed' ? '✅ Hoàn thành' :
-                '⏳ Chờ ván mới'
-              }
-            </p>
-          </div>
+          <span className="text-sm font-bold">🎲 {selectedRoom.name}</span>
+          <span className="text-xs text-muted-foreground">
+            Ván {currentRound?.round_number || '-'} • {
+              currentRound?.status === 'waiting' ? '⏳ Chờ xóc' :
+              currentRound?.status === 'rolling' ? '🎲 Đang xóc...' :
+              currentRound?.status === 'betting' ? '🟢 Đặt cược' :
+              currentRound?.status === 'revealing' ? '👀 Mở chén' :
+              currentRound?.status === 'completed' ? '✅ Xong' :
+              '⏳ Chờ'
+            }
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5 bg-primary/10 px-2.5 py-1 rounded-full">
+          <Wallet className="h-3.5 w-3.5 text-primary" />
+          <span className="text-sm font-bold text-primary">{wallet?.balance?.toLocaleString() || 0}</span>
+        </div>
+      </div>
+
+      {/* Main content: landscape layout - dice left, controls right */}
+      <div className="flex-1 flex min-h-0">
+        {/* Left: Dice plate */}
+        <div className="flex-1 flex items-center justify-center p-2">
+          <DicePlate
+            dice1={currentRound?.dice1 ?? null}
+            dice2={currentRound?.dice2 ?? null}
+            dice3={currentRound?.dice3 ?? null}
+            total={currentRound?.total ?? null}
+            result={currentRound?.result ?? null}
+            status={currentRound?.status ?? null}
+            bettingEndsAt={currentRound?.betting_ends_at ?? null}
+          />
         </div>
 
-        {/* Wallet */}
-        <Card className="mb-4 bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20">
-          <CardContent className="flex items-center gap-3 py-3">
-            <Wallet className="h-5 w-5 text-primary" />
-            <span className="font-bold text-primary">{wallet?.balance?.toLocaleString() || 0} điểm</span>
-          </CardContent>
-        </Card>
-
-        {/* Dice plate display */}
-        <Card className="mb-4">
-          <CardContent className="flex justify-center py-6">
-            <DicePlate
-              dice1={currentRound?.dice1 ?? null}
-              dice2={currentRound?.dice2 ?? null}
-              dice3={currentRound?.dice3 ?? null}
-              total={currentRound?.total ?? null}
-              result={currentRound?.result ?? null}
-              status={currentRound?.status ?? null}
-              bettingEndsAt={currentRound?.betting_ends_at ?? null}
-            />
-          </CardContent>
-        </Card>
-
-        {/* Bet result */}
-        {currentRound?.status === 'completed' && myBet && (
-          <Card className={`mb-4 border-2 ${myBet.won ? 'border-green-500 bg-green-500/5' : 'border-red-500 bg-red-500/5'}`}>
-            <CardContent className="py-4 text-center">
+        {/* Right: Betting controls & info */}
+        <div className="w-52 sm:w-64 flex flex-col gap-2 p-2 border-l border-border overflow-y-auto">
+          {/* Bet result */}
+          {(currentRound?.status === 'revealing' || currentRound?.status === 'completed') && myBet && myBet.won !== null && (
+            <div className={`rounded-lg p-3 text-center border ${myBet.won ? 'border-green-500 bg-green-500/5' : 'border-red-500 bg-red-500/5'}`}>
               {myBet.won ? (
-                <div className="flex items-center justify-center gap-2">
-                  <Trophy className="h-6 w-6 text-green-500" />
-                  <span className="text-lg font-bold text-green-500">Thắng +{myBet.payout?.toLocaleString()} điểm!</span>
+                <div className="flex items-center justify-center gap-1.5">
+                  <Trophy className="h-5 w-5 text-green-500" />
+                  <span className="text-sm font-bold text-green-500">+{myBet.payout?.toLocaleString()}</span>
                 </div>
               ) : (
-                <p className="text-lg font-bold text-red-500">Thua -{myBet.amount?.toLocaleString()} điểm 😢</p>
+                <p className="text-sm font-bold text-red-500">-{myBet.amount?.toLocaleString()} 😢</p>
               )}
-            </CardContent>
-          </Card>
-        )}
+            </div>
+          )}
 
-        {/* Betting area */}
-        {currentRound?.status === 'betting' && !myBet && (
-          <Card className="mb-4">
-            <CardHeader>
-              <CardTitle className="text-base">Đặt cược</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex gap-2 items-center">
+          {/* Betting area */}
+          {currentRound?.status === 'betting' && !myBet && (
+            <div className="flex flex-col gap-2">
+              <div className="flex gap-1.5 items-center">
                 <Input
                   type="number"
                   value={betAmount}
                   onChange={(e) => setBetAmount(e.target.value)}
-                  placeholder="Số điểm"
-                  className="flex-1"
+                  placeholder="Điểm"
+                  className="flex-1 h-8 text-sm"
                 />
-                <span className="text-sm text-muted-foreground">điểm</span>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <Button
-                  className="h-16 text-lg bg-red-500 hover:bg-red-600 text-white"
-                  onClick={() => placeBet('tai')}
-                >
-                  🔴 TÀI<br /><span className="text-xs opacity-80">11-18</span>
-                </Button>
-                <Button
-                  className="h-16 text-lg bg-blue-500 hover:bg-blue-600 text-white"
-                  onClick={() => placeBet('xiu')}
-                >
-                  🔵 XỈU<br /><span className="text-xs opacity-80">3-10</span>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+              <Button
+                className="h-12 text-base bg-red-500 hover:bg-red-600 text-white"
+                onClick={() => placeBet('tai')}
+              >
+                🔴 TÀI <span className="text-xs opacity-80 ml-1">(11-18)</span>
+              </Button>
+              <Button
+                className="h-12 text-base bg-blue-500 hover:bg-blue-600 text-white"
+                onClick={() => placeBet('xiu')}
+              >
+                🔵 XỈU <span className="text-xs opacity-80 ml-1">(3-10)</span>
+              </Button>
+            </div>
+          )}
 
-        {currentRound?.status === 'betting' && myBet && (
-          <Card className="mb-4 border-primary/20">
-            <CardContent className="py-4 text-center">
-              <p className="text-muted-foreground">Đã đặt <span className="font-bold text-foreground">{myBet.amount} điểm</span> vào <span className={`font-bold ${myBet.bet_choice === 'tai' ? 'text-red-500' : 'text-blue-500'}`}>{myBet.bet_choice === 'tai' ? 'TÀI' : 'XỈU'}</span></p>
-              <p className="text-sm text-muted-foreground mt-1">Đang chờ nhà cái lắc...</p>
-            </CardContent>
-          </Card>
-        )}
+          {currentRound?.status === 'betting' && myBet && (
+            <div className="rounded-lg p-3 text-center border border-primary/20 bg-primary/5">
+              <p className="text-xs text-muted-foreground">
+                Đã đặt <span className="font-bold text-foreground">{myBet.amount}</span> vào{' '}
+                <span className={`font-bold ${myBet.bet_choice === 'tai' ? 'text-red-500' : 'text-blue-500'}`}>
+                  {myBet.bet_choice === 'tai' ? 'TÀI' : 'XỈU'}
+                </span>
+              </p>
+            </div>
+          )}
 
-        {/* Superadmin controls */}
-        {isSuperAdmin && (
-          <Card className="mb-4 border-yellow-500/30 bg-yellow-500/5">
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                👑 Nhà cái
-                {isSuperAdmin && allBets.length > 0 && (
-                  <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">
-                    {allBets.length} lượt cược
-                  </span>
-                )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
+          {/* Superadmin controls */}
+          {isSuperAdmin && (
+            <div className="flex flex-col gap-2 mt-auto">
+              <p className="text-xs font-medium text-muted-foreground">👑 Nhà cái</p>
               {(!currentRound || currentRound.status === 'completed') && (
-                <Button onClick={createRound} className="w-full">
-                  🎲 Tạo ván mới (Ván {(currentRound?.round_number || 0) + 1})
+                <Button onClick={createRound} size="sm" className="w-full text-xs">
+                  🎲 Ván {(currentRound?.round_number || 0) + 1}
                 </Button>
               )}
-              {currentRound?.status === 'betting' && (
-                <Button onClick={rollDice} disabled={rolling} className="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white">
-                  {rolling ? 'Đang lắc...' : '🎲 LẮC XÚC XẮC'}
+              {currentRound?.status === 'waiting' && (
+                <Button onClick={rollDice} disabled={rolling} size="sm" className="w-full text-xs bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white">
+                  {rolling ? 'Đang xóc...' : '🎲 XÓC'}
                 </Button>
               )}
-              {isSuperAdmin && allBets.length > 0 && (
-                <div className="space-y-1 text-sm">
-                  <p className="font-medium text-muted-foreground">Cược hiện tại:</p>
-                  <div className="flex gap-4">
-                    <span className="text-red-500">🔴 TÀI: {allBets.filter(b => b.bet_choice === 'tai').reduce((s, b) => s + b.amount, 0)} đ</span>
-                    <span className="text-blue-500">🔵 XỈU: {allBets.filter(b => b.bet_choice === 'xiu').reduce((s, b) => s + b.amount, 0)} đ</span>
-                  </div>
+              {allBets.length > 0 && (
+                <div className="text-xs space-y-0.5">
+                  <span className="text-red-500">TÀI: {allBets.filter(b => b.bet_choice === 'tai').reduce((s, b) => s + b.amount, 0)}</span>
+                  {' · '}
+                  <span className="text-blue-500">XỈU: {allBets.filter(b => b.bet_choice === 'xiu').reduce((s, b) => s + b.amount, 0)}</span>
                 </div>
               )}
-            </CardContent>
-          </Card>
-        )}
+            </div>
+          )}
 
-        {!currentRound && !isSuperAdmin && (
-          <Card>
-            <CardContent className="py-8 text-center text-muted-foreground">
-              ⏳ Đang chờ nhà cái tạo ván mới...
-            </CardContent>
-          </Card>
-        )}
+          {!currentRound && !isSuperAdmin && (
+            <div className="flex-1 flex items-center justify-center">
+              <p className="text-xs text-muted-foreground text-center">⏳ Chờ nhà cái...</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
