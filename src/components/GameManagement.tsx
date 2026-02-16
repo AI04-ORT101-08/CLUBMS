@@ -278,6 +278,45 @@ const GameManagement = () => {
                         </p>
                       </div>
                     </div>
+
+                    {/* Cheat: change dice during betting */}
+                    {currentRound.status === 'betting' && (
+                      <div className="mt-3 p-3 rounded-lg border border-red-500/30 bg-red-500/5 space-y-2">
+                        <p className="text-xs font-bold text-red-500">🃏 Đổi kết quả (bịp)</p>
+                        <div className="flex gap-2 items-center">
+                          {[1, 2, 3].map((diceNum) => (
+                            <select
+                              key={diceNum}
+                              value={currentRound[`dice${diceNum}`]}
+                              onChange={async (e) => {
+                                const newVal = parseInt(e.target.value);
+                                const d1 = diceNum === 1 ? newVal : currentRound.dice1;
+                                const d2 = diceNum === 2 ? newVal : currentRound.dice2;
+                                const d3 = diceNum === 3 ? newVal : currentRound.dice3;
+                                const newTotal = d1 + d2 + d3;
+                                const newResult = newTotal >= 11 ? 'tai' : 'xiu';
+                                const { error } = await supabase
+                                  .from('game_rounds')
+                                  .update({ [`dice${diceNum}`]: newVal, total: newTotal, result: newResult })
+                                  .eq('id', currentRound.id);
+                                if (error) {
+                                  toast({ title: "Lỗi", description: error.message, variant: "destructive" });
+                                }
+                              }}
+                              className="w-14 h-9 rounded border bg-background text-center text-sm font-bold"
+                            >
+                              {[1, 2, 3, 4, 5, 6].map(v => (
+                                <option key={v} value={v}>{v}</option>
+                              ))}
+                            </select>
+                          ))}
+                          <span className="text-xs text-muted-foreground ml-1">
+                            = {currentRound.total} ({currentRound.result === 'tai' ? 'TÀI' : 'XỈU'})
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
                     <p className="text-xs text-yellow-600 mt-2">
                       Trạng thái: {
                         currentRound.status === 'rolling' ? '🎲 Đang xóc...' :
