@@ -11,6 +11,7 @@ import Navigation from "@/components/Navigation";
 import { useIsMobile } from "@/hooks/use-mobile";
 import GameManagement from "@/components/GameManagement";
 import DicePlate from "@/components/DicePlate";
+import GameChat from "@/components/GameChat";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,6 +43,7 @@ const Game = () => {
   const [pendingBetChoice, setPendingBetChoice] = useState<'tai' | 'xiu' | null>(null);
   const [bowlOpened, setBowlOpened] = useState(false);
   const [frozenBalance, setFrozenBalance] = useState<number | null>(null);
+  const [profileName, setProfileName] = useState<string>('Player');
   // Detect portrait orientation on mobile
   useEffect(() => {
     if (!isMobile) return;
@@ -81,7 +83,14 @@ const Game = () => {
     return () => { supabase.removeChannel(channel); };
   }, [user, isAdmin, isSuperAdmin]);
 
-  
+
+  // Fetch profile name
+  useEffect(() => {
+    if (!user) return;
+    supabase.from('profiles').select('full_name').eq('id', user.id).single().then(({ data }) => {
+      if (data?.full_name) setProfileName(data.full_name);
+    });
+  }, [user]);
 
   // Fetch wallet
   useEffect(() => {
@@ -563,6 +572,9 @@ const Game = () => {
             </div>
           </div>
         </div>
+      )}
+      {user && (
+        <GameChat userId={user.id} userName={profileName} />
       )}
     </>
   );
