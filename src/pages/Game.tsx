@@ -5,22 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Plus, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, Wallet, Trophy, Users } from "lucide-react";
+import { ArrowLeft, Plus, Wallet, Trophy } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Navigation from "@/components/Navigation";
 import { useIsMobile } from "@/hooks/use-mobile";
 import GameManagement from "@/components/GameManagement";
-
-const DiceIcon = ({ value, rolling }: { value: number | null; rolling: boolean }) => {
-  const icons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
-  const Icon = value && !rolling ? icons[value - 1] : Dice1;
-
-  return (
-    <div className={`p-3 bg-card rounded-xl border-2 border-primary/30 shadow-lg ${rolling ? 'animate-bounce' : 'animate-fade-in'}`}>
-      <Icon className={`h-12 w-12 sm:h-16 sm:w-16 text-primary ${rolling ? 'animate-spin' : ''}`} />
-    </div>
-  );
-};
+import DicePlate from "@/components/DicePlate";
 
 const Game = () => {
   const { user, isSuperAdmin, isAdmin } = useAuth();
@@ -401,25 +391,17 @@ const Game = () => {
           </CardContent>
         </Card>
 
-        {/* Dice display */}
+        {/* Dice plate display */}
         <Card className="mb-4">
-          <CardContent className="flex flex-col items-center gap-4 py-6">
-            <div className="flex gap-4">
-              <DiceIcon value={currentRound?.dice1} rolling={rolling} />
-              <DiceIcon value={currentRound?.dice2} rolling={rolling} />
-              <DiceIcon value={currentRound?.dice3} rolling={rolling} />
-            </div>
-            {currentRound?.status === 'completed' && (
-              <div className="text-center animate-fade-in">
-                <p className="text-3xl font-bold">{currentRound.total}</p>
-                <p className={`text-xl font-bold ${currentRound.result === 'tai' ? 'text-red-500' : 'text-blue-500'}`}>
-                  {currentRound.result === 'tai' ? '🔴 TÀI' : '🔵 XỈU'}
-                </p>
-              </div>
-            )}
-            {rolling && (
-              <p className="text-muted-foreground animate-pulse">Đang lắc xúc xắc...</p>
-            )}
+          <CardContent className="flex justify-center py-6">
+            <DicePlate
+              dice1={currentRound?.dice1 ?? null}
+              dice2={currentRound?.dice2 ?? null}
+              dice3={currentRound?.dice3 ?? null}
+              total={currentRound?.total ?? null}
+              result={currentRound?.result ?? null}
+              status={currentRound?.status ?? null}
+            />
           </CardContent>
         </Card>
 
