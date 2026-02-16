@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import Navigation from "@/components/Navigation";
+import GameChat from "@/components/GameChat";
 
 interface OnlinePlayer {
   userId: string;
@@ -21,7 +22,8 @@ const diceIcons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
 const GameManagement = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { isSuperAdmin, isAdmin } = useAuth();
+  const { user, isSuperAdmin, isAdmin } = useAuth();
+  const [profile, setProfile] = useState<{ full_name: string | null } | null>(null);
   const canManage = isSuperAdmin || isAdmin;
   const [onlinePlayers, setOnlinePlayers] = useState<OnlinePlayer[]>([]);
   const [rooms, setRooms] = useState<any[]>([]);
@@ -32,6 +34,14 @@ const GameManagement = () => {
   const [showCreateRoom, setShowCreateRoom] = useState(false);
   const [rolling, setRolling] = useState(false);
   const [bettingTimeLeft, setBettingTimeLeft] = useState(0);
+
+  // Fetch profile name
+  useEffect(() => {
+    if (!user) return;
+    supabase.from('profiles').select('full_name').eq('id', user.id).single().then(({ data }) => {
+      if (data?.full_name) setProfile(data);
+    });
+  }, [user]);
 
   // Countdown timer for betting phase
   useEffect(() => {
@@ -445,6 +455,9 @@ const GameManagement = () => {
           </>
         )}
       </div>
+      {user && (
+        <GameChat userId={user.id} userName={profile?.full_name || 'Admin'} />
+      )}
     </div>
   );
 };
