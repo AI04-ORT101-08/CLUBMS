@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Plus, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, Wallet, Trophy, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Navigation from "@/components/Navigation";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const DiceIcon = ({ value, rolling }: { value: number | null; rolling: boolean }) => {
   const icons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
@@ -24,6 +25,8 @@ const Game = () => {
   const { user, isSuperAdmin } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
+  const [isPortrait, setIsPortrait] = useState(false);
 
   const [rooms, setRooms] = useState<any[]>([]);
   const [selectedRoom, setSelectedRoom] = useState<any | null>(null);
@@ -35,6 +38,20 @@ const Game = () => {
   const [allBets, setAllBets] = useState<any[]>([]);
   const [rolling, setRolling] = useState(false);
   const [showCreateRoom, setShowCreateRoom] = useState(false);
+  // Detect portrait orientation on mobile
+  useEffect(() => {
+    if (!isMobile) return;
+    const checkOrientation = () => {
+      setIsPortrait(window.innerHeight > window.innerWidth);
+    };
+    checkOrientation();
+    window.addEventListener('resize', checkOrientation);
+    window.addEventListener('orientationchange', checkOrientation);
+    return () => {
+      window.removeEventListener('resize', checkOrientation);
+      window.removeEventListener('orientationchange', checkOrientation);
+    };
+  }, [isMobile]);
 
   // Fetch wallet
   useEffect(() => {
@@ -221,9 +238,22 @@ const Game = () => {
     if (selectedRoom?.id === roomId) setSelectedRoom(null);
   };
 
+  const landscapeStyle = isMobile && isPortrait ? {
+    position: 'fixed' as const,
+    top: 0,
+    left: 0,
+    width: '100vh',
+    height: '100vw',
+    transform: 'rotate(90deg)',
+    transformOrigin: 'top left',
+    marginLeft: '100vw',
+    zIndex: 9999,
+    overflow: 'auto',
+  } : {};
+
   if (!selectedRoom) {
     return (
-      <div className="min-h-screen bg-background">
+      <div style={landscapeStyle} className="min-h-screen bg-background">
         <Navigation />
         <div className="container mx-auto px-4 py-6 max-w-2xl">
           <div className="flex items-center gap-3 mb-6">
@@ -310,7 +340,7 @@ const Game = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div style={landscapeStyle} className="min-h-screen bg-background">
       <Navigation />
       <div className="container mx-auto px-4 py-6 max-w-2xl">
         {/* Header */}
