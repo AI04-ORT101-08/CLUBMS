@@ -10,10 +10,11 @@ interface DicePlateProps {
   dice3: number | null;
   total: number | null;
   result: string | null;
-  status: string | null; // 'waiting' | 'rolling' | 'betting' | 'revealing' | 'completed'
+  status: string | null;
   bettingEndsAt: string | null;
   onBettingTimeLeft?: (seconds: number) => void;
   onRevealed?: () => void;
+  isRotated?: boolean;
 }
 
 const DiceFace = ({ value }: { value: number | null }) => {
@@ -25,7 +26,7 @@ const DiceFace = ({ value }: { value: number | null }) => {
   );
 };
 
-const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, onBettingTimeLeft, onRevealed }: DicePlateProps) => {
+const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, onBettingTimeLeft, onRevealed, isRotated }: DicePlateProps) => {
   const [bowlLifted, setBowlLifted] = useState(false);
   const [timeLeft, setTimeLeft] = useState(30);
   const bowlY = useMotionValue(0);
@@ -70,8 +71,10 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
     }
   }, [status, bowlY]);
 
-  const handleDragEnd = useCallback((_: any, info: { offset: { y: number } }) => {
-    if (info.offset.y < -60) {
+  const handleDragEnd = useCallback((_: any, info: { offset: { x: number; y: number } }) => {
+    // When screen is rotated 90deg, user's "up" swipe maps to negative x
+    const dragDistance = isRotated ? -info.offset.x : info.offset.y;
+    if (dragDistance < -60) {
       setBowlLifted(true);
       if (!hasRevealed.current) {
         hasRevealed.current = true;
@@ -80,7 +83,7 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
     } else {
       animate(bowlY, 0, { type: "spring", stiffness: 300, damping: 20 });
     }
-  }, [bowlY, onRevealed]);
+  }, [bowlY, onRevealed, isRotated]);
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -111,8 +114,8 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
         {showBowl && (
           <motion.div
             style={{ y: bowlY, scale: bowlScale, opacity: bowlOpacity, touchAction: 'none' }}
-            drag={canDrag ? "y" : false}
-            dragConstraints={{ top: -150, bottom: 0 }}
+            drag={canDrag ? (isRotated ? "x" : "y") : false}
+            dragConstraints={isRotated ? { left: -150, right: 0 } : { top: -150, bottom: 0 }}
             dragElastic={0.1}
             dragMomentum={false}
             onDragEnd={handleDragEnd}
@@ -156,7 +159,7 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
             {/* Instruction to drag */}
             {canDrag && (
               <div className="absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap pointer-events-none">
-                <p className="text-xs text-stone-300 animate-pulse">⬆ Kéo lên để mở</p>
+                <p className="text-xs text-stone-300 animate-pulse">{isRotated ? '⬅ Vuốt sang trái để mở' : '⬆ Kéo lên để mở'}</p>
               </div>
             )}
           </motion.div>
