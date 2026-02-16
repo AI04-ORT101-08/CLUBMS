@@ -31,6 +31,22 @@ const GameManagement = () => {
   const [newRoomName, setNewRoomName] = useState("");
   const [showCreateRoom, setShowCreateRoom] = useState(false);
   const [rolling, setRolling] = useState(false);
+  const [bettingTimeLeft, setBettingTimeLeft] = useState(0);
+
+  // Countdown timer for betting phase
+  useEffect(() => {
+    if (currentRound?.status !== 'betting' || !currentRound?.betting_ends_at) {
+      setBettingTimeLeft(0);
+      return;
+    }
+    const updateTimer = () => {
+      const remaining = Math.max(0, Math.ceil((new Date(currentRound.betting_ends_at).getTime() - Date.now()) / 1000));
+      setBettingTimeLeft(remaining);
+    };
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [currentRound?.status, currentRound?.betting_ends_at]);
 
   // Presence tracking
   useEffect(() => {
@@ -265,7 +281,7 @@ const GameManagement = () => {
                     <p className="text-xs text-yellow-600 mt-2">
                       Trạng thái: {
                         currentRound.status === 'rolling' ? '🎲 Đang xóc...' :
-                        currentRound.status === 'betting' ? '🟢 Đang chờ cược (30s)' :
+                        currentRound.status === 'betting' ? `🟢 Đang chờ cược (${bettingTimeLeft}s)` :
                         currentRound.status === 'revealing' ? '👀 Đang mở chén' :
                         currentRound.status === 'completed' ? '✅ Hoàn thành' :
                         '⏳ Chờ'
@@ -294,7 +310,7 @@ const GameManagement = () => {
                   {(currentRound?.status === 'rolling' || currentRound?.status === 'betting' || currentRound?.status === 'revealing') && (
                     <p className="text-sm text-center text-muted-foreground">
                       {currentRound.status === 'rolling' ? '🎲 Đang xóc...' :
-                       currentRound.status === 'betting' ? '⏳ Đang chờ người chơi đặt cược...' :
+                       currentRound.status === 'betting' ? `⏳ Đang chờ người chơi đặt cược... (${bettingTimeLeft}s)` :
                        '👀 Người chơi đang mở chén...'}
                     </p>
                   )}
