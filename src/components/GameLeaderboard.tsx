@@ -28,16 +28,14 @@ const GameLeaderboard = ({ roomId }: GameLeaderboardProps) => {
         .from('game_event_balances')
         .select('user_id, balance')
         .eq('room_id', roomId)
-        .order('balance', { ascending: false })
-        .limit(20);
+        .order('balance', { ascending: false });
       wallets = data;
     } else {
       // Normal mode: fetch from game_wallets
       const { data } = await supabase
         .from('game_wallets')
         .select('user_id, balance')
-        .order('balance', { ascending: false })
-        .limit(20);
+        .order('balance', { ascending: false });
       wallets = data;
     }
 
