@@ -25,7 +25,7 @@ const SpinResultsPanel = ({ roomId }: { roomId: string }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetch = async () => {
+    const loadResults = async () => {
       const { data } = await supabase
         .from('game_spin_results')
         .select('*')
@@ -41,12 +41,12 @@ const SpinResultsPanel = ({ roomId }: { roomId: string }) => {
       }
       setLoading(false);
     };
-    fetch();
-    // Listen for new results
+    loadResults();
     const channel = supabase
       .channel('spin-results-' + roomId)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'game_spin_results', filter: `room_id=eq.${roomId}` }, () => fetch())
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'game_spin_results', filter: `room_id=eq.${roomId}` }, () => loadResults())
       .subscribe();
+    return () => { supabase.removeChannel(channel); };
     return () => { supabase.removeChannel(channel); };
   }, [roomId]);
 
@@ -520,10 +520,7 @@ const GameManagement = () => {
                     </>
                   )}
                   {selectedRoom.is_finished && (
-                    <>
-                      <p className="text-sm text-center text-green-500 font-medium">🏆 Event đã kết thúc!</p>
-                      <SpinResultsPanel roomId={selectedRoom.id} />
-                    </>
+                    <p className="text-sm text-center text-green-500 font-medium">🏆 Event đã kết thúc!</p>
                   )}
                   {currentRound?.status === 'waiting' && (
                     <Button onClick={rollDice} disabled={rolling} className="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white">
@@ -539,6 +536,20 @@ const GameManagement = () => {
                   )}
                 </CardContent>
               </Card>
+
+              {/* Spin results - shown as separate card when event is finished */}
+              {selectedRoom.is_finished && selectedRoom.mode === 'event' && (
+                <Card className="border-amber-500/30 bg-amber-500/5">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base flex items-center gap-2">
+                      🎡 Kết quả vòng quay may mắn
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <SpinResultsPanel roomId={selectedRoom.id} />
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Bets overview */}
               {allBets.length > 0 && (
