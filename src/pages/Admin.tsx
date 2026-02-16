@@ -1,6 +1,6 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2 } from "lucide-react";
 import KioskManagement from "@/components/KioskManagement";
 import SpeakerManagement from "@/components/SpeakerManagement";
 import { Badge } from "@/components/ui/badge";
@@ -279,6 +279,24 @@ const Admin = () => {
               </CardContent>
             </Card>
 
+            <Card 
+              className="border-primary/20 shadow-[var(--shadow-soft)] cursor-pointer hover:shadow-[var(--shadow-medium)] transition-shadow"
+              onClick={() => navigate('/game')}
+            >
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Gamepad2 className="h-5 w-5 text-primary" />
+                  Trò chơi
+                </CardTitle>
+                <CardDescription>Tài Xỉu realtime</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Nhấn để tham gia trò chơi cùng CLB
+                </p>
+              </CardContent>
+            </Card>
+
           </div>
         </main>
       </div>
@@ -411,6 +429,20 @@ const Admin = () => {
           </Card>
 
           <Card 
+            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
+            onClick={() => navigate("/game")}
+          >
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Quản lý trò chơi</CardTitle>
+              <Gamepad2 className="h-4 w-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-primary">Tài Xỉu</div>
+              <p className="text-xs text-muted-foreground">Tạo phòng & quản lý game</p>
+            </CardContent>
+          </Card>
+
+          <Card
             className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
             onClick={() => setShowBgPaymentsDialog(true)}
           >
