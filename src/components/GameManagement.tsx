@@ -641,7 +641,7 @@ const GameManagement = () => {
         )}
       </div>
       {user && (
-        <GameChat userId={user.id} userName={profile?.full_name || 'Admin'} />
+        <GameChat userId={user.id} userName={profile?.full_name || 'Admin'} roomId={selectedRoom?.id} />
       )}
     </div>
   );

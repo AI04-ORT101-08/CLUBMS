@@ -614,7 +614,7 @@ const Game = () => {
       {user && (
         <>
           <GameLeaderboard roomId={selectedRoom?.mode === 'event' ? selectedRoom.id : undefined} />
-          <GameChat userId={user.id} userName={profileName} />
+          <GameChat userId={user.id} userName={profileName} roomId={selectedRoom?.id} />
         </>
       )}
       {showEventResult && user && selectedRoom?.mode === 'event' && (
