@@ -324,6 +324,7 @@ export type Database = {
       }
       game_rounds: {
         Row: {
+          betting_ends_at: string | null
           completed_at: string | null
           created_at: string
           dice1: number | null
@@ -337,6 +338,7 @@ export type Database = {
           total: number | null
         }
         Insert: {
+          betting_ends_at?: string | null
           completed_at?: string | null
           created_at?: string
           dice1?: number | null
@@ -350,6 +352,7 @@ export type Database = {
           total?: number | null
         }
         Update: {
+          betting_ends_at?: string | null
           completed_at?: string | null
           created_at?: string
           dice1?: number | null

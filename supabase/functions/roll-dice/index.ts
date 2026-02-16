@@ -17,7 +17,6 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
-    // Verify caller is superadmin
     const authHeader = req.headers.get('Authorization')
     if (!authHeader) throw new Error('No auth')
 
@@ -38,7 +37,6 @@ serve(async (req) => {
     const { roundId } = await req.json()
     if (!roundId) throw new Error('roundId required')
 
-    // Check round exists and is in betting status
     const { data: round, error: roundError } = await supabaseAdmin
       .from('game_rounds')
       .select('*')
@@ -46,7 +44,7 @@ serve(async (req) => {
       .single()
 
     if (roundError || !round) throw new Error('Round not found')
-    if (round.status !== 'betting') throw new Error('Round is not in betting phase')
+    if (round.status !== 'waiting') throw new Error('Round is not in waiting phase')
 
     // Roll dice
     const dice1 = Math.floor(Math.random() * 6) + 1
@@ -55,14 +53,33 @@ serve(async (req) => {
     const total = dice1 + dice2 + dice3
     const result = total >= 11 ? 'tai' : 'xiu'
 
-    // Update round with rolling status first
+    // Set to rolling (shaking animation) - dice values stored but hidden
     await supabaseAdmin
       .from('game_rounds')
       .update({ status: 'rolling', dice1, dice2, dice3, total, result })
       .eq('id', roundId)
 
-    // Wait 3 seconds for animation, then complete
+    // Wait 3 seconds for shaking animation
     await new Promise(resolve => setTimeout(resolve, 3000))
+
+    // Transition to betting phase (30 seconds for players to bet)
+    const bettingEndsAt = new Date(Date.now() + 30000).toISOString()
+    await supabaseAdmin
+      .from('game_rounds')
+      .update({ status: 'betting', betting_ends_at: bettingEndsAt })
+      .eq('id', roundId)
+
+    // Wait 30 seconds for betting
+    await new Promise(resolve => setTimeout(resolve, 30000))
+
+    // Transition to revealing phase - players can now drag the bowl
+    await supabaseAdmin
+      .from('game_rounds')
+      .update({ status: 'revealing' })
+      .eq('id', roundId)
+
+    // Wait 10 seconds for reveal, then complete and process bets
+    await new Promise(resolve => setTimeout(resolve, 10000))
 
     // Update round to completed
     await supabaseAdmin
@@ -81,13 +98,11 @@ serve(async (req) => {
         const won = bet.bet_choice === result
         const payout = won ? bet.amount * 2 : 0
 
-        // Update bet result
         await supabaseAdmin
           .from('game_bets')
           .update({ won, payout })
           .eq('id', bet.id)
 
-        // Update wallet
         if (won) {
           const { data: wallet } = await supabaseAdmin
             .from('game_wallets')

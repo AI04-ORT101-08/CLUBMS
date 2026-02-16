@@ -194,6 +194,7 @@ const Game = () => {
     const { error } = await supabase.from('game_rounds').insert({
       room_id: selectedRoom.id,
       round_number: roundNumber,
+      status: 'waiting',
     });
     if (error) toast({ title: "Lỗi", description: error.message, variant: "destructive" });
   };
@@ -245,8 +246,8 @@ const Game = () => {
     });
     if (error) {
       toast({ title: "Lỗi", description: error.message, variant: "destructive" });
-      setRolling(false);
     }
+    setRolling(false);
   };
 
   const deleteRoom = async (roomId: string) => {
@@ -374,8 +375,10 @@ const Game = () => {
             <h1 className="text-xl font-bold">🎲 {selectedRoom.name}</h1>
             <p className="text-xs text-muted-foreground">
               Ván {currentRound?.round_number || '-'} • {
+                currentRound?.status === 'waiting' ? '⏳ Chờ xóc' :
+                currentRound?.status === 'rolling' ? '🎲 Đang xóc...' :
                 currentRound?.status === 'betting' ? '🟢 Đang đặt cược' :
-                currentRound?.status === 'rolling' ? '🎲 Đang lắc...' :
+                currentRound?.status === 'revealing' ? '👀 Mở chén' :
                 currentRound?.status === 'completed' ? '✅ Hoàn thành' :
                 '⏳ Chờ ván mới'
               }
@@ -401,6 +404,7 @@ const Game = () => {
               total={currentRound?.total ?? null}
               result={currentRound?.result ?? null}
               status={currentRound?.status ?? null}
+              bettingEndsAt={currentRound?.betting_ends_at ?? null}
             />
           </CardContent>
         </Card>

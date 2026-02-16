@@ -1,0 +1,1 @@
+ALTER TABLE public.game_rounds ADD COLUMN IF NOT EXISTS betting_ends_at timestamp with time zone;
