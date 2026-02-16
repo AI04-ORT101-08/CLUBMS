@@ -481,6 +481,41 @@ export type Database = {
           },
         ]
       }
+      game_spin_results: {
+        Row: {
+          created_at: string
+          id: string
+          prize_label: string
+          prize_value: number
+          room_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          prize_label: string
+          prize_value: number
+          room_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          prize_label?: string
+          prize_value?: number
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_spin_results_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_wallets: {
         Row: {
           balance: number

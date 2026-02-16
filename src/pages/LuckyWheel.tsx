@@ -54,7 +54,6 @@ function pickRiggedSlotIndex(): number {
   return matching[Math.floor(Math.random() * matching.length)];
 }
 
-// Build SVG wheel
 function WheelSVG({ size }: { size: number }) {
   const center = size / 2;
   const radius = center - 2;
@@ -62,16 +61,12 @@ function WheelSVG({ size }: { size: number }) {
   const slices = PRIZES.map((prize, i) => {
     const startAngle = (i * SLICE_DEG - 90) * (Math.PI / 180);
     const endAngle = ((i + 1) * SLICE_DEG - 90) * (Math.PI / 180);
-
     const x1 = center + radius * Math.cos(startAngle);
     const y1 = center + radius * Math.sin(startAngle);
     const x2 = center + radius * Math.cos(endAngle);
     const y2 = center + radius * Math.sin(endAngle);
-
     const largeArc = SLICE_DEG > 180 ? 1 : 0;
     const path = `M ${center} ${center} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z`;
-
-    // Text position
     const midAngle = ((i + 0.5) * SLICE_DEG - 90) * (Math.PI / 180);
     const textR = radius * 0.7;
     const tx = center + textR * Math.cos(midAngle);
@@ -81,16 +76,9 @@ function WheelSVG({ size }: { size: number }) {
     return (
       <g key={i}>
         <path d={path} fill={prize.bg} stroke="rgba(255,255,255,0.4)" strokeWidth="1" />
-        <text
-          x={tx}
-          y={ty}
-          fill="white"
-          fontSize={size < 300 ? "7" : "9"}
-          fontWeight="bold"
-          textAnchor="middle"
-          dominantBaseline="central"
-          transform={`rotate(${textRotation}, ${tx}, ${ty})`}
-        >
+        <text x={tx} y={ty} fill="white" fontSize={size < 300 ? "7" : "9"} fontWeight="bold"
+          textAnchor="middle" dominantBaseline="central"
+          transform={`rotate(${textRotation}, ${tx}, ${ty})`}>
           {prize.label}
         </text>
       </g>
@@ -116,11 +104,13 @@ const LuckyWheel = () => {
   const [spinning, setSpinning] = useState(false);
   const [hasSpun, setHasSpun] = useState(false);
   const [rotation, setRotation] = useState(0);
-  const [wonPrize, setWonPrize] = useState<typeof PRIZES[0] | null>(null);
+  const [wonPrize, setWonPrize] = useState<{ label: string; value: number } | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!roomId || !user) return;
-    const fetchWinners = async () => {
+    const init = async () => {
+      // Fetch winners
       const { data } = await supabase
         .from("game_event_winners")
         .select("*")
@@ -135,16 +125,31 @@ const LuckyWheel = () => {
         const myWin = enriched.find(w => w.user_id === user.id);
         if (myWin) { setIsWinner(true); setMyRank(myWin.rank); }
       }
+
+      // Check if user already spun
+      const { data: existing } = await supabase
+        .from("game_spin_results")
+        .select("*")
+        .eq("room_id", roomId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (existing) {
+        setHasSpun(true);
+        setWonPrize({ label: existing.prize_label, value: existing.prize_value });
+      }
+
+      setLoading(false);
     };
-    fetchWinners();
+    init();
   }, [roomId, user]);
 
-  const spin = () => {
-    if (spinning || hasSpun) return;
+  const spin = async () => {
+    if (spinning || hasSpun || !user || !roomId) return;
     setSpinning(true);
     setWonPrize(null);
 
     const winIndex = pickRiggedSlotIndex();
+    const prize = PRIZES[winIndex];
     const targetAngle = winIndex * SLICE_DEG + SLICE_DEG / 2;
     const stopAngle = 360 - targetAngle;
     const fullSpins = 5 + Math.floor(Math.random() * 3);
@@ -152,14 +157,30 @@ const LuckyWheel = () => {
 
     setRotation(prev => prev + totalRotation);
 
-    setTimeout(() => {
+    setTimeout(async () => {
+      // Save result to database
+      await supabase.from("game_spin_results").insert({
+        room_id: roomId,
+        user_id: user.id,
+        prize_label: prize.label,
+        prize_value: prize.value,
+      });
+
       setSpinning(false);
       setHasSpun(true);
-      setWonPrize(PRIZES[winIndex]);
+      setWonPrize(prize);
     }, 5000);
   };
 
   const wheelSize = 280;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-muted-foreground animate-pulse">Đang tải...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
@@ -178,47 +199,32 @@ const LuckyWheel = () => {
 
         {isWinner && (
           <div className="flex flex-col items-center gap-4">
-            {/* Pointer */}
             <div className="relative" style={{ width: wheelSize, height: wheelSize + 24 }}>
               <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10">
-                <div
-                  className="w-0 h-0"
-                  style={{
-                    borderLeft: "12px solid transparent",
-                    borderRight: "12px solid transparent",
-                    borderTop: "22px solid #EF4444",
-                    filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.3))",
-                  }}
-                />
+                <div className="w-0 h-0" style={{
+                  borderLeft: "12px solid transparent", borderRight: "12px solid transparent",
+                  borderTop: "22px solid #EF4444", filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.3))",
+                }} />
               </div>
-
-              {/* Wheel */}
-              <div
-                className="absolute top-6 left-0 rounded-full overflow-hidden shadow-2xl"
+              <div className="absolute top-6 left-0 rounded-full overflow-hidden shadow-2xl"
                 style={{
-                  width: wheelSize,
-                  height: wheelSize,
+                  width: wheelSize, height: wheelSize,
                   transform: `rotate(${rotation}deg)`,
                   transition: spinning ? "transform 5s cubic-bezier(0.17, 0.67, 0.12, 0.99)" : "none",
-                }}
-              >
+                }}>
                 <WheelSVG size={wheelSize} />
               </div>
             </div>
 
             {!hasSpun && (
-              <Button
-                onClick={spin}
-                disabled={spinning}
-                size="lg"
-                className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-lg px-8"
-              >
+              <Button onClick={spin} disabled={spinning} size="lg"
+                className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-lg px-8">
                 {spinning ? "Đang quay..." : "🎰 QUAY!"}
               </Button>
             )}
 
             <AnimatePresence>
-              {wonPrize && (
+              {wonPrize && !spinning && (
                 <motion.div initial={{ opacity: 0, scale: 0.5, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} className="w-full">
                   <Card className="border-2 border-amber-500/50 bg-gradient-to-b from-amber-500/10 to-transparent">
                     <CardContent className="pt-6 text-center space-y-2">
@@ -236,18 +242,13 @@ const LuckyWheel = () => {
           </div>
         )}
 
-        {/* Winners list */}
         <Card>
           <CardContent className="pt-4 space-y-2">
             <p className="text-sm font-bold mb-2">🏆 Bảng xếp hạng người thắng</p>
             {winners.map(w => (
-              <motion.div
-                key={w.id}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
+              <motion.div key={w.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: w.rank * 0.1 }}
-                className={`flex items-center gap-3 p-2.5 rounded-lg border ${w.user_id === user?.id ? "border-primary bg-primary/10" : "bg-muted/30"}`}
-              >
+                className={`flex items-center gap-3 p-2.5 rounded-lg border ${w.user_id === user?.id ? "border-primary bg-primary/10" : "bg-muted/30"}`}>
                 <span className="text-lg w-8 text-center">
                   {w.rank === 1 ? "🥇" : w.rank === 2 ? "🥈" : w.rank === 3 ? "🥉" : `#${w.rank}`}
                 </span>
