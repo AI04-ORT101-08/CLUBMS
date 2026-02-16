@@ -11,6 +11,16 @@ import Navigation from "@/components/Navigation";
 import { useIsMobile } from "@/hooks/use-mobile";
 import GameManagement from "@/components/GameManagement";
 import DicePlate from "@/components/DicePlate";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const Game = () => {
   const { user, isSuperAdmin, isAdmin } = useAuth();
@@ -29,6 +39,7 @@ const Game = () => {
   const [allBets, setAllBets] = useState<any[]>([]);
   const [rolling, setRolling] = useState(false);
   const [showCreateRoom, setShowCreateRoom] = useState(false);
+  const [pendingBetChoice, setPendingBetChoice] = useState<'tai' | 'xiu' | null>(null);
   // Detect portrait orientation on mobile
   useEffect(() => {
     if (!isMobile) return;
@@ -426,7 +437,7 @@ const Game = () => {
           )}
 
           {/* Betting area */}
-          {currentRound?.status === 'betting' && !myBet && (
+          {currentRound?.status === 'betting' && !myBet && !placingBet && (
             <div className="flex flex-col gap-2">
               <div className="flex gap-1.5 items-center">
                 <Input
@@ -439,13 +450,13 @@ const Game = () => {
               </div>
               <Button
                 className="h-12 text-base bg-red-500 hover:bg-red-600 text-white"
-                onClick={() => placeBet('tai')}
+                onClick={() => setPendingBetChoice('tai')}
               >
                 🔴 TÀI <span className="text-xs opacity-80 ml-1">(11-18)</span>
               </Button>
               <Button
                 className="h-12 text-base bg-blue-500 hover:bg-blue-600 text-white"
-                onClick={() => placeBet('xiu')}
+                onClick={() => setPendingBetChoice('xiu')}
               >
                 🔵 XỈU <span className="text-xs opacity-80 ml-1">(3-10)</span>
               </Button>
@@ -494,6 +505,32 @@ const Game = () => {
           )}
         </div>
       </div>
+
+      {/* Confirm bet dialog */}
+      <AlertDialog open={!!pendingBetChoice} onOpenChange={(open) => !open && setPendingBetChoice(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xác nhận đặt cược</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn có chắc muốn đặt <strong>{parseInt(betAmount).toLocaleString()} điểm</strong> vào{' '}
+              <strong className={pendingBetChoice === 'tai' ? 'text-red-500' : 'text-blue-500'}>
+                {pendingBetChoice === 'tai' ? 'TÀI' : 'XỈU'}
+              </strong>? Bạn không thể thay đổi sau khi đặt.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
+            <AlertDialogAction onClick={() => {
+              if (pendingBetChoice) {
+                placeBet(pendingBetChoice);
+                setPendingBetChoice(null);
+              }
+            }}>
+              Đồng ý đặt cược
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
