@@ -46,6 +46,15 @@ serve(async (req) => {
     if (roundError || !round) throw new Error('Round not found')
     if (round.status !== 'waiting') throw new Error('Round is not in waiting phase')
 
+    // Check if this round belongs to an event room
+    const { data: room } = await supabaseAdmin
+      .from('game_rooms')
+      .select('mode')
+      .eq('id', round.room_id)
+      .single()
+
+    const isEvent = room?.mode === 'event'
+
     // Roll dice
     const dice1 = Math.floor(Math.random() * 6) + 1
     const dice2 = Math.floor(Math.random() * 6) + 1
@@ -117,17 +126,36 @@ serve(async (req) => {
           .eq('id', bet.id)
 
         if (won) {
-          const { data: wallet } = await supabaseAdmin
-            .from('game_wallets')
-            .select('balance')
-            .eq('user_id', bet.user_id)
-            .single()
-
-          if (wallet) {
-            await supabaseAdmin
-              .from('game_wallets')
-              .update({ balance: wallet.balance + payout })
+          if (isEvent) {
+            // Event mode: update event balance
+            const { data: eventBalance } = await supabaseAdmin
+              .from('game_event_balances')
+              .select('balance')
               .eq('user_id', bet.user_id)
+              .eq('room_id', round.room_id)
+              .single()
+
+            if (eventBalance) {
+              await supabaseAdmin
+                .from('game_event_balances')
+                .update({ balance: eventBalance.balance + payout })
+                .eq('user_id', bet.user_id)
+                .eq('room_id', round.room_id)
+            }
+          } else {
+            // Normal mode: update global wallet
+            const { data: wallet } = await supabaseAdmin
+              .from('game_wallets')
+              .select('balance')
+              .eq('user_id', bet.user_id)
+              .single()
+
+            if (wallet) {
+              await supabaseAdmin
+                .from('game_wallets')
+                .update({ balance: wallet.balance + payout })
+                .eq('user_id', bet.user_id)
+            }
           }
         }
       }

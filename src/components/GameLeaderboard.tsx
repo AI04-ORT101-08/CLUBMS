@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Trophy, X, Crown } from "lucide-react";
+import { Trophy, X } from "lucide-react";
 
 interface LeaderboardEntry {
   user_id: string;
@@ -8,18 +8,38 @@ interface LeaderboardEntry {
   full_name: string;
 }
 
-const GameLeaderboard = () => {
+interface GameLeaderboardProps {
+  roomId?: string; // If provided, use event balances for this room
+}
+
+const GameLeaderboard = ({ roomId }: GameLeaderboardProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(false);
 
   const fetchLeaderboard = async () => {
     setLoading(true);
-    const { data: wallets } = await supabase
-      .from('game_wallets')
-      .select('user_id, balance')
-      .order('balance', { ascending: false })
-      .limit(20);
+
+    let wallets: { user_id: string; balance: number }[] | null = null;
+
+    if (roomId) {
+      // Event mode: fetch from game_event_balances
+      const { data } = await supabase
+        .from('game_event_balances')
+        .select('user_id, balance')
+        .eq('room_id', roomId)
+        .order('balance', { ascending: false })
+        .limit(20);
+      wallets = data;
+    } else {
+      // Normal mode: fetch from game_wallets
+      const { data } = await supabase
+        .from('game_wallets')
+        .select('user_id, balance')
+        .order('balance', { ascending: false })
+        .limit(20);
+      wallets = data;
+    }
 
     if (wallets && wallets.length > 0) {
       const userIds = wallets.map(w => w.user_id);
@@ -34,13 +54,15 @@ const GameLeaderboard = () => {
         balance: w.balance,
         full_name: profileMap.get(w.user_id) || 'Unknown',
       })));
+    } else {
+      setLeaderboard([]);
     }
     setLoading(false);
   };
 
   useEffect(() => {
     if (isOpen) fetchLeaderboard();
-  }, [isOpen]);
+  }, [isOpen, roomId]);
 
   if (!isOpen) {
     return (
@@ -56,7 +78,7 @@ const GameLeaderboard = () => {
   return (
     <div className="fixed bottom-4 right-[4.5rem] z-50 w-72 h-80 bg-background border rounded-lg shadow-xl flex flex-col">
       <div className="flex items-center justify-between px-3 py-2 border-b shrink-0">
-        <span className="text-sm font-bold">🏆 Bảng xếp hạng</span>
+        <span className="text-sm font-bold">🏆 Bảng xếp hạng {roomId ? '(Event)' : ''}</span>
         <button onClick={() => setIsOpen(false)} className="text-muted-foreground hover:text-foreground">
           <X className="h-4 w-4" />
         </button>
