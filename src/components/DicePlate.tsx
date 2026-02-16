@@ -30,8 +30,10 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
   const [bowlLifted, setBowlLifted] = useState(false);
   const [timeLeft, setTimeLeft] = useState(30);
   const bowlY = useMotionValue(0);
-  const bowlScale = useTransform(bowlY, [-120, 0], [0.8, 1]);
-  const bowlOpacity = useTransform(bowlY, [-120, -60, 0], [0.3, 0.7, 1]);
+  // When rotated 90deg CW: local +y = physical left, so bowl slides left
+  const dragValue = bowlY;
+  const bowlScale = useTransform(bowlY, isRotated ? [0, 120] : [-120, 0], isRotated ? [1, 0.8] : [0.8, 1]);
+  const bowlOpacity = useTransform(bowlY, isRotated ? [0, 60, 120] : [-120, -60, 0], isRotated ? [1, 0.7, 0.3] : [0.3, 0.7, 1]);
   const constraintsRef = useRef(null);
   const hasRevealed = useRef(false);
 
@@ -72,9 +74,11 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
   }, [status, bowlY]);
 
   const handleDragEnd = useCallback((_: any, info: { offset: { x: number; y: number } }) => {
-    // When screen is rotated 90deg, user's "up" swipe maps to negative x
-    const dragDistance = isRotated ? -info.offset.x : info.offset.y;
-    if (dragDistance < -60) {
+    // rotated 90deg CW: local +y = physical left swipe
+    const dragDistance = isRotated ? info.offset.y : info.offset.y;
+    const threshold = isRotated ? 60 : -60;
+    const shouldOpen = isRotated ? dragDistance > threshold : dragDistance < threshold;
+    if (shouldOpen) {
       setBowlLifted(true);
       if (!hasRevealed.current) {
         hasRevealed.current = true;
@@ -114,8 +118,8 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
         {showBowl && (
           <motion.div
             style={{ y: bowlY, scale: bowlScale, opacity: bowlOpacity, touchAction: 'none' }}
-            drag={canDrag ? (isRotated ? "x" : "y") : false}
-            dragConstraints={isRotated ? { left: -150, right: 0 } : { top: -150, bottom: 0 }}
+            drag={canDrag ? "y" : false}
+            dragConstraints={isRotated ? { top: 0, bottom: 150 } : { top: -150, bottom: 0 }}
             dragElastic={0.1}
             dragMomentum={false}
             onDragEnd={handleDragEnd}
