@@ -86,8 +86,16 @@ const GameManagement = () => {
       if (data) fetchAllBets(data.id);
     };
     const fetchAllBets = async (roundId: string) => {
-      const { data } = await supabase.from('game_bets').select('*').eq('round_id', roundId);
-      setAllBets(data || []);
+      const { data: betsData } = await supabase.from('game_bets').select('*').eq('round_id', roundId);
+      if (betsData && betsData.length > 0) {
+        // Fetch profile names for bet users
+        const userIds = [...new Set(betsData.map(b => b.user_id))];
+        const { data: profiles } = await supabase.from('profiles').select('id, full_name').in('id', userIds);
+        const profileMap = new Map(profiles?.map(p => [p.id, p.full_name]) || []);
+        setAllBets(betsData.map(b => ({ ...b, player_name: profileMap.get(b.user_id) || 'Unknown' })));
+      } else {
+        setAllBets([]);
+      }
     };
     fetchRound();
     const channel = supabase
@@ -299,9 +307,9 @@ const GameManagement = () => {
               {allBets.length > 0 && (
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-base">📊 Cược ván này ({allBets.length} lượt)</CardTitle>
+                    <CardTitle className="text-base">📊 Cược ván này ({allBets.length} người)</CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="space-y-3">
                     <div className="flex gap-4 text-sm">
                       <span className="text-red-500 font-medium">
                         🔴 TÀI: {allBets.filter(b => b.bet_choice === 'tai').reduce((s, b) => s + b.amount, 0).toLocaleString()} đ
@@ -309,6 +317,21 @@ const GameManagement = () => {
                       <span className="text-blue-500 font-medium">
                         🔵 XỈU: {allBets.filter(b => b.bet_choice === 'xiu').reduce((s, b) => s + b.amount, 0).toLocaleString()} đ
                       </span>
+                    </div>
+                    <div className="space-y-1.5 border-t pt-2">
+                      {allBets.map((bet) => {
+                        return (
+                          <div key={bet.id} className="flex items-center justify-between text-sm">
+                            <span className="truncate">{bet.player_name}</span>
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium">{bet.amount.toLocaleString()} đ</span>
+                              <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${bet.bet_choice === 'tai' ? 'bg-red-500/10 text-red-500' : 'bg-blue-500/10 text-blue-500'}`}>
+                                {bet.bet_choice === 'tai' ? 'TÀI' : 'XỈU'}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </CardContent>
                 </Card>

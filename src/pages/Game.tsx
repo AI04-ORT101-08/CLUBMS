@@ -199,8 +199,10 @@ const Game = () => {
     if (error) toast({ title: "Lỗi", description: error.message, variant: "destructive" });
   };
 
+  const [placingBet, setPlacingBet] = useState(false);
+
   const placeBet = async (choice: 'tai' | 'xiu') => {
-    if (!currentRound || !user || !wallet) return;
+    if (!currentRound || !user || !wallet || placingBet) return;
     const amount = parseInt(betAmount);
     if (isNaN(amount) || amount <= 0) {
       toast({ title: "Số điểm không hợp lệ", variant: "destructive" });
@@ -211,6 +213,8 @@ const Game = () => {
       return;
     }
 
+    setPlacingBet(true);
+
     // Deduct from wallet
     const { error: walletError } = await supabase
       .from('game_wallets')
@@ -219,6 +223,7 @@ const Game = () => {
 
     if (walletError) {
       toast({ title: "Lỗi", description: walletError.message, variant: "destructive" });
+      setPlacingBet(false);
       return;
     }
 
@@ -232,10 +237,11 @@ const Game = () => {
     if (error) {
       // Refund on error
       await supabase.from('game_wallets').update({ balance: wallet.balance }).eq('user_id', user.id);
-      toast({ title: "Lỗi", description: error.message, variant: "destructive" });
+      toast({ title: "Lỗi", description: error.message?.includes('unique') ? "Bạn đã đặt cược rồi!" : error.message, variant: "destructive" });
     } else {
-      toast({ title: `Đã đặt ${amount} điểm vào ${choice === 'tai' ? 'TÀI' : 'XỈU'}!` });
+      toast({ title: `Bạn đã đặt ${amount.toLocaleString()} điểm vào ${choice === 'tai' ? 'TÀI' : 'XỈU'}!` });
     }
+    setPlacingBet(false);
   };
 
   const rollDice = async () => {
