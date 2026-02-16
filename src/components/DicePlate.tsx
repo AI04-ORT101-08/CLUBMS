@@ -110,10 +110,11 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
         {/* Bowl (chén) */}
         {showBowl && (
           <motion.div
-            style={{ y: bowlY, scale: bowlScale, opacity: bowlOpacity }}
+            style={{ y: bowlY, scale: bowlScale, opacity: bowlOpacity, touchAction: 'none' }}
             drag={canDrag ? "y" : false}
             dragConstraints={{ top: -150, bottom: 0 }}
             dragElastic={0.1}
+            dragMomentum={false}
             onDragEnd={handleDragEnd}
             className={`absolute inset-2 rounded-full z-10
               bg-gradient-to-b from-stone-600 via-stone-700 to-stone-800
@@ -122,15 +123,15 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
               ${canDrag ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'}`}
           >
             {/* Bowl highlight */}
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 w-1/2 h-4 rounded-full bg-white/10 blur-sm" />
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 w-1/2 h-4 rounded-full bg-white/10 blur-sm pointer-events-none" />
             
             {/* Bowl handle/knob */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gradient-to-b from-stone-500 to-stone-600 border border-stone-400/50 shadow-inner" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gradient-to-b from-stone-500 to-stone-600 border border-stone-400/50 shadow-inner pointer-events-none" />
 
             {/* Shaking animation during rolling */}
             {isRolling && (
               <motion.div
-                className="absolute inset-0 rounded-full"
+                className="absolute inset-0 rounded-full pointer-events-none"
                 animate={{
                   rotate: [0, -2, 2, -1, 1, 0],
                   x: [0, -3, 3, -2, 2, 0],
@@ -146,7 +147,7 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
 
             {/* Betting countdown on bowl */}
             {isBetting && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <p className="text-3xl font-bold text-white">{timeLeft}</p>
                 <p className="text-xs text-stone-300">giây</p>
               </div>
@@ -154,7 +155,7 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, 
 
             {/* Instruction to drag */}
             {canDrag && (
-              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap">
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap pointer-events-none">
                 <p className="text-xs text-stone-300 animate-pulse">⬆ Kéo lên để mở</p>
               </div>
             )}

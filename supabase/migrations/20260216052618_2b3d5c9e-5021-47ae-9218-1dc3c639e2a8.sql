@@ -1,0 +1,1 @@
+ALTER TABLE public.game_wallets ALTER COLUMN balance SET DEFAULT 10000;
