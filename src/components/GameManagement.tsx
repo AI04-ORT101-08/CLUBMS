@@ -101,9 +101,7 @@ const GameManagement = () => {
     const channel = supabase
       .channel('admin-round-' + selectedRoom.id)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'game_rounds', filter: `room_id=eq.${selectedRoom.id}` }, () => fetchRound())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_bets' }, () => {
-        if (currentRound) fetchAllBets(currentRound.id);
-      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_bets' }, () => fetchRound())
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [selectedRoom]);
@@ -337,26 +335,53 @@ const GameManagement = () => {
                 </Card>
               )}
 
-              {/* Online players in room */}
+              {/* Online players with bet status */}
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <Users className="h-4 w-4 text-primary" />
-                    Online ({onlinePlayers.length})
+                    Người chơi ({onlinePlayers.length})
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   {onlinePlayers.length === 0 ? (
                     <p className="text-sm text-muted-foreground text-center py-2">Không có ai online</p>
                   ) : (
-                    <div className="space-y-1.5">
-                      {onlinePlayers.map((player, idx) => (
-                        <div key={player.userId + '-' + idx} className="flex items-center gap-2 text-sm">
-                          <Wifi className="h-3 w-3 text-green-500 shrink-0" />
-                          <span className="font-medium truncate">{player.fullName}</span>
-                          <span className="text-xs text-muted-foreground truncate">{player.email}</span>
-                        </div>
-                      ))}
+                    <div className="space-y-2">
+                      {onlinePlayers.map((player, idx) => {
+                        const playerBet = allBets.find(b => b.user_id === player.userId);
+                        return (
+                          <div key={player.userId + '-' + idx} className="flex items-center justify-between p-2.5 rounded-lg border bg-card">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <div className="relative shrink-0">
+                                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
+                                  {player.fullName?.charAt(0)?.toUpperCase() || '?'}
+                                </div>
+                                <Wifi className="h-2.5 w-2.5 text-green-500 absolute -bottom-0.5 -right-0.5" />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-sm font-medium truncate">{player.fullName}</p>
+                                <p className="text-xs text-muted-foreground truncate">{player.email}</p>
+                              </div>
+                            </div>
+                            <div className="shrink-0 ml-2">
+                              {currentRound && (currentRound.status === 'betting' || currentRound.status === 'revealing' || currentRound.status === 'completed') ? (
+                                playerBet ? (
+                                  <span className={`text-xs font-bold px-2 py-1 rounded-full ${playerBet.bet_choice === 'tai' ? 'bg-red-500/10 text-red-500' : 'bg-blue-500/10 text-blue-500'}`}>
+                                    {playerBet.bet_choice === 'tai' ? '🔴 TÀI' : '🔵 XỈU'} · {playerBet.amount.toLocaleString()}đ
+                                  </span>
+                                ) : (
+                                  <span className="text-xs text-muted-foreground px-2 py-1 rounded-full bg-muted">
+                                    Chưa cược
+                                  </span>
+                                )
+                              ) : (
+                                <span className="text-xs text-muted-foreground">—</span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </CardContent>
