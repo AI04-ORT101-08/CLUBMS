@@ -3,7 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Users, Wifi, Plus, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, Trash2, Eye, Trophy } from "lucide-react";
+import { ArrowLeft, Users, Wifi, Plus, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, Trash2, Eye, Trophy, Settings2, Pencil, Loader2 } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
@@ -133,6 +134,108 @@ const AdminLeaderboard = ({ roomId, isEvent }: { roomId: string; isEvent: boolea
   );
 };
 
+// Player management dialog - view/edit all players' wallet balances
+const PlayerManagementDialog = ({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) => {
+  const [players, setPlayers] = useState<{ user_id: string; balance: number; full_name: string; email: string }[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState("");
+  const { toast } = useToast();
+
+  const fetchPlayers = async () => {
+    setLoading(true);
+    const { data: wallets } = await supabase.from('game_wallets').select('user_id, balance').order('balance', { ascending: false });
+    if (wallets && wallets.length > 0) {
+      const userIds = wallets.map(w => w.user_id);
+      const { data: profiles } = await supabase.from('profiles').select('id, full_name, email').in('id', userIds);
+      const map = new Map(profiles?.map(p => [p.id, { full_name: p.full_name, email: p.email }]) || []);
+      setPlayers(wallets.map(w => ({
+        user_id: w.user_id,
+        balance: w.balance,
+        full_name: map.get(w.user_id)?.full_name || 'Unknown',
+        email: map.get(w.user_id)?.email || '',
+      })));
+    } else {
+      setPlayers([]);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    if (open) fetchPlayers();
+  }, [open]);
+
+  const saveBalance = async (userId: string) => {
+    const newBalance = parseFloat(editValue);
+    if (isNaN(newBalance)) {
+      toast({ title: "Lỗi", description: "Số điểm không hợp lệ", variant: "destructive" });
+      return;
+    }
+    const { error } = await supabase.from('game_wallets').update({ balance: newBalance }).eq('user_id', userId);
+    if (error) {
+      toast({ title: "Lỗi", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Đã cập nhật điểm!" });
+      setEditingId(null);
+      fetchPlayers();
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg max-h-[80vh] flex flex-col">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Settings2 className="h-5 w-5 text-primary" />
+            Quản lý người chơi
+          </DialogTitle>
+        </DialogHeader>
+        <p className="text-xs text-muted-foreground">Điểm tổng (game thường) của tất cả thành viên CLB</p>
+        <div className="flex-1 overflow-y-auto space-y-1.5 mt-2">
+          {loading ? (
+            <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+          ) : players.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-4">Chưa có người chơi nào</p>
+          ) : (
+            players.map((p, idx) => (
+              <div key={p.user_id} className="flex items-center gap-2 p-2.5 rounded-lg border bg-card">
+                <span className="w-6 text-center text-xs font-bold text-muted-foreground shrink-0">
+                  {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{p.full_name}</p>
+                  <p className="text-xs text-muted-foreground truncate">{p.email}</p>
+                </div>
+                {editingId === p.user_id ? (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Input
+                      type="number"
+                      value={editValue}
+                      onChange={(e) => setEditValue(e.target.value)}
+                      className="w-24 h-8 text-sm"
+                      autoFocus
+                      onKeyDown={(e) => e.key === 'Enter' && saveBalance(p.user_id)}
+                    />
+                    <Button size="sm" className="h-8 px-2" onClick={() => saveBalance(p.user_id)}>Lưu</Button>
+                    <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => setEditingId(null)}>Hủy</Button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="text-sm font-bold text-primary">{p.balance.toLocaleString()}</span>
+                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => { setEditingId(p.user_id); setEditValue(String(p.balance)); }}>
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 const GameManagement = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -151,7 +254,7 @@ const GameManagement = () => {
   const [roomMode, setRoomMode] = useState<'normal' | 'event'>('normal');
   const [maxRounds, setMaxRounds] = useState("5");
   const [numWinners, setNumWinners] = useState("3");
-
+  const [showPlayerManagement, setShowPlayerManagement] = useState(false);
   // Fetch profile name
   useEffect(() => {
     if (!user) return;
@@ -335,9 +438,15 @@ const GameManagement = () => {
 
         {!selectedRoom ? (
           <>
+            {/* Player management dialog */}
+            <PlayerManagementDialog open={showPlayerManagement} onOpenChange={setShowPlayerManagement} />
+
             {/* Room management */}
             {canManage && (
-              <div className="mb-6">
+              <div className="mb-6 space-y-3">
+                <Button variant="outline" className="w-full" onClick={() => setShowPlayerManagement(true)}>
+                  <Settings2 className="h-4 w-4 mr-2" /> Quản lý người chơi
+                </Button>
                 {showCreateRoom ? (
                   <Card>
                     <CardContent className="pt-4 space-y-3">
