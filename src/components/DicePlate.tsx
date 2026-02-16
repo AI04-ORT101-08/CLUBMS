@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Dice1, Dice2, Dice3, Dice4, Dice5, Dice6 } from "lucide-react";
 import { motion, useMotionValue, useTransform, animate } from "framer-motion";
 
@@ -10,7 +10,10 @@ interface DicePlateProps {
   dice3: number | null;
   total: number | null;
   result: string | null;
-  status: string | null; // 'betting' | 'rolling' | 'completed' | null
+  status: string | null; // 'waiting' | 'rolling' | 'betting' | 'revealing' | 'completed'
+  bettingEndsAt: string | null;
+  onBettingTimeLeft?: (seconds: number) => void;
+  onRevealed?: () => void;
 }
 
 const DiceFace = ({ value }: { value: number | null }) => {
@@ -22,29 +25,62 @@ const DiceFace = ({ value }: { value: number | null }) => {
   );
 };
 
-const DicePlate = ({ dice1, dice2, dice3, total, result, status }: DicePlateProps) => {
+const DicePlate = ({ dice1, dice2, dice3, total, result, status, bettingEndsAt, onBettingTimeLeft, onRevealed }: DicePlateProps) => {
   const [bowlLifted, setBowlLifted] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(30);
   const bowlY = useMotionValue(0);
   const bowlScale = useTransform(bowlY, [-120, 0], [0.8, 1]);
   const bowlOpacity = useTransform(bowlY, [-120, -60, 0], [0.3, 0.7, 1]);
   const constraintsRef = useRef(null);
+  const hasRevealed = useRef(false);
 
   const isRolling = status === 'rolling';
+  const isBetting = status === 'betting';
+  const isRevealing = status === 'revealing';
   const isCompleted = status === 'completed';
-  const showBowl = isRolling || (isCompleted && !bowlLifted);
+  
+  // Bowl is shown during rolling, betting, and revealing (until lifted)
+  const showBowl = isRolling || isBetting || ((isRevealing || isCompleted) && !bowlLifted);
+  // Can only drag during revealing or completed
+  const canDrag = isRevealing || isCompleted;
+  // Show dice only when bowl is lifted
+  const showDice = bowlLifted;
 
-  const handleDragEnd = (_: any, info: { offset: { y: number } }) => {
+  // Countdown timer for betting phase
+  useEffect(() => {
+    if (!isBetting || !bettingEndsAt) return;
+    
+    const updateTimer = () => {
+      const remaining = Math.max(0, Math.ceil((new Date(bettingEndsAt).getTime() - Date.now()) / 1000));
+      setTimeLeft(remaining);
+      onBettingTimeLeft?.(remaining);
+    };
+    
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [isBetting, bettingEndsAt, onBettingTimeLeft]);
+
+  // Reset bowl when new round starts
+  useEffect(() => {
+    if (status === 'waiting' || status === 'rolling') {
+      setBowlLifted(false);
+      hasRevealed.current = false;
+      animate(bowlY, 0, { duration: 0 });
+    }
+  }, [status, bowlY]);
+
+  const handleDragEnd = useCallback((_: any, info: { offset: { y: number } }) => {
     if (info.offset.y < -60) {
       setBowlLifted(true);
+      if (!hasRevealed.current) {
+        hasRevealed.current = true;
+        onRevealed?.();
+      }
     } else {
       animate(bowlY, 0, { type: "spring", stiffness: 300, damping: 20 });
     }
-  };
-
-  // Reset bowl when new round starts
-  if (status === 'betting' && bowlLifted) {
-    setBowlLifted(false);
-  }
+  }, [bowlY, onRevealed]);
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -60,13 +96,13 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status }: DicePlateProp
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="flex gap-2 items-end">
             <div className="transform -rotate-6 translate-y-1">
-              <DiceFace value={(!showBowl || bowlLifted) ? dice1 : null} />
+              <DiceFace value={showDice ? dice1 : null} />
             </div>
             <div className="transform rotate-3 -translate-y-1">
-              <DiceFace value={(!showBowl || bowlLifted) ? dice2 : null} />
+              <DiceFace value={showDice ? dice2 : null} />
             </div>
             <div className="transform -rotate-2 translate-y-0.5">
-              <DiceFace value={(!showBowl || bowlLifted) ? dice3 : null} />
+              <DiceFace value={showDice ? dice3 : null} />
             </div>
           </div>
         </div>
@@ -75,14 +111,15 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status }: DicePlateProp
         {showBowl && (
           <motion.div
             style={{ y: bowlY, scale: bowlScale, opacity: bowlOpacity }}
-            drag={isCompleted ? "y" : false}
+            drag={canDrag ? "y" : false}
             dragConstraints={{ top: -150, bottom: 0 }}
             dragElastic={0.1}
             onDragEnd={handleDragEnd}
-            className={`absolute inset-2 rounded-full cursor-grab active:cursor-grabbing z-10
+            className={`absolute inset-2 rounded-full z-10
               bg-gradient-to-b from-stone-600 via-stone-700 to-stone-800
               shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_2px_4px_rgba(255,255,255,0.1)]
-              border-2 border-stone-500/50`}
+              border-2 border-stone-500/50
+              ${canDrag ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'}`}
           >
             {/* Bowl highlight */}
             <div className="absolute top-3 left-1/2 -translate-x-1/2 w-1/2 h-4 rounded-full bg-white/10 blur-sm" />
@@ -90,7 +127,7 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status }: DicePlateProp
             {/* Bowl handle/knob */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gradient-to-b from-stone-500 to-stone-600 border border-stone-400/50 shadow-inner" />
 
-            {/* Shaking animation overlay */}
+            {/* Shaking animation during rolling */}
             {isRolling && (
               <motion.div
                 className="absolute inset-0 rounded-full"
@@ -107,8 +144,16 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status }: DicePlateProp
               />
             )}
 
-            {/* Instruction text */}
-            {isCompleted && (
+            {/* Betting countdown on bowl */}
+            {isBetting && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <p className="text-3xl font-bold text-white">{timeLeft}</p>
+                <p className="text-xs text-stone-300">giây</p>
+              </div>
+            )}
+
+            {/* Instruction to drag */}
+            {canDrag && (
               <div className="absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap">
                 <p className="text-xs text-stone-300 animate-pulse">⬆ Kéo lên để mở</p>
               </div>
@@ -117,12 +162,22 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status }: DicePlateProp
         )}
       </div>
 
-      {/* Status / Result text */}
+      {/* Status text */}
       {isRolling && (
         <p className="text-muted-foreground animate-pulse font-medium">🎲 Đang xóc...</p>
       )}
 
-      {isCompleted && bowlLifted && total !== null && (
+      {isBetting && (
+        <p className="text-sm font-medium text-primary">
+          🟢 Đặt cược ngay! Còn <span className="font-bold">{timeLeft}s</span>
+        </p>
+      )}
+
+      {(isRevealing || isCompleted) && !bowlLifted && (
+        <p className="text-sm text-muted-foreground animate-pulse">Kéo chén lên để xem kết quả!</p>
+      )}
+
+      {bowlLifted && total !== null && (
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -135,13 +190,9 @@ const DicePlate = ({ dice1, dice2, dice3, total, result, status }: DicePlateProp
         </motion.div>
       )}
 
-      {status === 'betting' && (
-        <p className="text-sm text-muted-foreground">🟢 Đang nhận cược...</p>
-      )}
-
-      {!status && (
-        <p className="text-sm text-muted-foreground">⏳ Chờ ván mới...</p>
-      )}
+      {!status || status === 'waiting' ? (
+        <p className="text-sm text-muted-foreground">⏳ Chờ nhà cái xóc...</p>
+      ) : null}
     </div>
   );
 };
