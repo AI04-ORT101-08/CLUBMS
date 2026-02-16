@@ -30,8 +30,8 @@ serve(async (req) => {
       .eq('user_id', user.id)
       .single()
 
-    if (!roleData || roleData.role !== 'superadmin') {
-      throw new Error('Only superadmin can roll dice')
+    if (!roleData || (roleData.role !== 'superadmin' && roleData.role !== 'admin')) {
+      throw new Error('Only admin can roll dice')
     }
 
     const { roundId } = await req.json()

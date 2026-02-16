@@ -21,7 +21,8 @@ const diceIcons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
 const GameManagement = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { isSuperAdmin } = useAuth();
+  const { isSuperAdmin, isAdmin } = useAuth();
+  const canManage = isSuperAdmin || isAdmin;
   const [onlinePlayers, setOnlinePlayers] = useState<OnlinePlayer[]>([]);
   const [rooms, setRooms] = useState<any[]>([]);
   const [selectedRoom, setSelectedRoom] = useState<any | null>(null);
@@ -145,7 +146,7 @@ const GameManagement = () => {
         {!selectedRoom ? (
           <>
             {/* Room management */}
-            {isSuperAdmin && (
+            {canManage && (
               <div className="mb-6">
                 {showCreateRoom ? (
                   <Card>
@@ -178,7 +179,7 @@ const GameManagement = () => {
                         <p className="text-xs text-muted-foreground">{room.status === 'waiting' ? '⏳ Đang chờ' : '🎮 Đang chơi'}</p>
                       </div>
                     </div>
-                    {isSuperAdmin && (
+                    {canManage && (
                       <Button variant="destructive" size="sm" onClick={(e) => { e.stopPropagation(); deleteRoom(room.id); }}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
