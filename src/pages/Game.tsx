@@ -9,6 +9,7 @@ import { ArrowLeft, Plus, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, Wallet, Trop
 import { useNavigate } from "react-router-dom";
 import Navigation from "@/components/Navigation";
 import { useIsMobile } from "@/hooks/use-mobile";
+import GameManagement from "@/components/GameManagement";
 
 const DiceIcon = ({ value, rolling }: { value: number | null; rolling: boolean }) => {
   const icons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
@@ -22,7 +23,7 @@ const DiceIcon = ({ value, rolling }: { value: number | null; rolling: boolean }
 };
 
 const Game = () => {
-  const { user, isSuperAdmin } = useAuth();
+  const { user, isSuperAdmin, isAdmin } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -52,6 +53,32 @@ const Game = () => {
       window.removeEventListener('orientationchange', checkOrientation);
     };
   }, [isMobile]);
+
+  // Track presence for non-admin users
+  useEffect(() => {
+    if (!user || isAdmin || isSuperAdmin) return;
+    const channel = supabase.channel('game-presence', {
+      config: { presence: { key: 'players' } },
+    });
+    channel.subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('full_name, email')
+          .eq('id', user.id)
+          .single();
+        await channel.track({
+          userId: user.id,
+          fullName: profile?.full_name || 'Unknown',
+          email: profile?.email || '',
+          joinedAt: new Date().toISOString(),
+        });
+      }
+    });
+    return () => { supabase.removeChannel(channel); };
+  }, [user, isAdmin, isSuperAdmin]);
+
+  
 
   // Fetch wallet
   useEffect(() => {
@@ -237,6 +264,11 @@ const Game = () => {
     if (error) toast({ title: "Lỗi", description: error.message, variant: "destructive" });
     if (selectedRoom?.id === roomId) setSelectedRoom(null);
   };
+
+  // If admin/superadmin, show management view
+  if (isAdmin || isSuperAdmin) {
+    return <GameManagement />;
+  }
 
   const landscapeStyle = isMobile && isPortrait ? {
     position: 'fixed' as const,
