@@ -254,6 +254,148 @@ export type Database = {
           },
         ]
       }
+      game_bets: {
+        Row: {
+          amount: number
+          bet_choice: string
+          created_at: string
+          id: string
+          payout: number | null
+          round_id: string
+          user_id: string
+          won: boolean | null
+        }
+        Insert: {
+          amount: number
+          bet_choice: string
+          created_at?: string
+          id?: string
+          payout?: number | null
+          round_id: string
+          user_id: string
+          won?: boolean | null
+        }
+        Update: {
+          amount?: number
+          bet_choice?: string
+          created_at?: string
+          id?: string
+          payout?: number | null
+          round_id?: string
+          user_id?: string
+          won?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_bets_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "game_rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_rooms: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      game_rounds: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          dice1: number | null
+          dice2: number | null
+          dice3: number | null
+          id: string
+          result: string | null
+          room_id: string
+          round_number: number
+          status: string
+          total: number | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          dice1?: number | null
+          dice2?: number | null
+          dice3?: number | null
+          id?: string
+          result?: string | null
+          room_id: string
+          round_number?: number
+          status?: string
+          total?: number | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          dice1?: number | null
+          dice2?: number | null
+          dice3?: number | null
+          id?: string
+          result?: string | null
+          room_id?: string
+          round_number?: number
+          status?: string
+          total?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_rounds_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_wallets: {
+        Row: {
+          balance: number
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       google_sheets: {
         Row: {
           created_at: string
