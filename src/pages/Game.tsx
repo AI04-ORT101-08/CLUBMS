@@ -40,6 +40,8 @@ const Game = () => {
   const [rolling, setRolling] = useState(false);
   const [showCreateRoom, setShowCreateRoom] = useState(false);
   const [pendingBetChoice, setPendingBetChoice] = useState<'tai' | 'xiu' | null>(null);
+  const [bowlOpened, setBowlOpened] = useState(false);
+  const [frozenBalance, setFrozenBalance] = useState<number | null>(null);
   // Detect portrait orientation on mobile
   useEffect(() => {
     if (!isMobile) return;
@@ -132,6 +134,18 @@ const Game = () => {
 
     return () => { supabase.removeChannel(channel); };
   }, []);
+
+  // Reset bowlOpened and frozenBalance on new round
+  useEffect(() => {
+    if (currentRound?.status === 'waiting' || currentRound?.status === 'rolling') {
+      setBowlOpened(false);
+      setFrozenBalance(null);
+    }
+    // Freeze balance when betting ends (revealing/completed) and bowl not yet opened
+    if ((currentRound?.status === 'revealing' || currentRound?.status === 'completed') && frozenBalance === null && wallet) {
+      setFrozenBalance(wallet.balance);
+    }
+  }, [currentRound?.status]);
 
   // Watch current round
   useEffect(() => {
@@ -402,7 +416,9 @@ const Game = () => {
         </div>
         <div className="flex items-center gap-1.5 bg-primary/10 px-2.5 py-1 rounded-full">
           <Wallet className="h-3.5 w-3.5 text-primary" />
-          <span className="text-sm font-bold text-primary">{wallet?.balance?.toLocaleString() || 0}</span>
+          <span className="text-sm font-bold text-primary">
+            {(!bowlOpened && frozenBalance !== null) ? frozenBalance.toLocaleString() : (wallet?.balance?.toLocaleString() || 0)}
+          </span>
         </div>
       </div>
 
@@ -419,13 +435,14 @@ const Game = () => {
             status={currentRound?.status ?? null}
             bettingEndsAt={currentRound?.betting_ends_at ?? null}
             isRotated={isMobile && isPortrait}
+            onRevealed={() => setBowlOpened(true)}
           />
         </div>
 
         {/* Right: Betting controls & info */}
         <div className="w-52 sm:w-64 flex flex-col gap-2 p-2 border-l border-border overflow-y-auto">
           {/* Bet result */}
-          {(currentRound?.status === 'revealing' || currentRound?.status === 'completed') && myBet && myBet.won !== null && (
+          {(currentRound?.status === 'revealing' || currentRound?.status === 'completed') && myBet && myBet.won !== null && bowlOpened && (
             <div className={`rounded-lg p-3 text-center border ${myBet.won ? 'border-green-500 bg-green-500/5' : 'border-red-500 bg-red-500/5'}`}>
               {myBet.won ? (
                 <div className="flex items-center justify-center gap-1.5">
