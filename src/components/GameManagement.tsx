@@ -100,7 +100,7 @@ const AdminLeaderboard = ({ roomId, isEvent }: { roomId: string; isEvent: boolea
   }, [roomId, isEvent]);
 
   return (
-    <div className="hidden lg:flex fixed left-0 top-0 bottom-0 w-72 z-40 flex-col border-r bg-background/95 backdrop-blur">
+    <div className="hidden lg:flex fixed left-0 top-16 bottom-0 w-72 z-40 flex-col border-r bg-background/95 backdrop-blur">
       <div className="flex items-center gap-2 px-4 py-3 border-b shrink-0">
         <Trophy className="h-4 w-4 text-amber-500" />
         <span className="text-sm font-bold">Bảng xếp hạng {isEvent ? '(Event)' : ''}</span>
