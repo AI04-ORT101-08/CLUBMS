@@ -81,7 +81,7 @@ const Game = () => {
         .maybeSingle();
 
       if (!data) {
-        await supabase.from('game_wallets').insert({ user_id: user.id, balance: 1000 });
+        await supabase.from('game_wallets').insert({ user_id: user.id, balance: 10000 });
         const { data: newWallet } = await supabase
           .from('game_wallets')
           .select('*')
