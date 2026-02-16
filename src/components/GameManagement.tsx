@@ -19,6 +19,55 @@ interface OnlinePlayer {
 
 const diceIcons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
 
+// Panel to show spin results for a finished event room
+const SpinResultsPanel = ({ roomId }: { roomId: string }) => {
+  const [results, setResults] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetch = async () => {
+      const { data } = await supabase
+        .from('game_spin_results')
+        .select('*')
+        .eq('room_id', roomId)
+        .order('created_at', { ascending: true });
+      if (data && data.length > 0) {
+        const userIds = data.map(r => r.user_id);
+        const { data: profiles } = await supabase.from('profiles').select('id, full_name').in('id', userIds);
+        const map = new Map(profiles?.map(p => [p.id, p.full_name]) || []);
+        setResults(data.map(r => ({ ...r, full_name: map.get(r.user_id) || 'Unknown' })));
+      } else {
+        setResults([]);
+      }
+      setLoading(false);
+    };
+    fetch();
+    // Listen for new results
+    const channel = supabase
+      .channel('spin-results-' + roomId)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'game_spin_results', filter: `room_id=eq.${roomId}` }, () => fetch())
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [roomId]);
+
+  if (loading) return <p className="text-xs text-muted-foreground text-center py-2">Đang tải kết quả quay...</p>;
+  if (results.length === 0) return <p className="text-xs text-muted-foreground text-center py-2">Chưa có ai quay</p>;
+
+  return (
+    <div className="mt-3 space-y-1.5 border-t pt-3">
+      <p className="text-xs font-bold text-muted-foreground">🎡 Kết quả vòng quay ({results.length} người)</p>
+      {results.map(r => (
+        <div key={r.id} className="flex items-center justify-between text-sm px-2 py-1.5 rounded-lg bg-muted/30">
+          <span className="truncate font-medium">{r.full_name}</span>
+          <span className={`font-bold shrink-0 ${r.prize_value === 500000 ? 'text-red-500' : r.prize_value === -1 ? 'text-emerald-500' : 'text-primary'}`}>
+            {r.prize_label}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 const GameManagement = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -471,7 +520,10 @@ const GameManagement = () => {
                     </>
                   )}
                   {selectedRoom.is_finished && (
-                    <p className="text-sm text-center text-green-500 font-medium">🏆 Event đã kết thúc!</p>
+                    <>
+                      <p className="text-sm text-center text-green-500 font-medium">🏆 Event đã kết thúc!</p>
+                      <SpinResultsPanel roomId={selectedRoom.id} />
+                    </>
                   )}
                   {currentRound?.status === 'waiting' && (
                     <Button onClick={rollDice} disabled={rolling} className="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white">
