@@ -72,14 +72,14 @@ serve(async (req) => {
     await new Promise(resolve => setTimeout(resolve, 3000))
 
     // Transition to betting phase (30 seconds for players to bet)
-    const bettingEndsAt = new Date(Date.now() + 30000).toISOString()
+    const bettingEndsAt = new Date(Date.now() + 90000).toISOString()
     await supabaseAdmin
       .from('game_rounds')
       .update({ status: 'betting', betting_ends_at: bettingEndsAt })
       .eq('id', roundId)
 
-    // Wait 30 seconds for betting
-    await new Promise(resolve => setTimeout(resolve, 30000))
+    // Wait 90 seconds for betting
+    await new Promise(resolve => setTimeout(resolve, 90000))
 
     // Transition to revealing phase - players can now open the bowl
     await supabaseAdmin
