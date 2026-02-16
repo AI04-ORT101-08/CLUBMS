@@ -34,6 +34,9 @@ const GameManagement = () => {
   const [showCreateRoom, setShowCreateRoom] = useState(false);
   const [rolling, setRolling] = useState(false);
   const [bettingTimeLeft, setBettingTimeLeft] = useState(0);
+  const [roomMode, setRoomMode] = useState<'normal' | 'event'>('normal');
+  const [maxRounds, setMaxRounds] = useState("5");
+  const [numWinners, setNumWinners] = useState("3");
 
   // Fetch profile name
   useEffect(() => {
@@ -134,9 +137,25 @@ const GameManagement = () => {
 
   const createRoom = async () => {
     if (!newRoomName.trim()) return;
-    const { error } = await supabase.from('game_rooms').insert({ name: newRoomName, created_by: (await supabase.auth.getUser()).data.user?.id });
+    const insertData: any = {
+      name: newRoomName,
+      created_by: (await supabase.auth.getUser()).data.user?.id,
+      mode: roomMode,
+    };
+    if (roomMode === 'event') {
+      insertData.max_rounds = parseInt(maxRounds) || 5;
+      insertData.num_winners = parseInt(numWinners) || 3;
+    }
+    const { error } = await supabase.from('game_rooms').insert(insertData);
     if (error) toast({ title: "Lỗi", description: error.message, variant: "destructive" });
-    else { setNewRoomName(""); setShowCreateRoom(false); toast({ title: "Tạo phòng thành công!" }); }
+    else {
+      setNewRoomName("");
+      setShowCreateRoom(false);
+      setRoomMode('normal');
+      setMaxRounds("5");
+      setNumWinners("3");
+      toast({ title: "Tạo phòng thành công!" });
+    }
   };
 
   const deleteRoom = async (roomId: string) => {
@@ -164,6 +183,29 @@ const GameManagement = () => {
     setRolling(false);
   };
 
+  const finishEvent = async () => {
+    if (!selectedRoom || selectedRoom.mode !== 'event') return;
+    const { data: wallets } = await supabase
+      .from('game_wallets')
+      .select('user_id, balance')
+      .order('balance', { ascending: false })
+      .limit(selectedRoom.num_winners);
+
+    if (wallets && wallets.length > 0) {
+      const winners = wallets.map((w: any, i: number) => ({
+        room_id: selectedRoom.id,
+        user_id: w.user_id,
+        rank: i + 1,
+        final_balance: w.balance,
+      }));
+      await supabase.from('game_event_winners').insert(winners);
+    }
+
+    await supabase.from('game_rooms').update({ is_finished: true }).eq('id', selectedRoom.id);
+    setSelectedRoom({ ...selectedRoom, is_finished: true });
+    toast({ title: "🎉 Event đã kết thúc!", description: `Top ${selectedRoom.num_winners} người chơi đã được chọn!` });
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -184,9 +226,45 @@ const GameManagement = () => {
                   <Card>
                     <CardContent className="pt-4 space-y-3">
                       <Input placeholder="Tên phòng chơi..." value={newRoomName} onChange={(e) => setNewRoomName(e.target.value)} />
+                      
+                      {/* Mode selection */}
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => setRoomMode('normal')}
+                          className={`flex-1 p-3 rounded-lg border text-sm font-medium transition-colors ${
+                            roomMode === 'normal' ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-background text-muted-foreground'
+                          }`}
+                        >
+                          🎲 Game thường
+                        </button>
+                        <button
+                          onClick={() => setRoomMode('event')}
+                          className={`flex-1 p-3 rounded-lg border text-sm font-medium transition-colors ${
+                            roomMode === 'event' ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-background text-muted-foreground'
+                          }`}
+                        >
+                          🎉 Event
+                        </button>
+                      </div>
+
+                      {/* Event settings */}
+                      {roomMode === 'event' && (
+                        <div className="space-y-2 p-3 rounded-lg border border-primary/20 bg-primary/5">
+                          <div className="flex items-center gap-2">
+                            <label className="text-xs font-medium whitespace-nowrap">Số ván:</label>
+                            <Input type="number" value={maxRounds} onChange={(e) => setMaxRounds(e.target.value)} className="h-8 text-sm" min="1" />
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <label className="text-xs font-medium whitespace-nowrap">Số người thắng:</label>
+                            <Input type="number" value={numWinners} onChange={(e) => setNumWinners(e.target.value)} className="h-8 text-sm" min="1" />
+                          </div>
+                          <p className="text-xs text-muted-foreground">Sau khi chơi hết số ván, top người chơi sẽ được vào vòng quay may mắn.</p>
+                        </div>
+                      )}
+
                       <div className="flex gap-2">
                         <Button onClick={createRoom} className="flex-1">Tạo phòng</Button>
-                        <Button variant="outline" onClick={() => setShowCreateRoom(false)}>Hủy</Button>
+                        <Button variant="outline" onClick={() => { setShowCreateRoom(false); setRoomMode('normal'); }}>Hủy</Button>
                       </div>
                     </CardContent>
                   </Card>
@@ -205,9 +283,23 @@ const GameManagement = () => {
                 <Card key={room.id} className="cursor-pointer hover:border-primary/50 transition-colors" onClick={() => setSelectedRoom(room)}>
                   <CardContent className="flex items-center justify-between py-4">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">🎲</div>
+                      <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        {room.mode === 'event' ? '🎉' : '🎲'}
+                      </div>
                       <div>
-                        <p className="font-semibold">{room.name}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="font-semibold">{room.name}</p>
+                          {room.mode === 'event' && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
+                              Event • {room.max_rounds} ván • Top {room.num_winners}
+                            </span>
+                          )}
+                          {room.is_finished && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">
+                              Đã kết thúc
+                            </span>
+                          )}
+                        </div>
                         <p className="text-xs text-muted-foreground">{room.status === 'waiting' ? '⏳ Đang chờ' : '🎮 Đang chơi'}</p>
                       </div>
                     </div>
@@ -340,16 +432,44 @@ const GameManagement = () => {
                 </Card>
               )}
 
+              {/* Event progress */}
+              {selectedRoom.mode === 'event' && (
+                <Card className="border-primary/30 bg-primary/5">
+                  <CardContent className="py-3">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="font-medium">🎉 Event</span>
+                      <span className="text-muted-foreground">
+                        Ván {currentRound?.round_number || 0}/{selectedRoom.max_rounds} • Top {selectedRoom.num_winners}
+                      </span>
+                    </div>
+                    {selectedRoom.is_finished && (
+                      <p className="text-xs text-green-500 font-medium mt-1">✅ Event đã kết thúc</p>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
               {/* Admin actions */}
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base">👑 Điều khiển</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {(!currentRound || currentRound.status === 'completed') && (
-                    <Button onClick={createRound} className="w-full">
-                      🎲 Tạo ván mới (Ván {(currentRound?.round_number || 0) + 1})
-                    </Button>
+                  {(!currentRound || currentRound.status === 'completed') && !selectedRoom.is_finished && (
+                    <>
+                      {selectedRoom.mode === 'event' && currentRound?.round_number >= selectedRoom.max_rounds ? (
+                        <Button onClick={finishEvent} className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white">
+                          🏆 Kết thúc Event & Chọn người thắng
+                        </Button>
+                      ) : (
+                        <Button onClick={createRound} className="w-full">
+                          🎲 Tạo ván mới (Ván {(currentRound?.round_number || 0) + 1}{selectedRoom.mode === 'event' ? `/${selectedRoom.max_rounds}` : ''})
+                        </Button>
+                      )}
+                    </>
+                  )}
+                  {selectedRoom.is_finished && (
+                    <p className="text-sm text-center text-green-500 font-medium">🏆 Event đã kết thúc!</p>
                   )}
                   {currentRound?.status === 'waiting' && (
                     <Button onClick={rollDice} disabled={rolling} className="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white">

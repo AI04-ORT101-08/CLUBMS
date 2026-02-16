@@ -132,6 +132,20 @@ const Game = () => {
     return () => { supabase.removeChannel(channel); };
   }, []);
 
+  // Watch for event finish and redirect winners
+  useEffect(() => {
+    if (!selectedRoom || !user) return;
+    const channel = supabase
+      .channel('event-winners-' + selectedRoom.id)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'game_event_winners', filter: `room_id=eq.${selectedRoom.id}` }, (payload: any) => {
+        if (payload.new.user_id === user.id) {
+          navigate(`/lucky-wheel?room=${selectedRoom.id}`);
+        }
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [selectedRoom, user, navigate]);
+
   // Reset bowlOpened and frozenBalance on new round
   useEffect(() => {
     if (currentRound?.status === 'waiting' || currentRound?.status === 'rolling') {
@@ -350,12 +364,19 @@ const Game = () => {
                 <CardContent className="flex items-center justify-between py-4">
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                      🎲
+                      {room.mode === 'event' ? '🎉' : '🎲'}
                     </div>
                     <div>
-                      <p className="font-semibold">{room.name}</p>
+                      <div className="flex items-center gap-2">
+                        <p className="font-semibold">{room.name}</p>
+                        {room.mode === 'event' && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
+                            Event
+                          </span>
+                        )}
+                      </div>
                       <p className="text-xs text-muted-foreground">
-                        {room.status === 'waiting' ? '⏳ Đang chờ' : '🎮 Đang chơi'}
+                        {room.is_finished ? '✅ Đã kết thúc' : room.status === 'waiting' ? '⏳ Đang chờ' : '🎮 Đang chơi'}
                       </p>
                     </div>
                   </div>
