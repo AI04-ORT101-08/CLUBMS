@@ -380,6 +380,7 @@ const Game = () => {
   }
 
   return (
+    <>
     <div style={landscapeStyle} className="h-screen bg-background overflow-hidden flex flex-col">
       {/* Compact header bar */}
       <div className="flex items-center justify-between px-3 py-1.5 border-b border-border shrink-0">
@@ -506,32 +507,36 @@ const Game = () => {
         </div>
       </div>
 
-      {/* Confirm bet dialog */}
-      <AlertDialog open={!!pendingBetChoice} onOpenChange={(open) => !open && setPendingBetChoice(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Xác nhận đặt cược</AlertDialogTitle>
-            <AlertDialogDescription>
+    </div>
+
+    {/* Confirm bet dialog - outside landscape div */}
+    <AlertDialog open={!!pendingBetChoice} onOpenChange={(open) => { if (!open) setPendingBetChoice(null); }}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Xác nhận đặt cược</AlertDialogTitle>
+          <AlertDialogDescription asChild>
+            <div>
               Bạn có chắc muốn đặt <strong>{parseInt(betAmount).toLocaleString()} điểm</strong> vào{' '}
               <strong className={pendingBetChoice === 'tai' ? 'text-red-500' : 'text-blue-500'}>
                 {pendingBetChoice === 'tai' ? 'TÀI' : 'XỈU'}
               </strong>? Bạn không thể thay đổi sau khi đặt.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Hủy</AlertDialogCancel>
-            <AlertDialogAction onClick={() => {
-              if (pendingBetChoice) {
-                placeBet(pendingBetChoice);
-                setPendingBetChoice(null);
-              }
-            }}>
-              Đồng ý đặt cược
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+            </div>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Hủy</AlertDialogCancel>
+          <AlertDialogAction onClick={() => {
+            if (pendingBetChoice) {
+              placeBet(pendingBetChoice);
+              setPendingBetChoice(null);
+            }
+          }}>
+            Đồng ý đặt cược
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 };
 
