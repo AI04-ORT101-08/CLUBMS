@@ -2,7 +2,7 @@ import { useLocation } from "react-router-dom";
 
 const Footer = () => {
   const location = useLocation();
-  const isGlass = location.pathname === "/" || location.pathname === "/payment";
+  const isGlass = location.pathname === "/" || location.pathname.startsWith("/payment");
 
   return (
     <footer
