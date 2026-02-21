@@ -482,7 +482,7 @@ const Admin = () => {
             {/* Mobile: card layout */}
             <div className="sm:hidden space-y-3">
               {completedPayments?.map((payment: any) => (
-                <div key={payment.id} className="p-3 rounded-lg border bg-card space-y-1">
+                <div key={payment.id} className="p-3 rounded-lg border border-white/20 bg-white/10 backdrop-blur-md space-y-1">
                   <p className="font-medium text-sm">{payment.user?.full_name || 'N/A'}</p>
                   <p className="text-xs text-muted-foreground break-all">{payment.user?.email}</p>
                   <div className="flex items-center justify-between pt-1">
