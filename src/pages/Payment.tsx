@@ -266,7 +266,7 @@ const Payment = () => {
         </div>
 
         {/* Content */}
-        <div className="container mx-auto px-4 pb-10 flex-1">
+        <div className="container mx-auto px-4 pb-20 flex-1">
           <div className="max-w-3xl mx-auto">
             {isLoading ? (
               <div className="text-center py-12">
