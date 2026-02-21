@@ -270,7 +270,24 @@ const CheckTicket = () => {
   const qrData = typeof ticket.qr_data === "object" ? ticket.qr_data : {};
 
   return (
-    <div className="min-h-screen py-8 px-4" style={{ userSelect: "none", WebkitUserSelect: "none" }}>
+    <div className="min-h-screen py-8 px-4 relative" style={{ userSelect: "none", WebkitUserSelect: "none" }}>
+      {/* Watermark overlay */}
+      <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden" aria-hidden="true">
+        {Array.from({ length: 60 }).map((_, i) => (
+          <div
+            key={i}
+            className="absolute text-white/[0.06] text-xs font-mono whitespace-nowrap select-none"
+            style={{
+              top: `${Math.floor(i / 6) * 12}%`,
+              left: `${(i % 6) * 20 - 5}%`,
+              transform: 'rotate(-30deg)',
+            }}
+          >
+            {ticket.user_name} • {ticket.user_email}
+          </div>
+        ))}
+      </div>
+
       {blurred && (
         <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-xl flex items-center justify-center">
           <div className="text-center space-y-4">
