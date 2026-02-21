@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState, useCallback } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Mail, Loader2 } from "lucide-react";
+import { Mail, Loader2, Ticket } from "lucide-react";
 import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 import bgDesktop from "@/assets/bg-desktop.jpg";
@@ -96,6 +96,14 @@ const Index = () => {
             className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-lg hover:shadow-xl transition-all !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 min-w-[160px] sm:min-w-[200px]"
           >
             Mua vé
+          </Button>
+          <Button
+            size="lg"
+            onClick={() => navigate("/check-ticket")}
+            className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-lg hover:shadow-xl transition-all bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm border border-white/20 min-w-[160px] sm:min-w-[200px]"
+          >
+            <Ticket className="mr-2 h-5 w-5" />
+            Kiểm tra vé
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>

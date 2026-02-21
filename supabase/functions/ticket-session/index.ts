@@ -18,7 +18,8 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const { action, ticketId, viewToken, sessionToken } = await req.json();
+    const body = await req.json();
+    const { action, ticketId, viewToken, sessionToken, ticketCode } = body;
 
     // Clean up expired sessions first
     await supabase
@@ -26,27 +27,49 @@ Deno.serve(async (req) => {
       .delete()
       .lt('last_heartbeat', new Date(Date.now() - SESSION_TIMEOUT_MS).toISOString());
 
-    if (action === 'create') {
-      // Validate view token
-      const { data: ticket, error: ticketErr } = await supabase
-        .from('tickets')
-        .select('id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, event_id, events(title, event_date, location)')
-        .eq('id', ticketId)
-        .eq('view_token', viewToken)
-        .single();
+    if (action === 'create' || action === 'create_by_code') {
+      let ticket;
 
-      if (ticketErr || !ticket) {
-        return new Response(JSON.stringify({ error: 'Invalid ticket link' }), {
-          status: 403,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+      if (action === 'create') {
+        // Validate view token
+        const { data, error: ticketErr } = await supabase
+          .from('tickets')
+          .select('id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, event_id, ticket_image_url, events(title, event_date, location)')
+          .eq('id', ticketId)
+          .eq('view_token', viewToken)
+          .single();
+
+        if (ticketErr || !data) {
+          return new Response(JSON.stringify({ error: 'Invalid ticket link' }), {
+            status: 403,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+        ticket = data;
+      } else {
+        // Lookup by ticket_code
+        const { data, error: ticketErr } = await supabase
+          .from('tickets')
+          .select('id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, event_id, ticket_image_url, events(title, event_date, location)')
+          .eq('ticket_code', ticketCode)
+          .single();
+
+        if (ticketErr || !data) {
+          return new Response(JSON.stringify({ error: 'NOT_FOUND' }), {
+            status: 404,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+        ticket = data;
       }
+
+      const currentTicketId = ticket.id;
 
       // Check for existing active session
       const { data: existingSessions } = await supabase
         .from('ticket_sessions')
         .select('id, last_heartbeat')
-        .eq('ticket_id', ticketId);
+        .eq('ticket_id', currentTicketId);
 
       if (existingSessions && existingSessions.length > 0) {
         return new Response(JSON.stringify({
@@ -63,7 +86,7 @@ Deno.serve(async (req) => {
       const userAgent = req.headers.get('user-agent') || '';
 
       await supabase.from('ticket_sessions').insert({
-        ticket_id: ticketId,
+        ticket_id: currentTicketId,
         session_token: newToken,
         user_agent: userAgent,
       });
