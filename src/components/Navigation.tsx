@@ -349,6 +349,16 @@ const Navigation = () => {
                           inDrawer={true}
                         />
                         <ChangePasswordDialog inDrawer={true} />
+                        <DrawerClose asChild>
+                          <Button 
+                            variant="ghost" 
+                            className="justify-start w-full" 
+                            onClick={() => navigate('/tickets')}
+                          >
+                            <Ticket className="mr-2 h-4 w-4" />
+                            Vé của tôi
+                          </Button>
+                        </DrawerClose>
                         {hasShoppingAccess && (
                           <DrawerClose asChild>
                             <Button 
