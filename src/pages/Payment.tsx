@@ -24,6 +24,7 @@ interface Event {
   ticket_price: number;
   ticket_sale_start: string | null;
   ticket_sale_end: string | null;
+  thumbnail_url: string | null;
 }
 
 interface EventCardProps {
@@ -112,7 +113,16 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
   const timeLeft = useCountdown(countdown?.target || null);
 
   return (
-    <Card className="cursor-pointer transition-all hover:border-primary/50 hover:shadow-[var(--shadow-medium)]">
+    <Card className="cursor-pointer transition-all hover:border-primary/50 hover:shadow-[var(--shadow-medium)] overflow-hidden">
+      {event.thumbnail_url && (
+        <div className="w-full h-40 sm:h-48 overflow-hidden">
+          <img
+            src={event.thumbnail_url}
+            alt={event.title}
+            className="w-full h-full object-cover"
+          />
+        </div>
+      )}
       <CardHeader>
         <div className="flex justify-between items-start gap-2">
           <CardTitle className="text-lg">{event.title}</CardTitle>

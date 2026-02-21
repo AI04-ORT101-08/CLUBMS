@@ -78,6 +78,8 @@ const Events = () => {
     template_setup_mode: "color" as "color" | "manual",
   });
   const [ticketTemplate, setTicketTemplate] = useState<File | null>(null);
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+  const [thumbnailPreviewUrl, setThumbnailPreviewUrl] = useState<string | null>(null);
   const [uploadingTemplate, setUploadingTemplate] = useState(false);
   const [qrPosition, setQrPosition] = useState<Position | null>(null);
   const [codePosition, setCodePosition] = useState<Position | null>(null);
@@ -95,6 +97,17 @@ const Events = () => {
       setTemplatePreviewUrl(null);
     }
   }, [ticketTemplate]);
+
+  // Generate preview URL when thumbnail file changes
+  useEffect(() => {
+    if (thumbnailFile) {
+      const url = URL.createObjectURL(thumbnailFile);
+      setThumbnailPreviewUrl(url);
+      return () => URL.revokeObjectURL(url);
+    } else {
+      setThumbnailPreviewUrl(null);
+    }
+  }, [thumbnailFile]);
 
   const { data: events, isLoading } = useQuery({
     queryKey: ["events"],
@@ -137,6 +150,24 @@ const Events = () => {
   const createEventMutation = useMutation({
     mutationFn: async (newEvent: typeof formData) => {
       let ticket_template_url = null;
+      let thumbnail_url = null;
+
+      // Upload thumbnail if provided
+      if (thumbnailFile) {
+        const fileExt = thumbnailFile.name.split('.').pop();
+        const fileName = `event-thumbnails/${crypto.randomUUID()}.${fileExt}`;
+
+        const { error: thumbError } = await supabase.storage
+          .from('pandoru-images')
+          .upload(fileName, thumbnailFile);
+
+        if (thumbError) throw thumbError;
+
+        const { data: publicUrlData } = supabase.storage
+          .from('pandoru-images')
+          .getPublicUrl(fileName);
+        thumbnail_url = publicUrlData.publicUrl;
+      }
 
       // Upload ticket template if custom type and file selected
       if (newEvent.ticket_type === "custom" && ticketTemplate) {
@@ -184,6 +215,7 @@ const Events = () => {
           qr_position: qrPosition ? JSON.parse(JSON.stringify(qrPosition)) : null,
           code_position: codePosition ? JSON.parse(JSON.stringify(codePosition)) : null,
           template_styles: templateStyles ? JSON.parse(JSON.stringify(templateStyles)) : null,
+          thumbnail_url,
           created_by: user?.id,
         }])
         .select()
@@ -213,6 +245,24 @@ const Events = () => {
   const updateEventMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: typeof formData }) => {
       let ticket_template_url = editingEvent?.ticket_template_url;
+      let thumbnail_url = (editingEvent as any)?.thumbnail_url || null;
+
+      // Upload new thumbnail if provided
+      if (thumbnailFile) {
+        const fileExt = thumbnailFile.name.split('.').pop();
+        const fileName = `event-thumbnails/${crypto.randomUUID()}.${fileExt}`;
+
+        const { error: thumbError } = await supabase.storage
+          .from('pandoru-images')
+          .upload(fileName, thumbnailFile);
+
+        if (thumbError) throw thumbError;
+
+        const { data: publicUrlData } = supabase.storage
+          .from('pandoru-images')
+          .getPublicUrl(fileName);
+        thumbnail_url = publicUrlData.publicUrl;
+      }
 
       // Upload new ticket template if custom type and new file selected
       if (updates.ticket_type === "custom" && ticketTemplate) {
@@ -266,6 +316,7 @@ const Events = () => {
           qr_position: qrPosition ? JSON.parse(JSON.stringify(qrPosition)) : null,
           code_position: codePosition ? JSON.parse(JSON.stringify(codePosition)) : null,
           template_styles: templateStyles ? JSON.parse(JSON.stringify(templateStyles)) : null,
+          thumbnail_url,
         })
         .eq("id", id)
         .select()
@@ -335,6 +386,8 @@ const Events = () => {
       template_setup_mode: "color",
     });
     setTicketTemplate(null);
+    setThumbnailFile(null);
+    setThumbnailPreviewUrl(null);
     setEditingEvent(null);
     setQrPosition(null);
     setCodePosition(null);
@@ -404,6 +457,8 @@ const Events = () => {
     setCodePosition((event as any).code_position || null);
     setTemplateStyles((event as any).template_styles || DEFAULT_TEMPLATE_STYLES);
     setTicketTemplate(null);
+    setThumbnailFile(null);
+    setThumbnailPreviewUrl((event as any).thumbnail_url || null);
     setIsDialogOpen(true);
   };
 
@@ -490,6 +545,30 @@ const Events = () => {
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={4}
                   />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="thumbnail">Ảnh thumbnail sự kiện</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="thumbnail"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) setThumbnailFile(file);
+                      }}
+                      className="cursor-pointer"
+                    />
+                    <Upload className="h-4 w-4 text-muted-foreground" />
+                  </div>
+                  {(thumbnailPreviewUrl) && (
+                    <img
+                      src={thumbnailPreviewUrl}
+                      alt="Thumbnail preview"
+                      className="w-full max-h-48 object-cover rounded-lg border"
+                    />
+                  )}
                 </div>
                 
                 <div className="space-y-4 border-t pt-4">
