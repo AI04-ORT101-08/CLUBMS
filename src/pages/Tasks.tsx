@@ -340,7 +340,7 @@ const Tasks = () => {
   }, { total: 0, byStatus: {} as Record<string, number>, byDepartment: {} as Record<string, number> });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Navigation />
       <div className="container mx-auto px-4 py-8">
         <div className="flex flex-col gap-4 mb-6 sm:mb-8">
