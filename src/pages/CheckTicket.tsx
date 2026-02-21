@@ -304,14 +304,14 @@ const CheckTicket = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <p className="text-sm text-muted-foreground">Người mua</p>
                 <p className="font-medium">{ticket.user_name}</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">Email</p>
-                <p className="text-sm">{ticket.user_email}</p>
+                <p className="text-sm break-all">{ticket.user_email}</p>
               </div>
             </div>
 
