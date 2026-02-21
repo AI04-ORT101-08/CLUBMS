@@ -156,7 +156,11 @@ const EventRegister = () => {
       <main className="container mx-auto px-4 py-4 sm:py-8">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-6 sm:mb-8">
-            <img src={miraiLogo} alt="Mirai JC" className="h-16 w-16 sm:h-24 sm:w-24 mx-auto mb-4 rounded-full object-cover shadow-[var(--shadow-medium)]" />
+            {event.thumbnail_url ? (
+              <img src={event.thumbnail_url} alt={event.title} className="w-full max-h-48 sm:max-h-64 object-cover rounded-xl mb-4 shadow-[var(--shadow-medium)]" />
+            ) : (
+              <img src={miraiLogo} alt="Mirai JC" className="h-16 w-16 sm:h-24 sm:w-24 mx-auto mb-4 rounded-full object-cover shadow-[var(--shadow-medium)]" />
+            )}
             <h1 className="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
               Đăng ký mua vé
             </h1>
