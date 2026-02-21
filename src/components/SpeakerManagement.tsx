@@ -212,7 +212,12 @@ const SpeakerManagement = () => {
       
       // Register with background verifier and start checking
       const paymentId = `speaker-${transactionCode}`;
-      registerPayment(paymentId, "speaker", { transactionCode });
+      registerPayment(paymentId, "speaker", { 
+        transactionCode, 
+        userName: selectedSpeaker.name,
+        amount,
+        createdAt: Date.now(),
+      });
       markInactive(paymentId); // Will be checked in background
       checkPayment(transactionCode, paymentId);
     } catch (error) {

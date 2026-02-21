@@ -134,7 +134,12 @@ const EventCheckout = () => {
 
   useEffect(() => {
     if (!registrationId) return;
-    registerPayment(registrationId, "event", { registrationId });
+    registerPayment(registrationId, "event", { 
+      registrationId, 
+      userName, 
+      amount: totalAmount, 
+      createdAt: Date.now() 
+    });
     markActive(registrationId);
     return () => { markInactive(registrationId); };
   }, [registrationId, registerPayment, markActive, markInactive]);

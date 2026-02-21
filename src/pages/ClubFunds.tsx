@@ -104,7 +104,13 @@ const ClubFunds = () => {
 
     // Register with background verifier
     const paymentId = `fund-${currentPayment.transactionCode}`;
-    registerPayment(paymentId, "fund", { transactionCode: currentPayment.transactionCode });
+    registerPayment(paymentId, "fund", { 
+      transactionCode: currentPayment.transactionCode, 
+      userName: user?.email || "Không rõ",
+      amount: selectedFund?.amount || 0,
+      fundName: selectedFund?.name || "",
+      createdAt: Date.now(),
+    });
     
     if (isPaymentDialogOpen) {
       markActive(paymentId);
