@@ -669,7 +669,7 @@ const Admin = () => {
                             <TableCell>
                               <div className="flex flex-col gap-0.5">
                                 <span className="font-medium text-sm">{userName ?? "Ẩn danh"}</span>
-                                <Badge variant={isMember ? "default" : "secondary"} className="w-fit text-[10px] px-1.5 py-0">
+                                <Badge variant={isMember ? "default" : "outline"} className="w-fit text-[10px] px-1.5 py-0">
                                   {isMember ? "Thành viên" : "Người ngoài"}
                                 </Badge>
                               </div>
@@ -694,7 +694,7 @@ const Admin = () => {
                               {p.isActive ? (
                                 <Badge className="bg-primary/20 text-primary">Đang mở</Badge>
                               ) : (
-                                <Badge variant="secondary">Quét nền</Badge>
+                                <Badge variant="outline" className="text-white/70 border-white/30">Quét nền</Badge>
                               )}
                             </TableCell>
                           </TableRow>
@@ -723,14 +723,14 @@ const Admin = () => {
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <span className="font-medium">{userName ?? "Ẩn danh"}</span>
-                              <Badge variant={isMember ? "default" : "secondary"} className="text-[10px] px-1.5 py-0">
+                              <Badge variant={isMember ? "default" : "outline"} className="text-[10px] px-1.5 py-0">
                                 {isMember ? "TV" : "Ngoài"}
                               </Badge>
                             </div>
                             {p.isActive ? (
                               <Badge className="bg-primary/20 text-primary">Đang mở</Badge>
                             ) : (
-                              <Badge variant="secondary">Quét nền</Badge>
+                              <Badge variant="outline" className="text-white/70 border-white/30">Quét nền</Badge>
                             )}
                           </div>
                           <div className="flex items-center justify-between text-sm">
