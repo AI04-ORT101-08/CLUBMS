@@ -630,7 +630,7 @@ const Admin = () => {
 
         {/* Background Payments Dialog */}
         <Dialog open={showBgPaymentsDialog} onOpenChange={setShowBgPaymentsDialog}>
-          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Giao dịch đang quét nền ({pendingCount})</DialogTitle>
             </DialogHeader>
@@ -640,21 +640,54 @@ const Admin = () => {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead>Người giao dịch</TableHead>
                     <TableHead>Loại</TableHead>
-                    <TableHead>Trạng thái</TableHead>
-                    <TableHead>Thời gian còn lại</TableHead>
+                    <TableHead>Số tiền</TableHead>
                     <TableHead>Mã GD</TableHead>
+                    <TableHead>Bắt đầu quét</TableHead>
+                    <TableHead>Dừng quét</TableHead>
+                    <TableHead>Trạng thái</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {pendingPayments.map((p: any) => {
+                    const startTime = new Date(p.registeredAt);
+                    const endTime = new Date(p.registeredAt + 30 * 60_000);
                     const elapsed = Date.now() - p.registeredAt;
                     const remaining = Math.max(0, Math.ceil((30 * 60_000 - elapsed) / 60_000));
                     const typeLabel = p.type === "event" ? "Vé sự kiện" : p.type === "fund" ? "Quỹ CLB" : "Loa";
+                    const userName = p.payload?.userName || "Không rõ";
+                    const amount = p.payload?.amount;
+                    const transactionCode = p.payload?.transactionCode || p.payload?.registrationId || p.id;
+                    
+                    // Determine if club member or outsider based on payment type
+                    const isMember = p.type === "fund" || p.type === "speaker";
+                    
                     return (
                       <TableRow key={p.id}>
                         <TableCell>
+                          <div className="flex flex-col gap-0.5">
+                            <span className="font-medium text-sm">{userName}</span>
+                            <Badge variant={isMember ? "default" : "secondary"} className="w-fit text-[10px] px-1.5 py-0">
+                              {isMember ? "Thành viên" : "Người ngoài"}
+                            </Badge>
+                          </div>
+                        </TableCell>
+                        <TableCell>
                           <Badge variant="outline">{typeLabel}</Badge>
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          {amount ? `${Number(amount).toLocaleString('vi-VN')} đ` : "—"}
+                        </TableCell>
+                        <TableCell className="font-mono text-xs max-w-[120px] truncate">
+                          {transactionCode}
+                        </TableCell>
+                        <TableCell className="text-xs">
+                          {startTime.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit', day: '2-digit', month: '2-digit' })}
+                        </TableCell>
+                        <TableCell className="text-xs">
+                          {endTime.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit', day: '2-digit', month: '2-digit' })}
+                          <span className="text-muted-foreground ml-1">({remaining}p)</span>
                         </TableCell>
                         <TableCell>
                           {p.isActive ? (
@@ -662,10 +695,6 @@ const Admin = () => {
                           ) : (
                             <Badge variant="secondary">Quét nền</Badge>
                           )}
-                        </TableCell>
-                        <TableCell>{remaining} phút</TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {p.payload?.transactionCode || p.payload?.registrationId || p.id}
                         </TableCell>
                       </TableRow>
                     );
