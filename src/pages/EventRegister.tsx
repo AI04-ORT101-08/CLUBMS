@@ -1,22 +1,25 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import Navigation from "@/components/Navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useIsMobile } from "@/hooks/use-mobile";
 import miraiLogo from "@/assets/mirai-logo.jpg";
+import bgDesktop from "@/assets/bg-desktop.jpg";
+import bgMobile from "@/assets/bg-mobile.jpg";
 
 const EventRegister = () => {
   const { eventId } = useParams();
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
+  const bgImage = isMobile ? bgMobile : bgDesktop;
   const [quantity, setQuantity] = useState(1);
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
@@ -130,148 +133,184 @@ const EventRegister = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Navigation />
-        <main className="container mx-auto px-4 py-8">
-          <div className="text-center">Đang tải...</div>
-        </main>
+      <div
+        className="min-h-screen flex flex-col relative bg-cover bg-center bg-no-repeat bg-fixed -mb-16"
+        style={{ backgroundImage: `url(${bgImage})` }}
+      >
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
+        <div className="relative z-10 flex-1 flex items-center justify-center">
+          <div className="h-12 w-12 rounded-full border-4 border-white/10 border-t-white animate-spin" />
+        </div>
       </div>
     );
   }
 
   if (!event) {
     return (
-      <div className="min-h-screen bg-background">
-        <Navigation />
-        <main className="container mx-auto px-4 py-8">
-          <div className="text-center">Không tìm thấy sự kiện</div>
-        </main>
+      <div
+        className="min-h-screen flex flex-col relative bg-cover bg-center bg-no-repeat bg-fixed -mb-16"
+        style={{ backgroundImage: `url(${bgImage})` }}
+      >
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
+        <div className="relative z-10 flex-1 flex items-center justify-center">
+          <p className="text-white/70 text-lg">Không tìm thấy sự kiện</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
-      <main className="container mx-auto px-4 py-4 sm:py-8">
-        <div className="max-w-2xl mx-auto">
-          <div className="text-center mb-6 sm:mb-8">
-            {event.thumbnail_url ? (
-              <img src={event.thumbnail_url} alt={event.title} className="w-full max-h-48 sm:max-h-64 object-cover rounded-xl mb-4 shadow-[var(--shadow-medium)]" />
-            ) : (
-              <img src={miraiLogo} alt="Mirai JC" className="h-16 w-16 sm:h-24 sm:w-24 mx-auto mb-4 rounded-full object-cover shadow-[var(--shadow-medium)]" />
-            )}
-            <h1 className="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
-              Đăng ký mua vé
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground">{event.title}</p>
-          </div>
+    <div
+      className="min-h-screen flex flex-col relative bg-cover bg-center bg-no-repeat bg-fixed -mb-16"
+      style={{ backgroundImage: `url(${bgImage})` }}
+    >
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
 
-          <Card className="border-primary/20 shadow-[var(--shadow-medium)]">
-            <CardHeader>
-              <CardTitle>Thông tin đăng ký</CardTitle>
-              <CardDescription>Vui lòng nhập thông tin của bạn</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {!user && (
-                  <div className="space-y-4 p-4 border rounded-lg bg-secondary/50">
-                    <p className="text-sm font-medium">Thông tin người mua</p>
-                    <div className="space-y-2">
-                      <Label htmlFor="guestName">Họ và tên *</Label>
-                      <Input
-                        id="guestName"
-                        type="text"
-                        value={guestName}
-                        onChange={(e) => setGuestName(e.target.value)}
-                        placeholder="Nhập họ và tên"
-                        required
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="guestEmail">Email *</Label>
-                      <Input
-                        id="guestEmail"
-                        type="email"
-                        value={guestEmail}
-                        onChange={(e) => setGuestEmail(e.target.value)}
-                        placeholder="Nhập email"
-                        required
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        Vé sẽ được gửi đến email này
-                      </p>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="guestPhone">Số điện thoại (tùy chọn)</Label>
-                      <Input
-                        id="guestPhone"
-                        type="tel"
-                        value={guestPhone}
-                        onChange={(e) => setGuestPhone(e.target.value)}
-                        placeholder="Nhập số điện thoại"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <Label htmlFor="quantity">Số lượng vé *</Label>
-                  <Input
-                    id="quantity"
-                    type="number"
-                    min={1}
-                    max={availableTickets || undefined}
-                    value={quantity}
-                    onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
-                    required
-                  />
-                  {availableTickets !== null && (
-                    <p className="text-xs text-muted-foreground">
-                      Còn lại {availableTickets} vé
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-2 pt-4 border-t">
-                  <div className="flex justify-between text-sm">
-                    <span>Đơn giá:</span>
-                    <span>{event.ticket_price.toLocaleString("vi-VN")} VNĐ</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span>Số lượng:</span>
-                    <span>x {quantity}</span>
-                  </div>
-                  <div className="flex justify-between text-lg font-bold text-primary pt-2 border-t">
-                    <span>Tổng cộng:</span>
-                    <span>{(event.ticket_price * quantity).toLocaleString("vi-VN")} VNĐ</span>
-                  </div>
-                </div>
-
-                <div className="flex gap-4">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="flex-1"
-                    onClick={() => navigate("/payment")}
-                  >
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Quay lại
-                  </Button>
-                  <Button
-                    type="submit"
-                    className="flex-1 bg-gradient-to-r from-primary to-primary-light hover:opacity-90 transition-opacity"
-                    disabled={createRegistrationMutation.isPending}
-                  >
-                    {createRegistrationMutation.isPending ? "Đang xử lý..." : "Tiếp tục"}
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
+      <div className="relative z-10 flex-1 flex flex-col">
+        {/* Header */}
+        <div className="container mx-auto px-4 pt-6 sm:pt-8">
+          <button
+            onClick={() => navigate("/payment")}
+            className="group h-10 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white hover:bg-white/25 active:scale-95 transition-all duration-300 px-4 gap-2 mb-6"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="text-sm font-medium">Quay lại</span>
+          </button>
         </div>
-      </main>
+
+        {/* Title */}
+        <div className="text-center mb-6 sm:mb-8 px-4">
+          {event.thumbnail_url ? (
+            <img
+              src={event.thumbnail_url}
+              alt={event.title}
+              className="w-full max-w-md mx-auto max-h-48 sm:max-h-56 object-cover rounded-xl mb-4 shadow-2xl ring-2 ring-white/20"
+            />
+          ) : (
+            <img
+              src={miraiLogo}
+              alt="Mirai JC"
+              className="h-16 w-16 sm:h-20 sm:w-20 mx-auto mb-4 rounded-full object-cover shadow-2xl ring-4 ring-white/20"
+            />
+          )}
+          <h1 className="text-2xl sm:text-4xl font-bold mb-1 text-white drop-shadow-lg">
+            Đăng ký mua vé
+          </h1>
+          <p className="text-sm sm:text-base text-white/70 drop-shadow-md">{event.title}</p>
+        </div>
+
+        {/* Form */}
+        <div className="container mx-auto px-4 pb-20 flex-1">
+          <div className="max-w-lg mx-auto">
+            <div className="rounded-xl bg-white/10 backdrop-blur-md border border-white/20 shadow-lg overflow-hidden">
+              <div className="p-4 sm:p-6 border-b border-white/10">
+                <h2 className="text-lg font-bold text-white">Thông tin đăng ký</h2>
+                <p className="text-sm text-white/60">Vui lòng nhập thông tin của bạn</p>
+              </div>
+              <div className="p-4 sm:p-6">
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  {!user && (
+                    <div className="space-y-4 p-4 rounded-lg bg-white/5 border border-white/10">
+                      <p className="text-sm font-medium text-white/80">Thông tin người mua</p>
+                      <div className="space-y-2">
+                        <Label htmlFor="guestName" className="text-white/80">Họ và tên *</Label>
+                        <Input
+                          id="guestName"
+                          type="text"
+                          value={guestName}
+                          onChange={(e) => setGuestName(e.target.value)}
+                          placeholder="Nhập họ và tên"
+                          required
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="guestEmail" className="text-white/80">Email *</Label>
+                        <Input
+                          id="guestEmail"
+                          type="email"
+                          value={guestEmail}
+                          onChange={(e) => setGuestEmail(e.target.value)}
+                          placeholder="Nhập email"
+                          required
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
+                        />
+                        <p className="text-xs text-white/50">
+                          Vé sẽ được gửi đến email này
+                        </p>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="guestPhone" className="text-white/80">Số điện thoại (tùy chọn)</Label>
+                        <Input
+                          id="guestPhone"
+                          type="tel"
+                          value={guestPhone}
+                          onChange={(e) => setGuestPhone(e.target.value)}
+                          placeholder="Nhập số điện thoại"
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <Label htmlFor="quantity" className="text-white/80">Số lượng vé *</Label>
+                    <Input
+                      id="quantity"
+                      type="number"
+                      min={1}
+                      max={availableTickets || undefined}
+                      value={quantity}
+                      onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
+                      required
+                      className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
+                    />
+                    {availableTickets !== null && (
+                      <p className="text-xs text-white/50">
+                        Còn lại {availableTickets} vé
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2 pt-4 border-t border-white/10">
+                    <div className="flex justify-between text-sm text-white/70">
+                      <span>Đơn giá:</span>
+                      <span>{event.ticket_price.toLocaleString("vi-VN")} VNĐ</span>
+                    </div>
+                    <div className="flex justify-between text-sm text-white/70">
+                      <span>Số lượng:</span>
+                      <span>x {quantity}</span>
+                    </div>
+                    <div className="flex justify-between text-lg font-bold text-white pt-2 border-t border-white/10">
+                      <span>Tổng cộng:</span>
+                      <span>{(event.ticket_price * quantity).toLocaleString("vi-VN")} VNĐ</span>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3 pt-2">
+                    <Button
+                      type="button"
+                      className="flex-1 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm border border-white/20"
+                      onClick={() => navigate("/payment")}
+                    >
+                      <ArrowLeft className="mr-2 h-4 w-4" />
+                      Quay lại
+                    </Button>
+                    <Button
+                      type="submit"
+                      className="flex-1 !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold"
+                      disabled={createRegistrationMutation.isPending}
+                    >
+                      {createRegistrationMutation.isPending ? "Đang xử lý..." : "Tiếp tục"}
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
