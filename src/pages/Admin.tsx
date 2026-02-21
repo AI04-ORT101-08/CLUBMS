@@ -474,41 +474,46 @@ const Admin = () => {
 
         {/* Transactions Dialog */}
         <Dialog open={showTransactionsDialog} onOpenChange={setShowTransactionsDialog}>
-          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto w-[95vw] sm:w-auto">
             <DialogHeader>
               <DialogTitle>Chi tiết giao dịch</DialogTitle>
             </DialogHeader>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Người chuyển</TableHead>
-                  <TableHead>Quỹ</TableHead>
-                  <TableHead>Số tiền</TableHead>
-                  <TableHead>Mã giao dịch</TableHead>
-                  <TableHead>Thời gian</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {completedPayments?.map((payment: any) => (
-                  <TableRow key={payment.id}>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">{payment.user?.full_name || 'N/A'}</p>
-                        <p className="text-xs text-muted-foreground">{payment.user?.email}</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>{payment.fund?.name || 'N/A'}</TableCell>
-                    <TableCell className="font-medium">
-                      {Number(payment.amount).toLocaleString('vi-VN')} đ
-                    </TableCell>
-                    <TableCell className="font-mono text-xs">{payment.transaction_code}</TableCell>
-                    <TableCell className="text-sm">
-                      {new Date(payment.created_at).toLocaleString('vi-VN')}
-                    </TableCell>
+            <div className="overflow-x-auto -mx-6 px-6">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Người chuyển</TableHead>
+                    <TableHead>Quỹ</TableHead>
+                    <TableHead className="hidden sm:table-cell">Số tiền</TableHead>
+                    <TableHead className="hidden md:table-cell">Mã giao dịch</TableHead>
+                    <TableHead className="hidden md:table-cell">Thời gian</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {completedPayments?.map((payment: any) => (
+                    <TableRow key={payment.id}>
+                      <TableCell>
+                        <div className="min-w-0">
+                          <p className="font-medium truncate">{payment.user?.full_name || 'N/A'}</p>
+                          <p className="text-xs text-muted-foreground truncate">{payment.user?.email}</p>
+                          <p className="text-xs font-medium text-primary sm:hidden mt-1">
+                            {Number(payment.amount).toLocaleString('vi-VN')} đ
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">{payment.fund?.name || 'N/A'}</TableCell>
+                      <TableCell className="font-medium hidden sm:table-cell whitespace-nowrap">
+                        {Number(payment.amount).toLocaleString('vi-VN')} đ
+                      </TableCell>
+                      <TableCell className="font-mono text-xs hidden md:table-cell">{payment.transaction_code}</TableCell>
+                      <TableCell className="text-sm hidden md:table-cell whitespace-nowrap">
+                        {new Date(payment.created_at).toLocaleString('vi-VN')}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </DialogContent>
         </Dialog>
 
