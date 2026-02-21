@@ -115,10 +115,10 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
   const timeLeft = useCountdown(countdown?.target || null);
 
   return (
-    <div className="group cursor-pointer transition-all duration-300 hover:scale-[1.02]">
-      <div className="rounded-2xl overflow-hidden bg-white/10 backdrop-blur-md border border-white/20 shadow-lg hover:shadow-2xl hover:bg-white/15 transition-all duration-300 flex flex-col sm:flex-row">
+    <div className="group cursor-pointer transition-all duration-300 hover:scale-[1.01]">
+      <div className="rounded-xl overflow-hidden bg-white/10 backdrop-blur-md border border-white/20 shadow-lg hover:shadow-2xl hover:bg-white/15 transition-all duration-300 flex flex-col sm:flex-row">
         {event.thumbnail_url && (
-          <div className="w-full sm:w-72 lg:w-80 h-44 sm:h-auto sm:min-h-[240px] overflow-hidden shrink-0">
+          <div className="w-full sm:w-48 lg:w-56 h-36 sm:h-auto sm:min-h-[160px] overflow-hidden shrink-0">
             <img
               src={event.thumbnail_url}
               alt={event.title}
@@ -126,36 +126,36 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
             />
           </div>
         )}
-        <div className="p-5 space-y-3 flex-1 min-w-0">
-          <div className="flex justify-between items-start gap-2">
-            <h3 className="text-lg font-bold text-white drop-shadow-md">{event.title}</h3>
-            <Badge className={eventStatus.color + " shrink-0"}>{eventStatus.label}</Badge>
+        <div className="p-3.5 sm:p-4 space-y-2 flex-1 min-w-0">
+          <div className="flex justify-between items-center gap-2">
+            <h3 className="text-base font-bold text-white drop-shadow-md truncate">{event.title}</h3>
+            <Badge className={eventStatus.color + " shrink-0 text-xs"}>{eventStatus.label}</Badge>
           </div>
 
           {event.description && (
-            <p className="text-white/70 text-sm line-clamp-2">{event.description}</p>
+            <p className="text-white/70 text-xs line-clamp-1">{event.description}</p>
           )}
 
           {countdown && timeLeft && (
-            <div className="flex items-center gap-2 text-white font-semibold bg-white/10 backdrop-blur-sm p-2.5 rounded-xl text-sm border border-white/10">
-              <Clock className="h-4 w-4 text-primary-foreground" />
+            <div className="flex items-center gap-1.5 text-white font-semibold bg-white/10 backdrop-blur-sm px-2.5 py-1.5 rounded-lg text-xs border border-white/10">
+              <Clock className="h-3.5 w-3.5 text-primary-foreground" />
               <span>{countdown.label}: {timeLeft}</span>
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-white/70 text-sm">
-              <Calendar className="h-4 w-4" />
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/70">
+            <div className="flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5" />
               <span>{format(toZonedTime(new Date(event.event_date), VN_TIMEZONE), "dd/MM/yyyy HH:mm")}</span>
             </div>
             {event.location && (
-              <div className="flex items-center gap-2 text-white/70 text-sm">
-                <MapPin className="h-4 w-4" />
+              <div className="flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5" />
                 <span>{event.location}</span>
               </div>
             )}
-            <div className="flex items-center gap-2 text-white/70 text-sm">
-              <Users className="h-4 w-4" />
+            <div className="flex items-center gap-1.5">
+              <Users className="h-3.5 w-3.5" />
               <span>
                 {event.is_unlimited_tickets
                   ? "Không giới hạn"
@@ -166,12 +166,13 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
             </div>
           </div>
 
-          <div className="pt-3 border-t border-white/10 flex items-center gap-4 sm:flex-row flex-col sm:items-end">
-            <p className="text-xl font-bold text-white drop-shadow-md sm:mb-0">
+          <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-3">
+            <p className="text-lg font-bold text-white drop-shadow-md">
               {event.ticket_price?.toLocaleString("vi-VN") || 0} VNĐ
             </p>
             <Button
-              className="w-full sm:w-auto sm:ml-auto !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold px-8"
+              size="sm"
+              className="!bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold px-5 text-xs"
               disabled={!canBuyTickets}
               onClick={onBuyClick}
             >
