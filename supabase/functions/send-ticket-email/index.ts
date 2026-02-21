@@ -12,19 +12,26 @@ interface TicketEmailRequest {
   registrationId: string;
 }
 
-// Generate QR code as PNG buffer
+// Generate QR code as base64 PNG data URL, then extract raw bytes
 async function generateQRCodeBuffer(data: string): Promise<Uint8Array> {
   try {
-    const buffer = await QRCode.toBuffer(JSON.stringify(data), {
+    const dataUrl: string = await QRCode.toDataURL(JSON.stringify(data), {
       width: 200,
       margin: 1,
       color: {
         dark: '#000000',
         light: '#ffffff',
       },
-      type: 'png',
+      type: 'image/png',
     });
-    return new Uint8Array(buffer);
+    // dataUrl is "data:image/png;base64,iVBOR..."
+    const base64 = dataUrl.split(',')[1];
+    const binaryStr = atob(base64);
+    const bytes = new Uint8Array(binaryStr.length);
+    for (let i = 0; i < binaryStr.length; i++) {
+      bytes[i] = binaryStr.charCodeAt(i);
+    }
+    return bytes;
   } catch (error) {
     console.error('Error generating QR code:', error);
     throw error;
