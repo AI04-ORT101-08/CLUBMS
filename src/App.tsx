@@ -103,9 +103,9 @@ const App = () => (
                 <Sonner />
                 <BrowserRouter>
                   <GlassBackground>
-                    <Footer />
                     <AnimatedRoutes />
                   </GlassBackground>
+                  <Footer />
                 </BrowserRouter>
               </MaintenanceWrapper>
             </BackgroundPaymentProvider>
