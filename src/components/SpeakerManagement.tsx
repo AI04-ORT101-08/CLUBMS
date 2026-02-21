@@ -214,7 +214,7 @@ const SpeakerManagement = () => {
       const paymentId = `speaker-${transactionCode}`;
       registerPayment(paymentId, "speaker", { 
         transactionCode, 
-        userName: selectedSpeaker.name,
+        speakerName: selectedSpeaker.name,
         amount,
         createdAt: Date.now(),
       });
