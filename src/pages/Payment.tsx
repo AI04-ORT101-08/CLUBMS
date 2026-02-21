@@ -116,9 +116,9 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
 
   return (
     <div className="group cursor-pointer transition-all duration-300 hover:scale-[1.02]">
-      <div className="rounded-2xl overflow-hidden bg-white/10 backdrop-blur-md border border-white/20 shadow-lg hover:shadow-2xl hover:bg-white/15 transition-all duration-300">
+      <div className="rounded-2xl overflow-hidden bg-white/10 backdrop-blur-md border border-white/20 shadow-lg hover:shadow-2xl hover:bg-white/15 transition-all duration-300 flex flex-col sm:flex-row">
         {event.thumbnail_url && (
-          <div className="w-full h-44 sm:h-52 overflow-hidden">
+          <div className="w-full sm:w-72 lg:w-80 h-44 sm:h-auto sm:min-h-[240px] overflow-hidden shrink-0">
             <img
               src={event.thumbnail_url}
               alt={event.title}
@@ -126,10 +126,10 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
             />
           </div>
         )}
-        <div className="p-5 space-y-3">
+        <div className="p-5 space-y-3 flex-1 min-w-0">
           <div className="flex justify-between items-start gap-2">
             <h3 className="text-lg font-bold text-white drop-shadow-md">{event.title}</h3>
-            <Badge className={eventStatus.color}>{eventStatus.label}</Badge>
+            <Badge className={eventStatus.color + " shrink-0"}>{eventStatus.label}</Badge>
           </div>
 
           {event.description && (
@@ -166,12 +166,12 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
             </div>
           </div>
 
-          <div className="pt-3 border-t border-white/10">
-            <p className="text-xl font-bold text-white drop-shadow-md mb-3">
+          <div className="pt-3 border-t border-white/10 flex items-center gap-4 sm:flex-row flex-col sm:items-end">
+            <p className="text-xl font-bold text-white drop-shadow-md sm:mb-0">
               {event.ticket_price?.toLocaleString("vi-VN") || 0} VNĐ
             </p>
             <Button
-              className="w-full !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold"
+              className="w-full sm:w-auto sm:ml-auto !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold px-8"
               disabled={!canBuyTickets}
               onClick={onBuyClick}
             >
@@ -277,20 +277,19 @@ const Payment = () => {
                 <p className="text-white/70 text-lg">Hiện chưa có sự kiện nào mở bán vé</p>
               </div>
             ) : (
-              <div className="flex flex-wrap justify-center gap-6">
+              <div className="space-y-6">
                 {events?.map((event) => {
                   const availableTickets = getAvailableTickets(event);
                   const isSoldOut = availableTickets !== null && availableTickets <= 0;
 
                   return (
-                    <div key={event.id} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] max-w-md">
-                      <EventCard
-                        event={event}
-                        availableTickets={availableTickets}
-                        isSoldOut={isSoldOut}
-                        onBuyClick={() => navigate(`/payment/${event.id}/register`)}
-                      />
-                    </div>
+                    <EventCard
+                      key={event.id}
+                      event={event}
+                      availableTickets={availableTickets}
+                      isSoldOut={isSoldOut}
+                      onBuyClick={() => navigate(`/payment/${event.id}/register`)}
+                    />
                   );
                 })}
               </div>
