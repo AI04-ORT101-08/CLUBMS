@@ -231,7 +231,7 @@ const Payment = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col relative bg-cover bg-center bg-no-repeat bg-fixed"
+      className="min-h-screen flex flex-col relative bg-cover bg-center bg-no-repeat bg-fixed -mb-16"
       style={{ backgroundImage: `url(${bgImage})` }}
     >
       {/* Overlay */}
