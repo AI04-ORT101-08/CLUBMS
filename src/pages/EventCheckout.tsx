@@ -207,33 +207,22 @@ const EventCheckout = () => {
       />
 
       <div className="relative z-10 flex-1 flex flex-col">
-        {/* Header */}
-        <div className="container mx-auto px-4 pt-6 sm:pt-8">
-          <button
-            onClick={() => navigate("/payment")}
-            className="group h-10 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white hover:bg-white/25 active:scale-95 transition-all duration-300 px-4 gap-2 mb-4"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="text-sm font-medium">Quay lại</span>
-          </button>
-        </div>
-
-        {/* Title - compact */}
-        <div className="text-center mb-4 sm:mb-6 px-4">
-          <img
-            src={miraiLogo}
-            alt="Mirai JC"
-            className="h-12 w-12 sm:h-16 sm:w-16 mx-auto mb-2 rounded-full object-cover shadow-2xl ring-2 ring-white/20"
-          />
-          <h1 className="text-2xl sm:text-3xl font-bold mb-1 text-white drop-shadow-lg">Thanh toán</h1>
-          <p className="text-xs sm:text-sm text-white/70">Quét mã QR hoặc chuyển khoản theo thông tin bên dưới</p>
-        </div>
-
-        {/* Content - horizontal on desktop */}
-        <div className="container mx-auto px-4 pb-20 flex-1">
-          <div className="max-w-5xl mx-auto">
-            {/* Timer */}
-            <div className={`rounded-xl backdrop-blur-md border shadow-lg mb-4 p-3 flex items-center justify-center gap-3 ${
+        {/* Compact header: back button + title + timer in one row */}
+        <div className="container mx-auto px-4 pt-4 sm:pt-6">
+          <div className="flex items-center gap-3 mb-3">
+            <button
+              onClick={() => navigate("/payment")}
+              className="h-9 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 flex items-center text-white hover:bg-white/25 active:scale-95 transition-all duration-300 px-3 gap-2 shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span className="text-sm font-medium hidden sm:inline">Quay lại</span>
+            </button>
+            <div className="flex-1 min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold text-white drop-shadow-lg">Thanh toán</h1>
+              <p className="text-xs text-white/60 truncate">Quét mã QR hoặc chuyển khoản</p>
+            </div>
+            {/* Timer inline */}
+            <div className={`rounded-full backdrop-blur-md border px-3 py-1.5 flex items-center gap-2 shrink-0 ${
               isExpired
                 ? 'bg-red-500/20 border-red-500/40'
                 : timeLeft <= 60
@@ -241,39 +230,44 @@ const EventCheckout = () => {
                 : 'bg-white/10 border-white/20'
             }`}>
               {isExpired ? (
-                <AlertTriangle className="h-5 w-5 text-red-400" />
+                <AlertTriangle className="h-4 w-4 text-red-400" />
               ) : (
-                <Clock className={`h-5 w-5 ${timeLeft <= 60 ? 'text-yellow-400 animate-pulse' : 'text-white/70'}`} />
+                <Clock className={`h-4 w-4 ${timeLeft <= 60 ? 'text-yellow-400 animate-pulse' : 'text-white/70'}`} />
               )}
-              <span className={`text-xl font-bold font-mono ${isExpired ? 'text-red-400' : timeLeft <= 60 ? 'text-yellow-400' : 'text-white'}`}>
-                {isExpired ? 'Hết hạn' : formatTime(timeLeft)}
-              </span>
-              <span className="text-xs text-white/50">
-                {isExpired ? 'Vui lòng đăng ký lại' : '🔄 Đang tự động kiểm tra...'}
+              <span className={`text-lg font-bold font-mono ${isExpired ? 'text-red-400' : timeLeft <= 60 ? 'text-yellow-400' : 'text-white'}`}>
+                {isExpired ? '0:00' : formatTime(timeLeft)}
               </span>
             </div>
+          </div>
+          {!isExpired && (
+            <p className="text-xs text-white/50 text-right mb-2">🔄 Đang tự động kiểm tra...</p>
+          )}
+        </div>
 
-            {/* Main layout: horizontal on desktop */}
+        {/* Content */}
+        <div className="container mx-auto px-4 pb-20 flex-1">
+          <div className="max-w-5xl mx-auto">
             <div className="flex flex-col lg:flex-row gap-4">
               {/* Left: QR Code */}
               {sepaySettings && qrCodeUrl && (
-                <div className="rounded-xl bg-white/10 backdrop-blur-md border border-white/20 shadow-lg p-4 lg:w-80 shrink-0">
-                  <div className="bg-white rounded-lg p-3 mb-3">
+                <div className="rounded-xl bg-white/10 backdrop-blur-md border border-white/20 shadow-lg p-3 lg:w-72 shrink-0 self-start">
+                  <div className="bg-white rounded-lg p-2">
                     <img src={qrCodeUrl} alt="QR Code thanh toán" className="w-full h-auto" loading="lazy" />
                   </div>
-                  <p className="text-xs text-white/50 text-center">🔒 Bảo mật bởi SePay</p>
+                  <p className="text-xs text-white/50 text-center mt-2">🔒 Bảo mật bởi SePay</p>
                 </div>
               )}
 
-              {/* Right: Order info + Bank info + Actions */}
-              <div className="flex-1 space-y-4">
-                {/* Order info */}
+              {/* Right: Combined info + actions */}
+              <div className="flex-1 space-y-3">
+                {/* Order + Bank info merged */}
                 <div className="rounded-xl bg-white/10 backdrop-blur-md border border-white/20 shadow-lg p-4">
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-3">
+                  {/* Order summary */}
+                  <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-2">
                     <CheckCircle2 className="h-4 w-4 text-primary" />
                     Đơn hàng
                   </h3>
-                  <div className="space-y-1.5 text-sm">
+                  <div className="space-y-1 text-sm mb-3">
                     <div className="flex justify-between text-white/70">
                       <span>Người mua:</span>
                       <span className="font-medium text-white">{userName}</span>
@@ -286,67 +280,65 @@ const EventCheckout = () => {
                       <span>Số lượng:</span>
                       <span className="font-medium text-white">x{quantity}</span>
                     </div>
-                    <div className="flex justify-between pt-2 border-t border-white/10">
+                    <div className="flex justify-between pt-1.5 border-t border-white/10">
                       <span className="font-semibold text-white">Tổng tiền:</span>
-                      <span className="font-bold text-white text-lg">{totalAmount.toLocaleString("vi-VN")} VNĐ</span>
+                      <span className="font-bold text-white">{totalAmount.toLocaleString("vi-VN")} VNĐ</span>
                     </div>
                   </div>
-                </div>
 
-                {/* Bank info */}
-                {sepaySettings && (
-                  <div className="rounded-xl bg-white/10 backdrop-blur-md border border-white/20 shadow-lg p-4">
-                    <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-3">
-                      <QrCode className="h-4 w-4 text-primary" />
-                      Chuyển khoản
-                    </h3>
-                    <div className="space-y-2 text-sm">
-                      {[
-                        { label: "Ngân hàng", value: sepaySettings.bank_name, key: "bank" },
-                        { label: "Số TK", value: sepaySettings.account_number, key: "acc" },
-                        { label: "Chủ TK", value: sepaySettings.account_name, key: "name" },
-                        { label: "Số tiền", value: `${totalAmount.toLocaleString("vi-VN")} VNĐ`, rawValue: totalAmount.toString(), key: "amount" },
-                      ].map((item) => (
-                        <div key={item.key} className="flex items-center justify-between">
-                          <span className="text-white/60 text-xs">{item.label}</span>
-                          <div className="flex items-center gap-1">
-                            <span className="font-medium text-white text-xs">{item.value}</span>
-                            <CopyBtn text={item.rawValue || item.value} label={item.label} />
+                  {/* Bank info */}
+                  {sepaySettings && (
+                    <>
+                      <div className="border-t border-white/10 pt-3 mt-3">
+                        <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-2">
+                          <QrCode className="h-4 w-4 text-primary" />
+                          Chuyển khoản
+                        </h3>
+                        <div className="space-y-1.5 text-sm">
+                          {[
+                            { label: "Ngân hàng", value: sepaySettings.bank_name, key: "bank" },
+                            { label: "Số TK", value: sepaySettings.account_number, key: "acc" },
+                            { label: "Chủ TK", value: sepaySettings.account_name, key: "name" },
+                            { label: "Số tiền", value: `${totalAmount.toLocaleString("vi-VN")} VNĐ`, rawValue: totalAmount.toString(), key: "amount" },
+                          ].map((item) => (
+                            <div key={item.key} className="flex items-center justify-between">
+                              <span className="text-white/60 text-xs">{item.label}</span>
+                              <div className="flex items-center gap-1">
+                                <span className="font-medium text-white text-xs">{item.value}</span>
+                                <CopyBtn text={item.rawValue || item.value} label={item.label} />
+                              </div>
+                            </div>
+                          ))}
+                          <div className="flex items-center justify-between pt-1 border-t border-white/10">
+                            <span className="text-white/60 text-xs">Nội dung CK</span>
+                            <div className="flex items-center gap-1">
+                              <span className="font-medium text-red-400 text-xs truncate max-w-[180px]">{registrationId}</span>
+                              <CopyBtn text={registrationId} label="Nội dung" />
+                            </div>
                           </div>
                         </div>
-                      ))}
-                      <div className="flex items-center justify-between pt-1 border-t border-white/10">
-                        <span className="text-white/60 text-xs">Nội dung CK</span>
-                        <div className="flex items-center gap-1">
-                          <span className="font-medium text-red-400 text-xs truncate max-w-[180px]">{registrationId}</span>
-                          <CopyBtn text={registrationId} label="Nội dung" />
-                        </div>
+                        <p className="text-xs text-yellow-400/80 mt-2">⚠️ Nhập đúng nội dung CK để tự động xác nhận</p>
                       </div>
-                    </div>
-                    <p className="text-xs text-yellow-400/80 mt-2">⚠️ Nhập đúng nội dung CK để tự động xác nhận</p>
-                  </div>
-                )}
-
-                {/* Actions */}
-                <div className="space-y-2">
-                  <Button
-                    onClick={handleVerifyPayment}
-                    className="w-full !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold"
-                    disabled={isVerifying || isExpired}
-                    size="lg"
-                  >
-                    {isExpired ? "Hết thời gian thanh toán" : isVerifying ? "Đang xác nhận..." : "Xác nhận thanh toán"}
-                  </Button>
-                  {isExpired && (
-                    <Button
-                      onClick={() => navigate("/payment")}
-                      className="w-full bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm border border-white/20"
-                      size="lg"
-                    >
-                      Quay lại đăng ký
-                    </Button>
+                    </>
                   )}
                 </div>
+
+                {/* Actions */}
+                <Button
+                  onClick={handleVerifyPayment}
+                  className="w-full !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold"
+                  disabled={isVerifying || isExpired}
+                >
+                  {isExpired ? "Hết thời gian thanh toán" : isVerifying ? "Đang xác nhận..." : "Xác nhận thanh toán"}
+                </Button>
+                {isExpired && (
+                  <Button
+                    onClick={() => navigate("/payment")}
+                    className="w-full bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm border border-white/20"
+                  >
+                    Quay lại đăng ký
+                  </Button>
+                )}
               </div>
             </div>
           </div>
