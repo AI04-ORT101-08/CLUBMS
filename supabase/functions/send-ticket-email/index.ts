@@ -94,6 +94,9 @@ Deno.serve(async (req) => {
       minute: '2-digit'
     });
 
+    // Get the app base URL from env or use default
+    const appBaseUrl = Deno.env.get('APP_BASE_URL') || 'https://miraijc.lovable.app';
+
     // Generate QR codes for each ticket and prepare attachments
     const attachments: Array<{
       filename: string;
@@ -109,6 +112,9 @@ Deno.serve(async (req) => {
       const ticket = tickets![index];
       const cid = `qrcode-${index}@ticket`;
       
+      // Build secure viewing link
+      const ticketViewUrl = `${appBaseUrl}/ticket-view/${ticket.id}?token=${ticket.view_token || ''}`;
+
       try {
         const qrBuffer = await generateQRCodeBuffer(ticket.qr_data);
         
@@ -120,7 +126,7 @@ Deno.serve(async (req) => {
           cid: cid,
         });
 
-        const ticketHtml = `<div style="background:white;border:2px solid #e5e7eb;border-radius:12px;margin:20px 0;overflow:hidden;page-break-inside:avoid"><div style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);padding:20px;color:white"><h3 style="margin:0;font-size:18px">Ve ${index + 1} / ${tickets!.length}</h3><p style="margin:5px 0 0 0;opacity:0.9;font-size:14px">${registration.events.title}</p></div><div style="padding:20px"><table style="width:100%"><tr><td style="vertical-align:top;padding-right:20px"><p style="margin:0 0 10px 0;color:#666;font-size:12px">MA VE</p><p style="margin:0 0 20px 0;font-size:32px;font-weight:bold;font-family:monospace;color:#667eea;letter-spacing:2px">${ticket.ticket_code}</p><p style="margin:0 0 5px 0;color:#666;font-size:12px">NGUOI THAM DU</p><p style="margin:0 0 15px 0;font-weight:600">${ticket.user_name}</p><p style="margin:0 0 5px 0;color:#666;font-size:12px">EMAIL</p><p style="margin:0 0 15px 0;color:#333">${ticket.user_email}</p><p style="margin:0 0 5px 0;color:#666;font-size:12px">THOI GIAN</p><p style="margin:0;color:#333">${formattedDate}</p>${registration.events.location ? `<p style="margin:15px 0 5px 0;color:#666;font-size:12px">DIA DIEM</p><p style="margin:0;color:#333">${registration.events.location}</p>` : ''}</td><td style="text-align:center;vertical-align:top;width:180px"><img src="cid:${cid}" alt="QR Code" width="150" height="150" style="width:150px;height:150px;border:1px solid #eee;border-radius:8px;display:block;margin:0 auto" /><p style="margin:10px 0 0 0;color:#666;font-size:12px">Quet ma de check-in</p></td></tr></table></div><div style="background:#f8f9fa;padding:12px 20px;border-top:1px dashed #e5e7eb"><p style="margin:0;color:#666;font-size:11px;text-align:center">Vui long xuat trinh ma ve hoac ma QR khi check-in tai su kien</p></div></div>`;
+        const ticketHtml = `<div style="background:white;border:2px solid #e5e7eb;border-radius:12px;margin:20px 0;overflow:hidden;page-break-inside:avoid"><div style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);padding:20px;color:white"><h3 style="margin:0;font-size:18px">Ve ${index + 1} / ${tickets!.length}</h3><p style="margin:5px 0 0 0;opacity:0.9;font-size:14px">${registration.events.title}</p></div><div style="padding:20px"><table style="width:100%"><tr><td style="vertical-align:top;padding-right:20px"><p style="margin:0 0 10px 0;color:#666;font-size:12px">MA VE</p><p style="margin:0 0 20px 0;font-size:32px;font-weight:bold;font-family:monospace;color:#667eea;letter-spacing:2px">${ticket.ticket_code}</p><p style="margin:0 0 5px 0;color:#666;font-size:12px">NGUOI THAM DU</p><p style="margin:0 0 15px 0;font-weight:600">${ticket.user_name}</p><p style="margin:0 0 5px 0;color:#666;font-size:12px">EMAIL</p><p style="margin:0 0 15px 0;color:#333">${ticket.user_email}</p><p style="margin:0 0 5px 0;color:#666;font-size:12px">THOI GIAN</p><p style="margin:0;color:#333">${formattedDate}</p>${registration.events.location ? `<p style="margin:15px 0 5px 0;color:#666;font-size:12px">DIA DIEM</p><p style="margin:0;color:#333">${registration.events.location}</p>` : ''}</td><td style="text-align:center;vertical-align:top;width:180px"><img src="cid:${cid}" alt="QR Code" width="150" height="150" style="width:150px;height:150px;border:1px solid #eee;border-radius:8px;display:block;margin:0 auto" /><p style="margin:10px 0 0 0;color:#666;font-size:12px">Quet ma de check-in</p></td></tr></table><div style="margin-top:20px;text-align:center"><a href="${ticketViewUrl}" style="display:inline-block;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;text-decoration:none;padding:12px 30px;border-radius:8px;font-weight:600;font-size:16px">Xem ve truc tuyen</a><p style="margin:8px 0 0 0;color:#999;font-size:11px">Link bao mat - Chi xem duoc tren 1 thiet bi</p></div></div><div style="background:#f8f9fa;padding:12px 20px;border-top:1px dashed #e5e7eb"><p style="margin:0;color:#666;font-size:11px;text-align:center">Vui long xuat trinh ma ve hoac ma QR khi check-in tai su kien</p></div></div>`;
         
         ticketCardsHtmlArray.push(ticketHtml);
       } catch (qrError) {

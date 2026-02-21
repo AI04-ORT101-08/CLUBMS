@@ -39,6 +39,7 @@ import Speakers from "./pages/Speakers";
 import SpeakerDisplay from "./pages/SpeakerDisplay";
 import Game from "./pages/Game";
 import LuckyWheel from "./pages/LuckyWheel";
+import TicketView from "./pages/TicketView";
 import Footer from "./components/Footer";
 import PageTransition from "./components/PageTransition";
 import { AnimatePresence } from "framer-motion";
@@ -80,6 +81,7 @@ const AnimatedRoutes = () => {
         <Route path="/speaker/:id" element={<P><SpeakerDisplay /></P>} />
         <Route path="/game" element={<ProtectedRoute><P><Game /></P></ProtectedRoute>} />
         <Route path="/lucky-wheel" element={<ProtectedRoute><P><LuckyWheel /></P></ProtectedRoute>} />
+        <Route path="/ticket-view/:ticketId" element={<TicketView />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<P><NotFound /></P>} />
       </Routes>

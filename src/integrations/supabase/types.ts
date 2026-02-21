@@ -1107,6 +1107,44 @@ export type Database = {
           },
         ]
       }
+      ticket_sessions: {
+        Row: {
+          created_at: string
+          id: string
+          ip_address: string | null
+          last_heartbeat: string
+          session_token: string
+          ticket_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          last_heartbeat?: string
+          session_token: string
+          ticket_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          last_heartbeat?: string
+          session_token?: string
+          ticket_id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_sessions_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tickets: {
         Row: {
           checked_in_at: string | null
@@ -1122,6 +1160,7 @@ export type Database = {
           user_email: string
           user_id: string | null
           user_name: string
+          view_token: string | null
         }
         Insert: {
           checked_in_at?: string | null
@@ -1137,6 +1176,7 @@ export type Database = {
           user_email: string
           user_id?: string | null
           user_name: string
+          view_token?: string | null
         }
         Update: {
           checked_in_at?: string | null
@@ -1152,6 +1192,7 @@ export type Database = {
           user_email?: string
           user_id?: string | null
           user_name?: string
+          view_token?: string | null
         }
         Relationships: [
           {
