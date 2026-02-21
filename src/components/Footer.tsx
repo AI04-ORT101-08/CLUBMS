@@ -14,7 +14,7 @@ const Footer = () => {
     >
       <div className="container mx-auto px-4 py-2">
         <p className={`text-xs text-center ${isLanding ? "text-white/70" : "text-muted-foreground"}`}>
-          MyMirai version 2.1.0.0 | Tạo bởi <span className="font-medium">Vinhdd</span> | Bản quyền thuộc về{" "}
+          MyMirai version 3.6.0.0 | Tạo bởi <span className="font-medium">Vinhdd</span> | Bản quyền thuộc về{" "}
           <span className="font-medium">Miraijc</span>
         </p>
       </div>
