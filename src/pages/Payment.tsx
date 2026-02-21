@@ -1,15 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import Navigation from "@/components/Navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, MapPin, Users, Clock } from "lucide-react";
+import { Calendar, MapPin, Users, Clock, ArrowLeft } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import miraiLogo from "@/assets/mirai-logo.jpg";
+import bgDesktop from "@/assets/bg-desktop.jpg";
+import bgMobile from "@/assets/bg-mobile.jpg";
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
 
@@ -42,13 +44,13 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
     const eventDate = new Date(event.event_date);
 
     if (now >= eventDate) {
-      return { status: "ongoing", label: "Đang tổ chức", color: "bg-green-500" };
+      return { status: "ongoing", label: "Đang tổ chức", color: "bg-green-500/80 text-white border-0" };
     } else if (saleEnd && now > saleEnd) {
-      return { status: "expired", label: "Đã hết hạn bán vé", color: "bg-gray-500" };
+      return { status: "expired", label: "Đã hết hạn bán vé", color: "bg-white/20 text-white/70 border-0" };
     } else if (saleStart && now < saleStart) {
-      return { status: "not-open", label: "Chưa mở bán", color: "bg-yellow-500" };
+      return { status: "not-open", label: "Chưa mở bán", color: "bg-yellow-500/60 text-white border-0" };
     } else {
-      return { status: "on-sale", label: "Đang mở bán", color: "bg-primary" };
+      return { status: "on-sale", label: "Đang mở bán", color: "bg-primary/70 text-white border-0" };
     }
   };
 
@@ -113,73 +115,79 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
   const timeLeft = useCountdown(countdown?.target || null);
 
   return (
-    <Card className="cursor-pointer transition-all hover:border-primary/50 hover:shadow-[var(--shadow-medium)] overflow-hidden">
-      {event.thumbnail_url && (
-        <div className="w-full h-40 sm:h-48 overflow-hidden">
-          <img
-            src={event.thumbnail_url}
-            alt={event.title}
-            className="w-full h-full object-cover"
-          />
-        </div>
-      )}
-      <CardHeader>
-        <div className="flex justify-between items-start gap-2">
-          <CardTitle className="text-lg">{event.title}</CardTitle>
-          <Badge className={eventStatus.color}>{eventStatus.label}</Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {event.description && (
-          <p className="text-muted-foreground text-sm line-clamp-2">{event.description}</p>
-        )}
-        
-        {countdown && timeLeft && (
-          <div className="flex items-center gap-2 text-primary font-semibold bg-primary/10 p-2 rounded text-sm">
-            <Clock className="h-4 w-4" />
-            <span>{countdown.label}: {timeLeft}</span>
+    <div className="group cursor-pointer transition-all duration-300 hover:scale-[1.02]">
+      <div className="rounded-2xl overflow-hidden bg-white/10 backdrop-blur-md border border-white/20 shadow-lg hover:shadow-2xl hover:bg-white/15 transition-all duration-300">
+        {event.thumbnail_url && (
+          <div className="w-full h-44 sm:h-52 overflow-hidden">
+            <img
+              src={event.thumbnail_url}
+              alt={event.title}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
           </div>
         )}
+        <div className="p-5 space-y-3">
+          <div className="flex justify-between items-start gap-2">
+            <h3 className="text-lg font-bold text-white drop-shadow-md">{event.title}</h3>
+            <Badge className={eventStatus.color}>{eventStatus.label}</Badge>
+          </div>
 
-        <div className="flex items-center gap-2 text-muted-foreground text-sm">
-          <Calendar className="h-4 w-4" />
-          <span>{format(toZonedTime(new Date(event.event_date), VN_TIMEZONE), "dd/MM/yyyy HH:mm")}</span>
-        </div>
-        {event.location && (
-          <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <MapPin className="h-4 w-4" />
-            <span>{event.location}</span>
+          {event.description && (
+            <p className="text-white/70 text-sm line-clamp-2">{event.description}</p>
+          )}
+
+          {countdown && timeLeft && (
+            <div className="flex items-center gap-2 text-white font-semibold bg-white/10 backdrop-blur-sm p-2.5 rounded-xl text-sm border border-white/10">
+              <Clock className="h-4 w-4 text-primary-foreground" />
+              <span>{countdown.label}: {timeLeft}</span>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-white/70 text-sm">
+              <Calendar className="h-4 w-4" />
+              <span>{format(toZonedTime(new Date(event.event_date), VN_TIMEZONE), "dd/MM/yyyy HH:mm")}</span>
+            </div>
+            {event.location && (
+              <div className="flex items-center gap-2 text-white/70 text-sm">
+                <MapPin className="h-4 w-4" />
+                <span>{event.location}</span>
+              </div>
+            )}
+            <div className="flex items-center gap-2 text-white/70 text-sm">
+              <Users className="h-4 w-4" />
+              <span>
+                {event.is_unlimited_tickets
+                  ? "Không giới hạn"
+                  : isSoldOut
+                  ? "Hết vé"
+                  : `Còn ${availableTickets}/${event.max_participants} vé`}
+              </span>
+            </div>
           </div>
-        )}
-        <div className="flex items-center gap-2 text-muted-foreground text-sm">
-          <Users className="h-4 w-4" />
-          <span>
-            {event.is_unlimited_tickets
-              ? "Không giới hạn"
-              : isSoldOut
-              ? "Hết vé"
-              : `Còn ${availableTickets}/${event.max_participants} vé`}
-          </span>
+
+          <div className="pt-3 border-t border-white/10">
+            <p className="text-xl font-bold text-white drop-shadow-md mb-3">
+              {event.ticket_price?.toLocaleString("vi-VN") || 0} VNĐ
+            </p>
+            <Button
+              className="w-full !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold"
+              disabled={!canBuyTickets}
+              onClick={onBuyClick}
+            >
+              {canBuyTickets ? "Đăng ký mua vé" : "Không thể mua"}
+            </Button>
+          </div>
         </div>
-        <div className="pt-2 border-t">
-          <p className="text-lg font-bold text-primary">
-            {event.ticket_price?.toLocaleString("vi-VN") || 0} VNĐ
-          </p>
-        </div>
-        <Button
-          className="w-full bg-gradient-to-r from-primary to-primary-light hover:opacity-90 transition-opacity"
-          disabled={!canBuyTickets}
-          onClick={onBuyClick}
-        >
-          {canBuyTickets ? "Đăng ký mua vé" : "Không thể mua"}
-        </Button>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };
 
 const Payment = () => {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
+  const bgImage = isMobile ? bgMobile : bgDesktop;
 
   const { data: events, isLoading } = useQuery({
     queryKey: ["available-events"],
@@ -222,47 +230,74 @@ const Payment = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
-      <main className="container mx-auto px-4 py-4 sm:py-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-6 sm:mb-8">
-            <img src={miraiLogo} alt="Mirai JC" className="h-16 w-16 sm:h-24 sm:w-24 mx-auto mb-4 rounded-full object-cover shadow-[var(--shadow-medium)]" />
-            <h1 className="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
-              Sự kiện đang mở bán vé
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground">Chọn sự kiện để đăng ký mua vé</p>
-          </div>
+    <div
+      className="min-h-screen flex flex-col relative bg-cover bg-center bg-no-repeat bg-fixed"
+      style={{ backgroundImage: `url(${bgImage})` }}
+    >
+      {/* Overlay */}
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
 
-          {isLoading ? (
-            <div className="text-center py-8">Đang tải...</div>
-          ) : events?.length === 0 ? (
-            <Card>
-              <CardContent className="text-center py-8">
-                <p className="text-muted-foreground">Hiện chưa có sự kiện nào mở bán vé</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="flex flex-wrap justify-center gap-6">
-              {events?.map((event) => {
-                const availableTickets = getAvailableTickets(event);
-                const isSoldOut = availableTickets !== null && availableTickets <= 0;
-
-                return (
-                  <div key={event.id} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] max-w-md">
-                    <EventCard
-                      event={event}
-                      availableTickets={availableTickets}
-                      isSoldOut={isSoldOut}
-                      onBuyClick={() => navigate(`/payment/${event.id}/register`)}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          )}
+      <div className="relative z-10 flex-1 flex flex-col">
+        {/* Header */}
+        <div className="container mx-auto px-4 pt-6 sm:pt-8">
+          <button
+            onClick={() => navigate("/")}
+            className="group h-10 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white hover:bg-white/25 active:scale-95 transition-all duration-300 px-4 gap-2 mb-6"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="text-sm font-medium">Trang chủ</span>
+          </button>
         </div>
-      </main>
+
+        {/* Title */}
+        <div className="text-center mb-8 sm:mb-10 px-4">
+          <img
+            src={miraiLogo}
+            alt="Mirai JC"
+            className="h-16 w-16 sm:h-20 sm:w-20 mx-auto mb-4 rounded-full object-cover shadow-2xl ring-4 ring-white/20"
+          />
+          <h1 className="text-3xl sm:text-5xl font-bold mb-2 text-white drop-shadow-lg">
+            Sự kiện đang mở bán vé
+          </h1>
+          <p className="text-sm sm:text-lg text-white/70 drop-shadow-md">
+            Chọn sự kiện để đăng ký mua vé
+          </p>
+        </div>
+
+        {/* Content */}
+        <div className="container mx-auto px-4 pb-10 flex-1">
+          <div className="max-w-6xl mx-auto">
+            {isLoading ? (
+              <div className="text-center py-12">
+                <div className="h-12 w-12 rounded-full border-4 border-white/10 border-t-white animate-spin mx-auto mb-4" />
+                <p className="text-white/70">Đang tải...</p>
+              </div>
+            ) : events?.length === 0 ? (
+              <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-10 text-center">
+                <p className="text-white/70 text-lg">Hiện chưa có sự kiện nào mở bán vé</p>
+              </div>
+            ) : (
+              <div className="flex flex-wrap justify-center gap-6">
+                {events?.map((event) => {
+                  const availableTickets = getAvailableTickets(event);
+                  const isSoldOut = availableTickets !== null && availableTickets <= 0;
+
+                  return (
+                    <div key={event.id} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] max-w-md">
+                      <EventCard
+                        event={event}
+                        availableTickets={availableTickets}
+                        isSoldOut={isSoldOut}
+                        onBuyClick={() => navigate(`/payment/${event.id}/register`)}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
