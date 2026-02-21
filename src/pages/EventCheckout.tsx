@@ -250,19 +250,33 @@ const EventCheckout = () => {
             <div className="flex flex-col lg:flex-row gap-4">
               {/* Left: QR Code */}
               {sepaySettings && qrCodeUrl && (
-                <div className="rounded-xl bg-white/10 backdrop-blur-md border border-white/20 shadow-lg p-3 lg:w-72 shrink-0 self-start">
+                <div className="rounded-xl bg-white/10 backdrop-blur-md border border-white/20 shadow-lg p-3 lg:w-72 shrink-0 self-start space-y-3">
                   <div className="bg-white rounded-lg p-2">
                     <img src={qrCodeUrl} alt="QR Code thanh toán" className="w-full h-auto" loading="lazy" />
                   </div>
-                  <p className="text-xs text-white/50 text-center mt-2">🔒 Bảo mật bởi SePay</p>
+                  <p className="text-xs text-white/50 text-center">🔒 Bảo mật bởi SePay</p>
+                  {/* Actions under QR */}
+                  <Button
+                    onClick={handleVerifyPayment}
+                    className="w-full !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold"
+                    disabled={isVerifying || isExpired}
+                  >
+                    {isExpired ? "Hết thời gian" : isVerifying ? "Đang xác nhận..." : "Xác nhận thanh toán"}
+                  </Button>
+                  {isExpired && (
+                    <Button
+                      onClick={() => navigate("/payment")}
+                      className="w-full bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm border border-white/20"
+                    >
+                      Quay lại đăng ký
+                    </Button>
+                  )}
                 </div>
               )}
 
-              {/* Right: Combined info + actions */}
-              <div className="flex-1 space-y-3">
-                {/* Order + Bank info merged */}
+              {/* Right: Combined info */}
+              <div className="flex-1">
                 <div className="rounded-xl bg-white/10 backdrop-blur-md border border-white/20 shadow-lg p-4">
-                  {/* Order summary */}
                   <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-2">
                     <CheckCircle2 className="h-4 w-4 text-primary" />
                     Đơn hàng
@@ -286,59 +300,39 @@ const EventCheckout = () => {
                     </div>
                   </div>
 
-                  {/* Bank info */}
                   {sepaySettings && (
-                    <>
-                      <div className="border-t border-white/10 pt-3 mt-3">
-                        <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-2">
-                          <QrCode className="h-4 w-4 text-primary" />
-                          Chuyển khoản
-                        </h3>
-                        <div className="space-y-1.5 text-sm">
-                          {[
-                            { label: "Ngân hàng", value: sepaySettings.bank_name, key: "bank" },
-                            { label: "Số TK", value: sepaySettings.account_number, key: "acc" },
-                            { label: "Chủ TK", value: sepaySettings.account_name, key: "name" },
-                            { label: "Số tiền", value: `${totalAmount.toLocaleString("vi-VN")} VNĐ`, rawValue: totalAmount.toString(), key: "amount" },
-                          ].map((item) => (
-                            <div key={item.key} className="flex items-center justify-between">
-                              <span className="text-white/60 text-xs">{item.label}</span>
-                              <div className="flex items-center gap-1">
-                                <span className="font-medium text-white text-xs">{item.value}</span>
-                                <CopyBtn text={item.rawValue || item.value} label={item.label} />
-                              </div>
-                            </div>
-                          ))}
-                          <div className="flex items-center justify-between pt-1 border-t border-white/10">
-                            <span className="text-white/60 text-xs">Nội dung CK</span>
+                    <div className="border-t border-white/10 pt-3 mt-3">
+                      <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-2">
+                        <QrCode className="h-4 w-4 text-primary" />
+                        Chuyển khoản
+                      </h3>
+                      <div className="space-y-1.5 text-sm">
+                        {[
+                          { label: "Ngân hàng", value: sepaySettings.bank_name, key: "bank" },
+                          { label: "Số TK", value: sepaySettings.account_number, key: "acc" },
+                          { label: "Chủ TK", value: sepaySettings.account_name, key: "name" },
+                          { label: "Số tiền", value: `${totalAmount.toLocaleString("vi-VN")} VNĐ`, rawValue: totalAmount.toString(), key: "amount" },
+                        ].map((item) => (
+                          <div key={item.key} className="flex items-center justify-between">
+                            <span className="text-white/60 text-xs">{item.label}</span>
                             <div className="flex items-center gap-1">
-                              <span className="font-medium text-red-400 text-xs truncate max-w-[180px]">{registrationId}</span>
-                              <CopyBtn text={registrationId} label="Nội dung" />
+                              <span className="font-medium text-white text-xs">{item.value}</span>
+                              <CopyBtn text={item.rawValue || item.value} label={item.label} />
                             </div>
                           </div>
+                        ))}
+                        <div className="flex items-center justify-between pt-1 border-t border-white/10">
+                          <span className="text-white/60 text-xs">Nội dung CK</span>
+                          <div className="flex items-center gap-1">
+                            <span className="font-medium text-red-400 text-xs truncate max-w-[180px]">{registrationId}</span>
+                            <CopyBtn text={registrationId} label="Nội dung" />
+                          </div>
                         </div>
-                        <p className="text-xs text-yellow-400/80 mt-2">⚠️ Nhập đúng nội dung CK để tự động xác nhận</p>
                       </div>
-                    </>
+                      <p className="text-xs text-yellow-400/80 mt-2">⚠️ Nhập đúng nội dung CK để tự động xác nhận</p>
+                    </div>
                   )}
                 </div>
-
-                {/* Actions */}
-                <Button
-                  onClick={handleVerifyPayment}
-                  className="w-full !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold"
-                  disabled={isVerifying || isExpired}
-                >
-                  {isExpired ? "Hết thời gian thanh toán" : isVerifying ? "Đang xác nhận..." : "Xác nhận thanh toán"}
-                </Button>
-                {isExpired && (
-                  <Button
-                    onClick={() => navigate("/payment")}
-                    className="w-full bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm border border-white/20"
-                  >
-                    Quay lại đăng ký
-                  </Button>
-                )}
               </div>
             </div>
           </div>
