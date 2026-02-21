@@ -478,13 +478,30 @@ const Admin = () => {
             <DialogHeader>
               <DialogTitle>Chi tiết giao dịch</DialogTitle>
             </DialogHeader>
-            <div className="overflow-x-auto -mx-6 px-6">
+
+            {/* Mobile: card layout */}
+            <div className="sm:hidden space-y-3">
+              {completedPayments?.map((payment: any) => (
+                <div key={payment.id} className="p-3 rounded-lg border bg-card space-y-1">
+                  <p className="font-medium text-sm">{payment.user?.full_name || 'N/A'}</p>
+                  <p className="text-xs text-muted-foreground break-all">{payment.user?.email}</p>
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-xs text-muted-foreground">{payment.fund?.name || 'N/A'}</span>
+                    <span className="text-sm font-bold text-primary">{Number(payment.amount).toLocaleString('vi-VN')} đ</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{new Date(payment.created_at).toLocaleString('vi-VN')}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop: table layout */}
+            <div className="hidden sm:block">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Người chuyển</TableHead>
                     <TableHead>Quỹ</TableHead>
-                    <TableHead className="hidden sm:table-cell">Số tiền</TableHead>
+                    <TableHead>Số tiền</TableHead>
                     <TableHead className="hidden md:table-cell">Mã giao dịch</TableHead>
                     <TableHead className="hidden md:table-cell">Thời gian</TableHead>
                   </TableRow>
@@ -493,16 +510,13 @@ const Admin = () => {
                   {completedPayments?.map((payment: any) => (
                     <TableRow key={payment.id}>
                       <TableCell>
-                        <div className="min-w-0">
-                          <p className="font-medium truncate">{payment.user?.full_name || 'N/A'}</p>
-                          <p className="text-xs text-muted-foreground truncate">{payment.user?.email}</p>
-                          <p className="text-xs font-medium text-primary sm:hidden mt-1">
-                            {Number(payment.amount).toLocaleString('vi-VN')} đ
-                          </p>
+                        <div>
+                          <p className="font-medium">{payment.user?.full_name || 'N/A'}</p>
+                          <p className="text-xs text-muted-foreground">{payment.user?.email}</p>
                         </div>
                       </TableCell>
-                      <TableCell className="max-w-[100px] sm:max-w-[160px] truncate">{payment.fund?.name || 'N/A'}</TableCell>
-                      <TableCell className="font-medium hidden sm:table-cell whitespace-nowrap">
+                      <TableCell>{payment.fund?.name || 'N/A'}</TableCell>
+                      <TableCell className="font-medium whitespace-nowrap">
                         {Number(payment.amount).toLocaleString('vi-VN')} đ
                       </TableCell>
                       <TableCell className="font-mono text-xs hidden md:table-cell">{payment.transaction_code}</TableCell>
