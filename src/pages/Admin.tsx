@@ -718,7 +718,7 @@ const Admin = () => {
                     const isMember = p.payload?.isMember ?? false;
 
                     return (
-                      <Card key={p.id} className="border-border/50">
+                      <Card key={p.id} className="border-white/20 bg-white/10 backdrop-blur-md">
                         <CardContent className="p-4 space-y-2">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
