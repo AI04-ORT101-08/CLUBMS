@@ -656,18 +656,18 @@ const Admin = () => {
                     const elapsed = Date.now() - p.registeredAt;
                     const remaining = Math.max(0, Math.ceil((30 * 60_000 - elapsed) / 60_000));
                     const typeLabel = p.type === "event" ? "Vé sự kiện" : p.type === "fund" ? "Quỹ CLB" : "Loa";
-                    const userName = p.payload?.userName || "Không rõ";
+                    const userName = p.type === "speaker" ? null : (p.payload?.userName || "Không rõ");
                     const amount = p.payload?.amount;
                     const transactionCode = p.payload?.transactionCode || p.payload?.registrationId || p.id;
                     
-                    // Determine if club member or outsider based on payment type
-                    const isMember = p.type === "fund" || p.type === "speaker";
+                    // Fund = member, event/speaker = outsider
+                    const isMember = p.type === "fund";
                     
                     return (
                       <TableRow key={p.id}>
                         <TableCell>
                           <div className="flex flex-col gap-0.5">
-                            <span className="font-medium text-sm">{userName}</span>
+                            <span className="font-medium text-sm">{userName ?? "Ẩn danh"}</span>
                             <Badge variant={isMember ? "default" : "secondary"} className="w-fit text-[10px] px-1.5 py-0">
                               {isMember ? "Thành viên" : "Người ngoài"}
                             </Badge>
