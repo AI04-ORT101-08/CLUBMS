@@ -110,6 +110,7 @@ const ClubFunds = () => {
       amount: selectedFund?.amount || 0,
       fundName: selectedFund?.name || "",
       createdAt: Date.now(),
+      isMember: true,
     });
     
     if (isPaymentDialogOpen) {

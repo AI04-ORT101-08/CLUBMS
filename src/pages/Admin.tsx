@@ -662,7 +662,7 @@ const Admin = () => {
                         const userName = p.type === "speaker" ? null : (p.payload?.userName || "Không rõ");
                         const amount = p.payload?.amount;
                         const transactionCode = p.payload?.transactionCode || p.payload?.registrationId || p.id;
-                        const isMember = p.type === "fund";
+                        const isMember = p.payload?.isMember ?? false;
                         
                         return (
                           <TableRow key={p.id}>
@@ -715,7 +715,7 @@ const Admin = () => {
                     const userName = p.type === "speaker" ? null : (p.payload?.userName || "Không rõ");
                     const amount = p.payload?.amount;
                     const transactionCode = p.payload?.transactionCode || p.payload?.registrationId || p.id;
-                    const isMember = p.type === "fund";
+                    const isMember = p.payload?.isMember ?? false;
 
                     return (
                       <Card key={p.id} className="border-border/50">

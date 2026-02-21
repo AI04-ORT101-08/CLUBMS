@@ -110,6 +110,7 @@ const EventRegister = () => {
           userEmail: data.user_email,
           quantity: data.quantity,
           totalAmount: data.total_amount,
+          isMember: !!user,
         },
       });
     },

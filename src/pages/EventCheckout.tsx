@@ -20,6 +20,7 @@ interface LocationState {
   userEmail: string;
   quantity: number;
   totalAmount: number;
+  isMember: boolean;
 }
 
 const EventCheckout = () => {
@@ -42,6 +43,7 @@ const EventCheckout = () => {
   const userEmail = state?.userEmail || "";
   const quantity = state?.quantity || 0;
   const totalAmount = state?.totalAmount || 0;
+  const isMember = state?.isMember ?? false;
 
   // Fetch SePay settings from system_settings
   const { data: sepaySettings } = useQuery({
@@ -138,7 +140,8 @@ const EventCheckout = () => {
       registrationId, 
       userName, 
       amount: totalAmount, 
-      createdAt: Date.now() 
+      createdAt: Date.now(),
+      isMember,
     });
     markActive(registrationId);
     return () => { markInactive(registrationId); };
