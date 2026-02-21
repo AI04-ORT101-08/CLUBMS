@@ -345,16 +345,18 @@ export default function Members() {
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
       <Navigation />
       <main className="container mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-4xl font-bold text-foreground">Quản lý thành viên</h1>
-          <div className="flex gap-2">
-            <Button onClick={downloadTemplate} variant="outline">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+          <h1 className="text-2xl sm:text-4xl font-bold text-foreground">Quản lý thành viên</h1>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={downloadTemplate} variant="outline" size="sm">
               <Download className="mr-2 h-4 w-4" />
-              Tải file mẫu
+              <span className="hidden sm:inline">Tải file mẫu</span>
+              <span className="sm:hidden">Mẫu</span>
             </Button>
-            <Button variant="outline" className="relative">
+            <Button variant="outline" size="sm" className="relative">
               <Upload className="mr-2 h-4 w-4" />
-              Import Excel
+              <span className="hidden sm:inline">Import Excel</span>
+              <span className="sm:hidden">Import</span>
               <input
                 type="file"
                 accept=".xlsx,.xls"
@@ -364,9 +366,9 @@ export default function Members() {
             </Button>
             <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
               <DialogTrigger asChild>
-                <Button>
+                <Button size="sm">
                   <Plus className="mr-2 h-4 w-4" />
-                  Thêm thành viên
+                  Thêm
                 </Button>
               </DialogTrigger>
               <DialogContent>
@@ -445,16 +447,17 @@ export default function Members() {
             <CardTitle>Danh sách thành viên ({members.length})</CardTitle>
           </CardHeader>
           <CardContent>
+            <div className="overflow-x-auto -mx-4 sm:mx-0">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Thành viên</TableHead>
-                  <TableHead>MSSV</TableHead>
-                  <TableHead>Khóa</TableHead>
-                  <TableHead>Ban</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Số điện thoại</TableHead>
-                  <TableHead>Tài khoản</TableHead>
+                  <TableHead className="whitespace-nowrap">MSSV</TableHead>
+                  <TableHead className="hidden md:table-cell">Khóa</TableHead>
+                  <TableHead className="hidden sm:table-cell">Ban</TableHead>
+                  <TableHead className="hidden lg:table-cell">Email</TableHead>
+                  <TableHead className="hidden lg:table-cell">Số điện thoại</TableHead>
+                  <TableHead className="hidden sm:table-cell">Tài khoản</TableHead>
                   <TableHead className="text-right">Hành động</TableHead>
                 </TableRow>
               </TableHeader>
@@ -483,12 +486,12 @@ export default function Members() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>{member.mssv}</TableCell>
-                      <TableCell>{member.khoa}</TableCell>
-                      <TableCell className="capitalize">{member.department}</TableCell>
-                      <TableCell>{member.email || "-"}</TableCell>
-                      <TableCell>{member.phone || "-"}</TableCell>
-                      <TableCell>
+                      <TableCell className="whitespace-nowrap">{member.mssv}</TableCell>
+                      <TableCell className="hidden md:table-cell">{member.khoa}</TableCell>
+                      <TableCell className="capitalize hidden sm:table-cell">{member.department}</TableCell>
+                      <TableCell className="hidden lg:table-cell">{member.email || "-"}</TableCell>
+                      <TableCell className="hidden lg:table-cell">{member.phone || "-"}</TableCell>
+                      <TableCell className="hidden sm:table-cell">
                         {!member.email ? (
                           <span className="flex items-center gap-1 text-muted-foreground text-sm">
                             <XCircle className="h-4 w-4" />
@@ -525,6 +528,7 @@ export default function Members() {
                 })}
               </TableBody>
             </Table>
+            </div>
           </CardContent>
         </Card>
       </main>
