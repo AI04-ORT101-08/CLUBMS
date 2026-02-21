@@ -217,6 +217,7 @@ const SpeakerManagement = () => {
         speakerName: selectedSpeaker.name,
         amount,
         createdAt: Date.now(),
+        isMember: false,
       });
       markInactive(paymentId); // Will be checked in background
       checkPayment(transactionCode, paymentId);
