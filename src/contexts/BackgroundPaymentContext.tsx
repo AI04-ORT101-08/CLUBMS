@@ -21,6 +21,7 @@ interface BackgroundPaymentContextType {
   markActive: (id: string) => void;
   markInactive: (id: string) => void;
   removePayment: (id: string) => void;
+  manualConfirm: (payment: PendingPayment) => Promise<boolean>;
   pendingCount: number;
   pendingPayments: PendingPayment[];
 }
@@ -31,6 +32,7 @@ const BackgroundPaymentContext = createContext<BackgroundPaymentContextType>({
   markActive: () => {},
   markInactive: () => {},
   removePayment: () => {},
+  manualConfirm: async () => false,
   pendingCount: 0,
   pendingPayments: [],
 });
@@ -42,9 +44,8 @@ function loadFromStorage(): PendingPayment[] {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const items: PendingPayment[] = JSON.parse(raw);
-    const now = Date.now();
-    // Filter out expired ones (> 30 min)
-    return items.filter(p => now - p.registeredAt < BACKGROUND_MAX_DURATION);
+    // Keep all payments (don't filter expired - admin may need to manually confirm)
+    return items;
   } catch {
     return [];
   }
@@ -144,24 +145,35 @@ export function BackgroundPaymentProvider({ children }: { children: React.ReactN
     }
   }, [removePayment, queryClient, toast]);
 
-  // Background polling for inactive payments
+  const manualConfirm = useCallback(async (payment: PendingPayment): Promise<boolean> => {
+    try {
+      const { data, error } = await supabase.functions.invoke("manual-confirm-payment", {
+        body: { type: payment.type, payload: payment.payload },
+      });
+      if (error) throw error;
+      if (data?.success) {
+        handleVerificationSuccess(payment);
+        return true;
+      }
+      return false;
+    } catch (err) {
+      console.error("Manual confirm error:", err);
+      toast({
+        title: "Lỗi xác nhận thủ công",
+        description: err instanceof Error ? err.message : "Không thể xác nhận",
+        variant: "destructive",
+      });
+      return false;
+    }
+  }, [handleVerificationSuccess, toast]);
+
+  // Background polling for inactive payments (only non-expired)
   useEffect(() => {
     const pollInactive = async () => {
       const now = Date.now();
       const toCheck = paymentsRef.current.filter(
         p => !p.isActive && now - p.registeredAt < BACKGROUND_MAX_DURATION
       );
-
-      // Clean up expired
-      const expired = paymentsRef.current.filter(
-        p => now - p.registeredAt >= BACKGROUND_MAX_DURATION
-      );
-      if (expired.length > 0) {
-        paymentsRef.current = paymentsRef.current.filter(
-          p => now - p.registeredAt < BACKGROUND_MAX_DURATION
-        );
-        sync();
-      }
 
       for (const payment of toCheck) {
         try {
@@ -184,7 +196,6 @@ export function BackgroundPaymentProvider({ children }: { children: React.ReactN
     };
 
     intervalRef.current = setInterval(pollInactive, BACKGROUND_POLL_INTERVAL);
-    // Also run once immediately on mount
     pollInactive();
 
     return () => {
@@ -193,7 +204,7 @@ export function BackgroundPaymentProvider({ children }: { children: React.ReactN
   }, [handleVerificationSuccess, sync]);
 
   return (
-    <BackgroundPaymentContext.Provider value={{ registerPayment, unregisterPayment, markActive, markInactive, removePayment, pendingCount: paymentsRef.current.length, pendingPayments: paymentsRef.current }}>
+    <BackgroundPaymentContext.Provider value={{ registerPayment, unregisterPayment, markActive, markInactive, removePayment, manualConfirm, pendingCount: paymentsRef.current.length, pendingPayments: paymentsRef.current }}>
       {children}
     </BackgroundPaymentContext.Provider>
   );

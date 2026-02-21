@@ -1,6 +1,6 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2 } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle } from "lucide-react";
 import KioskManagement from "@/components/KioskManagement";
 import SpeakerManagement from "@/components/SpeakerManagement";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +22,8 @@ const Admin = () => {
   const [showTransactionsDialog, setShowTransactionsDialog] = useState(false);
   const [showRevenueDialog, setShowRevenueDialog] = useState(false);
   const [showBgPaymentsDialog, setShowBgPaymentsDialog] = useState(false);
-  const { pendingCount, pendingPayments } = useBackgroundPayment();
+  const { pendingCount, pendingPayments, manualConfirm } = useBackgroundPayment();
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
   const { data: profile } = useQuery({
     queryKey: ['profile', user?.id],
@@ -650,6 +651,7 @@ const Admin = () => {
                         <TableHead>Bắt đầu quét</TableHead>
                         <TableHead>Dừng quét</TableHead>
                         <TableHead>Trạng thái</TableHead>
+                        <TableHead>Hành động</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -657,6 +659,7 @@ const Admin = () => {
                         const startTime = new Date(p.registeredAt);
                         const endTime = new Date(p.registeredAt + 30 * 60_000);
                         const elapsed = Date.now() - p.registeredAt;
+                        const isExpired = elapsed >= 30 * 60_000;
                         const remaining = Math.max(0, Math.ceil((30 * 60_000 - elapsed) / 60_000));
                         const typeLabel = p.type === "event" ? "Vé sự kiện" : p.type === "fund" ? "Quỹ CLB" : "Loa";
                         const userName = p.type === "speaker" ? null : (p.payload?.userName || "Không rõ");
@@ -691,10 +694,30 @@ const Admin = () => {
                               <span className="text-muted-foreground ml-1">({remaining}p)</span>
                             </TableCell>
                             <TableCell>
-                              {p.isActive ? (
+                              {isExpired ? (
+                                <Badge variant="outline" className="text-red-400 border-red-400/50">Hết hạn</Badge>
+                              ) : p.isActive ? (
                                 <Badge className="bg-primary/20 text-primary">Đang mở</Badge>
                               ) : (
                                 <Badge variant="outline" className="text-white/70 border-white/30">Quét nền</Badge>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {isExpired && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-xs border-green-500/50 text-green-400 hover:bg-green-500/20"
+                                  disabled={confirmingId === p.id}
+                                  onClick={async () => {
+                                    setConfirmingId(p.id);
+                                    await manualConfirm(p);
+                                    setConfirmingId(null);
+                                  }}
+                                >
+                                  <CheckCircle className="h-3 w-3 mr-1" />
+                                  {confirmingId === p.id ? "Đang xử lý..." : "Xác nhận"}
+                                </Button>
                               )}
                             </TableCell>
                           </TableRow>
@@ -710,6 +733,7 @@ const Admin = () => {
                     const startTime = new Date(p.registeredAt);
                     const endTime = new Date(p.registeredAt + 30 * 60_000);
                     const elapsed = Date.now() - p.registeredAt;
+                    const isExpired = elapsed >= 30 * 60_000;
                     const remaining = Math.max(0, Math.ceil((30 * 60_000 - elapsed) / 60_000));
                     const typeLabel = p.type === "event" ? "Vé sự kiện" : p.type === "fund" ? "Quỹ CLB" : "Loa";
                     const userName = p.type === "speaker" ? null : (p.payload?.userName || "Không rõ");
@@ -727,7 +751,9 @@ const Admin = () => {
                                 {isMember ? "TV" : "Ngoài"}
                               </Badge>
                             </div>
-                            {p.isActive ? (
+                            {isExpired ? (
+                              <Badge variant="outline" className="text-red-400 border-red-400/50">Hết hạn</Badge>
+                            ) : p.isActive ? (
                               <Badge className="bg-primary/20 text-primary">Đang mở</Badge>
                             ) : (
                               <Badge variant="outline" className="text-white/70 border-white/30">Quét nền</Badge>
@@ -756,6 +782,22 @@ const Admin = () => {
                               </span>
                             </div>
                           </div>
+                          {isExpired && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="w-full text-xs border-green-500/50 text-green-400 hover:bg-green-500/20 mt-2"
+                              disabled={confirmingId === p.id}
+                              onClick={async () => {
+                                setConfirmingId(p.id);
+                                await manualConfirm(p);
+                                setConfirmingId(null);
+                              }}
+                            >
+                              <CheckCircle className="h-3 w-3 mr-1" />
+                              {confirmingId === p.id ? "Đang xử lý..." : "Xác nhận thủ công"}
+                            </Button>
+                          )}
                         </CardContent>
                       </Card>
                     );
