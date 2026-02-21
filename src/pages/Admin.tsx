@@ -501,7 +501,7 @@ const Admin = () => {
                           </p>
                         </div>
                       </TableCell>
-                      <TableCell className="whitespace-nowrap">{payment.fund?.name || 'N/A'}</TableCell>
+                      <TableCell className="max-w-[100px] sm:max-w-[160px] truncate">{payment.fund?.name || 'N/A'}</TableCell>
                       <TableCell className="font-medium hidden sm:table-cell whitespace-nowrap">
                         {Number(payment.amount).toLocaleString('vi-VN')} đ
                       </TableCell>
