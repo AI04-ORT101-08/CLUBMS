@@ -130,9 +130,21 @@ const CheckTicket = () => {
     };
   }, [phase]);
 
-  // Anti-copy
+  // Anti-copy + NoPrint.js
   useEffect(() => {
     if (phase !== "viewing") return;
+
+    // Load NoPrint.js
+    (window as any).noPrint = true;
+    (window as any).noCopy = true;
+    (window as any).noScreenshot = true;
+    (window as any).autoBlur = false; // we handle blur ourselves
+
+    const script = document.createElement("script");
+    script.src = "/noprint.js";
+    script.type = "text/javascript";
+    document.body.appendChild(script);
+
     const preventCopy = (e: ClipboardEvent) => e.preventDefault();
     const preventContext = (e: MouseEvent) => e.preventDefault();
     const preventKeyboard = (e: KeyboardEvent) => {
@@ -154,6 +166,11 @@ const CheckTicket = () => {
       document.removeEventListener("contextmenu", preventContext);
       document.removeEventListener("keydown", preventKeyboard);
       document.removeEventListener("dragstart", preventDrag);
+      document.body.removeChild(script);
+      delete (window as any).noPrint;
+      delete (window as any).noCopy;
+      delete (window as any).noScreenshot;
+      delete (window as any).autoBlur;
     };
   }, [phase]);
 
