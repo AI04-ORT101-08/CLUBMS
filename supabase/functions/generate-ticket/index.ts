@@ -107,6 +107,9 @@ serve(async (req) => {
         totalTickets: quantity
       }
 
+      // Generate view token for secure viewing link
+      const viewToken = crypto.randomUUID();
+
       // Insert ticket
       const { data: ticket, error: ticketError } = await supabaseClient
         .from('tickets')
@@ -117,7 +120,8 @@ serve(async (req) => {
           user_id: registration.user_id,
           user_name: registration.user_name,
           user_email: registration.user_email,
-          qr_data: qrData
+          qr_data: qrData,
+          view_token: viewToken,
         })
         .select()
         .single()

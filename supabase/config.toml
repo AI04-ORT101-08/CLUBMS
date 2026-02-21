@@ -26,3 +26,6 @@ verify_jwt = false
 
 [functions.roll-dice]
 verify_jwt = false
+
+[functions.ticket-session]
+verify_jwt = false
