@@ -90,10 +90,16 @@ const CheckTicket = () => {
   useEffect(() => {
     if (!sessionToken) return;
     heartbeatRef.current = setInterval(async () => {
+      const token = sessionTokenRef.current;
+      if (!token) {
+        clearInterval(heartbeatRef.current);
+        return;
+      }
       const { data } = await supabase.functions.invoke("ticket-session", {
-        body: { action: "heartbeat", sessionToken },
+        body: { action: "heartbeat", sessionToken: token },
       });
       if (data?.error === "SESSION_EXPIRED") {
+        clearInterval(heartbeatRef.current);
         setError("Phiên xem vé đã hết hạn. Vui lòng tra cứu lại.");
         setSessionToken(null);
         setPhase("input");
