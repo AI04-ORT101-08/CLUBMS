@@ -111,7 +111,7 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
           <img src={miraiLogo} alt="Mirai JC Logo" className="h-20 w-20 rounded-full object-cover mx-auto shadow-[var(--shadow-large)] mb-4" />

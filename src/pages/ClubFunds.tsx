@@ -421,7 +421,7 @@ const ClubFunds = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Navigation />
       <main className="container mx-auto px-4 py-4 sm:py-8">
         <div className="max-w-6xl mx-auto">

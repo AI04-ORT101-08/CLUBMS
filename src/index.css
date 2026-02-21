@@ -4,20 +4,22 @@
 
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.
+Glass theme: all themes share glass-compatible dark backgrounds with white text.
+Primary/accent colors remain theme-specific.
 */
 
 @layer base {
   /* Default Theme */
   :root,
   [data-theme="default"] {
-    --background: 0 0% 100%;
-    --foreground: 0 70% 15%;
+    --background: 0 0% 5%;
+    --foreground: 0 0% 100%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 70% 15%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 70% 15%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 95%;
 
     --primary: 0 73% 70%;
     --primary-foreground: 0 0% 100%;
@@ -25,48 +27,49 @@ All colors MUST be HSL.
     --primary-dark: 0 73% 27%;
     --primary-light: 0 100% 90%;
 
-    --secondary: 0 100% 95%;
-    --secondary-foreground: 0 70% 15%;
+    --secondary: 0 0% 100%;
+    --secondary-foreground: 0 0% 95%;
 
-    --muted: 0 50% 96%;
-    --muted-foreground: 0 10% 45%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 65%;
 
-    --accent: 0 73% 85%;
-    --accent-foreground: 0 70% 15%;
+    --accent: 0 0% 15%;
+    --accent-foreground: 0 0% 95%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 50% 90%;
-    --input: 0 50% 90%;
+    --border: 0 0% 100%;
+    --input: 0 0% 100%;
     --ring: 0 73% 70%;
 
     --radius: 0.75rem;
     
     --gradient-primary: linear-gradient(135deg, hsl(0 73% 70%), hsl(0 73% 85%));
     --gradient-dark: linear-gradient(135deg, hsl(0 73% 27%), hsl(0 73% 40%));
-    --shadow-soft: 0 4px 20px hsla(0, 73%, 70%, 0.15);
-    --shadow-medium: 0 8px 30px hsla(0, 73%, 70%, 0.2);
+    --shadow-soft: 0 4px 20px hsla(0, 0%, 0%, 0.3);
+    --shadow-medium: 0 8px 30px hsla(0, 0%, 0%, 0.4);
+    --shadow-glow: 0 0 20px hsla(0, 73%, 70%, 0.3);
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 0 0% 5%;
+    --sidebar-foreground: 0 0% 92%;
+    --sidebar-primary: 0 73% 70%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 15%;
+    --sidebar-accent-foreground: 0 0% 92%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 0 73% 70%;
   }
 
   .dark,
   [data-theme="default"].dark {
-    --background: 240 6% 10%;
+    --background: 0 0% 5%;
     --foreground: 0 0% 95%;
 
-    --card: 240 5% 13%;
+    --card: 0 0% 100%;
     --card-foreground: 0 0% 95%;
 
-    --popover: 240 5% 13%;
+    --popover: 0 0% 8%;
     --popover-foreground: 0 0% 95%;
 
     --primary: 0 73% 65%;
@@ -75,47 +78,48 @@ All colors MUST be HSL.
     --primary-dark: 0 60% 40%;
     --primary-light: 0 73% 80%;
 
-    --secondary: 240 4% 18%;
+    --secondary: 0 0% 100%;
     --secondary-foreground: 0 0% 92%;
 
-    --muted: 240 4% 16%;
-    --muted-foreground: 240 5% 55%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 60%;
 
-    --accent: 0 40% 22%;
+    --accent: 0 0% 15%;
     --accent-foreground: 0 0% 95%;
 
     --destructive: 0 62.8% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 240 4% 20%;
-    --input: 240 4% 20%;
+    --border: 0 0% 100%;
+    --input: 0 0% 100%;
     --ring: 0 73% 65%;
 
     --gradient-primary: linear-gradient(135deg, hsl(0 73% 65%), hsl(0 50% 45%));
-    --gradient-dark: linear-gradient(135deg, hsl(240 6% 10%), hsl(240 5% 15%));
+    --gradient-dark: linear-gradient(135deg, hsl(0 0% 5%), hsl(0 0% 10%));
     --shadow-soft: 0 4px 20px hsla(0, 0%, 0%, 0.3);
     --shadow-medium: 0 8px 30px hsla(0, 0%, 0%, 0.4);
+    --shadow-glow: 0 0 20px hsla(0, 73%, 65%, 0.3);
 
-    --sidebar-background: 240 6% 9%;
+    --sidebar-background: 0 0% 5%;
     --sidebar-foreground: 0 0% 92%;
     --sidebar-primary: 0 73% 65%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 4% 16%;
+    --sidebar-accent: 0 0% 15%;
     --sidebar-accent-foreground: 0 0% 92%;
-    --sidebar-border: 240 4% 18%;
+    --sidebar-border: 0 0% 20%;
     --sidebar-ring: 0 73% 65%;
   }
 
   /* Christmas Theme */
   [data-theme="christmas"] {
-    --background: 120 25% 97%;
-    --foreground: 0 70% 20%;
+    --background: 0 0% 5%;
+    --foreground: 0 0% 100%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 70% 20%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 70% 20%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 95%;
 
     --primary: 0 75% 45%;
     --primary-foreground: 0 0% 100%;
@@ -126,17 +130,17 @@ All colors MUST be HSL.
     --secondary: 120 40% 35%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 120 20% 94%;
-    --muted-foreground: 120 10% 40%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 65%;
 
     --accent: 45 90% 50%;
-    --accent-foreground: 0 70% 20%;
+    --accent-foreground: 0 0% 10%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 120 20% 85%;
-    --input: 120 20% 85%;
+    --border: 0 0% 100%;
+    --input: 0 0% 100%;
     --ring: 0 75% 45%;
 
     --radius: 0.75rem;
@@ -145,26 +149,27 @@ All colors MUST be HSL.
     --gradient-dark: linear-gradient(135deg, hsl(0 80% 30%), hsl(120 50% 25%));
     --shadow-soft: 0 4px 20px hsla(0, 75%, 45%, 0.15);
     --shadow-medium: 0 8px 30px hsla(0, 75%, 45%, 0.2);
+    --shadow-glow: 0 0 20px hsla(0, 75%, 45%, 0.3);
 
-    --sidebar-background: 120 25% 95%;
-    --sidebar-foreground: 0 70% 20%;
+    --sidebar-background: 0 0% 5%;
+    --sidebar-foreground: 0 0% 92%;
     --sidebar-primary: 0 75% 45%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 120 30% 90%;
-    --sidebar-accent-foreground: 0 70% 20%;
-    --sidebar-border: 120 20% 85%;
+    --sidebar-accent: 0 0% 15%;
+    --sidebar-accent-foreground: 0 0% 92%;
+    --sidebar-border: 0 0% 20%;
     --sidebar-ring: 0 75% 45%;
   }
 
   [data-theme="christmas"].dark {
-    --background: 120 30% 8%;
-    --foreground: 120 20% 95%;
+    --background: 0 0% 5%;
+    --foreground: 0 0% 95%;
 
-    --card: 120 30% 10%;
-    --card-foreground: 120 20% 95%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 95%;
 
-    --popover: 120 30% 10%;
-    --popover-foreground: 120 20% 95%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 95%;
 
     --primary: 0 75% 50%;
     --primary-foreground: 0 0% 100%;
@@ -175,8 +180,8 @@ All colors MUST be HSL.
     --secondary: 120 40% 30%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 120 30% 15%;
-    --muted-foreground: 120 15% 60%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 60%;
 
     --accent: 45 85% 45%;
     --accent-foreground: 0 0% 10%;
@@ -184,29 +189,30 @@ All colors MUST be HSL.
     --destructive: 0 62.8% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 120 30% 20%;
-    --input: 120 30% 20%;
+    --border: 0 0% 100%;
+    --input: 0 0% 100%;
     --ring: 0 75% 50%;
-    --sidebar-background: 120 30% 8%;
-    --sidebar-foreground: 120 20% 95%;
+
+    --sidebar-background: 0 0% 5%;
+    --sidebar-foreground: 0 0% 92%;
     --sidebar-primary: 0 75% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 120 30% 15%;
-    --sidebar-accent-foreground: 120 20% 95%;
-    --sidebar-border: 120 30% 20%;
+    --sidebar-accent: 0 0% 15%;
+    --sidebar-accent-foreground: 0 0% 92%;
+    --sidebar-border: 0 0% 20%;
     --sidebar-ring: 0 75% 50%;
   }
 
   /* F1 Theme */
   [data-theme="f1"] {
-    --background: 0 0% 98%;
-    --foreground: 0 0% 10%;
+    --background: 0 0% 5%;
+    --foreground: 0 0% 100%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 10%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 95%;
 
     --primary: 0 100% 50%;
     --primary-foreground: 0 0% 100%;
@@ -217,8 +223,8 @@ All colors MUST be HSL.
     --secondary: 0 0% 15%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 0 0% 94%;
-    --muted-foreground: 0 0% 45%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 65%;
 
     --accent: 0 100% 50%;
     --accent-foreground: 0 0% 100%;
@@ -226,8 +232,8 @@ All colors MUST be HSL.
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 88%;
-    --input: 0 0% 88%;
+    --border: 0 0% 100%;
+    --input: 0 0% 100%;
     --ring: 0 100% 50%;
 
     --radius: 0.5rem;
@@ -236,8 +242,9 @@ All colors MUST be HSL.
     --gradient-dark: linear-gradient(135deg, hsl(0 100% 35%), hsl(0 0% 10%));
     --shadow-soft: 0 4px 20px hsla(0, 100%, 50%, 0.15);
     --shadow-medium: 0 8px 30px hsla(0, 100%, 50%, 0.2);
+    --shadow-glow: 0 0 20px hsla(0, 100%, 50%, 0.3);
 
-    --sidebar-background: 0 0% 8%;
+    --sidebar-background: 0 0% 5%;
     --sidebar-foreground: 0 0% 95%;
     --sidebar-primary: 0 100% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
@@ -251,7 +258,7 @@ All colors MUST be HSL.
     --background: 0 0% 5%;
     --foreground: 0 0% 95%;
 
-    --card: 0 0% 8%;
+    --card: 0 0% 100%;
     --card-foreground: 0 0% 95%;
 
     --popover: 0 0% 8%;
@@ -275,9 +282,10 @@ All colors MUST be HSL.
     --destructive: 0 62.8% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 18%;
-    --input: 0 0% 18%;
+    --border: 0 0% 100%;
+    --input: 0 0% 100%;
     --ring: 0 100% 50%;
+
     --sidebar-background: 0 0% 5%;
     --sidebar-foreground: 0 0% 95%;
     --sidebar-primary: 0 100% 50%;
@@ -306,11 +314,11 @@ All colors MUST be HSL.
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border/20;
   }
 
   body {
-    @apply bg-background text-foreground pb-16;
+    @apply text-foreground pb-16;
   }
 
   #lovable-badge {

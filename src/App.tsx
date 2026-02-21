@@ -9,6 +9,7 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { SystemThemeProvider } from "./components/SystemThemeProvider";
 import ProtectedRoute from "./components/ProtectedRoute";
 import MaintenanceWrapper from "./components/MaintenanceWrapper";
+import GlassBackground from "./components/GlassBackground";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Setup from "./pages/Setup";
@@ -97,8 +98,10 @@ const App = () => (
                 <Toaster />
                 <Sonner />
                 <BrowserRouter>
-                  <Footer />
-                  <AnimatedRoutes />
+                  <GlassBackground>
+                    <Footer />
+                    <AnimatedRoutes />
+                  </GlassBackground>
                 </BrowserRouter>
               </MaintenanceWrapper>
             </BackgroundPaymentProvider>
