@@ -48,6 +48,7 @@ const MiraiSpace = () => {
   const [comments, setComments] = useState<Record<string, Comment[]>>({});
   const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
   const [commentLoading, setCommentLoading] = useState<Record<string, boolean>>({});
+  const [userProfile, setUserProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
   const [spaceTheme, setSpaceTheme] = useState<"light" | "dark">(() => {
     return (localStorage.getItem("space-theme") as "light" | "dark") || "light";
   });
@@ -98,6 +99,16 @@ const MiraiSpace = () => {
 
     setPosts(enrichedPosts);
     setLoading(false);
+  }, [user]);
+
+  useEffect(() => {
+    if (user) {
+      supabase.from("profiles").select("full_name, avatar_url").eq("id", user.id).single().then(({ data }) => {
+        if (data) setUserProfile(data);
+      });
+    } else {
+      setUserProfile(null);
+    }
   }, [user]);
 
   useEffect(() => {
@@ -253,7 +264,19 @@ const MiraiSpace = () => {
             MiraiSpace
           </h1>
           <div className="flex-1" />
-          {!user && (
+          {user ? (
+            <div className="flex items-center gap-2">
+              <Avatar className="h-7 w-7">
+                <AvatarImage src={userProfile?.avatar_url || ""} />
+                <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                  {(userProfile?.full_name || user.email || "?")[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <span className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                {userProfile?.full_name || user.email?.split("@")[0]}
+              </span>
+            </div>
+          ) : (
             <Button
               size="sm"
               onClick={() => navigate("/space/auth")}
