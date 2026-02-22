@@ -1,25 +1,40 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Loader2, Lock, Search, ArrowLeft } from "lucide-react";
+import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Loader2, Lock, Search, ArrowLeft, Mail, Phone, Hash } from "lucide-react";
 import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import QRCode from "qrcode";
 
 const HEARTBEAT_INTERVAL = 8_000;
 
+type SearchMode = "code" | "email" | "phone";
+
+interface TicketResult {
+  id: string;
+  ticket_code: string;
+  user_name: string;
+  user_email: string;
+  is_checked_in: boolean;
+  checked_in_at: string | null;
+  event_id: string;
+  events: { title: string; event_date: string; location: string | null } | null;
+}
+
 const CheckTicket = () => {
   const navigate = useNavigate();
-  const [ticketCode, setTicketCode] = useState("");
+  const [searchMode, setSearchMode] = useState<SearchMode>("code");
+  const [searchInput, setSearchInput] = useState("");
   const [ticket, setTicket] = useState<any>(null);
+  const [ticketList, setTicketList] = useState<TicketResult[]>([]);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [blurred, setBlurred] = useState(false);
-  const [phase, setPhase] = useState<"input" | "viewing">("input");
+  const [phase, setPhase] = useState<"input" | "list" | "viewing">("input");
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const heartbeatRef = useRef<ReturnType<typeof setInterval>>();
@@ -29,10 +44,10 @@ const CheckTicket = () => {
     sessionTokenRef.current = sessionToken;
   }, [sessionToken]);
 
-  const handleLookup = async () => {
-    const code = ticketCode.trim().toUpperCase();
+  // Search by code
+  const handleCodeLookup = async () => {
+    const code = searchInput.trim().toUpperCase();
     if (!code) return;
-
     setLoading(true);
     setError(null);
 
@@ -59,13 +74,11 @@ const CheckTicket = () => {
         setLoading(false);
         return;
       }
-
       if (data?.error === "NOT_FOUND") {
         setError("Không tìm thấy vé với mã này.");
         setLoading(false);
         return;
       }
-
       if (data?.error) {
         setError(data.error);
         setLoading(false);
@@ -75,14 +88,104 @@ const CheckTicket = () => {
       setTicket(data.ticket);
       setSessionToken(data.sessionToken);
       setPhase("viewing");
+    } catch {
+      setError("Đã xảy ra lỗi. Vui lòng thử lại.");
+    } finally {
       setLoading(false);
-    } catch (e: any) {
-      if (e?.context?.status === 423) {
-        setError("Vé đang được xem trên thiết bị khác.");
-      } else {
+    }
+  };
+
+  // Search by email or phone
+  const handleContactSearch = async () => {
+    const query = searchInput.trim();
+    if (!query || query.length < 3) {
+      setError("Vui lòng nhập ít nhất 3 ký tự.");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    setTicketList([]);
+
+    try {
+      const { data, error: fnErr } = await supabase.functions.invoke("ticket-session", {
+        body: { action: "search", query },
+      });
+
+      if (fnErr) {
         setError("Đã xảy ra lỗi. Vui lòng thử lại.");
+        setLoading(false);
+        return;
       }
+
+      if (!data?.tickets || data.tickets.length === 0) {
+        setError(searchMode === "email" 
+          ? "Không tìm thấy vé nào với email này." 
+          : "Không tìm thấy vé nào với số điện thoại này.");
+        setLoading(false);
+        return;
+      }
+
+      if (data.tickets.length === 1) {
+        // Single ticket - go directly to view
+        await openTicketById(data.tickets[0].id);
+      } else {
+        setTicketList(data.tickets);
+        setPhase("list");
+      }
+    } catch {
+      setError("Đã xảy ra lỗi. Vui lòng thử lại.");
+    } finally {
       setLoading(false);
+    }
+  };
+
+  // Open a specific ticket by ID
+  const openTicketById = async (ticketId: string) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const { data, error: fnErr } = await supabase.functions.invoke("ticket-session", {
+        body: { action: "create_by_id", selectedTicketId: ticketId },
+      });
+
+      if (fnErr) {
+        const body = typeof fnErr === "object" && "message" in fnErr ? fnErr.message : String(fnErr);
+        if (body.includes("DEVICE_LOCKED") || body.includes("423")) {
+          setError("Vé đang được xem trên thiết bị khác.");
+        } else {
+          setError("Đã xảy ra lỗi. Vui lòng thử lại.");
+        }
+        setLoading(false);
+        return;
+      }
+
+      if (data?.error === "DEVICE_LOCKED") {
+        setError("Vé đang được xem trên thiết bị khác.");
+        setLoading(false);
+        return;
+      }
+      if (data?.error) {
+        setError(data.error);
+        setLoading(false);
+        return;
+      }
+
+      setTicket(data.ticket);
+      setSessionToken(data.sessionToken);
+      setPhase("viewing");
+    } catch {
+      setError("Đã xảy ra lỗi. Vui lòng thử lại.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSearch = () => {
+    if (searchMode === "code") {
+      handleCodeLookup();
+    } else {
+      handleContactSearch();
     }
   };
 
@@ -139,12 +242,10 @@ const CheckTicket = () => {
   // Anti-copy + NoPrint.js
   useEffect(() => {
     if (phase !== "viewing") return;
-
-    // Load NoPrint.js
     (window as any).noPrint = true;
     (window as any).noCopy = true;
     (window as any).noScreenshot = true;
-    (window as any).autoBlur = false; // we handle blur ourselves
+    (window as any).autoBlur = false;
 
     const script = document.createElement("script");
     script.src = "/noprint.js";
@@ -215,8 +316,25 @@ const CheckTicket = () => {
     }
     setTicket(null);
     setError(null);
+    if (phase === "viewing" && ticketList.length > 0) {
+      setPhase("list");
+    } else {
+      setPhase("input");
+      setTicketList([]);
+    }
+  };
+
+  const handleBackToInput = () => {
+    setTicketList([]);
+    setError(null);
     setPhase("input");
   };
+
+  const searchModes: { mode: SearchMode; label: string; icon: React.ReactNode; placeholder: string }[] = [
+    { mode: "code", label: "Mã vé", icon: <Hash className="w-4 h-4" />, placeholder: "VD: FLK4902" },
+    { mode: "email", label: "Email", icon: <Mail className="w-4 h-4" />, placeholder: "VD: email@example.com" },
+    { mode: "phone", label: "SĐT", icon: <Phone className="w-4 h-4" />, placeholder: "VD: 0901234567" },
+  ];
 
   // INPUT PHASE
   if (phase === "input") {
@@ -226,23 +344,46 @@ const CheckTicket = () => {
           <div className="text-center space-y-2">
             <Ticket className="w-12 h-12 text-primary mx-auto" />
             <h1 className="text-2xl font-bold text-white">Kiểm tra vé</h1>
-            <p className="text-sm text-white/60">Nhập mã vé để xem thông tin và xác nhận vé</p>
+            <p className="text-sm text-white/60">Nhập mã vé, email hoặc số điện thoại để tra cứu</p>
           </div>
 
           <Card>
             <CardContent className="pt-6 space-y-4">
+              {/* Search mode tabs */}
+              <div className="flex gap-1 p-1 rounded-lg bg-white/5">
+                {searchModes.map(({ mode, label, icon }) => (
+                  <button
+                    key={mode}
+                    onClick={() => { setSearchMode(mode); setSearchInput(""); setError(null); }}
+                    className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-md text-sm font-medium transition-all ${
+                      searchMode === mode
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-white/60 hover:text-white hover:bg-white/10"
+                    }`}
+                  >
+                    {icon}
+                    {label}
+                  </button>
+                ))}
+              </div>
+
               <div className="space-y-2">
-                <label className="text-sm font-medium">Mã vé</label>
+                <label className="text-sm font-medium">
+                  {searchModes.find(m => m.mode === searchMode)?.label}
+                </label>
                 <div className="flex gap-2">
                   <Input
-                    placeholder="VD: FLK4902"
-                    value={ticketCode}
-                    onChange={(e) => setTicketCode(e.target.value.toUpperCase())}
-                    onKeyDown={(e) => e.key === "Enter" && handleLookup()}
-                    className="font-mono text-lg tracking-wider uppercase"
+                    placeholder={searchModes.find(m => m.mode === searchMode)?.placeholder}
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(
+                      searchMode === "code" ? e.target.value.toUpperCase() : e.target.value
+                    )}
+                    onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                    className={`text-lg tracking-wider ${searchMode === "code" ? "font-mono uppercase" : ""}`}
                     autoFocus
+                    type={searchMode === "email" ? "email" : searchMode === "phone" ? "tel" : "text"}
                   />
-                  <Button onClick={handleLookup} disabled={loading || !ticketCode.trim()}>
+                  <Button onClick={handleSearch} disabled={loading || !searchInput.trim()}>
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                   </Button>
                 </div>
@@ -260,6 +401,90 @@ const CheckTicket = () => {
             <Button variant="ghost" onClick={() => navigate("/")} className="text-white/60 hover:text-white">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Về trang chủ
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // LIST PHASE - show multiple tickets
+  if (phase === "list") {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4 py-8">
+        <div className="max-w-lg w-full space-y-6">
+          <div className="text-center space-y-2">
+            <Ticket className="w-12 h-12 text-primary mx-auto" />
+            <h1 className="text-2xl font-bold text-white">Kết quả tra cứu</h1>
+            <p className="text-sm text-white/60">
+              Tìm thấy {ticketList.length} vé
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {ticketList.map((t) => {
+              const eventDate = t.events?.event_date
+                ? format(new Date(t.events.event_date), "dd/MM/yyyy HH:mm")
+                : "";
+              return (
+                <Card
+                  key={t.id}
+                  className="cursor-pointer hover:border-primary/50 transition-colors"
+                  onClick={() => openTicketById(t.id)}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <p className="font-bold text-lg font-mono text-primary tracking-wider">
+                          {t.ticket_code}
+                        </p>
+                        <p className="font-medium text-sm truncate">{t.events?.title}</p>
+                        <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+                          {eventDate && (
+                            <span className="flex items-center gap-1">
+                              <Calendar className="w-3 h-3" />
+                              {eventDate}
+                            </span>
+                          )}
+                          {t.events?.location && (
+                            <span className="flex items-center gap-1">
+                              <MapPin className="w-3 h-3" />
+                              {t.events.location}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground">{t.user_name} • {t.user_email}</p>
+                      </div>
+                      <div className="flex-shrink-0">
+                        {t.is_checked_in ? (
+                          <Badge className="bg-green-500 text-xs">Đã check-in</Badge>
+                        ) : (
+                          <Badge variant="outline" className="text-xs">Chưa check-in</Badge>
+                        )}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+
+          {error && (
+            <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-sm text-destructive text-center">
+              {error}
+            </div>
+          )}
+
+          {loading && (
+            <div className="flex justify-center">
+              <Loader2 className="h-6 w-6 animate-spin text-primary" />
+            </div>
+          )}
+
+          <div className="text-center">
+            <Button variant="ghost" onClick={handleBackToInput} className="text-white/60 hover:text-white">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Tra cứu lại
             </Button>
           </div>
         </div>
@@ -308,7 +533,7 @@ const CheckTicket = () => {
         <div className="flex items-center justify-between">
           <Button variant="ghost" size="sm" onClick={handleBack} className="text-white/60 hover:text-white">
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Tra cứu lại
+            {ticketList.length > 0 ? "Danh sách vé" : "Tra cứu lại"}
           </Button>
           <p className="text-xs text-muted-foreground flex items-center gap-1">
             <Lock className="w-3 h-3" />
@@ -364,7 +589,6 @@ const CheckTicket = () => {
               </div>
             )}
 
-            {/* Ticket image */}
             {ticket.ticket_image_url && (
               <div className="border-t pt-4">
                 <p className="text-sm text-muted-foreground mb-3">Ảnh vé</p>

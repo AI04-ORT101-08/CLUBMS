@@ -27,7 +27,73 @@ Deno.serve(async (req) => {
       .delete()
       .lt('last_heartbeat', new Date(Date.now() - SESSION_TIMEOUT_MS).toISOString());
 
-    if (action === 'create' || action === 'create_by_code') {
+    // Search tickets by email or phone (no session created)
+    if (action === 'search') {
+      const { query } = body;
+      if (!query || typeof query !== 'string' || query.trim().length < 3) {
+        return new Response(JSON.stringify({ error: 'Query too short' }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const trimmed = query.trim().toLowerCase();
+      let tickets = [];
+
+      // Check if it looks like an email
+      if (trimmed.includes('@')) {
+        const { data } = await supabase
+          .from('tickets')
+          .select('id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, event_id, events(title, event_date, location)')
+          .ilike('user_email', trimmed);
+        tickets = data || [];
+      } else {
+        // Assume phone number - look up member email first
+        const { data: members } = await supabase
+          .from('members')
+          .select('email')
+          .eq('phone', trimmed);
+
+        if (members && members.length > 0) {
+          const emails = members.map(m => m.email).filter(Boolean);
+          if (emails.length > 0) {
+            const { data } = await supabase
+              .from('tickets')
+              .select('id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, event_id, events(title, event_date, location)')
+              .in('user_email', emails);
+            tickets = data || [];
+          }
+        }
+
+        // Also check kiosk_transactions by phone -> find matching tickets by email
+        const { data: kioskTxns } = await supabase
+          .from('kiosk_transactions')
+          .select('customer_email')
+          .eq('customer_phone', trimmed);
+
+        if (kioskTxns && kioskTxns.length > 0) {
+          const kioskEmails = [...new Set(kioskTxns.map(t => t.customer_email).filter(Boolean))];
+          if (kioskEmails.length > 0) {
+            const { data: kioskTickets } = await supabase
+              .from('tickets')
+              .select('id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, event_id, events(title, event_date, location)')
+              .in('user_email', kioskEmails);
+            if (kioskTickets) {
+              const existingIds = new Set(tickets.map(t => t.id));
+              for (const t of kioskTickets) {
+                if (!existingIds.has(t.id)) tickets.push(t);
+              }
+            }
+          }
+        }
+      }
+
+      return new Response(JSON.stringify({ tickets }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (action === 'create' || action === 'create_by_code' || action === 'create_by_id') {
       let ticket;
 
       if (action === 'create') {
@@ -42,6 +108,21 @@ Deno.serve(async (req) => {
         if (ticketErr || !data) {
           return new Response(JSON.stringify({ error: 'Invalid ticket link' }), {
             status: 403,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+        ticket = data;
+      } else if (action === 'create_by_id') {
+        // Lookup by ticket ID directly (from search results)
+        const { data, error: ticketErr } = await supabase
+          .from('tickets')
+          .select('id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, event_id, ticket_image_url, events(title, event_date, location)')
+          .eq('id', body.selectedTicketId)
+          .single();
+
+        if (ticketErr || !data) {
+          return new Response(JSON.stringify({ error: 'NOT_FOUND' }), {
+            status: 404,
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           });
         }
