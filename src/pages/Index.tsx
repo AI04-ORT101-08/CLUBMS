@@ -97,7 +97,14 @@ const Index = () => {
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center flex-wrap">
+          <Button
+            size="lg"
+            onClick={() => navigate("/space")}
+            className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-lg hover:shadow-xl transition-all bg-gradient-to-r from-purple-500/60 to-pink-500/60 text-white hover:from-purple-500/75 hover:to-pink-500/75 backdrop-blur-sm border border-purple-400/30 min-w-[160px] sm:min-w-[200px]"
+          >
+            🚀 MiraiSpace
+          </Button>
           <Button
             size="lg"
             onClick={() => navigate("/payment")}

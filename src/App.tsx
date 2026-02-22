@@ -41,6 +41,7 @@ import Game from "./pages/Game";
 import LuckyWheel from "./pages/LuckyWheel";
 import TicketView from "./pages/TicketView";
 import CheckTicket from "./pages/CheckTicket";
+import MiraiSpace from "./pages/MiraiSpace";
 import BugReports from "./pages/BugReports";
 import BugReportDetail from "./pages/BugReportDetail";
 import KioskAdmin from "./pages/KioskAdmin";
@@ -89,6 +90,7 @@ const AnimatedRoutes = () => {
         <Route path="/lucky-wheel" element={<ProtectedRoute><P><LuckyWheel /></P></ProtectedRoute>} />
         <Route path="/ticket-view/:ticketId" element={<TicketView />} />
         <Route path="/check-ticket" element={<P><CheckTicket /></P>} />
+        <Route path="/space" element={<P><MiraiSpace /></P>} />
         <Route path="/bug-reports" element={<ProtectedRoute requireAdmin><P><BugReports /></P></ProtectedRoute>} />
         <Route path="/bug-reports/:id" element={<ProtectedRoute requireAdmin><P><BugReportDetail /></P></ProtectedRoute>} />
         <Route path="/kiosk-admin" element={<ProtectedRoute requireAdmin><P><KioskAdmin /></P></ProtectedRoute>} />
