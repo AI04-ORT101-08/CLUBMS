@@ -3,12 +3,12 @@ import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    return new Response('ok', { headers: corsHeaders });
   }
 
   try {
@@ -26,7 +26,6 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     );
 
-    // Get the bug report
     const { data: report, error: fetchError } = await supabase
       .from('bug_reports')
       .select('*')
@@ -40,7 +39,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Send email
     const smtpUser = Deno.env.get('SMTP_USER');
     const smtpPass = Deno.env.get('SMTP_PASS');
 
@@ -51,29 +49,33 @@ Deno.serve(async (req) => {
       });
     }
 
+    const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const replyHtml = escHtml(replyContent.trim()).replace(/\n/g, '<br>');
+    const reporterName = escHtml(report.reporter_name);
+    const reportCode = escHtml(report.report_code);
+
     const subject = `Phản hồi lỗi ${report.report_code}`;
 
     const htmlBody = `
       <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #1a1a2e; color: #ffffff; border-radius: 12px; overflow: hidden;">
         <div style="background: linear-gradient(135deg, #e94560, #c23152); padding: 24px 32px;">
           <h1 style="margin: 0; font-size: 20px; color: #ffffff;">🐛 Phản hồi báo cáo lỗi</h1>
-          <p style="margin: 8px 0 0; font-size: 14px; color: rgba(255,255,255,0.8);">Mã lỗi: <strong>${report.report_code}</strong></p>
+          <p style="margin: 8px 0 0; font-size: 14px; color: rgba(255,255,255,0.8);">Mã lỗi: <strong>${reportCode}</strong></p>
         </div>
         <div style="padding: 32px;">
-          <p style="margin: 0 0 8px; font-size: 14px; color: rgba(255,255,255,0.6);">Xin chào <strong style="color: #ffffff;">${report.reporter_name}</strong>,</p>
-          <p style="margin: 0 0 24px; font-size: 14px; color: rgba(255,255,255,0.6);">Cảm ơn bạn đã gửi báo cáo lỗi. Dưới đây là phản hồi từ đội ngũ xử lý:</p>
+          <p style="margin: 0 0 16px; font-size: 14px; color: rgba(255,255,255,0.9);">Xin chào <strong style="color: #ffffff;">${reporterName}</strong>,</p>
+          <p style="margin: 0 0 24px; font-size: 14px; color: rgba(255,255,255,0.8);">Dưới đây là phản hồi của chuyên viên kĩ thuật về yêu cầu <strong style="color: #e94560;">${reportCode}</strong> của bạn:</p>
           
           <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 20px; margin-bottom: 24px;">
-            <p style="margin: 0; font-size: 14px; color: #ffffff; white-space: pre-wrap; line-height: 1.6;">${replyContent.trim().replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')}</p>
+            <p style="margin: 0; font-size: 14px; color: #ffffff; line-height: 1.6;">${replyHtml}</p>
           </div>
 
-          <div style="background: rgba(255,255,255,0.05); border-radius: 8px; padding: 16px; margin-bottom: 24px;">
-            <p style="margin: 0 0 8px; font-size: 12px; color: rgba(255,255,255,0.4);">Nội dung lỗi bạn đã báo cáo:</p>
-            <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.7);">${report.error_content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
-          </div>
+          <p style="margin: 0 0 24px; font-size: 14px; color: rgba(255,255,255,0.7);">Nếu có thắc mắc gì vui lòng phản hồi email này.</p>
 
-          <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.4);">
-            Trân trọng,<br>Đội ngũ MyMirai
+          <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 24px 0;" />
+
+          <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.5); text-align: center;">
+            <strong style="color: rgba(255,255,255,0.7);">MyMirai</strong> — Hệ thống quản lý câu lạc bộ
           </p>
         </div>
       </div>
