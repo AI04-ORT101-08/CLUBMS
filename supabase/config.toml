@@ -29,3 +29,6 @@ verify_jwt = false
 
 [functions.ticket-session]
 verify_jwt = false
+
+[functions.submit-bug-report]
+verify_jwt = false

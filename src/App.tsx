@@ -42,6 +42,7 @@ import LuckyWheel from "./pages/LuckyWheel";
 import TicketView from "./pages/TicketView";
 import CheckTicket from "./pages/CheckTicket";
 import Footer from "./components/Footer";
+import BugReportBubble from "./components/BugReportBubble";
 import PageTransition from "./components/PageTransition";
 import { AnimatePresence } from "framer-motion";
 
@@ -105,6 +106,7 @@ const App = () => (
                   <GlassBackground>
                     <AnimatedRoutes />
                   </GlassBackground>
+                  <BugReportBubble />
                   <Footer />
                 </BrowserRouter>
               </MaintenanceWrapper>
