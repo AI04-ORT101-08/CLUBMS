@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search } from "lucide-react";
+import FriendSearchDialog from "@/components/FriendSearchDialog";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatDistanceToNow } from "date-fns";
@@ -56,6 +57,7 @@ const MiraiSpace = () => {
   const [commentLoading, setCommentLoading] = useState<Record<string, boolean>>({});
   const [replyingTo, setReplyingTo] = useState<{ commentId: string; name: string } | null>(null);
   const [userProfile, setUserProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
+  const [friendSearchOpen, setFriendSearchOpen] = useState(false);
   const [spaceTheme, setSpaceTheme] = useState<"light" | "dark">(() => {
     return (localStorage.getItem("space-theme") as "light" | "dark") || "light";
   });
@@ -317,6 +319,11 @@ const MiraiSpace = () => {
             MiraiSpace
           </h1>
           <div className="flex-1" />
+          {user && (
+            <Button variant="ghost" size="icon" onClick={() => setFriendSearchOpen(true)} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
+              <Search className="h-5 w-5" />
+            </Button>
+          )}
           {user ? (
             <div className="flex items-center gap-2">
               <Avatar className="h-7 w-7">
@@ -456,6 +463,9 @@ const MiraiSpace = () => {
             </div>
           ))
         )}
+
+        {/* Friend Search Dialog */}
+        {user && <FriendSearchDialog open={friendSearchOpen} onOpenChange={setFriendSearchOpen} userId={user.id} isDark={isDark} />}
 
         {/* Comments Dialog */}
         <Dialog open={!!commentPostId} onOpenChange={(open) => { if (!open) { setCommentPostId(null); setReplyingTo(null); } }}>
