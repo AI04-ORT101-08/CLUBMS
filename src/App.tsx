@@ -43,6 +43,8 @@ import TicketView from "./pages/TicketView";
 import CheckTicket from "./pages/CheckTicket";
 import BugReports from "./pages/BugReports";
 import BugReportDetail from "./pages/BugReportDetail";
+import KioskAdmin from "./pages/KioskAdmin";
+import SpeakerAdmin from "./pages/SpeakerAdmin";
 import Footer from "./components/Footer";
 import BugReportBubble from "./components/BugReportBubble";
 import PageTransition from "./components/PageTransition";
@@ -89,6 +91,8 @@ const AnimatedRoutes = () => {
         <Route path="/check-ticket" element={<P><CheckTicket /></P>} />
         <Route path="/bug-reports" element={<ProtectedRoute requireAdmin><P><BugReports /></P></ProtectedRoute>} />
         <Route path="/bug-reports/:id" element={<ProtectedRoute requireAdmin><P><BugReportDetail /></P></ProtectedRoute>} />
+        <Route path="/kiosk-admin" element={<ProtectedRoute requireAdmin><P><KioskAdmin /></P></ProtectedRoute>} />
+        <Route path="/speaker-admin" element={<ProtectedRoute requireAdmin><P><SpeakerAdmin /></P></ProtectedRoute>} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<P><NotFound /></P>} />
       </Routes>
