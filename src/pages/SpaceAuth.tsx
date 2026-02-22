@@ -83,7 +83,7 @@ const SpaceAuth = () => {
   const isDark = (localStorage.getItem("space-theme") || "light") === "dark";
 
   return (
-    <div className={`fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "bg-gray-950 text-gray-100" : "bg-gradient-to-b from-pink-50 via-white to-pink-50/30 text-gray-900"}`}>
+    <div className={`fixed inset-0 bottom-16 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "bg-gray-950 text-gray-100" : "bg-gradient-to-b from-pink-50 via-white to-pink-50/30 text-gray-900"}`}>
       {/* Header */}
       <div className={`sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-300 ${isDark ? "bg-gray-950/80 border-gray-800" : "bg-white/70 border-pink-100"}`}>
         <div className="max-w-md mx-auto flex items-center gap-3 px-4 py-3">
