@@ -261,10 +261,10 @@ const BugReportDetail = () => {
                     variant="outline"
                     size="sm"
                     onClick={() => setShowReplyForm(true)}
-                    className="border-white/20 text-white hover:bg-white/10"
+                    className="border-white/20 text-white hover:bg-white/10 w-full justify-start overflow-hidden"
                   >
-                    <Mail className="h-4 w-4 mr-2" />
-                    Gửi email phản hồi đến {report.reporter_email}
+                    <Mail className="h-4 w-4 mr-2 shrink-0" />
+                    <span className="truncate">Gửi phản hồi đến {report.reporter_email}</span>
                   </Button>
                 ) : (
                   <div className="space-y-3">
