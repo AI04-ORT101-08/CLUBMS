@@ -1,19 +1,13 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Bug, X, Send, Loader2, CheckCircle2, ImagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { useLocation } from "react-router-dom";
-
-const ADMIN_ROUTES = [
-  "/admin", "/members", "/sync-accounts", "/user-management",
-  "/system-settings", "/password-reset-requests", "/events",
-  "/google-sheets", "/registration-requests",
-];
+import { useAuth } from "@/contexts/AuthContext";
 
 const BugReportBubble = () => {
-  const location = useLocation();
+  const { user, userProfile } = useAuth();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -24,9 +18,14 @@ const BugReportBubble = () => {
   const [loading, setLoading] = useState(false);
   const [reportCode, setReportCode] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const isLoggedIn = !!user;
 
-  const isAdminRoute = ADMIN_ROUTES.some(r => location.pathname.startsWith(r));
-  if (isAdminRoute) return null;
+  useEffect(() => {
+    if (user) {
+      setEmail(user.email || "");
+      setName(userProfile?.full_name || user.user_metadata?.full_name || "");
+    }
+  }, [user, userProfile]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -78,8 +77,10 @@ const BugReportBubble = () => {
   const handleClose = () => {
     setOpen(false);
     setTimeout(() => {
-      setName("");
-      setEmail("");
+      if (!isLoggedIn) {
+        setName("");
+        setEmail("");
+      }
       setErrorContent("");
       setErrorExplanation("");
       setScreenshot(null);
@@ -141,6 +142,8 @@ const BugReportBubble = () => {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="h-9 text-sm"
+                    readOnly={isLoggedIn}
+                    disabled={isLoggedIn}
                   />
                 </div>
 
@@ -152,6 +155,8 @@ const BugReportBubble = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="h-9 text-sm"
+                    readOnly={isLoggedIn}
+                    disabled={isLoggedIn}
                   />
                 </div>
 
