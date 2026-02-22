@@ -25,7 +25,6 @@ const BugReportBubble = () => {
   const [reportCode, setReportCode] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Hide on admin routes
   const isAdminRoute = ADMIN_ROUTES.some(r => location.pathname.startsWith(r));
   if (isAdminRoute) return null;
 
@@ -46,7 +45,6 @@ const BugReportBubble = () => {
     try {
       let screenshotUrl: string | null = null;
 
-      // Upload screenshot if provided
       if (screenshot) {
         const ext = screenshot.name.split(".").pop();
         const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
@@ -79,7 +77,6 @@ const BugReportBubble = () => {
 
   const handleClose = () => {
     setOpen(false);
-    // Reset after animation
     setTimeout(() => {
       setName("");
       setEmail("");
@@ -104,16 +101,16 @@ const BugReportBubble = () => {
         </button>
       )}
 
-      {/* Report panel */}
+      {/* Report panel - liquid glass style */}
       {open && (
-        <div className="fixed bottom-20 right-4 z-50 w-[340px] max-h-[80vh] bg-card border border-border rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-200">
+        <div className="fixed bottom-20 right-4 z-50 w-[340px] max-h-[80vh] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-200 bg-white/10 backdrop-blur-md border border-white/20">
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-border bg-destructive/10">
+          <div className="flex items-center justify-between p-4 border-b border-white/20">
             <div className="flex items-center gap-2">
               <Bug className="w-4 h-4 text-destructive" />
-              <h3 className="font-semibold text-sm">Báo cáo lỗi</h3>
+              <h3 className="font-semibold text-sm text-white">Báo cáo lỗi</h3>
             </div>
-            <button onClick={handleClose} className="text-muted-foreground hover:text-foreground">
+            <button onClick={handleClose} className="text-white/60 hover:text-white transition-colors">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -121,26 +118,24 @@ const BugReportBubble = () => {
           {/* Content */}
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
             {reportCode ? (
-              // Success state
               <div className="text-center py-6 space-y-4">
-                <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto" />
+                <CheckCircle2 className="w-12 h-12 text-green-400 mx-auto" />
                 <div>
-                  <p className="font-medium text-sm">Đã gửi yêu cầu!</p>
-                  <p className="text-xs text-muted-foreground mt-1">Mã yêu cầu của bạn là:</p>
+                  <p className="font-medium text-sm text-white">Đã gửi yêu cầu!</p>
+                  <p className="text-xs text-white/60 mt-1">Mã yêu cầu của bạn là:</p>
                   <p className="text-xl font-bold font-mono text-destructive mt-2">{reportCode}</p>
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-white/60">
                   Email xác nhận đã được gửi về địa chỉ email của bạn.
                 </p>
-                <Button variant="outline" size="sm" onClick={handleClose}>
+                <Button variant="outline" size="sm" onClick={handleClose} className="border-white/20 text-white hover:bg-white/10">
                   Đóng
                 </Button>
               </div>
             ) : (
-              // Form
               <>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium">Họ và tên <span className="text-destructive">*</span></label>
+                  <label className="text-xs font-medium text-white/80">Họ và tên <span className="text-destructive">*</span></label>
                   <Input
                     placeholder="Nguyễn Văn A"
                     value={name}
@@ -150,7 +145,7 @@ const BugReportBubble = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium">Email <span className="text-destructive">*</span></label>
+                  <label className="text-xs font-medium text-white/80">Email <span className="text-destructive">*</span></label>
                   <Input
                     type="email"
                     placeholder="email@example.com"
@@ -161,7 +156,7 @@ const BugReportBubble = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium">Nội dung lỗi <span className="text-destructive">*</span></label>
+                  <label className="text-xs font-medium text-white/80">Nội dung lỗi <span className="text-destructive">*</span></label>
                   <Textarea
                     placeholder="Mô tả lỗi bạn gặp phải..."
                     value={errorContent}
@@ -171,7 +166,7 @@ const BugReportBubble = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium">Giải thích lỗi <span className="text-destructive">*</span></label>
+                  <label className="text-xs font-medium text-white/80">Giải thích lỗi <span className="text-destructive">*</span></label>
                   <Textarea
                     placeholder="Bạn đang làm gì khi gặp lỗi này..."
                     value={errorExplanation}
@@ -181,7 +176,7 @@ const BugReportBubble = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium">Ảnh chụp màn hình <span className="text-muted-foreground">(tuỳ chọn)</span></label>
+                  <label className="text-xs font-medium text-white/80">Ảnh chụp màn hình <span className="text-white/40">(tuỳ chọn)</span></label>
                   <input
                     ref={fileRef}
                     type="file"
@@ -191,10 +186,10 @@ const BugReportBubble = () => {
                   />
                   {screenshotPreview ? (
                     <div className="relative">
-                      <img src={screenshotPreview} alt="Screenshot" className="w-full rounded-lg border border-border" />
+                      <img src={screenshotPreview} alt="Screenshot" className="w-full rounded-lg border border-white/20" />
                       <button
                         onClick={() => { setScreenshot(null); setScreenshotPreview(null); }}
-                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-background/80 flex items-center justify-center"
+                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -202,7 +197,7 @@ const BugReportBubble = () => {
                   ) : (
                     <button
                       onClick={() => fileRef.current?.click()}
-                      className="w-full border border-dashed border-border rounded-lg p-3 flex items-center justify-center gap-2 text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
+                      className="w-full border border-dashed border-white/20 rounded-lg p-3 flex items-center justify-center gap-2 text-xs text-white/40 hover:border-white/40 hover:text-white/60 transition-colors"
                     >
                       <ImagePlus className="w-4 h-4" />
                       Tải ảnh lên
@@ -215,7 +210,7 @@ const BugReportBubble = () => {
 
           {/* Footer */}
           {!reportCode && (
-            <div className="p-4 border-t border-border">
+            <div className="p-4 border-t border-white/20">
               <Button
                 onClick={handleSubmit}
                 disabled={loading || !name.trim() || !email.trim() || !errorContent.trim() || !errorExplanation.trim()}
