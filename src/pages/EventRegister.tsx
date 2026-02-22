@@ -295,17 +295,6 @@ const EventRegister = () => {
                              className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
                            />
                          </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="guestPhone" className="text-white/80">Số điện thoại (tùy chọn)</Label>
-                          <Input
-                            id="guestPhone"
-                            type="tel"
-                            value={guestPhone}
-                            onChange={(e) => setGuestPhone(e.target.value)}
-                            placeholder="Nhập số điện thoại"
-                            className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
-                          />
-                        </div>
                       </div>
                     )}
 
