@@ -79,14 +79,14 @@ const Index = () => {
 
   return (
     <div
-      className="h-screen flex flex-col items-center justify-center p-4 relative bg-cover bg-center bg-no-repeat animate-fade-in overflow-hidden"
+      className="h-screen flex flex-col items-center justify-center px-4 pb-12 relative bg-cover bg-center bg-no-repeat animate-fade-in overflow-hidden"
       style={{ backgroundImage: `url(${bgImage})` }}
     >
       {/* Overlay */}
       <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
 
-      <div className="text-center space-y-6 sm:space-y-8 max-w-2xl relative z-10">
-        <img src={miraiLogo} alt="Mirai JC Logo" className="h-24 w-24 sm:h-32 sm:w-32 rounded-full object-cover mx-auto shadow-2xl ring-4 ring-white/20" />
+      <div className="text-center space-y-4 sm:space-y-8 max-w-2xl relative z-10">
+        <img src={miraiLogo} alt="Mirai JC Logo" className="h-20 w-20 sm:h-32 sm:w-32 rounded-full object-cover mx-auto shadow-2xl ring-4 ring-white/20" />
         
         <div>
           <h1 className="text-4xl sm:text-6xl font-bold mb-3 sm:mb-4 text-white drop-shadow-lg">
@@ -97,7 +97,7 @@ const Index = () => {
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center">
           <Button
             size="lg"
             onClick={() => navigate("/payment")}
