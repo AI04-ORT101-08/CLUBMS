@@ -1,0 +1,295 @@
+import { useState, useEffect, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Search, UserPlus, Check, Clock, UserMinus, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+interface FriendSearchDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  userId: string;
+  isDark: boolean;
+}
+
+interface SearchResult {
+  id: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  email: string;
+  is_member: boolean;
+  friendship_status: "none" | "pending_sent" | "pending_received" | "accepted";
+  friendship_id?: string;
+}
+
+const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearchDialogProps) => {
+  const { toast } = useToast();
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<SearchResult[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  const searchUsers = useCallback(async (searchQuery: string) => {
+    if (!searchQuery.trim()) {
+      setResults([]);
+      return;
+    }
+    setLoading(true);
+
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id, full_name, avatar_url, email")
+      .neq("id", userId)
+      .or(`full_name.ilike.%${searchQuery}%,email.ilike.%${searchQuery}%`)
+      .limit(20);
+
+    if (!profiles || profiles.length === 0) {
+      setResults([]);
+      setLoading(false);
+      return;
+    }
+
+    // Fetch friendship statuses and member roles in parallel
+    const userIds = profiles.map(p => p.id);
+    const [friendshipsRes, rolesRes] = await Promise.all([
+      supabase
+        .from("friendships")
+        .select("id, requester_id, addressee_id, status")
+        .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
+        .in("requester_id", [...userIds, userId])
+        .in("addressee_id", [...userIds, userId]),
+      supabase
+        .from("user_roles")
+        .select("user_id, role")
+        .in("user_id", userIds)
+        .neq("role", "external" as any),
+    ]);
+
+    const friendships = friendshipsRes.data || [];
+    const memberUserIds = new Set((rolesRes.data || []).map(r => r.user_id));
+
+    const enriched: SearchResult[] = profiles.map(p => {
+      const friendship = friendships.find(
+        f => (f.requester_id === userId && f.addressee_id === p.id) ||
+             (f.addressee_id === userId && f.requester_id === p.id)
+      );
+
+      let friendship_status: SearchResult["friendship_status"] = "none";
+      if (friendship) {
+        if (friendship.status === "accepted") {
+          friendship_status = "accepted";
+        } else if (friendship.status === "pending") {
+          friendship_status = friendship.requester_id === userId ? "pending_sent" : "pending_received";
+        }
+      }
+
+      return {
+        ...p,
+        is_member: memberUserIds.has(p.id),
+        friendship_status,
+        friendship_id: friendship?.id,
+      };
+    });
+
+    setResults(enriched);
+    setLoading(false);
+  }, [userId]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => searchUsers(query), 300);
+    return () => clearTimeout(timer);
+  }, [query, searchUsers]);
+
+  useEffect(() => {
+    if (!open) {
+      setQuery("");
+      setResults([]);
+    }
+  }, [open]);
+
+  const sendFriendRequest = async (addresseeId: string) => {
+    setActionLoading(addresseeId);
+    try {
+      const { error } = await supabase.from("friendships").insert({
+        requester_id: userId,
+        addressee_id: addresseeId,
+        status: "pending",
+      });
+      if (error) throw error;
+
+      // Get requester name for notification
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("id", userId)
+        .single();
+
+      // Create notification for the addressee
+      await supabase.from("notifications").insert({
+        title: "Lời mời kết bạn",
+        content: `${profile?.full_name || "Ai đó"} đã gửi lời mời kết bạn cho bạn.`,
+        recipient_type: "individual" as any,
+        recipient_user_id: addresseeId,
+        created_by: userId,
+      });
+
+      setResults(prev => prev.map(r =>
+        r.id === addresseeId ? { ...r, friendship_status: "pending_sent" as const } : r
+      ));
+      toast({ title: "Đã gửi lời mời kết bạn!" });
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+    }
+    setActionLoading(null);
+  };
+
+  const acceptFriendRequest = async (friendshipId: string, requesterId: string) => {
+    setActionLoading(requesterId);
+    try {
+      const { error } = await supabase
+        .from("friendships")
+        .update({ status: "accepted" })
+        .eq("id", friendshipId);
+      if (error) throw error;
+
+      // Notify the requester
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("id", userId)
+        .single();
+
+      await supabase.from("notifications").insert({
+        title: "Lời mời kết bạn được chấp nhận",
+        content: `${profile?.full_name || "Ai đó"} đã chấp nhận lời mời kết bạn của bạn.`,
+        recipient_type: "individual" as any,
+        recipient_user_id: requesterId,
+        created_by: userId,
+      });
+
+      setResults(prev => prev.map(r =>
+        r.id === requesterId ? { ...r, friendship_status: "accepted" as const } : r
+      ));
+      toast({ title: "Đã chấp nhận lời mời kết bạn!" });
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+    }
+    setActionLoading(null);
+  };
+
+  const removeFriendship = async (friendshipId: string, targetId: string) => {
+    setActionLoading(targetId);
+    try {
+      const { error } = await supabase.from("friendships").delete().eq("id", friendshipId);
+      if (error) throw error;
+      setResults(prev => prev.map(r =>
+        r.id === targetId ? { ...r, friendship_status: "none" as const, friendship_id: undefined } : r
+      ));
+      toast({ title: "Đã hủy kết bạn" });
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+    }
+    setActionLoading(null);
+  };
+
+  const renderActionButton = (result: SearchResult) => {
+    const isLoading = actionLoading === result.id;
+
+    if (isLoading) {
+      return <Loader2 className="h-4 w-4 animate-spin text-pink-500" />;
+    }
+
+    switch (result.friendship_status) {
+      case "none":
+        return (
+          <Button size="sm" onClick={() => sendFriendRequest(result.id)}
+            className={`h-8 text-xs ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"}`}>
+            <UserPlus className="h-3.5 w-3.5 mr-1" /> Kết bạn
+          </Button>
+        );
+      case "pending_sent":
+        return (
+          <Button size="sm" variant="outline" disabled
+            className={`h-8 text-xs ${isDark ? "border-gray-700 text-gray-400" : "border-pink-200 text-gray-500"}`}>
+            <Clock className="h-3.5 w-3.5 mr-1" /> Đã gửi
+          </Button>
+        );
+      case "pending_received":
+        return (
+          <Button size="sm" onClick={() => acceptFriendRequest(result.friendship_id!, result.id)}
+            className={`h-8 text-xs ${isDark ? "bg-green-600 hover:bg-green-700 text-white" : "bg-green-500 hover:bg-green-600 text-white"}`}>
+            <Check className="h-3.5 w-3.5 mr-1" /> Chấp nhận
+          </Button>
+        );
+      case "accepted":
+        return (
+          <Button size="sm" variant="outline" onClick={() => removeFriendship(result.friendship_id!, result.id)}
+            className={`h-8 text-xs ${isDark ? "border-gray-700 text-gray-400 hover:text-red-400 hover:border-red-500/50" : "border-pink-200 text-gray-500 hover:text-red-500 hover:border-red-300"}`}>
+            <UserMinus className="h-3.5 w-3.5 mr-1" /> Hủy bạn
+          </Button>
+        );
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className={`max-w-md max-h-[70vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}>
+        <DialogHeader>
+          <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Tìm bạn bè</DialogTitle>
+        </DialogHeader>
+        <div className="relative">
+          <Search className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 ${isDark ? "text-gray-500" : "text-gray-400"}`} />
+          <Input
+            placeholder="Tìm theo tên hoặc email..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className={`pl-9 ${isDark ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500" : "bg-pink-50/50 border-pink-100 placeholder:text-gray-400"}`}
+          />
+        </div>
+        <div className="flex-1 overflow-y-auto space-y-1 mt-2">
+          {loading ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+            </div>
+          ) : results.length === 0 && query.trim() ? (
+            <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+              Không tìm thấy người dùng nào
+            </p>
+          ) : (
+            results.map((r) => (
+              <div key={r.id} className={`flex items-center gap-3 p-2.5 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-pink-50/50"}`}>
+                <Avatar className="h-9 w-9 shrink-0">
+                  <AvatarImage src={r.avatar_url || ""} />
+                  <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                    {(r.full_name || r.email || "?")[0]?.toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate flex items-center gap-1.5">
+                    {r.full_name || r.email.split("@")[0]}
+                    {r.is_member && (
+                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>
+                        MiraiJC
+                      </span>
+                    )}
+                  </p>
+                  <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{r.email}</p>
+                </div>
+                {renderActionButton(r)}
+              </div>
+            ))
+          )}
+          {!query.trim() && results.length === 0 && (
+            <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+              Nhập tên hoặc email để tìm kiếm
+            </p>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default FriendSearchDialog;
