@@ -8,7 +8,7 @@ const GlassBackground = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
   const bgImage = isMobile ? bgMobile : bgDesktop;
   const isHeroPage = location.pathname === "/";
-  const isSpacePage = location.pathname === "/space";
+  const isSpacePage = location.pathname.startsWith("/space");
   const hideBackground = isHeroPage || isSpacePage;
   return (
     <div className="min-h-screen relative">

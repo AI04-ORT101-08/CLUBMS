@@ -1388,7 +1388,12 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "superadmin" | "admin" | "user" | "department_leader"
+      app_role:
+        | "superadmin"
+        | "admin"
+        | "user"
+        | "department_leader"
+        | "external"
       department_type: "nhân sự" | "media" | "content" | "tài chính" | "design"
       recipient_type: "all" | "department" | "individual"
     }
@@ -1518,7 +1523,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["superadmin", "admin", "user", "department_leader"],
+      app_role: [
+        "superadmin",
+        "admin",
+        "user",
+        "department_leader",
+        "external",
+      ],
       department_type: ["nhân sự", "media", "content", "tài chính", "design"],
       recipient_type: ["all", "department", "individual"],
     },
