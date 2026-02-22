@@ -49,6 +49,13 @@ const Index = () => {
     });
   }, [bgImage, handleAssetsLoaded]);
 
+  useEffect(() => {
+    if (assetsLoaded) {
+      document.body.style.overflow = 'hidden';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [assetsLoaded]);
+
   if (!assetsLoaded) {
     return (
       <div
@@ -68,6 +75,7 @@ const Index = () => {
       </div>
     );
   }
+
 
   return (
     <div
