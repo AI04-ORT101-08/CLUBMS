@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -13,6 +13,10 @@ import miraiLogo from "@/assets/mirai-logo.jpg";
 import bgDesktop from "@/assets/bg-desktop.jpg";
 import bgMobile from "@/assets/bg-mobile.jpg";
 
+const NAME_REGEX = /^[a-zA-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠàáâãèéêìíòóôõùúăđĩũơƯĂẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼỀỀỂẾưăạảấầẩẫậắằẳẵặẹẻẽềềểếỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪễệỉịọỏốồổỗộớờởỡợụủứừỬỮỰỲỴÝỶỸửữựỳỵýỷỹ\s]+$/;
+const PHONE_REGEX = /^[0-9]{10}$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const EventRegister = () => {
   const { eventId } = useParams();
   const { user } = useAuth();
@@ -24,6 +28,34 @@ const EventRegister = () => {
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  const validationErrors = useMemo(() => {
+    const errors: Record<string, string> = {};
+    if (!user) {
+      if (!guestName.trim()) {
+        errors.name = "Vui lòng nhập họ và tên";
+      } else if (!NAME_REGEX.test(guestName.trim())) {
+        errors.name = "Tên không được chứa số hoặc ký tự đặc biệt";
+      }
+      if (!guestEmail.trim()) {
+        errors.email = "Vui lòng nhập email";
+      } else if (!EMAIL_REGEX.test(guestEmail.trim())) {
+        errors.email = "Email không hợp lệ";
+      }
+      if (guestPhone.trim() && !PHONE_REGEX.test(guestPhone.trim())) {
+        errors.phone = "Số điện thoại phải gồm đúng 10 chữ số";
+      }
+    }
+    return errors;
+  }, [user, guestName, guestEmail, guestPhone]);
+
+  const isFormValid = useMemo(() => {
+    if (user) return true;
+    return Object.keys(validationErrors).length === 0 && guestName.trim() !== "" && guestEmail.trim() !== "";
+  }, [user, validationErrors, guestName, guestEmail]);
+
+  const markTouched = (field: string) => setTouched((prev) => ({ ...prev, [field]: true }));
 
   const { data: event, isLoading } = useQuery({
     queryKey: ["event", eventId],
@@ -214,34 +246,55 @@ const EventRegister = () => {
                   <form onSubmit={handleSubmit} className="space-y-5">
                     {!user && (
                       <div className="space-y-4 p-4 rounded-lg bg-white/5 border border-white/10">
-                        <p className="text-sm font-medium text-white/80">Thông tin người mua</p>
-                        <div className="space-y-2">
-                          <Label htmlFor="guestName" className="text-white/80">Họ và tên *</Label>
-                          <Input
-                            id="guestName"
-                            type="text"
-                            value={guestName}
-                            onChange={(e) => setGuestName(e.target.value)}
-                            placeholder="Nhập họ và tên"
-                            required
-                            className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="guestEmail" className="text-white/80">Email *</Label>
-                          <Input
-                            id="guestEmail"
-                            type="email"
-                            value={guestEmail}
-                            onChange={(e) => setGuestEmail(e.target.value)}
-                            placeholder="Nhập email"
-                            required
-                            className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
-                          />
-                          <p className="text-xs text-white/50">
-                            Vé sẽ được gửi đến email này
-                          </p>
-                        </div>
+                         <p className="text-sm font-medium text-white/80">Thông tin người mua</p>
+                         <div className="space-y-1">
+                           <Label htmlFor="guestName" className="text-white/80">Họ và tên *</Label>
+                           {touched.name && validationErrors.name && (
+                             <p className="text-xs text-red-400">{validationErrors.name}</p>
+                           )}
+                           <Input
+                             id="guestName"
+                             type="text"
+                             value={guestName}
+                             onChange={(e) => setGuestName(e.target.value)}
+                             onBlur={() => markTouched("name")}
+                             placeholder="Nhập họ và tên"
+                             className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
+                           />
+                         </div>
+                         <div className="space-y-1">
+                           <Label htmlFor="guestEmail" className="text-white/80">Email *</Label>
+                           {touched.email && validationErrors.email && (
+                             <p className="text-xs text-red-400">{validationErrors.email}</p>
+                           )}
+                           <Input
+                             id="guestEmail"
+                             type="email"
+                             value={guestEmail}
+                             onChange={(e) => setGuestEmail(e.target.value)}
+                             onBlur={() => markTouched("email")}
+                             placeholder="Nhập email"
+                             className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
+                           />
+                           <p className="text-xs text-white/50">
+                             Vé sẽ được gửi đến email này
+                           </p>
+                         </div>
+                         <div className="space-y-1">
+                           <Label htmlFor="guestPhone" className="text-white/80">Số điện thoại (tùy chọn)</Label>
+                           {touched.phone && validationErrors.phone && (
+                             <p className="text-xs text-red-400">{validationErrors.phone}</p>
+                           )}
+                           <Input
+                             id="guestPhone"
+                             type="tel"
+                             value={guestPhone}
+                             onChange={(e) => setGuestPhone(e.target.value)}
+                             onBlur={() => markTouched("phone")}
+                             placeholder="Nhập số điện thoại"
+                             className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
+                           />
+                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="guestPhone" className="text-white/80">Số điện thoại (tùy chọn)</Label>
                           <Input
@@ -299,14 +352,14 @@ const EventRegister = () => {
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Quay lại
                       </Button>
-                      <Button
-                        type="submit"
-                        className="flex-1 !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold"
-                        disabled={createRegistrationMutation.isPending}
-                      >
-                        {createRegistrationMutation.isPending ? "Đang xử lý..." : "Tiếp tục"}
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
+                       <Button
+                         type="submit"
+                         className="flex-1 !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                         disabled={createRegistrationMutation.isPending || !isFormValid}
+                       >
+                         {createRegistrationMutation.isPending ? "Đang xử lý..." : "Tiếp tục"}
+                         <ArrowRight className="ml-2 h-4 w-4" />
+                       </Button>
                     </div>
                   </form>
                 </div>
