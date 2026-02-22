@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock } from "lucide-react";
 import FriendSearchDialog from "@/components/FriendSearchDialog";
 import SpaceChatDialog from "@/components/SpaceChatDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -67,6 +67,8 @@ const MiraiSpace = () => {
   const [unreadCount, setUnreadCount] = useState(0);
   const [showProfile, setShowProfile] = useState(false);
   const [profilePosts, setProfilePosts] = useState<Post[]>([]);
+  const [viewProfileUser, setViewProfileUser] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean } | null>(null);
+  const [viewProfileFriendship, setViewProfileFriendship] = useState<{ status: string; direction: string } | null>(null);
   const [spaceTheme, setSpaceTheme] = useState<"light" | "dark">(() => {
     return (localStorage.getItem("space-theme") as "light" | "dark") || "light";
   });
@@ -116,32 +118,86 @@ const MiraiSpace = () => {
     setUnreadCount(0);
   };
 
-  const handleShowProfile = async () => {
-    if (!user) return;
-    setShowProfile(true);
+  const handleShowProfile = async (targetUserId?: string) => {
+    const profileUserId = targetUserId || user?.id;
+    if (!profileUserId) return;
+    
+    // Fetch profile info
+    const { data: profileData } = await supabase.from("profiles").select("full_name, avatar_url, email").eq("id", profileUserId).single();
+    const { data: roleData } = await supabase.from("user_roles").select("role").eq("user_id", profileUserId).neq("role", "external" as any);
+    
+    setViewProfileUser({
+      id: profileUserId,
+      full_name: profileData?.full_name || null,
+      avatar_url: profileData?.avatar_url || null,
+      email: profileData?.email || "",
+      is_member: (roleData && roleData.length > 0) || false,
+    });
+
+    // Fetch friendship status if viewing another user
+    if (user && profileUserId !== user.id) {
+      const { data: friendData } = await supabase
+        .from("friendships")
+        .select("*")
+        .or(`and(requester_id.eq.${user.id},addressee_id.eq.${profileUserId}),and(requester_id.eq.${profileUserId},addressee_id.eq.${user.id})`)
+        .maybeSingle();
+      if (friendData) {
+        setViewProfileFriendship({
+          status: friendData.status,
+          direction: friendData.requester_id === user.id ? "sent" : "received",
+        });
+      } else {
+        setViewProfileFriendship(null);
+      }
+    } else {
+      setViewProfileFriendship(null);
+    }
+
+    // Fetch posts
     const { data: postsData } = await supabase
       .from("space_posts")
       .select("*")
-      .eq("user_id", user.id)
+      .eq("user_id", profileUserId)
       .order("created_at", { ascending: false });
     const enriched = await Promise.all(
       (postsData || []).map(async (post) => {
         const [likesRes, commentsRes, userLikeRes] = await Promise.all([
           supabase.from("space_likes").select("id", { count: "exact", head: true }).eq("post_id", post.id),
           supabase.from("space_comments").select("id", { count: "exact", head: true }).eq("post_id", post.id),
-          supabase.from("space_likes").select("id").eq("post_id", post.id).eq("user_id", user.id).maybeSingle(),
+          user ? supabase.from("space_likes").select("id").eq("post_id", post.id).eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
         ]);
         return {
           ...post,
-          profiles: userProfile ? { ...userProfile, email: user.email || "" } : null,
+          profiles: profileData,
           likes_count: likesRes.count || 0,
           comments_count: commentsRes.count || 0,
           is_liked: !!userLikeRes.data,
-          is_member: true,
+          is_member: (roleData && roleData.length > 0) || false,
         } as Post;
       })
     );
     setProfilePosts(enriched);
+    setShowProfile(true);
+  };
+
+  const handleProfileFriendAction = async () => {
+    if (!user || !viewProfileUser || viewProfileUser.id === user.id) return;
+    if (!viewProfileFriendship) {
+      // Send request
+      await supabase.from("friendships").insert({ requester_id: user.id, addressee_id: viewProfileUser.id });
+      setViewProfileFriendship({ status: "pending", direction: "sent" });
+      toast({ title: "Đã gửi lời mời kết bạn" });
+    } else if (viewProfileFriendship.status === "pending" && viewProfileFriendship.direction === "received") {
+      // Accept
+      await supabase.from("friendships").update({ status: "accepted" }).or(`and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`);
+      setViewProfileFriendship({ status: "accepted", direction: "received" });
+      toast({ title: "Đã chấp nhận lời mời kết bạn" });
+    } else if (viewProfileFriendship.status === "accepted") {
+      // Unfriend
+      await supabase.from("friendships").delete().or(`and(requester_id.eq.${user.id},addressee_id.eq.${viewProfileUser.id}),and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`);
+      setViewProfileFriendship(null);
+      toast({ title: "Đã hủy kết bạn" });
+    }
   };
 
   const handleSignOut = async () => {
@@ -469,7 +525,7 @@ const MiraiSpace = () => {
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className={isDark ? "bg-gray-900 border-gray-700" : ""}>
-                <DropdownMenuItem onClick={handleShowProfile} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : ""}`}>
+                <DropdownMenuItem onClick={() => handleShowProfile()} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : ""}`}>
                   <User className="h-4 w-4 mr-2" />
                   Profile
                 </DropdownMenuItem>
@@ -551,17 +607,21 @@ const MiraiSpace = () => {
             <div key={post.id} className={`rounded-xl overflow-hidden transition-colors duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
               {/* Post Header */}
               <div className="flex items-center gap-3 p-4 pb-2">
-                <Avatar className="h-10 w-10">
-                  <AvatarImage src={post.profiles?.avatar_url || ""} />
-                  <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                    {(post.profiles?.full_name || "?")[0]?.toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer">
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src={post.profiles?.avatar_url || ""} />
+                    <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                      {(post.profiles?.full_name || "?")[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </button>
                 <div className="flex-1 min-w-0">
-                   <p className="font-semibold text-sm truncate flex items-center gap-1.5">
-                     {post.profiles?.full_name || "Người dùng"}
-                     {post.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>}
-                   </p>
+                   <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer text-left">
+                     <p className="font-semibold text-sm truncate flex items-center gap-1.5">
+                       {post.profiles?.full_name || "Người dùng"}
+                       {post.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>}
+                     </p>
+                   </button>
                   <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                     {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}
                   </p>
@@ -735,44 +795,77 @@ const MiraiSpace = () => {
           <DialogHeader>
             <DialogTitle className={isDark ? "text-gray-100" : ""}>Profile</DialogTitle>
           </DialogHeader>
-          <div className="flex flex-col items-center gap-3 pb-4">
-            <Avatar className="h-20 w-20">
-              <AvatarImage src={userProfile?.avatar_url || ""} />
-              <AvatarFallback className={`text-2xl font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                {(userProfile?.full_name || user?.email || "?")[0]?.toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <h2 className={`text-lg font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-              {userProfile?.full_name || user?.email?.split("@")[0]}
-            </h2>
-            <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>{user?.email}</p>
-          </div>
-          <div className={`border-t pt-4 ${isDark ? "border-gray-700" : "border-pink-100"}`}>
-            <h3 className={`text-sm font-semibold mb-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-              Bài viết ({profilePosts.length})
-            </h3>
-            {profilePosts.length === 0 ? (
-              <p className={`text-sm text-center py-4 ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có bài viết nào</p>
-            ) : (
-              <div className="space-y-3">
-                {profilePosts.map((post) => (
-                  <div key={post.id} className={`rounded-lg p-3 ${isDark ? "bg-gray-800 border border-gray-700" : "bg-pink-50/50 border border-pink-100"}`}>
-                    {post.content && (
-                      <p className={`text-sm mb-2 ${isDark ? "text-gray-200" : "text-gray-800"}`}>{post.content}</p>
-                    )}
-                    {post.image_url && (
-                      <img src={post.image_url} alt="" className="rounded-lg max-h-48 w-full object-cover mb-2" />
-                    )}
-                    <div className={`flex items-center gap-4 text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                      <span className="flex items-center gap-1"><Heart className="h-3 w-3" /> {post.likes_count}</span>
-                      <span className="flex items-center gap-1"><MessageCircle className="h-3 w-3" /> {post.comments_count}</span>
-                      <span>{formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}</span>
-                    </div>
-                  </div>
-                ))}
+          {viewProfileUser && (
+            <>
+              <div className="flex flex-col items-center gap-3 pb-4">
+                <Avatar className="h-20 w-20">
+                  <AvatarImage src={viewProfileUser.avatar_url || ""} />
+                  <AvatarFallback className={`text-2xl font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                    {(viewProfileUser.full_name || viewProfileUser.email || "?")[0]?.toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex items-center gap-2">
+                  <h2 className={`text-lg font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                    {viewProfileUser.full_name || viewProfileUser.email.split("@")[0]}
+                  </h2>
+                  {viewProfileUser.is_member && (
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>
+                  )}
+                </div>
+                <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>{viewProfileUser.email}</p>
+
+                {/* Friendship action */}
+                {user && viewProfileUser.id !== user.id && (
+                  <Button
+                    size="sm"
+                    onClick={handleProfileFriendAction}
+                    variant={viewProfileFriendship?.status === "accepted" ? "outline" : "default"}
+                    className={
+                      !viewProfileFriendship
+                        ? `${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`
+                        : viewProfileFriendship.status === "pending" && viewProfileFriendship.direction === "sent"
+                        ? `${isDark ? "bg-gray-700 text-gray-400" : "bg-gray-200 text-gray-500"} cursor-default`
+                        : viewProfileFriendship.status === "pending" && viewProfileFriendship.direction === "received"
+                        ? `${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`
+                        : `${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`
+                    }
+                    disabled={viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent"}
+                  >
+                    {!viewProfileFriendship && <><UserPlus className="h-4 w-4 mr-1.5" />Kết bạn</>}
+                    {viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent" && <><Clock className="h-4 w-4 mr-1.5" />Đã gửi</>}
+                    {viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "received" && <><UserCheck className="h-4 w-4 mr-1.5" />Chấp nhận</>}
+                    {viewProfileFriendship?.status === "accepted" && <><UserCheck className="h-4 w-4 mr-1.5" />Bạn bè</>}
+                  </Button>
+                )}
               </div>
-            )}
-          </div>
+              <div className={`border-t pt-4 ${isDark ? "border-gray-700" : "border-pink-100"}`}>
+                <h3 className={`text-sm font-semibold mb-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                  Bài viết ({profilePosts.length})
+                </h3>
+                {profilePosts.length === 0 ? (
+                  <p className={`text-sm text-center py-4 ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có bài viết nào</p>
+                ) : (
+                  <div className="space-y-3">
+                    {profilePosts.map((post) => (
+                      <div key={post.id} className={`rounded-lg p-3 ${isDark ? "bg-gray-800 border border-gray-700" : "bg-pink-50/50 border border-pink-100"}`}>
+                        {post.content && (
+                          <p className={`text-sm mb-2 ${isDark ? "text-gray-200" : "text-gray-800"}`}>{post.content}</p>
+                        )}
+                        {post.image_url && (
+                          <img src={post.image_url} alt="" className="rounded-lg max-h-48 w-full object-cover mb-2" />
+                        )}
+                        <div className={`flex items-center gap-4 text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                          <span className="flex items-center gap-1"><Heart className="h-3 w-3" /> {post.likes_count}</span>
+                          <span className="flex items-center gap-1"><MessageCircle className="h-3 w-3" /> {post.comments_count}</span>
+                          <span>{formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </DialogContent>
       </Dialog>
       </div>
