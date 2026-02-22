@@ -1,6 +1,5 @@
 import { useState } from "react";
 import Navigation from "@/components/Navigation";
-import PageTransition from "@/components/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Bug, ArrowLeft, User, Mail, Clock, FileText, MessageSquare, Image, Settings2, Send, Loader2, Reply } from "lucide-react";
@@ -115,8 +114,7 @@ const BugReportDetail = () => {
   return (
     <div className="min-h-screen">
       <Navigation />
-      <PageTransition>
-        <main className="container mx-auto px-4 py-4 sm:py-8 max-w-3xl">
+      <main className="container mx-auto px-4 py-4 sm:py-8 max-w-3xl">
           <Button
             variant="ghost"
             size="sm"
@@ -306,7 +304,6 @@ const BugReportDetail = () => {
             </Card>
           </div>
         </main>
-      </PageTransition>
     </div>
   );
 };
