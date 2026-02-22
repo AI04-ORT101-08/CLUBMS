@@ -44,7 +44,7 @@ const EventRegister = () => {
         errors.email = "Email không hợp lệ";
       }
       if (guestPhone.trim() && !PHONE_REGEX.test(guestPhone.trim())) {
-        errors.phone = "Số điện thoại phải gồm đúng 10 chữ số";
+        errors.phone = "Số điện thoại không hợp lệ";
       }
     }
     return errors;
