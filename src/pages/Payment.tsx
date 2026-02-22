@@ -115,7 +115,7 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
   const timeLeft = useCountdown(countdown?.target || null);
 
   return (
-    <div className="group cursor-pointer transition-all duration-300 hover:scale-[1.01]">
+    <div className="group cursor-pointer transition-all duration-300 hover:scale-[1.01]" onClick={() => canBuyTickets && onBuyClick()}>
       <div className="rounded-xl overflow-hidden bg-white/10 backdrop-blur-md border border-white/20 shadow-lg hover:shadow-2xl hover:bg-white/15 transition-all duration-300 flex flex-col sm:flex-row">
         {event.thumbnail_url && (
           <div className="w-full sm:w-48 lg:w-56 h-36 sm:h-auto sm:min-h-[160px] overflow-hidden shrink-0">
@@ -172,9 +172,9 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
             </p>
             <Button
               size="sm"
-              className="!bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold px-5 text-xs"
+              className="!bg-primary text-white hover:!bg-primary/80 hover:shadow-lg hover:shadow-primary/30 backdrop-blur-sm border border-primary/50 font-semibold px-5 text-xs transition-all duration-300"
               disabled={!canBuyTickets}
-              onClick={onBuyClick}
+              onClick={(e) => { e.stopPropagation(); onBuyClick(); }}
             >
               {canBuyTickets ? "Đăng ký mua vé" : "Không thể mua"}
             </Button>
