@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ArrowLeft } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import miraiLogo from '@/assets/mirai-logo.jpg';
@@ -48,6 +49,14 @@ const Auth = () => {
     }
   };
   return <div className="fixed inset-0 flex items-center justify-center p-4 overflow-hidden">
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => navigate('/')}
+        className="absolute top-4 left-4 z-20 text-white hover:bg-white/10"
+      >
+        <ArrowLeft className="h-5 w-5" />
+      </Button>
       <Card className="w-full max-w-md border-primary/20 shadow-[var(--shadow-soft)]">
         <CardHeader className="space-y-4">
           <div className="flex justify-center">
