@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      bug_reports: {
+        Row: {
+          created_at: string
+          error_content: string
+          error_explanation: string
+          id: string
+          report_code: string
+          reporter_email: string
+          reporter_name: string
+          screenshot_url: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          error_content: string
+          error_explanation: string
+          id?: string
+          report_code: string
+          reporter_email: string
+          reporter_name: string
+          screenshot_url?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          error_content?: string
+          error_explanation?: string
+          id?: string
+          report_code?: string
+          reporter_email?: string
+          reporter_name?: string
+          screenshot_url?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       club_funds: {
         Row: {
           amount: number

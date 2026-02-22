@@ -1,0 +1,240 @@
+import { useState, useRef } from "react";
+import { Bug, X, Send, Loader2, CheckCircle2, ImagePlus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import { useLocation } from "react-router-dom";
+
+const ADMIN_ROUTES = [
+  "/admin", "/members", "/sync-accounts", "/user-management",
+  "/system-settings", "/password-reset-requests", "/events",
+  "/google-sheets", "/registration-requests",
+];
+
+const BugReportBubble = () => {
+  const location = useLocation();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [errorContent, setErrorContent] = useState("");
+  const [errorExplanation, setErrorExplanation] = useState("");
+  const [screenshot, setScreenshot] = useState<File | null>(null);
+  const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [reportCode, setReportCode] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  // Hide on admin routes
+  const isAdminRoute = ADMIN_ROUTES.some(r => location.pathname.startsWith(r));
+  if (isAdminRoute) return null;
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setScreenshot(file);
+      const reader = new FileReader();
+      reader.onloadend = () => setScreenshotPreview(reader.result as string);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!name.trim() || !email.trim() || !errorContent.trim() || !errorExplanation.trim()) return;
+    setLoading(true);
+
+    try {
+      let screenshotUrl: string | null = null;
+
+      // Upload screenshot if provided
+      if (screenshot) {
+        const ext = screenshot.name.split(".").pop();
+        const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+        const { error: uploadErr } = await supabase.storage
+          .from("bug-screenshots")
+          .upload(fileName, screenshot);
+        if (!uploadErr) {
+          screenshotUrl = fileName;
+        }
+      }
+
+      const { data, error } = await supabase.functions.invoke("submit-bug-report", {
+        body: {
+          reporterName: name.trim(),
+          reporterEmail: email.trim(),
+          errorContent: errorContent.trim(),
+          errorExplanation: errorExplanation.trim(),
+          screenshotUrl,
+        },
+      });
+
+      if (error) throw error;
+      setReportCode(data.reportCode);
+    } catch (err) {
+      console.error("Bug report error:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+    // Reset after animation
+    setTimeout(() => {
+      setName("");
+      setEmail("");
+      setErrorContent("");
+      setErrorExplanation("");
+      setScreenshot(null);
+      setScreenshotPreview(null);
+      setReportCode(null);
+    }, 300);
+  };
+
+  return (
+    <>
+      {/* Floating bubble button */}
+      {!open && (
+        <button
+          onClick={() => setOpen(true)}
+          className="fixed bottom-20 right-4 z-50 w-12 h-12 rounded-full bg-destructive text-destructive-foreground shadow-lg flex items-center justify-center hover:scale-110 transition-transform"
+          aria-label="Báo cáo lỗi"
+        >
+          <Bug className="w-5 h-5" />
+        </button>
+      )}
+
+      {/* Report panel */}
+      {open && (
+        <div className="fixed bottom-20 right-4 z-50 w-[340px] max-h-[80vh] bg-card border border-border rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-200">
+          {/* Header */}
+          <div className="flex items-center justify-between p-4 border-b border-border bg-destructive/10">
+            <div className="flex items-center gap-2">
+              <Bug className="w-4 h-4 text-destructive" />
+              <h3 className="font-semibold text-sm">Báo cáo lỗi</h3>
+            </div>
+            <button onClick={handleClose} className="text-muted-foreground hover:text-foreground">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Content */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            {reportCode ? (
+              // Success state
+              <div className="text-center py-6 space-y-4">
+                <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto" />
+                <div>
+                  <p className="font-medium text-sm">Đã gửi yêu cầu!</p>
+                  <p className="text-xs text-muted-foreground mt-1">Mã yêu cầu của bạn là:</p>
+                  <p className="text-xl font-bold font-mono text-destructive mt-2">{reportCode}</p>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Email xác nhận đã được gửi về địa chỉ email của bạn.
+                </p>
+                <Button variant="outline" size="sm" onClick={handleClose}>
+                  Đóng
+                </Button>
+              </div>
+            ) : (
+              // Form
+              <>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium">Họ và tên <span className="text-destructive">*</span></label>
+                  <Input
+                    placeholder="Nguyễn Văn A"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="h-9 text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium">Email <span className="text-destructive">*</span></label>
+                  <Input
+                    type="email"
+                    placeholder="email@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="h-9 text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium">Nội dung lỗi <span className="text-destructive">*</span></label>
+                  <Textarea
+                    placeholder="Mô tả lỗi bạn gặp phải..."
+                    value={errorContent}
+                    onChange={(e) => setErrorContent(e.target.value)}
+                    className="text-sm min-h-[60px] resize-none"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium">Giải thích lỗi <span className="text-destructive">*</span></label>
+                  <Textarea
+                    placeholder="Bạn đang làm gì khi gặp lỗi này..."
+                    value={errorExplanation}
+                    onChange={(e) => setErrorExplanation(e.target.value)}
+                    className="text-sm min-h-[60px] resize-none"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium">Ảnh chụp màn hình <span className="text-muted-foreground">(tuỳ chọn)</span></label>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                  {screenshotPreview ? (
+                    <div className="relative">
+                      <img src={screenshotPreview} alt="Screenshot" className="w-full rounded-lg border border-border" />
+                      <button
+                        onClick={() => { setScreenshot(null); setScreenshotPreview(null); }}
+                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-background/80 flex items-center justify-center"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => fileRef.current?.click()}
+                      className="w-full border border-dashed border-border rounded-lg p-3 flex items-center justify-center gap-2 text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
+                    >
+                      <ImagePlus className="w-4 h-4" />
+                      Tải ảnh lên
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Footer */}
+          {!reportCode && (
+            <div className="p-4 border-t border-border">
+              <Button
+                onClick={handleSubmit}
+                disabled={loading || !name.trim() || !email.trim() || !errorContent.trim() || !errorExplanation.trim()}
+                className="w-full"
+                size="sm"
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                ) : (
+                  <Send className="w-4 h-4 mr-2" />
+                )}
+                Gửi báo cáo
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+};
+
+export default BugReportBubble;
