@@ -71,7 +71,7 @@ const Index = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center p-4 relative bg-cover bg-center bg-no-repeat animate-fade-in"
+      className="h-screen flex flex-col items-center justify-center p-4 relative bg-cover bg-center bg-no-repeat animate-fade-in overflow-hidden"
       style={{ backgroundImage: `url(${bgImage})` }}
     >
       {/* Overlay */}
