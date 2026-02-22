@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut } from "lucide-react";
 import FriendSearchDialog from "@/components/FriendSearchDialog";
 import SpaceChatDialog from "@/components/SpaceChatDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -44,7 +45,7 @@ interface Comment {
 }
 
 const MiraiSpace = () => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const isMobile = useIsMobile();
@@ -64,6 +65,8 @@ const MiraiSpace = () => {
   const [chatOpen, setChatOpen] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [showProfile, setShowProfile] = useState(false);
+  const [profilePosts, setProfilePosts] = useState<Post[]>([]);
   const [spaceTheme, setSpaceTheme] = useState<"light" | "dark">(() => {
     return (localStorage.getItem("space-theme") as "light" | "dark") || "light";
   });
@@ -111,6 +114,39 @@ const MiraiSpace = () => {
     await supabase.from("notifications").update({ read: true, read_at: new Date().toISOString() }).in("id", unreadIds);
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
     setUnreadCount(0);
+  };
+
+  const handleShowProfile = async () => {
+    if (!user) return;
+    setShowProfile(true);
+    const { data: postsData } = await supabase
+      .from("space_posts")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+    const enriched = await Promise.all(
+      (postsData || []).map(async (post) => {
+        const [likesRes, commentsRes, userLikeRes] = await Promise.all([
+          supabase.from("space_likes").select("id", { count: "exact", head: true }).eq("post_id", post.id),
+          supabase.from("space_comments").select("id", { count: "exact", head: true }).eq("post_id", post.id),
+          supabase.from("space_likes").select("id").eq("post_id", post.id).eq("user_id", user.id).maybeSingle(),
+        ]);
+        return {
+          ...post,
+          profiles: userProfile ? { ...userProfile, email: user.email || "" } : null,
+          likes_count: likesRes.count || 0,
+          comments_count: commentsRes.count || 0,
+          is_liked: !!userLikeRes.data,
+          is_member: true,
+        } as Post;
+      })
+    );
+    setProfilePosts(enriched);
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/space/auth");
   };
 
   const fetchPosts = useCallback(async () => {
@@ -416,19 +452,33 @@ const MiraiSpace = () => {
             </>
           )}
           {user ? (
-            <div className="flex items-center gap-2">
-              <Avatar className="h-7 w-7">
-                <AvatarImage src={userProfile?.avatar_url || ""} />
-                <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                  {(userProfile?.full_name || user.email || "?")[0]?.toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              {!isMobile && (
-                <span className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
-                  {userProfile?.full_name || user.email?.split("@")[0]}
-                </span>
-              )}
-            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="flex items-center gap-2 outline-none cursor-pointer">
+                  <Avatar className="h-7 w-7">
+                    <AvatarImage src={userProfile?.avatar_url || ""} />
+                    <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                      {(userProfile?.full_name || user.email || "?")[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  {!isMobile && (
+                    <span className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                      {userProfile?.full_name || user.email?.split("@")[0]}
+                    </span>
+                  )}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className={isDark ? "bg-gray-900 border-gray-700" : ""}>
+                <DropdownMenuItem onClick={handleShowProfile} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : ""}`}>
+                  <User className="h-4 w-4 mr-2" />
+                  Profile
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleSignOut} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : ""}`}>
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Đăng xuất
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <Button
               size="sm"
@@ -678,6 +728,53 @@ const MiraiSpace = () => {
           </DialogContent>
         </Dialog>
       </div>
+
+      {/* Profile Dialog */}
+      <Dialog open={showProfile} onOpenChange={setShowProfile}>
+        <DialogContent className={`max-w-lg max-h-[85vh] overflow-y-auto ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
+          <DialogHeader>
+            <DialogTitle className={isDark ? "text-gray-100" : ""}>Profile</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col items-center gap-3 pb-4">
+            <Avatar className="h-20 w-20">
+              <AvatarImage src={userProfile?.avatar_url || ""} />
+              <AvatarFallback className={`text-2xl font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                {(userProfile?.full_name || user?.email || "?")[0]?.toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <h2 className={`text-lg font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+              {userProfile?.full_name || user?.email?.split("@")[0]}
+            </h2>
+            <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>{user?.email}</p>
+          </div>
+          <div className={`border-t pt-4 ${isDark ? "border-gray-700" : "border-pink-100"}`}>
+            <h3 className={`text-sm font-semibold mb-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+              Bài viết ({profilePosts.length})
+            </h3>
+            {profilePosts.length === 0 ? (
+              <p className={`text-sm text-center py-4 ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có bài viết nào</p>
+            ) : (
+              <div className="space-y-3">
+                {profilePosts.map((post) => (
+                  <div key={post.id} className={`rounded-lg p-3 ${isDark ? "bg-gray-800 border border-gray-700" : "bg-pink-50/50 border border-pink-100"}`}>
+                    {post.content && (
+                      <p className={`text-sm mb-2 ${isDark ? "text-gray-200" : "text-gray-800"}`}>{post.content}</p>
+                    )}
+                    {post.image_url && (
+                      <img src={post.image_url} alt="" className="rounded-lg max-h-48 w-full object-cover mb-2" />
+                    )}
+                    <div className={`flex items-center gap-4 text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                      <span className="flex items-center gap-1"><Heart className="h-3 w-3" /> {post.likes_count}</span>
+                      <span className="flex items-center gap-1"><MessageCircle className="h-3 w-3" /> {post.comments_count}</span>
+                      <span>{formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
       </div>
     </div>
   );
