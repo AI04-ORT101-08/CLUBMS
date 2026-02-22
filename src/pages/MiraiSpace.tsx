@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatDistanceToNow } from "date-fns";
@@ -30,7 +30,11 @@ interface Comment {
   user_id: string;
   content: string;
   created_at: string;
+  parent_id: string | null;
   profiles?: { full_name: string | null; avatar_url: string | null } | null;
+  likes_count: number;
+  is_liked: boolean;
+  replies?: Comment[];
 }
 
 const MiraiSpace = () => {
@@ -48,6 +52,7 @@ const MiraiSpace = () => {
   const [comments, setComments] = useState<Record<string, Comment[]>>({});
   const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
   const [commentLoading, setCommentLoading] = useState<Record<string, boolean>>({});
+  const [replyingTo, setReplyingTo] = useState<{ commentId: string; name: string } | null>(null);
   const [userProfile, setUserProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
   const [spaceTheme, setSpaceTheme] = useState<"light" | "dark">(() => {
     return (localStorage.getItem("space-theme") as "light" | "dark") || "light";
@@ -217,13 +222,42 @@ const MiraiSpace = () => {
       .order("created_at", { ascending: true });
 
     if (data) {
-      const enriched = await Promise.all(
+      const enriched: Comment[] = await Promise.all(
         data.map(async (c) => {
-          const { data: profile } = await supabase.from("profiles").select("full_name, avatar_url").eq("id", c.user_id).single();
-          return { ...c, profiles: profile };
+          const [profileRes, likesRes, userLikeRes] = await Promise.all([
+            supabase.from("profiles").select("full_name, avatar_url").eq("id", c.user_id).single(),
+            supabase.from("space_comment_likes").select("id", { count: "exact", head: true }).eq("comment_id", c.id),
+            user
+              ? supabase.from("space_comment_likes").select("id").eq("comment_id", c.id).eq("user_id", user.id).maybeSingle()
+              : Promise.resolve({ data: null }),
+          ]);
+          return {
+            ...c,
+            profiles: profileRes.data,
+            likes_count: likesRes.count || 0,
+            is_liked: !!userLikeRes.data,
+            replies: [],
+          };
         })
       );
-      setComments((prev) => ({ ...prev, [postId]: enriched }));
+
+      // Organize into parent comments with nested replies
+      const parentComments: Comment[] = [];
+      const replyMap = new Map<string, Comment[]>();
+      enriched.forEach((c) => {
+        if (c.parent_id) {
+          const existing = replyMap.get(c.parent_id) || [];
+          existing.push(c);
+          replyMap.set(c.parent_id, existing);
+        } else {
+          parentComments.push(c);
+        }
+      });
+      parentComments.forEach((c) => {
+        c.replies = replyMap.get(c.id) || [];
+      });
+
+      setComments((prev) => ({ ...prev, [postId]: parentComments }));
     }
   };
 
@@ -240,14 +274,29 @@ const MiraiSpace = () => {
       post_id: postId,
       user_id: user.id,
       content,
+      parent_id: replyingTo?.commentId || null,
     });
 
     if (!error) {
       setCommentInputs((prev) => ({ ...prev, [postId]: "" }));
+      setReplyingTo(null);
       await fetchComments(postId);
       setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, comments_count: p.comments_count + 1 } : p)));
     }
     setCommentLoading((prev) => ({ ...prev, [postId]: false }));
+  };
+
+  const handleCommentLike = async (commentId: string, isLiked: boolean, postId: string) => {
+    if (!user) {
+      toast({ title: "Vui lòng đăng nhập", variant: "destructive" });
+      return;
+    }
+    if (isLiked) {
+      await supabase.from("space_comment_likes").delete().eq("comment_id", commentId).eq("user_id", user.id);
+    } else {
+      await supabase.from("space_comment_likes").insert({ comment_id: commentId, user_id: user.id });
+    }
+    await fetchComments(postId);
   };
 
   return (
@@ -400,23 +449,78 @@ const MiraiSpace = () => {
         )}
 
         {/* Comments Dialog */}
-        <Dialog open={!!commentPostId} onOpenChange={(open) => !open && setCommentPostId(null)}>
+        <Dialog open={!!commentPostId} onOpenChange={(open) => { if (!open) { setCommentPostId(null); setReplyingTo(null); } }}>
           <DialogContent className={`max-w-md max-h-[70vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}>
             <DialogHeader>
               <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Bình luận</DialogTitle>
             </DialogHeader>
             <div className="flex-1 overflow-y-auto space-y-3 pr-1">
               {commentPostId && (comments[commentPostId] || []).map((c) => (
-                <div key={c.id} className="flex gap-2">
-                  <Avatar className="h-7 w-7">
-                    <AvatarImage src={c.profiles?.avatar_url || ""} />
-                    <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
-                      {(c.profiles?.full_name || "?")[0]?.toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className={`rounded-xl px-3 py-1.5 max-w-[85%] ${isDark ? "bg-gray-800" : "bg-pink-50/80"}`}>
-                    <p className="text-xs font-semibold">{c.profiles?.full_name || "Người dùng"}</p>
-                    <p className="text-sm">{c.content}</p>
+                <div key={c.id} className="space-y-2">
+                  {/* Parent comment */}
+                  <div className="flex gap-2">
+                    <Avatar className="h-7 w-7 shrink-0">
+                      <AvatarImage src={c.profiles?.avatar_url || ""} />
+                      <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
+                        {(c.profiles?.full_name || "?")[0]?.toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <div className={`rounded-xl px-3 py-1.5 ${isDark ? "bg-gray-800" : "bg-pink-50/80"}`}>
+                        <p className="text-xs font-semibold">{c.profiles?.full_name || "Người dùng"}</p>
+                        <p className="text-sm">{c.content}</p>
+                      </div>
+                      <div className="flex items-center gap-3 mt-1 px-1">
+                        <button
+                          onClick={() => handleCommentLike(c.id, c.is_liked, commentPostId)}
+                          className={`text-[11px] font-medium ${c.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
+                        >
+                          Thích{c.likes_count > 0 ? ` (${c.likes_count})` : ""}
+                        </button>
+                        <button
+                          onClick={() => setReplyingTo({ commentId: c.id, name: c.profiles?.full_name || "Người dùng" })}
+                          className={`text-[11px] font-medium ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}
+                        >
+                          Trả lời
+                        </button>
+                        <span className={`text-[10px] ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+                          {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: vi })}
+                        </span>
+                      </div>
+
+                      {/* Replies */}
+                      {(c.replies || []).length > 0 && (
+                        <div className="mt-2 space-y-2 pl-2 border-l-2 border-pink-200/30">
+                          {(c.replies || []).map((r) => (
+                            <div key={r.id} className="flex gap-2">
+                              <Avatar className="h-6 w-6 shrink-0">
+                                <AvatarImage src={r.profiles?.avatar_url || ""} />
+                                <AvatarFallback className={`text-[9px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
+                                  {(r.profiles?.full_name || "?")[0]?.toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex-1 min-w-0">
+                                <div className={`rounded-xl px-3 py-1.5 ${isDark ? "bg-gray-800/60" : "bg-pink-50/50"}`}>
+                                  <p className="text-[11px] font-semibold">{r.profiles?.full_name || "Người dùng"}</p>
+                                  <p className="text-xs">{r.content}</p>
+                                </div>
+                                <div className="flex items-center gap-3 mt-0.5 px-1">
+                                  <button
+                                    onClick={() => handleCommentLike(r.id, r.is_liked, commentPostId)}
+                                    className={`text-[10px] font-medium ${r.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
+                                  >
+                                    Thích{r.likes_count > 0 ? ` (${r.likes_count})` : ""}
+                                  </button>
+                                  <span className={`text-[9px] ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+                                    {formatDistanceToNow(new Date(r.created_at), { addSuffix: true, locale: vi })}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -425,23 +529,33 @@ const MiraiSpace = () => {
               )}
             </div>
             {user && commentPostId && (
-              <div className={`flex gap-2 items-center pt-3 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
-                <input
-                  className={`flex-1 rounded-full px-3 py-1.5 text-sm outline-none ${isDark ? "bg-gray-800 text-gray-100 placeholder:text-gray-500" : "bg-pink-50 text-gray-900 placeholder:text-gray-400"}`}
-                  placeholder="Viết bình luận..."
-                  value={commentInputs[commentPostId] || ""}
-                  onChange={(e) => setCommentInputs((prev) => ({ ...prev, [commentPostId]: e.target.value }))}
-                  onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleComment(commentPostId)}
-                />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className={`h-8 w-8 ${isDark ? "text-pink-400" : "text-pink-500"}`}
-                  disabled={commentLoading[commentPostId] || !commentInputs[commentPostId]?.trim()}
-                  onClick={() => handleComment(commentPostId)}
-                >
-                  <Send className="h-4 w-4" />
-                </Button>
+              <div className={`pt-3 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
+                {replyingTo && (
+                  <div className={`flex items-center justify-between mb-2 px-1 text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                    <span>Đang trả lời <strong>{replyingTo.name}</strong></span>
+                    <button onClick={() => setReplyingTo(null)} className="hover:text-pink-500">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                )}
+                <div className="flex gap-2 items-center">
+                  <input
+                    className={`flex-1 rounded-full px-3 py-1.5 text-sm outline-none ${isDark ? "bg-gray-800 text-gray-100 placeholder:text-gray-500" : "bg-pink-50 text-gray-900 placeholder:text-gray-400"}`}
+                    placeholder={replyingTo ? "Viết trả lời..." : "Viết bình luận..."}
+                    value={commentInputs[commentPostId] || ""}
+                    onChange={(e) => setCommentInputs((prev) => ({ ...prev, [commentPostId]: e.target.value }))}
+                    onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleComment(commentPostId)}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className={`h-8 w-8 ${isDark ? "text-pink-400" : "text-pink-500"}`}
+                    disabled={commentLoading[commentPostId] || !commentInputs[commentPostId]?.trim()}
+                    onClick={() => handleComment(commentPostId)}
+                  >
+                    <Send className="h-4 w-4" />
+                  </Button>
+                </div>
               </div>
             )}
           </DialogContent>
