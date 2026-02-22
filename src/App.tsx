@@ -41,6 +41,8 @@ import Game from "./pages/Game";
 import LuckyWheel from "./pages/LuckyWheel";
 import TicketView from "./pages/TicketView";
 import CheckTicket from "./pages/CheckTicket";
+import BugReports from "./pages/BugReports";
+import BugReportDetail from "./pages/BugReportDetail";
 import Footer from "./components/Footer";
 import BugReportBubble from "./components/BugReportBubble";
 import PageTransition from "./components/PageTransition";
@@ -85,6 +87,8 @@ const AnimatedRoutes = () => {
         <Route path="/lucky-wheel" element={<ProtectedRoute><P><LuckyWheel /></P></ProtectedRoute>} />
         <Route path="/ticket-view/:ticketId" element={<TicketView />} />
         <Route path="/check-ticket" element={<P><CheckTicket /></P>} />
+        <Route path="/bug-reports" element={<ProtectedRoute requireAdmin><P><BugReports /></P></ProtectedRoute>} />
+        <Route path="/bug-reports/:id" element={<ProtectedRoute requireAdmin><P><BugReportDetail /></P></ProtectedRoute>} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<P><NotFound /></P>} />
       </Routes>
