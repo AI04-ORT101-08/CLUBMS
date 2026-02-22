@@ -1,8 +1,6 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle, Bug } from "lucide-react";
-import KioskManagement from "@/components/KioskManagement";
-import SpeakerManagement from "@/components/SpeakerManagement";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -506,12 +504,33 @@ const Admin = () => {
               <p className="text-xs text-muted-foreground">Lỗi chờ xử lý</p>
             </CardContent>
           </Card>
-        </div>
+          <Card
+            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
+            onClick={() => navigate("/kiosk-admin")}
+          >
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Quản lý Kiosk</CardTitle>
+              <Monitor className="h-4 w-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-primary">Kiosk</div>
+              <p className="text-xs text-muted-foreground">Quản lý quầy bán vé</p>
+            </CardContent>
+          </Card>
 
-        <KioskManagement />
-
-        <div className="mt-6 pb-12">
-          <SpeakerManagement />
+          <Card
+            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
+            onClick={() => navigate("/speaker-admin")}
+          >
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Loa xác nhận</CardTitle>
+              <Volume2 className="h-4 w-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-primary">Speaker</div>
+              <p className="text-xs text-muted-foreground">Quản lý loa thanh toán</p>
+            </CardContent>
+          </Card>
         </div>
 
 
