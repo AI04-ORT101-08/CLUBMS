@@ -343,7 +343,7 @@ const EventRegister = () => {
                       </Button>
                        <Button
                          type="submit"
-                         className="flex-1 !bg-primary/50 text-white hover:!bg-primary/65 backdrop-blur-sm border border-primary/30 font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                         className="flex-1 font-semibold text-white backdrop-blur-sm border transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:!bg-white/10 disabled:border-white/20 !bg-primary hover:!bg-primary/85 border-primary/50 shadow-lg shadow-primary/25"
                          disabled={createRegistrationMutation.isPending || !isFormValid}
                        >
                          {createRegistrationMutation.isPending ? "Đang xử lý..." : "Tiếp tục"}
