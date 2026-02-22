@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -44,7 +44,7 @@ const MiraiSpace = () => {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [posting, setPosting] = useState(false);
-  const [expandedComments, setExpandedComments] = useState<Set<string>>(new Set());
+  const [commentPostId, setCommentPostId] = useState<string | null>(null);
   const [comments, setComments] = useState<Record<string, Comment[]>>({});
   const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
   const [commentLoading, setCommentLoading] = useState<Record<string, boolean>>({});
@@ -199,16 +199,14 @@ const MiraiSpace = () => {
   };
 
   const toggleComments = async (postId: string) => {
-    const next = new Set(expandedComments);
-    if (next.has(postId)) {
-      next.delete(postId);
+    if (commentPostId === postId) {
+      setCommentPostId(null);
     } else {
-      next.add(postId);
+      setCommentPostId(postId);
       if (!comments[postId]) {
         await fetchComments(postId);
       }
     }
-    setExpandedComments(next);
   };
 
   const fetchComments = async (postId: string) => {
@@ -397,49 +395,57 @@ const MiraiSpace = () => {
                 </Button>
               </div>
 
-              {/* Comments Section */}
-              {expandedComments.has(post.id) && (
-                <div className={`border-t px-4 py-3 space-y-3 ${isDark ? "border-gray-800" : "border-pink-50"}`}>
-                  {(comments[post.id] || []).map((c) => (
-                    <div key={c.id} className="flex gap-2">
-                      <Avatar className="h-7 w-7">
-                        <AvatarImage src={c.profiles?.avatar_url || ""} />
-                        <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
-                          {(c.profiles?.full_name || "?")[0]?.toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className={`rounded-xl px-3 py-1.5 max-w-[85%] ${isDark ? "bg-gray-800" : "bg-pink-50/80"}`}>
-                        <p className="text-xs font-semibold">{c.profiles?.full_name || "Người dùng"}</p>
-                        <p className="text-sm">{c.content}</p>
-                      </div>
-                    </div>
-                  ))}
-
-                  {user && (
-                    <div className="flex gap-2 items-center">
-                      <input
-                        className={`flex-1 rounded-full px-3 py-1.5 text-sm outline-none border-0 ${isDark ? "bg-gray-800 text-gray-100 placeholder:text-gray-500" : "bg-pink-50 text-gray-900 placeholder:text-gray-400"}`}
-                        placeholder="Viết bình luận..."
-                        value={commentInputs[post.id] || ""}
-                        onChange={(e) => setCommentInputs((prev) => ({ ...prev, [post.id]: e.target.value }))}
-                        onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleComment(post.id)}
-                      />
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className={`h-8 w-8 ${isDark ? "text-pink-400" : "text-pink-500"}`}
-                        disabled={commentLoading[post.id] || !commentInputs[post.id]?.trim()}
-                        onClick={() => handleComment(post.id)}
-                      >
-                        <Send className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
           ))
         )}
+
+        {/* Comments Dialog */}
+        <Dialog open={!!commentPostId} onOpenChange={(open) => !open && setCommentPostId(null)}>
+          <DialogContent className={`max-w-md max-h-[70vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}>
+            <DialogHeader>
+              <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Bình luận</DialogTitle>
+            </DialogHeader>
+            <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+              {commentPostId && (comments[commentPostId] || []).map((c) => (
+                <div key={c.id} className="flex gap-2">
+                  <Avatar className="h-7 w-7">
+                    <AvatarImage src={c.profiles?.avatar_url || ""} />
+                    <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
+                      {(c.profiles?.full_name || "?")[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className={`rounded-xl px-3 py-1.5 max-w-[85%] ${isDark ? "bg-gray-800" : "bg-pink-50/80"}`}>
+                    <p className="text-xs font-semibold">{c.profiles?.full_name || "Người dùng"}</p>
+                    <p className="text-sm">{c.content}</p>
+                  </div>
+                </div>
+              ))}
+              {commentPostId && (comments[commentPostId] || []).length === 0 && (
+                <p className={`text-sm text-center py-4 ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có bình luận nào</p>
+              )}
+            </div>
+            {user && commentPostId && (
+              <div className={`flex gap-2 items-center pt-3 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
+                <input
+                  className={`flex-1 rounded-full px-3 py-1.5 text-sm outline-none ${isDark ? "bg-gray-800 text-gray-100 placeholder:text-gray-500" : "bg-pink-50 text-gray-900 placeholder:text-gray-400"}`}
+                  placeholder="Viết bình luận..."
+                  value={commentInputs[commentPostId] || ""}
+                  onChange={(e) => setCommentInputs((prev) => ({ ...prev, [commentPostId]: e.target.value }))}
+                  onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleComment(commentPostId)}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={`h-8 w-8 ${isDark ? "text-pink-400" : "text-pink-500"}`}
+                  disabled={commentLoading[commentPostId] || !commentInputs[commentPostId]?.trim()}
+                  onClick={() => handleComment(commentPostId)}
+                >
+                  <Send className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
       </div>
     </div>
