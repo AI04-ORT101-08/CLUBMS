@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2 } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatDistanceToNow } from "date-fns";
@@ -48,6 +48,19 @@ const MiraiSpace = () => {
   const [comments, setComments] = useState<Record<string, Comment[]>>({});
   const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
   const [commentLoading, setCommentLoading] = useState<Record<string, boolean>>({});
+  const [spaceTheme, setSpaceTheme] = useState<"light" | "dark">(() => {
+    return (localStorage.getItem("space-theme") as "light" | "dark") || "light";
+  });
+
+  const toggleSpaceTheme = () => {
+    setSpaceTheme((prev) => {
+      const next = prev === "light" ? "dark" : "light";
+      localStorage.setItem("space-theme", next);
+      return next;
+    });
+  };
+
+  const isDark = spaceTheme === "dark";
 
   const fetchPosts = useCallback(async () => {
     const { data: postsData, error } = await supabase
@@ -229,28 +242,32 @@ const MiraiSpace = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className={`min-h-screen transition-colors duration-300 ${isDark ? "bg-gray-950 text-gray-100" : "bg-gradient-to-b from-pink-50 via-white to-pink-50/30 text-gray-900"}`}>
       {/* Header */}
-      <div className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
+      <div className={`sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-300 ${isDark ? "bg-gray-950/80 border-gray-800" : "bg-white/70 border-pink-100"}`}>
         <div className="max-w-2xl mx-auto flex items-center gap-3 px-4 py-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+          <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
+          <h1 className={`text-xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${isDark ? "from-pink-400 to-rose-400" : "from-pink-500 to-rose-500"}`}>
             MiraiSpace
           </h1>
+          <div className="flex-1" />
+          <Button variant="ghost" size="icon" onClick={toggleSpaceTheme} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
+            {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </Button>
         </div>
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">
         {/* Create Post */}
         {user && (
-          <Card className="p-4 space-y-3">
+          <div className={`rounded-xl p-4 space-y-3 transition-colors duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
             <Textarea
               placeholder="Bạn đang nghĩ gì?"
               value={newContent}
               onChange={(e) => setNewContent(e.target.value)}
-              className="resize-none border-0 focus-visible:ring-0 text-base min-h-[60px]"
+              className={`resize-none border-0 focus-visible:ring-0 text-base min-h-[60px] ${isDark ? "bg-transparent text-gray-100 placeholder:text-gray-500" : "bg-transparent text-gray-900 placeholder:text-gray-400"}`}
             />
             {imagePreview && (
               <div className="relative">
@@ -266,46 +283,51 @@ const MiraiSpace = () => {
               </div>
             )}
             <div className="flex items-center justify-between">
-              <label className="cursor-pointer text-muted-foreground hover:text-foreground transition-colors">
+              <label className={`cursor-pointer transition-colors ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}>
                 <ImageIcon className="h-5 w-5" />
                 <input type="file" accept="image/*" className="hidden" onChange={handleImageSelect} />
               </label>
-              <Button onClick={handlePost} disabled={posting || (!newContent.trim() && !imageFile)} size="sm">
+              <Button
+                onClick={handlePost}
+                disabled={posting || (!newContent.trim() && !imageFile)}
+                size="sm"
+                className={`${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"}`}
+              >
                 {posting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Đăng"}
               </Button>
             </div>
-          </Card>
+          </div>
         )}
 
         {/* Posts */}
         {loading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <Loader2 className={`h-8 w-8 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
           </div>
         ) : posts.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground">
+          <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
             <p className="text-lg font-medium">Chưa có bài viết nào</p>
             <p className="text-sm">Hãy là người đầu tiên chia sẻ!</p>
           </div>
         ) : (
           posts.map((post) => (
-            <Card key={post.id} className="overflow-hidden">
+            <div key={post.id} className={`rounded-xl overflow-hidden transition-colors duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
               {/* Post Header */}
               <div className="flex items-center gap-3 p-4 pb-2">
                 <Avatar className="h-10 w-10">
                   <AvatarImage src={post.profiles?.avatar_url || ""} />
-                  <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
+                  <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
                     {(post.profiles?.full_name || "?")[0]?.toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-sm truncate">{post.profiles?.full_name || "Người dùng"}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                     {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}
                   </p>
                 </div>
                 {user && (user.id === post.user_id) && (
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={() => handleDeletePost(post.id)}>
+                  <Button variant="ghost" size="icon" className={`h-8 w-8 ${isDark ? "text-gray-500 hover:bg-gray-800" : "text-gray-400 hover:bg-pink-50"}`} onClick={() => handleDeletePost(post.id)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 )}
@@ -318,20 +340,20 @@ const MiraiSpace = () => {
               )}
 
               {/* Actions */}
-              <div className="flex items-center gap-1 px-4 py-2 border-t border-border">
+              <div className={`flex items-center gap-1 px-4 py-2 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={`gap-1.5 ${post.is_liked ? "text-red-500" : "text-muted-foreground"}`}
+                  className={`gap-1.5 ${post.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
                   onClick={() => handleLike(post.id, post.is_liked)}
                 >
-                  <Heart className={`h-4 w-4 ${post.is_liked ? "fill-red-500" : ""}`} />
+                  <Heart className={`h-4 w-4 ${post.is_liked ? "fill-pink-500" : ""}`} />
                   <span className="text-xs">{post.likes_count || ""}</span>
                 </Button>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="gap-1.5 text-muted-foreground"
+                  className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}
                   onClick={() => toggleComments(post.id)}
                 >
                   <MessageCircle className="h-4 w-4" />
@@ -341,16 +363,16 @@ const MiraiSpace = () => {
 
               {/* Comments Section */}
               {expandedComments.has(post.id) && (
-                <div className="border-t border-border px-4 py-3 space-y-3">
+                <div className={`border-t px-4 py-3 space-y-3 ${isDark ? "border-gray-800" : "border-pink-50"}`}>
                   {(comments[post.id] || []).map((c) => (
                     <div key={c.id} className="flex gap-2">
                       <Avatar className="h-7 w-7">
                         <AvatarImage src={c.profiles?.avatar_url || ""} />
-                        <AvatarFallback className="text-[10px] bg-muted">
+                        <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
                           {(c.profiles?.full_name || "?")[0]?.toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="bg-muted rounded-xl px-3 py-1.5 max-w-[85%]">
+                      <div className={`rounded-xl px-3 py-1.5 max-w-[85%] ${isDark ? "bg-gray-800" : "bg-pink-50/80"}`}>
                         <p className="text-xs font-semibold">{c.profiles?.full_name || "Người dùng"}</p>
                         <p className="text-sm">{c.content}</p>
                       </div>
@@ -360,7 +382,7 @@ const MiraiSpace = () => {
                   {user && (
                     <div className="flex gap-2 items-center">
                       <input
-                        className="flex-1 bg-muted rounded-full px-3 py-1.5 text-sm outline-none border-0"
+                        className={`flex-1 rounded-full px-3 py-1.5 text-sm outline-none border-0 ${isDark ? "bg-gray-800 text-gray-100 placeholder:text-gray-500" : "bg-pink-50 text-gray-900 placeholder:text-gray-400"}`}
                         placeholder="Viết bình luận..."
                         value={commentInputs[post.id] || ""}
                         onChange={(e) => setCommentInputs((prev) => ({ ...prev, [post.id]: e.target.value }))}
@@ -369,7 +391,7 @@ const MiraiSpace = () => {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8"
+                        className={`h-8 w-8 ${isDark ? "text-pink-400" : "text-pink-500"}`}
                         disabled={commentLoading[post.id] || !commentInputs[post.id]?.trim()}
                         onClick={() => handleComment(post.id)}
                       >
@@ -379,7 +401,7 @@ const MiraiSpace = () => {
                   )}
                 </div>
               )}
-            </Card>
+            </div>
           ))
         )}
       </div>
