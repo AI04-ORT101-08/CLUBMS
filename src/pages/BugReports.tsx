@@ -73,10 +73,10 @@ const BugReports = () => {
                       <div className="flex items-center gap-2 mb-1">
                         <span className="font-mono text-sm font-bold text-destructive">{report.report_code}</span>
                         <Badge
-                          variant={report.status === 'pending' ? 'destructive' : 'outline'}
+                          variant={report.status === 'pending' ? 'destructive' : report.status === 'in_progress' ? 'default' : 'outline'}
                           className="text-[10px] px-1.5 py-0"
                         >
-                          {report.status === 'pending' ? 'Chờ xử lý' : report.status === 'resolved' ? 'Đã xử lý' : report.status}
+                          {report.status === 'pending' ? 'Chờ xử lý' : report.status === 'in_progress' ? 'Đang xử lý' : report.status === 'resolved' ? 'Đã xử lý' : report.status}
                         </Badge>
                       </div>
                       <p className="text-sm truncate text-white/80">{report.error_content}</p>

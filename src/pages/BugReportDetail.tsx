@@ -2,15 +2,23 @@ import Navigation from "@/components/Navigation";
 import PageTransition from "@/components/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Bug, ArrowLeft, User, Mail, Clock, FileText, MessageSquare, Image } from "lucide-react";
+import { Bug, ArrowLeft, User, Mail, Clock, FileText, MessageSquare, Image, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+const STATUS_OPTIONS = [
+  { value: 'pending', label: 'Chờ xử lý', variant: 'destructive' as const },
+  { value: 'in_progress', label: 'Đang xử lý', variant: 'default' as const },
+  { value: 'resolved', label: 'Đã xử lý', variant: 'outline' as const },
+];
 
 const BugReportDetail = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const queryClient = useQueryClient();
 
   const { data: report, isLoading } = useQuery({
     queryKey: ['bug-report', id],
@@ -25,6 +33,35 @@ const BugReportDetail = () => {
       return data;
     },
     enabled: !!id,
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: async (newStatus: string) => {
+      if (!id) throw new Error('No ID');
+      const updateData: any = { status: newStatus };
+      if (newStatus === 'resolved') {
+        updateData.resolved_at = new Date().toISOString();
+      } else {
+        updateData.resolved_at = null;
+      }
+      const { error } = await supabase
+        .from('bug_reports')
+        .update(updateData)
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: (_, newStatus) => {
+      queryClient.invalidateQueries({ queryKey: ['bug-report', id] });
+      queryClient.invalidateQueries({ queryKey: ['bug-reports'] });
+      const label = STATUS_OPTIONS.find(s => s.value === newStatus)?.label || newStatus;
+      toast.success(`Đã chuyển trạng thái sang "${label}"`);
+      if (newStatus === 'resolved') {
+        toast.info('Báo cáo sẽ tự động bị xoá sau 12 tiếng');
+      }
+    },
+    onError: () => {
+      toast.error('Không thể cập nhật trạng thái');
+    },
   });
 
   if (isLoading) {
@@ -49,6 +86,8 @@ const BugReportDetail = () => {
     ? `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/bug-screenshots/${report.screenshot_url}`
     : null;
 
+  const currentStatus = report.status;
+
   return (
     <div className="min-h-screen">
       <Navigation />
@@ -66,20 +105,52 @@ const BugReportDetail = () => {
 
           {/* Header */}
           <div className="flex items-start justify-between mb-6">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <Bug className="h-5 w-5 text-destructive" />
-                <span className="font-mono text-xl font-bold text-destructive">{report.report_code}</span>
-                <Badge
-                  variant={report.status === 'pending' ? 'destructive' : 'outline'}
-                >
-                  {report.status === 'pending' ? 'Chờ xử lý' : report.status === 'resolved' ? 'Đã xử lý' : report.status}
-                </Badge>
-              </div>
+            <div className="flex items-center gap-3">
+              <Bug className="h-5 w-5 text-destructive" />
+              <span className="font-mono text-xl font-bold text-destructive">{report.report_code}</span>
             </div>
           </div>
 
           <div className="space-y-4">
+            {/* Status management */}
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                  <Settings2 className="h-4 w-4" />
+                  Trạng thái
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-wrap gap-2">
+                  {STATUS_OPTIONS.map((opt) => (
+                    <Button
+                      key={opt.value}
+                      size="sm"
+                      variant={currentStatus === opt.value ? 'default' : 'outline'}
+                      className={
+                        currentStatus === opt.value
+                          ? opt.value === 'pending'
+                            ? 'bg-destructive hover:bg-destructive/90 text-destructive-foreground'
+                            : opt.value === 'in_progress'
+                            ? 'bg-primary hover:bg-primary/90'
+                            : 'bg-green-600 hover:bg-green-700 text-white'
+                          : 'border-white/20 text-white/70 hover:bg-white/10'
+                      }
+                      disabled={statusMutation.isPending || currentStatus === opt.value}
+                      onClick={() => statusMutation.mutate(opt.value)}
+                    >
+                      {opt.label}
+                    </Button>
+                  ))}
+                </div>
+                {currentStatus === 'resolved' && report.resolved_at && (
+                  <p className="text-xs text-muted-foreground mt-3">
+                    ⏱ Đã xử lý lúc {new Date(report.resolved_at).toLocaleString('vi-VN')} — Sẽ tự động xoá sau 12 tiếng
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+
             {/* Reporter info */}
             <Card>
               <CardHeader className="pb-3">

@@ -23,6 +23,7 @@ export type Database = {
           report_code: string
           reporter_email: string
           reporter_name: string
+          resolved_at: string | null
           screenshot_url: string | null
           status: string
           updated_at: string
@@ -35,6 +36,7 @@ export type Database = {
           report_code: string
           reporter_email: string
           reporter_name: string
+          resolved_at?: string | null
           screenshot_url?: string | null
           status?: string
           updated_at?: string
@@ -47,6 +49,7 @@ export type Database = {
           report_code?: string
           reporter_email?: string
           reporter_name?: string
+          resolved_at?: string | null
           screenshot_url?: string | null
           status?: string
           updated_at?: string
