@@ -127,12 +127,12 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
         .single();
 
       // Create notification for the addressee
-      await supabase.from("notifications").insert({
+      await supabase.from("space_notifications").insert({
         title: "Lời mời kết bạn",
         content: `${profile?.full_name || "Ai đó"} đã gửi lời mời kết bạn cho bạn.`,
-        recipient_type: "individual" as any,
-        recipient_user_id: addresseeId,
-        created_by: userId,
+        user_id: addresseeId,
+        actor_id: userId,
+        type: "friend_request",
       });
 
       setResults(prev => prev.map(r =>
@@ -161,12 +161,12 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
         .eq("id", userId)
         .single();
 
-      await supabase.from("notifications").insert({
+      await supabase.from("space_notifications").insert({
         title: "Lời mời kết bạn được chấp nhận",
         content: `${profile?.full_name || "Ai đó"} đã chấp nhận lời mời kết bạn của bạn.`,
-        recipient_type: "individual" as any,
-        recipient_user_id: requesterId,
-        created_by: userId,
+        user_id: requesterId,
+        actor_id: userId,
+        type: "friend_accepted",
       });
 
       setResults(prev => prev.map(r =>

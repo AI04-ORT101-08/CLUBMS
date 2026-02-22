@@ -87,15 +87,14 @@ const MiraiSpace = () => {
   const fetchNotifications = useCallback(async () => {
     if (!user) return;
     const { data } = await supabase
-      .from("notifications")
+      .from("space_notifications")
       .select("*")
-      .eq("recipient_type", "individual")
-      .eq("recipient_user_id", user.id)
+      .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(20);
     if (data) {
       setNotifications(data);
-      setUnreadCount(data.filter((n: any) => !n.read).length);
+      setUnreadCount(data.filter((n: any) => !n.is_read).length);
     }
   }, [user]);
 
@@ -104,17 +103,17 @@ const MiraiSpace = () => {
   }, [fetchNotifications]);
 
   const markNotificationRead = async (id: string) => {
-    await supabase.from("notifications").update({ read: true, read_at: new Date().toISOString() }).eq("id", id);
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+    await supabase.from("space_notifications").update({ is_read: true }).eq("id", id);
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
     setUnreadCount(prev => Math.max(0, prev - 1));
   };
 
   const markAllRead = async () => {
     if (!user) return;
-    const unreadIds = notifications.filter(n => !n.read).map(n => n.id);
+    const unreadIds = notifications.filter(n => !n.is_read).map(n => n.id);
     if (unreadIds.length === 0) return;
-    await supabase.from("notifications").update({ read: true, read_at: new Date().toISOString() }).in("id", unreadIds);
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    await supabase.from("space_notifications").update({ is_read: true }).in("id", unreadIds);
+    setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
     setUnreadCount(0);
   };
 
@@ -487,11 +486,11 @@ const MiraiSpace = () => {
                       notifications.map((notif) => (
                         <div
                           key={notif.id}
-                          onClick={() => !notif.read && markNotificationRead(notif.id)}
+                          onClick={() => !notif.is_read && markNotificationRead(notif.id)}
                           className={`px-4 py-3 border-b cursor-pointer transition-colors ${
                             isDark
-                              ? `border-gray-800 ${notif.read ? "bg-gray-900" : "bg-gray-800/50"} hover:bg-gray-800`
-                              : `border-pink-50 ${notif.read ? "bg-white" : "bg-pink-50/50"} hover:bg-pink-50`
+                              ? `border-gray-800 ${notif.is_read ? "bg-gray-900" : "bg-gray-800/50"} hover:bg-gray-800`
+                              : `border-pink-50 ${notif.is_read ? "bg-white" : "bg-pink-50/50"} hover:bg-pink-50`
                           }`}
                         >
                           <p className={`text-sm font-medium ${isDark ? "text-gray-200" : "text-gray-800"}`}>{notif.title}</p>
