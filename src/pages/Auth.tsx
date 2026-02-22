@@ -47,7 +47,7 @@ const Auth = () => {
       setLoading(false);
     }
   };
-  return <div className="min-h-screen flex items-center justify-center p-4">
+  return <div className="fixed inset-0 flex items-center justify-center p-4 overflow-hidden">
       <Card className="w-full max-w-md border-primary/20 shadow-[var(--shadow-soft)]">
         <CardHeader className="space-y-4">
           <div className="flex justify-center">
