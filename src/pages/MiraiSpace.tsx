@@ -6,9 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell } from "lucide-react";
 import FriendSearchDialog from "@/components/FriendSearchDialog";
 import SpaceChatDialog from "@/components/SpaceChatDialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatDistanceToNow } from "date-fns";
@@ -60,6 +62,8 @@ const MiraiSpace = () => {
   const [userProfile, setUserProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
   const [friendSearchOpen, setFriendSearchOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [spaceTheme, setSpaceTheme] = useState<"light" | "dark">(() => {
     return (localStorage.getItem("space-theme") as "light" | "dark") || "light";
   });
@@ -73,6 +77,41 @@ const MiraiSpace = () => {
   };
 
   const isDark = spaceTheme === "dark";
+
+  // Fetch notifications for current user
+  const fetchNotifications = useCallback(async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("notifications")
+      .select("*")
+      .eq("recipient_type", "individual")
+      .eq("recipient_user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (data) {
+      setNotifications(data);
+      setUnreadCount(data.filter((n: any) => !n.read).length);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications]);
+
+  const markNotificationRead = async (id: string) => {
+    await supabase.from("notifications").update({ read: true, read_at: new Date().toISOString() }).eq("id", id);
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+    setUnreadCount(prev => Math.max(0, prev - 1));
+  };
+
+  const markAllRead = async () => {
+    if (!user) return;
+    const unreadIds = notifications.filter(n => !n.read).map(n => n.id);
+    if (unreadIds.length === 0) return;
+    await supabase.from("notifications").update({ read: true, read_at: new Date().toISOString() }).in("id", unreadIds);
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    setUnreadCount(0);
+  };
 
   const fetchPosts = useCallback(async () => {
     const { data: postsData, error } = await supabase
@@ -329,6 +368,51 @@ const MiraiSpace = () => {
               <Button variant="ghost" size="icon" onClick={() => setChatOpen(true)} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
                 <MessageSquare className="h-5 w-5" />
               </Button>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="icon" className={`relative ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
+                    <Bell className="h-5 w-5" />
+                    {unreadCount > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] flex items-center justify-center px-1">
+                        {unreadCount > 9 ? "9+" : unreadCount}
+                      </span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className={`w-80 p-0 ${isDark ? "bg-gray-900 border-gray-700" : "bg-white border-pink-100"}`}>
+                  <div className={`flex items-center justify-between px-4 py-3 border-b ${isDark ? "border-gray-700" : "border-pink-100"}`}>
+                    <h3 className={`font-semibold text-sm ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h3>
+                    {unreadCount > 0 && (
+                      <Button variant="ghost" size="sm" onClick={markAllRead} className={`text-xs h-7 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}>
+                        Đọc tất cả
+                      </Button>
+                    )}
+                  </div>
+                  <ScrollArea className="max-h-72">
+                    {notifications.length === 0 ? (
+                      <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có thông báo</p>
+                    ) : (
+                      notifications.map((notif) => (
+                        <div
+                          key={notif.id}
+                          onClick={() => !notif.read && markNotificationRead(notif.id)}
+                          className={`px-4 py-3 border-b cursor-pointer transition-colors ${
+                            isDark
+                              ? `border-gray-800 ${notif.read ? "bg-gray-900" : "bg-gray-800/50"} hover:bg-gray-800`
+                              : `border-pink-50 ${notif.read ? "bg-white" : "bg-pink-50/50"} hover:bg-pink-50`
+                          }`}
+                        >
+                          <p className={`text-sm font-medium ${isDark ? "text-gray-200" : "text-gray-800"}`}>{notif.title}</p>
+                          <p className={`text-xs mt-0.5 ${isDark ? "text-gray-400" : "text-gray-500"}`}>{notif.content}</p>
+                          <p className={`text-[10px] mt-1 ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                            {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: vi })}
+                          </p>
+                        </div>
+                      ))
+                    )}
+                  </ScrollArea>
+                </PopoverContent>
+              </Popover>
             </>
           )}
           {user ? (
