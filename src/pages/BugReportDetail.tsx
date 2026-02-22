@@ -1,9 +1,11 @@
+import { useState } from "react";
 import Navigation from "@/components/Navigation";
 import PageTransition from "@/components/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Bug, ArrowLeft, User, Mail, Clock, FileText, MessageSquare, Image, Settings2 } from "lucide-react";
+import { Bug, ArrowLeft, User, Mail, Clock, FileText, MessageSquare, Image, Settings2, Send, Loader2, Reply } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
