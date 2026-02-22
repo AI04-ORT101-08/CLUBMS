@@ -272,9 +272,11 @@ const MiraiSpace = () => {
                   {(userProfile?.full_name || user.email || "?")[0]?.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <span className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
-                {userProfile?.full_name || user.email?.split("@")[0]}
-              </span>
+              {!isMobile && (
+                <span className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                  {userProfile?.full_name || user.email?.split("@")[0]}
+                </span>
+              )}
             </div>
           ) : (
             <Button
