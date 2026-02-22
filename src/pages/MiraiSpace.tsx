@@ -22,6 +22,7 @@ interface Post {
   likes_count: number;
   comments_count: number;
   is_liked: boolean;
+  is_member: boolean;
 }
 
 interface Comment {
@@ -34,6 +35,7 @@ interface Comment {
   profiles?: { full_name: string | null; avatar_url: string | null } | null;
   likes_count: number;
   is_liked: boolean;
+  is_member: boolean;
   replies?: Comment[];
 }
 
@@ -83,13 +85,14 @@ const MiraiSpace = () => {
     // Fetch profiles, likes count, comments count for each post
     const enrichedPosts = await Promise.all(
       (postsData || []).map(async (post) => {
-        const [profileRes, likesRes, commentsRes, userLikeRes] = await Promise.all([
+        const [profileRes, likesRes, commentsRes, userLikeRes, roleRes] = await Promise.all([
           supabase.from("profiles").select("full_name, avatar_url, email").eq("id", post.user_id).single(),
           supabase.from("space_likes").select("id", { count: "exact", head: true }).eq("post_id", post.id),
           supabase.from("space_comments").select("id", { count: "exact", head: true }).eq("post_id", post.id),
           user
             ? supabase.from("space_likes").select("id").eq("post_id", post.id).eq("user_id", user.id).maybeSingle()
             : Promise.resolve({ data: null }),
+          supabase.from("user_roles").select("role").eq("user_id", post.user_id).neq("role", "external" as any),
         ]);
 
         return {
@@ -98,6 +101,7 @@ const MiraiSpace = () => {
           likes_count: likesRes.count || 0,
           comments_count: commentsRes.count || 0,
           is_liked: !!userLikeRes.data,
+          is_member: (roleRes.data && roleRes.data.length > 0) || false,
         };
       })
     );
@@ -224,18 +228,20 @@ const MiraiSpace = () => {
     if (data) {
       const enriched: Comment[] = await Promise.all(
         data.map(async (c) => {
-          const [profileRes, likesRes, userLikeRes] = await Promise.all([
+          const [profileRes, likesRes, userLikeRes, roleRes] = await Promise.all([
             supabase.from("profiles").select("full_name, avatar_url").eq("id", c.user_id).single(),
             supabase.from("space_comment_likes").select("id", { count: "exact", head: true }).eq("comment_id", c.id),
             user
               ? supabase.from("space_comment_likes").select("id").eq("comment_id", c.id).eq("user_id", user.id).maybeSingle()
               : Promise.resolve({ data: null }),
+            supabase.from("user_roles").select("role").eq("user_id", c.user_id).neq("role", "external" as any),
           ]);
           return {
             ...c,
             profiles: profileRes.data,
             likes_count: likesRes.count || 0,
             is_liked: !!userLikeRes.data,
+            is_member: (roleRes.data && roleRes.data.length > 0) || false,
             replies: [],
           };
         })
@@ -404,7 +410,10 @@ const MiraiSpace = () => {
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm truncate">{post.profiles?.full_name || "Người dùng"}</p>
+                   <p className="font-semibold text-sm truncate flex items-center gap-1.5">
+                     {post.profiles?.full_name || "Người dùng"}
+                     {post.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>}
+                   </p>
                   <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                     {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}
                   </p>
@@ -467,7 +476,10 @@ const MiraiSpace = () => {
                     </Avatar>
                     <div className="flex-1 min-w-0">
                       <div className={`rounded-xl px-3 py-1.5 ${isDark ? "bg-gray-800" : "bg-pink-50/80"}`}>
-                        <p className="text-xs font-semibold">{c.profiles?.full_name || "Người dùng"}</p>
+                         <p className="text-xs font-semibold flex items-center gap-1">
+                           {c.profiles?.full_name || "Người dùng"}
+                           {c.is_member && <span className={`inline-flex px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
+                         </p>
                         <p className="text-sm">{c.content}</p>
                       </div>
                       <div className="flex items-center gap-3 mt-1 px-1">
@@ -501,7 +513,10 @@ const MiraiSpace = () => {
                               </Avatar>
                               <div className="flex-1 min-w-0">
                                 <div className={`rounded-xl px-3 py-1.5 ${isDark ? "bg-gray-800/60" : "bg-pink-50/50"}`}>
-                                  <p className="text-[11px] font-semibold">{r.profiles?.full_name || "Người dùng"}</p>
+                                   <p className="text-[11px] font-semibold flex items-center gap-1">
+                                     {r.profiles?.full_name || "Người dùng"}
+                                     {r.is_member && <span className={`inline-flex px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
+                                   </p>
                                   <p className="text-xs">{r.content}</p>
                                 </div>
                                 <div className="flex items-center gap-3 mt-0.5 px-1">
