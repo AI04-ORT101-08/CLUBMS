@@ -1,10 +1,13 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { Bug, X, Send, Loader2, CheckCircle2, ImagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+
+const NAME_REGEX = /^[a-zA-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠàáâãèéêìíòóôõùúăđĩũơƯĂẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼỀỀỂẾưăạảấầẩẫậắằẳẵặẹẻẽềềểếỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪễệỉịọỏốồổỗộớờởỡợụủứừỬỮỰỲỴÝỶỸửữựỳỵýỷỹ\s]+$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const BugReportBubble = () => {
   const { user, userProfile } = useAuth();
@@ -17,8 +20,32 @@ const BugReportBubble = () => {
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [reportCode, setReportCode] = useState<string | null>(null);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const fileRef = useRef<HTMLInputElement>(null);
   const isLoggedIn = !!user;
+
+  const markTouched = (field: string) => setTouched((prev) => ({ ...prev, [field]: true }));
+
+  const validationErrors = useMemo(() => {
+    const errors: Record<string, string> = {};
+    if (!isLoggedIn) {
+      if (!name.trim()) {
+        errors.name = "Vui lòng nhập họ và tên";
+      } else if (!NAME_REGEX.test(name.trim())) {
+        errors.name = "Tên không được chứa số hoặc ký tự đặc biệt";
+      }
+      if (!email.trim()) {
+        errors.email = "Vui lòng nhập email";
+      } else if (!EMAIL_REGEX.test(email.trim())) {
+        errors.email = "Email không hợp lệ";
+      }
+    }
+    return errors;
+  }, [isLoggedIn, name, email]);
+
+  const isFormValid = useMemo(() => {
+    return Object.keys(validationErrors).length === 0 && name.trim() !== "" && email.trim() !== "" && errorContent.trim() !== "" && errorExplanation.trim() !== "";
+  }, [validationErrors, name, email, errorContent, errorExplanation]);
 
   useEffect(() => {
     if (user) {
@@ -38,7 +65,7 @@ const BugReportBubble = () => {
   };
 
   const handleSubmit = async () => {
-    if (!name.trim() || !email.trim() || !errorContent.trim() || !errorExplanation.trim()) return;
+    if (!isFormValid) return;
     setLoading(true);
 
     try {
@@ -81,6 +108,7 @@ const BugReportBubble = () => {
         setName("");
         setEmail("");
       }
+      setTouched({});
       setErrorContent("");
       setErrorExplanation("");
       setScreenshot(null);
@@ -137,10 +165,14 @@ const BugReportBubble = () => {
               <>
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-white/80">Họ và tên <span className="text-destructive">*</span></label>
+                  {touched.name && validationErrors.name && (
+                    <p className="text-xs text-red-400">{validationErrors.name}</p>
+                  )}
                   <Input
                     placeholder="Nguyễn Văn A"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    onBlur={() => markTouched("name")}
                     className="h-9 text-sm"
                     readOnly={isLoggedIn}
                     disabled={isLoggedIn}
@@ -149,11 +181,15 @@ const BugReportBubble = () => {
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-white/80">Email <span className="text-destructive">*</span></label>
+                  {touched.email && validationErrors.email && (
+                    <p className="text-xs text-red-400">{validationErrors.email}</p>
+                  )}
                   <Input
                     type="email"
                     placeholder="email@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    onBlur={() => markTouched("email")}
                     className="h-9 text-sm"
                     readOnly={isLoggedIn}
                     disabled={isLoggedIn}
@@ -218,7 +254,7 @@ const BugReportBubble = () => {
             <div className="p-4 border-t border-white/20">
               <Button
                 onClick={handleSubmit}
-                disabled={loading || !name.trim() || !email.trim() || !errorContent.trim() || !errorExplanation.trim()}
+                disabled={loading || !isFormValid}
                 className="w-full"
                 size="sm"
               >
