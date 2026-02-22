@@ -8,10 +8,11 @@ const GlassBackground = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
   const bgImage = isMobile ? bgMobile : bgDesktop;
   const isHeroPage = location.pathname === "/";
-
+  const isSpacePage = location.pathname === "/space";
+  const hideBackground = isHeroPage || isSpacePage;
   return (
     <div className="min-h-screen relative">
-      {!isHeroPage && (
+      {!hideBackground && (
         <>
           <div
             className="fixed inset-0 bg-cover bg-center bg-no-repeat z-0"
@@ -20,7 +21,7 @@ const GlassBackground = ({ children }: { children: React.ReactNode }) => {
           <div className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-0" />
         </>
       )}
-      <div className={`relative z-10 min-h-screen ${isHeroPage ? '' : 'pt-16'}`}>
+      <div className={`relative z-10 min-h-screen ${hideBackground ? '' : 'pt-16'}`}>
         {children}
       </div>
     </div>
