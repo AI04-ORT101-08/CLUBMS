@@ -1,6 +1,6 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle, Bug } from "lucide-react";
 import KioskManagement from "@/components/KioskManagement";
 import SpeakerManagement from "@/components/SpeakerManagement";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +22,7 @@ const Admin = () => {
   const [showTransactionsDialog, setShowTransactionsDialog] = useState(false);
   const [showRevenueDialog, setShowRevenueDialog] = useState(false);
   const [showBgPaymentsDialog, setShowBgPaymentsDialog] = useState(false);
+  const [showBugReportsDialog, setShowBugReportsDialog] = useState(false);
   const { pendingCount, pendingPayments, manualConfirm } = useBackgroundPayment();
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
@@ -176,6 +177,25 @@ const Admin = () => {
     },
     enabled: isAdmin,
   });
+
+  // Query for bug reports (admin only)
+  const { data: bugReports } = useQuery({
+    queryKey: ['bug-reports'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('bug_reports')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) {
+        console.error('Bug reports query error:', error);
+        return [];
+      }
+      return data || [];
+    },
+    enabled: isAdmin,
+  });
+
+  const pendingBugCount = bugReports?.filter((r: any) => r.status === 'pending').length || 0;
 
   // Prepare chart data - group by date
   const chartData = completedPayments?.reduce((acc: any[], payment) => {
@@ -462,6 +482,28 @@ const Admin = () => {
             <CardContent>
               <div className="text-2xl font-bold text-primary">{pendingCount}</div>
               <p className="text-xs text-muted-foreground">Giao dịch đang quét</p>
+            </CardContent>
+          </Card>
+
+          <Card
+            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
+            onClick={() => setShowBugReportsDialog(true)}
+          >
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Báo cáo lỗi</CardTitle>
+              <div className="relative">
+                <Bug className="h-4 w-4 text-destructive" />
+                {pendingBugCount > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-destructive"></span>
+                  </span>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-destructive">{pendingBugCount}</div>
+              <p className="text-xs text-muted-foreground">Lỗi chờ xử lý</p>
             </CardContent>
           </Card>
         </div>
@@ -802,6 +844,120 @@ const Admin = () => {
                       </Card>
                     );
                   })}
+                </div>
+              </>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Bug Reports Dialog */}
+        <Dialog open={showBugReportsDialog} onOpenChange={setShowBugReportsDialog}>
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto w-[95vw] sm:w-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Bug className="h-5 w-5 text-destructive" />
+                Báo cáo lỗi ({bugReports?.length || 0})
+              </DialogTitle>
+            </DialogHeader>
+
+            {!bugReports || bugReports.length === 0 ? (
+              <p className="text-muted-foreground text-center py-8">Chưa có báo cáo lỗi nào</p>
+            ) : (
+              <>
+                {/* Mobile cards */}
+                <div className="sm:hidden space-y-3">
+                  {bugReports.map((report: any) => (
+                    <div key={report.id} className="p-3 rounded-lg border border-white/20 bg-white/10 backdrop-blur-md space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-sm font-bold text-destructive">{report.report_code}</span>
+                        <Badge variant={report.status === 'pending' ? 'destructive' : 'outline'} className="text-xs">
+                          {report.status === 'pending' ? 'Chờ xử lý' : report.status === 'resolved' ? 'Đã xử lý' : report.status}
+                        </Badge>
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium">{report.reporter_name}</p>
+                        <p className="text-xs text-muted-foreground break-all">{report.reporter_email}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Nội dung lỗi:</p>
+                        <p className="text-sm">{report.error_content}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Giải thích:</p>
+                        <p className="text-sm">{report.error_explanation}</p>
+                      </div>
+                      {report.screenshot_url && (
+                        <img
+                          src={`${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/bug-screenshots/${report.screenshot_url}`}
+                          alt="Screenshot"
+                          className="w-full rounded-lg border border-white/20"
+                        />
+                      )}
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(report.created_at).toLocaleString('vi-VN')}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop table */}
+                <div className="hidden sm:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Mã</TableHead>
+                        <TableHead>Người gửi</TableHead>
+                        <TableHead>Nội dung lỗi</TableHead>
+                        <TableHead>Giải thích</TableHead>
+                        <TableHead>Ảnh</TableHead>
+                        <TableHead>Trạng thái</TableHead>
+                        <TableHead>Thời gian</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {bugReports.map((report: any) => (
+                        <TableRow key={report.id}>
+                          <TableCell className="font-mono text-sm font-bold text-destructive whitespace-nowrap">
+                            {report.report_code}
+                          </TableCell>
+                          <TableCell>
+                            <div>
+                              <p className="font-medium text-sm">{report.reporter_name}</p>
+                              <p className="text-xs text-muted-foreground">{report.reporter_email}</p>
+                            </div>
+                          </TableCell>
+                          <TableCell className="max-w-[200px]">
+                            <p className="text-sm line-clamp-2">{report.error_content}</p>
+                          </TableCell>
+                          <TableCell className="max-w-[200px]">
+                            <p className="text-sm line-clamp-2">{report.error_explanation}</p>
+                          </TableCell>
+                          <TableCell>
+                            {report.screenshot_url ? (
+                              <a
+                                href={`${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/bug-screenshots/${report.screenshot_url}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary text-xs hover:underline"
+                              >
+                                Xem ảnh
+                              </a>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">—</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={report.status === 'pending' ? 'destructive' : 'outline'} className="text-xs">
+                              {report.status === 'pending' ? 'Chờ xử lý' : report.status === 'resolved' ? 'Đã xử lý' : report.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-xs whitespace-nowrap">
+                            {new Date(report.created_at).toLocaleString('vi-VN')}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
                 </div>
               </>
             )}
