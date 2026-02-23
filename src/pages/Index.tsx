@@ -98,13 +98,28 @@ const Index = () => {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center flex-wrap">
-          <Button
-            size="lg"
-            onClick={() => navigate("/space")}
-            className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-lg hover:shadow-xl transition-all bg-pink-500/20 text-white hover:bg-pink-500/35 backdrop-blur-md border border-pink-300/30 min-w-[160px] sm:min-w-[200px]"
-          >
-            MiraiSpace
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                size="lg"
+                className="text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 shadow-lg hover:shadow-xl transition-all bg-pink-500/20 text-white hover:bg-pink-500/35 backdrop-blur-md border border-pink-300/30 min-w-[160px] sm:min-w-[200px]"
+              >
+                MiraiSpace
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="bg-white/20 backdrop-blur-md border border-white/30 text-white">
+              <AlertDialogHeader>
+                <AlertDialogTitle className="text-white">MiraiSpace</AlertDialogTitle>
+                <AlertDialogDescription className="text-white/80">
+                  MiraiSpace đang ở giai đoạn phát triển, hiện tại chỉ cho phép thành viên CLB sử dụng.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel className="bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">Tắt</AlertDialogCancel>
+                <AlertDialogAction onClick={() => navigate("/space-auth")} className="bg-white/20 border border-white/30 text-white hover:bg-white/30">Tôi có tài khoản CLB</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           <Button
             size="lg"
             onClick={() => navigate("/payment")}
