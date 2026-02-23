@@ -616,7 +616,7 @@ const MiraiSpace = () => {
                   )}
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className={isDark ? "bg-gray-900 border-gray-700" : ""}>
+              <DropdownMenuContent align="end" className={isDark ? "bg-gray-900 border-gray-700" : "bg-white border-pink-100 shadow-lg"}>
                 <DropdownMenuItem onClick={() => handleShowProfile()} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : ""}`}>
                   <User className="h-4 w-4 mr-2" />
                   Profile

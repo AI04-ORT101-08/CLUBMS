@@ -127,7 +127,7 @@ const SpaceAuth = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   placeholder="email@example.com"
-                  className={isDark ? "bg-gray-800 border-gray-700 text-white" : "bg-pink-50/50 border-pink-200 focus:border-pink-400"}
+                  className={isDark ? "bg-gray-800 border-gray-700 text-white" : "bg-white border-pink-200 focus:border-pink-400 text-gray-900"}
                 />
               </div>
               <div className="space-y-2">
@@ -139,7 +139,7 @@ const SpaceAuth = () => {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     placeholder="••••••"
-                    className={`pr-10 ${isDark ? "bg-gray-800 border-gray-700 text-white" : "bg-pink-50/50 border-pink-200 focus:border-pink-400"}`}
+                    className={`pr-10 ${isDark ? "bg-gray-800 border-gray-700 text-white" : "bg-white border-pink-200 focus:border-pink-400 text-gray-900"}`}
                   />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} className={`absolute right-3 top-1/2 -translate-y-1/2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -162,7 +162,7 @@ const SpaceAuth = () => {
                   onChange={(e) => setRegName(e.target.value)}
                   required
                   placeholder="Nguyễn Văn A"
-                  className={isDark ? "bg-gray-800 border-gray-700 text-white" : "bg-pink-50/50 border-pink-200 focus:border-pink-400"}
+                  className={isDark ? "bg-gray-800 border-gray-700 text-white" : "bg-white border-pink-200 focus:border-pink-400 text-gray-900"}
                 />
               </div>
               <div className="space-y-2">
@@ -173,7 +173,7 @@ const SpaceAuth = () => {
                   onChange={(e) => setRegEmail(e.target.value)}
                   required
                   placeholder="email@example.com"
-                  className={isDark ? "bg-gray-800 border-gray-700 text-white" : "bg-pink-50/50 border-pink-200 focus:border-pink-400"}
+                  className={isDark ? "bg-gray-800 border-gray-700 text-white" : "bg-white border-pink-200 focus:border-pink-400 text-gray-900"}
                 />
               </div>
               <div className="space-y-2">
@@ -184,7 +184,7 @@ const SpaceAuth = () => {
                   onChange={(e) => setRegPassword(e.target.value)}
                   required
                   placeholder="Ít nhất 6 ký tự"
-                  className={isDark ? "bg-gray-800 border-gray-700 text-white" : "bg-pink-50/50 border-pink-200 focus:border-pink-400"}
+                  className={isDark ? "bg-gray-800 border-gray-700 text-white" : "bg-white border-pink-200 focus:border-pink-400 text-gray-900"}
                 />
               </div>
               <div className="space-y-2">
@@ -195,7 +195,7 @@ const SpaceAuth = () => {
                   onChange={(e) => setRegConfirmPassword(e.target.value)}
                   required
                   placeholder="Nhập lại mật khẩu"
-                  className={isDark ? "bg-gray-800 border-gray-700 text-white" : "bg-pink-50/50 border-pink-200 focus:border-pink-400"}
+                  className={isDark ? "bg-gray-800 border-gray-700 text-white" : "bg-white border-pink-200 focus:border-pink-400 text-gray-900"}
                 />
               </div>
               <Button type="submit" disabled={loading} className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
