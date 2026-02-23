@@ -116,7 +116,7 @@ const Index = () => {
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel className="bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">Tắt</AlertDialogCancel>
-                <AlertDialogAction onClick={() => navigate("/space-auth")} className="bg-white/20 border border-white/30 text-white hover:bg-white/30">Tôi có tài khoản CLB</AlertDialogAction>
+                <AlertDialogAction onClick={() => navigate("/space/auth")} className="bg-white/20 border border-white/30 text-white hover:bg-white/30">Tôi có tài khoản CLB</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
