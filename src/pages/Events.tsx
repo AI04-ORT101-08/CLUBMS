@@ -396,6 +396,24 @@ const Events = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!formData.title.trim()) {
+      toast({
+        title: "Lỗi",
+        description: "Vui lòng nhập tên sự kiện",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!formData.event_date) {
+      toast({
+        title: "Lỗi",
+        description: "Vui lòng chọn ngày tổ chức sự kiện",
+        variant: "destructive",
+      });
+      return;
+    }
     
     // Validate template setup for custom type with manual mode
     if (formData.ticket_type === "custom" && formData.template_setup_mode === "manual") {
