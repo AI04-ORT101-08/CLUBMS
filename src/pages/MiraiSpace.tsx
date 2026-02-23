@@ -508,7 +508,7 @@ const MiraiSpace = () => {
     <div className={`fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "bg-gray-950 text-gray-100" : "bg-gradient-to-b from-pink-50 via-white to-pink-50/30 text-gray-900"}`}>
       {/* Header */}
       <div className={`sticky top-0 z-50 backdrop-blur-md border-b shrink-0 transition-colors duration-300 ${isDark ? "bg-gray-950/80 border-gray-800" : "bg-white/70 border-pink-100"}`}>
-        <div className="max-w-2xl mx-auto flex items-center gap-3 px-4 py-3">
+        <div className="w-full flex items-center gap-3 px-4 py-3">
           <Button variant="ghost" size="icon" onClick={() => navigate('/')} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
             <Home className="h-5 w-5" />
           </Button>
