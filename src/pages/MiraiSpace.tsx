@@ -513,10 +513,10 @@ const MiraiSpace = () => {
               <Button variant="ghost" size="icon" onClick={() => setFriendSearchOpen(true)} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
                 <Search className="h-5 w-5" />
               </Button>
-              <Button variant="ghost" size="icon" onClick={() => { setChatOpen(true); setUnreadMessages(0); }} className={`relative ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
+              <Button variant="ghost" size="icon" onClick={() => { setChatOpen(true); setUnreadMessages(0); }} className={`relative overflow-visible ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
                 <MessageSquare className="h-5 w-5" />
                 {unreadMessages > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] rounded-full bg-pink-500 text-white text-[10px] font-bold flex items-center justify-center px-1">
+                  <span className="absolute -top-1 -right-1 h-4 min-w-[16px] rounded-full bg-pink-500 text-white text-[10px] font-bold flex items-center justify-center px-1 pointer-events-none">
                     {unreadMessages > 9 ? '9+' : unreadMessages}
                   </span>
                 )}
