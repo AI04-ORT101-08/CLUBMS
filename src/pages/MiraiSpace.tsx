@@ -102,6 +102,25 @@ const MiraiSpace = () => {
     fetchNotifications();
   }, [fetchNotifications]);
 
+  // Realtime subscription for notifications
+  useEffect(() => {
+    if (!user) return;
+    const channel = supabase
+      .channel(`space-notif-${user.id}`)
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "space_notifications",
+        filter: `user_id=eq.${user.id}`,
+      }, (payload) => {
+        const newNotif = payload.new as any;
+        setNotifications(prev => [newNotif, ...prev].slice(0, 20));
+        setUnreadCount(prev => prev + 1);
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [user]);
+
   const markNotificationRead = async (id: string) => {
     await supabase.from("space_notifications").update({ is_read: true }).eq("id", id);
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
