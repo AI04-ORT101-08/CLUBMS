@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft } from "lucide-react";
 import FriendSearchDialog from "@/components/FriendSearchDialog";
 import SpaceChatDialog from "@/components/SpaceChatDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -64,6 +64,7 @@ const MiraiSpace = () => {
   const [friendSearchOpen, setFriendSearchOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(0);
+  const [isClubMember, setIsClubMember] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showProfile, setShowProfile] = useState(false);
@@ -83,6 +84,13 @@ const MiraiSpace = () => {
   };
 
   const isDark = spaceTheme === "dark";
+
+  // Check if current user is a club member (non-external role)
+  useEffect(() => {
+    if (!user) { setIsClubMember(false); return; }
+    supabase.from("user_roles").select("role").eq("user_id", user.id).neq("role", "external" as any).limit(1)
+      .then(({ data }) => setIsClubMember((data?.length || 0) > 0));
+  }, [user]);
 
   // Fetch notifications for current user
   const fetchNotifications = useCallback(async () => {
@@ -605,6 +613,12 @@ const MiraiSpace = () => {
                   <User className="h-4 w-4 mr-2" />
                   Profile
                 </DropdownMenuItem>
+                {isClubMember && (
+                  <DropdownMenuItem onClick={() => navigate("/admin")} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : ""}`}>
+                    <ArrowRightLeft className="h-4 w-4 mr-2" />
+                    Tài khoản nội bộ
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={handleSignOut} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : ""}`}>
                   <LogOut className="h-4 w-4 mr-2" />
                   Đăng xuất
