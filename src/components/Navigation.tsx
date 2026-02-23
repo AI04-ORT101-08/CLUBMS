@@ -3,6 +3,7 @@ import { NavLink } from "./NavLink";
 import { 
   CheckSquare,
   CreditCard, 
+  Globe,
   Home, 
    
   LogOut, 
@@ -268,6 +269,14 @@ const Navigation = () => {
             <Home className="mr-2 h-4 w-4" />
             Trang chủ
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => navigate('/')}>
+            <Globe className="mr-2 h-4 w-4" />
+            Trang Hero
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => navigate('/space')}>
+            <Users className="mr-2 h-4 w-4" />
+            MiraiSpace
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => navigate('/tickets')}>
             <Ticket className="mr-2 h-4 w-4" />
             Vé của tôi
@@ -339,8 +348,29 @@ const Navigation = () => {
                       <DrawerHeader>
                         <DrawerTitle className="text-center">Menu</DrawerTitle>
                       </DrawerHeader>
-                      <div className="flex flex-col p-4 space-y-1">
+                       <div className="flex flex-col p-4 space-y-1">
                         <NavigationLinks closeOnClick={true} />
+                        <div className="border-t border-border my-2" />
+                        <DrawerClose asChild>
+                          <Button 
+                            variant="ghost" 
+                            className="justify-start w-full" 
+                            onClick={() => navigate('/')}
+                          >
+                            <Globe className="mr-2 h-4 w-4" />
+                            Trang Hero
+                          </Button>
+                        </DrawerClose>
+                        <DrawerClose asChild>
+                          <Button 
+                            variant="ghost" 
+                            className="justify-start w-full" 
+                            onClick={() => navigate('/space')}
+                          >
+                            <Users className="mr-2 h-4 w-4" />
+                            MiraiSpace
+                          </Button>
+                        </DrawerClose>
                         <div className="border-t border-border my-2" />
                         <AvatarUploadDialog 
                           currentAvatarUrl={userProfile?.avatar_url}
