@@ -617,17 +617,17 @@ const MiraiSpace = () => {
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className={isDark ? "bg-gray-900 border-gray-700" : "bg-white border-pink-100 shadow-lg"}>
-                <DropdownMenuItem onClick={() => handleShowProfile()} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : ""}`}>
+                <DropdownMenuItem onClick={() => handleShowProfile()} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}>
                   <User className="h-4 w-4 mr-2" />
                   Profile
                 </DropdownMenuItem>
                 {isClubMember && (
-                  <DropdownMenuItem onClick={() => navigate("/admin")} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : ""}`}>
+                  <DropdownMenuItem onClick={() => navigate("/admin")} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}>
                     <ArrowRightLeft className="h-4 w-4 mr-2" />
                     Tài khoản nội bộ
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem onClick={handleSignOut} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : ""}`}>
+                <DropdownMenuItem onClick={handleSignOut} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}>
                   <LogOut className="h-4 w-4 mr-2" />
                   Đăng xuất
                 </DropdownMenuItem>
