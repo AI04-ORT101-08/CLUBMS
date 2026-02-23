@@ -63,6 +63,7 @@ const MiraiSpace = () => {
   const [userProfile, setUserProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
   const [friendSearchOpen, setFriendSearchOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [unreadMessages, setUnreadMessages] = useState(0);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showProfile, setShowProfile] = useState(false);
@@ -120,6 +121,43 @@ const MiraiSpace = () => {
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [user]);
+
+  // Fetch unread messages count + realtime
+  useEffect(() => {
+    if (!user) return;
+    const fetchUnread = async () => {
+      const { count } = await supabase
+        .from("space_messages")
+        .select("id", { count: "exact", head: true })
+        .eq("receiver_id", user.id)
+        .eq("is_read", false);
+      setUnreadMessages(count || 0);
+    };
+    fetchUnread();
+
+    const channel = supabase
+      .channel(`space-msg-unread-${user.id}`)
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "space_messages",
+        filter: `receiver_id=eq.${user.id}`,
+      }, () => {
+        if (!chatOpen) setUnreadMessages(prev => prev + 1);
+      })
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "space_messages",
+        filter: `receiver_id=eq.${user.id}`,
+      }, (payload) => {
+        if ((payload.new as any).is_read) {
+          setUnreadMessages(prev => Math.max(0, prev - 1));
+        }
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [user, chatOpen]);
 
   const markNotificationRead = async (id: string) => {
     await supabase.from("space_notifications").update({ is_read: true }).eq("id", id);
@@ -475,8 +513,13 @@ const MiraiSpace = () => {
               <Button variant="ghost" size="icon" onClick={() => setFriendSearchOpen(true)} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
                 <Search className="h-5 w-5" />
               </Button>
-              <Button variant="ghost" size="icon" onClick={() => setChatOpen(true)} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
+              <Button variant="ghost" size="icon" onClick={() => { setChatOpen(true); setUnreadMessages(0); }} className={`relative ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
                 <MessageSquare className="h-5 w-5" />
+                {unreadMessages > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] rounded-full bg-pink-500 text-white text-[10px] font-bold flex items-center justify-center px-1">
+                    {unreadMessages > 9 ? '9+' : unreadMessages}
+                  </span>
+                )}
               </Button>
               <Popover>
                 <PopoverTrigger asChild>
