@@ -159,9 +159,15 @@ const Events = () => {
 
         const { error: thumbError } = await supabase.storage
           .from('pandoru-images')
-          .upload(fileName, thumbnailFile);
+          .upload(fileName, thumbnailFile, {
+            contentType: thumbnailFile.type,
+            upsert: true,
+          });
 
-        if (thumbError) throw thumbError;
+        if (thumbError) {
+          console.error('Thumbnail upload error:', thumbError);
+          throw thumbError;
+        }
 
         const { data: publicUrlData } = supabase.storage
           .from('pandoru-images')
