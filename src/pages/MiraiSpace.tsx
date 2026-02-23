@@ -557,9 +557,24 @@ const MiraiSpace = () => {
                         >
                           <p className={`text-sm font-medium ${isDark ? "text-gray-200" : "text-gray-800"}`}>{notif.title}</p>
                           <p className={`text-xs mt-0.5 ${isDark ? "text-gray-400" : "text-gray-500"}`}>{notif.content}</p>
-                          <p className={`text-[10px] mt-1 ${isDark ? "text-gray-600" : "text-gray-400"}`}>
-                            {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: vi })}
-                          </p>
+                          <div className="flex items-center justify-between mt-1">
+                            <p className={`text-[10px] ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                              {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: vi })}
+                            </p>
+                            {notif.type === "friend_request" && notif.actor_id && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className={`h-6 text-[11px] px-2 ${isDark ? "text-pink-400 hover:bg-gray-700" : "text-pink-500 hover:bg-pink-100"}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleShowProfile(notif.actor_id);
+                                }}
+                              >
+                                Xem
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       ))
                     )}
@@ -877,26 +892,49 @@ const MiraiSpace = () => {
 
                 {/* Friendship action */}
                 {user && viewProfileUser.id !== user.id && (
-                  <Button
-                    size="sm"
-                    onClick={handleProfileFriendAction}
-                    variant={viewProfileFriendship?.status === "accepted" ? "outline" : "default"}
-                    className={
-                      !viewProfileFriendship
-                        ? `${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`
-                        : viewProfileFriendship.status === "pending" && viewProfileFriendship.direction === "sent"
-                        ? `${isDark ? "bg-gray-700 text-gray-400" : "bg-gray-200 text-gray-500"} cursor-default`
-                        : viewProfileFriendship.status === "pending" && viewProfileFriendship.direction === "received"
-                        ? `${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`
-                        : `${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`
-                    }
-                    disabled={viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent"}
-                  >
-                    {!viewProfileFriendship && <><UserPlus className="h-4 w-4 mr-1.5" />Kết bạn</>}
-                    {viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent" && <><Clock className="h-4 w-4 mr-1.5" />Đã gửi</>}
-                    {viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "received" && <><UserCheck className="h-4 w-4 mr-1.5" />Chấp nhận</>}
-                    {viewProfileFriendship?.status === "accepted" && <><UserCheck className="h-4 w-4 mr-1.5" />Bạn bè</>}
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    {viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "received" ? (
+                      <>
+                        <Button
+                          size="sm"
+                          onClick={handleProfileFriendAction}
+                          className={`${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`}
+                        >
+                          <UserCheck className="h-4 w-4 mr-1.5" />Chấp nhận
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={async () => {
+                            await supabase.from("friendships").delete().or(`and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`);
+                            setViewProfileFriendship(null);
+                            toast({ title: "Đã từ chối lời mời kết bạn" });
+                          }}
+                          className={isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}
+                        >
+                          <X className="h-4 w-4 mr-1.5" />Từ chối
+                        </Button>
+                      </>
+                    ) : (
+                      <Button
+                        size="sm"
+                        onClick={handleProfileFriendAction}
+                        variant={viewProfileFriendship?.status === "accepted" ? "outline" : "default"}
+                        className={
+                          !viewProfileFriendship
+                            ? `${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`
+                            : viewProfileFriendship.status === "pending" && viewProfileFriendship.direction === "sent"
+                            ? `${isDark ? "bg-gray-700 text-gray-400" : "bg-gray-200 text-gray-500"} cursor-default`
+                            : `${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`
+                        }
+                        disabled={viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent"}
+                      >
+                        {!viewProfileFriendship && <><UserPlus className="h-4 w-4 mr-1.5" />Kết bạn</>}
+                        {viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent" && <><Clock className="h-4 w-4 mr-1.5" />Đã gửi</>}
+                        {viewProfileFriendship?.status === "accepted" && <><UserCheck className="h-4 w-4 mr-1.5" />Bạn bè</>}
+                      </Button>
+                    )}
+                  </div>
                 )}
               </div>
               <div className={`border-t pt-4 ${isDark ? "border-gray-700" : "border-pink-100"}`}>
