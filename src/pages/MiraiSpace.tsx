@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import FriendSearchDialog from "@/components/FriendSearchDialog";
 import SpaceChatDialog from "@/components/SpaceChatDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -74,6 +76,11 @@ const MiraiSpace = () => {
   const [spaceTheme, setSpaceTheme] = useState<"light" | "dark">(() => {
     return (localStorage.getItem("space-theme") as "light" | "dark") || "light";
   });
+  const [showSettings, setShowSettings] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [savingName, setSavingName] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   const toggleSpaceTheme = () => {
     setSpaceTheme((prev) => {
@@ -267,6 +274,57 @@ const MiraiSpace = () => {
   const handleSignOut = async () => {
     await signOut();
     navigate("/space/auth");
+  };
+
+  const handleSaveName = async () => {
+    if (!user || !newName.trim()) return;
+    setSavingName(true);
+    try {
+      const { error } = await supabase.from("profiles").update({ full_name: newName.trim() }).eq("id", user.id);
+      if (error) throw error;
+      setUserProfile((prev) => prev ? { ...prev, full_name: newName.trim() } : prev);
+      if (viewProfileUser && viewProfileUser.id === user.id) {
+        setViewProfileUser((prev) => prev ? { ...prev, full_name: newName.trim() } : prev);
+      }
+      setEditingName(false);
+      toast({ title: "Đã cập nhật tên" });
+    } catch {
+      toast({ title: "Lỗi", description: "Không thể cập nhật tên", variant: "destructive" });
+    } finally {
+      setSavingName(false);
+    }
+  };
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+    if (file.size > 2 * 1024 * 1024) {
+      toast({ title: "File quá lớn", description: "Vui lòng chọn ảnh nhỏ hơn 2MB", variant: "destructive" });
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      toast({ title: "File không hợp lệ", description: "Vui lòng chọn file ảnh", variant: "destructive" });
+      return;
+    }
+    setUploadingAvatar(true);
+    try {
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+      const { error: uploadError } = await supabase.storage.from("avatars").upload(fileName, file, { upsert: true, contentType: file.type });
+      if (uploadError) throw uploadError;
+      const { data: { publicUrl } } = supabase.storage.from("avatars").getPublicUrl(fileName);
+      const { error: updateError } = await supabase.from("profiles").update({ avatar_url: publicUrl }).eq("id", user.id);
+      if (updateError) throw updateError;
+      setUserProfile((prev) => prev ? { ...prev, avatar_url: publicUrl } : prev);
+      if (viewProfileUser && viewProfileUser.id === user.id) {
+        setViewProfileUser((prev) => prev ? { ...prev, avatar_url: publicUrl } : prev);
+      }
+      toast({ title: "Đã cập nhật ảnh đại diện" });
+    } catch {
+      toast({ title: "Lỗi", description: "Không thể tải lên ảnh", variant: "destructive" });
+    } finally {
+      setUploadingAvatar(false);
+    }
   };
 
   const fetchPosts = useCallback(async () => {
@@ -888,7 +946,7 @@ const MiraiSpace = () => {
       </div>
 
       {/* Profile Dialog */}
-      <Dialog open={showProfile} onOpenChange={setShowProfile}>
+      <Dialog open={showProfile} onOpenChange={(open) => { setShowProfile(open); if (!open) { setShowSettings(false); setEditingName(false); } }}>
         <DialogContent className={`max-w-lg max-h-[85vh] overflow-y-auto ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
           <DialogHeader>
             <DialogTitle className={isDark ? "text-gray-100" : ""}>Profile</DialogTitle>
@@ -896,12 +954,20 @@ const MiraiSpace = () => {
           {viewProfileUser && (
             <>
               <div className="flex flex-col items-center gap-3 pb-4">
-                <Avatar className="h-20 w-20">
-                  <AvatarImage src={viewProfileUser.avatar_url || ""} />
-                  <AvatarFallback className={`text-2xl font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                    {(viewProfileUser.full_name || viewProfileUser.email || "?")[0]?.toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+               <div className="relative">
+                  <Avatar className="h-20 w-20">
+                    <AvatarImage src={viewProfileUser.avatar_url || ""} />
+                    <AvatarFallback className={`text-2xl font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                      {(viewProfileUser.full_name || viewProfileUser.email || "?")[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  {user && viewProfileUser.id === user.id && showSettings && (
+                    <label className={`absolute bottom-0 right-0 h-7 w-7 rounded-full flex items-center justify-center cursor-pointer transition-colors ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
+                      {uploadingAvatar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
+                      <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={uploadingAvatar} />
+                    </label>
+                  )}
+                </div>
                 <div className="flex items-center gap-2">
                   <h2 className={`text-lg font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
                     {viewProfileUser.full_name || viewProfileUser.email.split("@")[0]}
@@ -958,7 +1024,70 @@ const MiraiSpace = () => {
                     )}
                   </div>
                 )}
-              </div>
+               </div>
+
+              {/* Settings button for own profile */}
+              {user && viewProfileUser.id === user.id && (
+                <div className={`border-t pt-4 ${isDark ? "border-gray-700" : "border-pink-100"}`}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setShowSettings(!showSettings);
+                      if (!showSettings) {
+                        setNewName(viewProfileUser.full_name || "");
+                        setEditingName(false);
+                      }
+                    }}
+                    className={`w-full justify-start gap-2 ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}
+                  >
+                    <Settings className="h-4 w-4" />
+                    Cài đặt tài khoản
+                  </Button>
+                  {showSettings && (
+                    <div className={`mt-3 space-y-4 rounded-lg p-3 ${isDark ? "bg-gray-800/50" : "bg-pink-50/50"}`}>
+                      {/* Change name */}
+                      <div className="space-y-2">
+                        <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>Tên hiển thị</Label>
+                        {editingName ? (
+                          <div className="flex gap-2">
+                            <Input
+                              value={newName}
+                              onChange={(e) => setNewName(e.target.value)}
+                              className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
+                              placeholder="Nhập tên mới"
+                              disabled={savingName}
+                            />
+                            <Button size="sm" className={`h-8 px-2 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`} onClick={handleSaveName} disabled={savingName || !newName.trim()}>
+                              {savingName ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                            </Button>
+                            <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => setEditingName(false)} disabled={savingName}>
+                              <X className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-between">
+                            <span className={`text-sm ${isDark ? "text-gray-200" : "text-gray-800"}`}>
+                              {viewProfileUser.full_name || "Chưa đặt tên"}
+                            </span>
+                            <Button size="sm" variant="ghost" className={`h-7 px-2 ${isDark ? "text-pink-400 hover:bg-gray-700" : "text-pink-500 hover:bg-pink-100"}`} onClick={() => { setNewName(viewProfileUser.full_name || ""); setEditingName(true); }}>
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                      {/* Change avatar */}
+                      <div className="space-y-2">
+                        <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>Ảnh đại diện</Label>
+                        <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                          Nhấn vào biểu tượng camera trên avatar để đổi ảnh (tối đa 2MB)
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className={`border-t pt-4 ${isDark ? "border-gray-700" : "border-pink-100"}`}>
                 <h3 className={`text-sm font-semibold mb-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
                   Bài viết ({profilePosts.length})
