@@ -3,9 +3,10 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Loader2, Lock } from "lucide-react";
+import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Loader2, Lock, Globe, Monitor, Smartphone, Search } from "lucide-react";
 import { format } from "date-fns";
 import QRCode from "qrcode";
+import { useDeviceInfo } from "@/hooks/useDeviceInfo";
 
 const HEARTBEAT_INTERVAL = 8_000; // 8 seconds
 
@@ -13,6 +14,7 @@ const TicketView = () => {
   const { ticketId } = useParams<{ ticketId: string }>();
   const [searchParams] = useSearchParams();
   const viewToken = searchParams.get("token") || "";
+  const deviceInfo = useDeviceInfo();
 
   const [ticket, setTicket] = useState<any>(null);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
@@ -226,6 +228,23 @@ const TicketView = () => {
       className="min-h-screen bg-background py-8 px-4"
       style={{ userSelect: "none", WebkitUserSelect: "none" }}
     >
+      {/* Watermark overlay */}
+      <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden" aria-hidden="true">
+        {Array.from({ length: 60 }).map((_, i) => (
+          <div
+            key={i}
+            className="absolute text-foreground/[0.06] text-xs font-mono whitespace-nowrap select-none"
+            style={{
+              top: `${Math.floor(i / 6) * 12}%`,
+              left: `${(i % 6) * 20 - 5}%`,
+              transform: 'rotate(-30deg)',
+            }}
+          >
+            {ticket.user_name} • {ticket.user_email} • IP: {deviceInfo.ip}
+          </div>
+        ))}
+      </div>
+
       {/* Blur overlay when tab is not focused */}
       {blurred && (
         <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-xl flex items-center justify-center">
@@ -275,11 +294,35 @@ const TicketView = () => {
 
           <CardContent className="pt-6 space-y-6">
             {/* Ticket code */}
-            <div>
-              <p className="text-sm text-muted-foreground">Mã vé</p>
-              <p className="text-4xl font-bold font-mono text-primary tracking-wider mt-1">
-                {ticket.ticket_code}
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+              <div className="flex-1">
+                <p className="text-sm text-muted-foreground">Mã vé</p>
+                <p className="text-4xl font-bold font-mono text-primary tracking-wider mt-1">
+                  {ticket.ticket_code}
+                </p>
+              </div>
+              <div className="text-xs space-y-1.5 text-muted-foreground bg-muted/50 rounded-lg p-3 sm:max-w-[200px]">
+                <div className="flex items-center gap-1.5">
+                  <Globe className="w-3 h-3 flex-shrink-0" />
+                  <span className="break-all">IP: {deviceInfo.ip}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="w-3 h-3 flex-shrink-0" />
+                  <span>{deviceInfo.location}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Search className="w-3 h-3 flex-shrink-0" />
+                  <span>{deviceInfo.browser}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {deviceInfo.deviceType === "Điện thoại" ? (
+                    <Smartphone className="w-3 h-3 flex-shrink-0" />
+                  ) : (
+                    <Monitor className="w-3 h-3 flex-shrink-0" />
+                  )}
+                  <span>{deviceInfo.deviceType}</span>
+                </div>
+              </div>
             </div>
 
             {/* User info */}

@@ -4,10 +4,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Loader2, Lock, Search, ArrowLeft, Mail, Phone, Hash } from "lucide-react";
+import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Loader2, Lock, Search, ArrowLeft, Mail, Phone, Hash, Globe, Monitor, Smartphone } from "lucide-react";
 import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import QRCode from "qrcode";
+import { useDeviceInfo } from "@/hooks/useDeviceInfo";
 
 const HEARTBEAT_INTERVAL = 8_000;
 
@@ -26,6 +27,7 @@ interface TicketResult {
 
 const CheckTicket = () => {
   const navigate = useNavigate();
+  const deviceInfo = useDeviceInfo();
   const [searchMode, setSearchMode] = useState<SearchMode>("code");
   const [searchInput, setSearchInput] = useState("");
   const [ticket, setTicket] = useState<any>(null);
@@ -514,7 +516,7 @@ const CheckTicket = () => {
               transform: 'rotate(-30deg)',
             }}
           >
-            {ticket.user_name} • {ticket.user_email}
+            {ticket.user_name} • {ticket.user_email} • IP: {deviceInfo.ip}
           </div>
         ))}
       </div>
@@ -562,11 +564,35 @@ const CheckTicket = () => {
           </div>
 
           <CardContent className="pt-6 space-y-6">
-            <div>
-              <p className="text-sm text-muted-foreground">Mã vé</p>
-              <p className="text-4xl font-bold font-mono text-primary tracking-wider mt-1">
-                {ticket.ticket_code}
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+              <div className="flex-1">
+                <p className="text-sm text-muted-foreground">Mã vé</p>
+                <p className="text-4xl font-bold font-mono text-primary tracking-wider mt-1">
+                  {ticket.ticket_code}
+                </p>
+              </div>
+              <div className="text-xs space-y-1.5 text-muted-foreground bg-muted/50 rounded-lg p-3 sm:max-w-[200px]">
+                <div className="flex items-center gap-1.5">
+                  <Globe className="w-3 h-3 flex-shrink-0" />
+                  <span className="break-all">IP: {deviceInfo.ip}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="w-3 h-3 flex-shrink-0" />
+                  <span>{deviceInfo.location}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Search className="w-3 h-3 flex-shrink-0" />
+                  <span>{deviceInfo.browser}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {deviceInfo.deviceType === "Điện thoại" ? (
+                    <Smartphone className="w-3 h-3 flex-shrink-0" />
+                  ) : (
+                    <Monitor className="w-3 h-3 flex-shrink-0" />
+                  )}
+                  <span>{deviceInfo.deviceType}</span>
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
