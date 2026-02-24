@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState, useCallback } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -11,16 +11,17 @@ import bgMobile from "@/assets/bg-mobile.jpg";
 
 const Index = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const [assetsLoaded, setAssetsLoaded] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
 
   useEffect(() => {
-    if (user) {
+    if (user && searchParams.get('from') !== 'space') {
       navigate('/admin');
     }
-  }, [user, navigate]);
+  }, [user, navigate, searchParams]);
 
   const bgImage = isMobile ? bgMobile : bgDesktop;
 
