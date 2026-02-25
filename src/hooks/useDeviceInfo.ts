@@ -90,12 +90,6 @@ export function useDeviceInfo() {
         ip: foundIp || "Không xác định",
         location: "Không xác định",
       }));
-
-      setDeviceInfo((prev) => ({
-        ...prev,
-        ip: "Không xác định",
-        location: "Không xác định",
-      }));
     };
     fetchIpInfo();
   }, []);

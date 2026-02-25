@@ -51,11 +51,13 @@ const Index = () => {
   }, [bgImage, handleAssetsLoaded]);
 
   useEffect(() => {
-    if (assetsLoaded) {
-      document.body.style.overflow = 'hidden';
-    }
-    return () => { document.body.style.overflow = ''; };
-  }, [assetsLoaded]);
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    };
+  }, []);
 
   if (!assetsLoaded) {
     return (
