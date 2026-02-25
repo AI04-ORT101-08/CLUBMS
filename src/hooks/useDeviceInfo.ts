@@ -47,17 +47,10 @@ export function useDeviceInfo() {
           }),
         },
         {
-          url: "https://freeipapi.com/api/json",
+          url: "https://ipinfo.io/json?token=",
           parse: (data: any) => ({
-            ip: data.ipAddress,
-            location: [data.cityName, data.regionName, data.countryName].filter(Boolean).join(", "),
-          }),
-        },
-        {
-          url: "https://ip-api.com/json/?fields=query,city,regionName,country",
-          parse: (data: any) => ({
-            ip: data.query,
-            location: [data.city, data.regionName, data.country].filter(Boolean).join(", "),
+            ip: data.ip,
+            location: [data.city, data.region, data.country].filter(Boolean).join(", "),
           }),
         },
         {
@@ -69,23 +62,34 @@ export function useDeviceInfo() {
         },
       ];
 
+      let foundIp = "";
       for (const api of apis) {
         try {
           const res = await fetch(api.url);
           if (res.ok) {
             const data = await res.json();
             const parsed = api.parse(data);
-            setDeviceInfo((prev) => ({
-              ...prev,
-              ip: parsed.ip || "Không xác định",
-              location: parsed.location || "Không xác định",
-            }));
-            return;
+            if (!foundIp && parsed.ip) foundIp = parsed.ip;
+            if (parsed.ip && parsed.location) {
+              setDeviceInfo((prev) => ({
+                ...prev,
+                ip: parsed.ip,
+                location: parsed.location,
+              }));
+              return;
+            }
           }
         } catch {
           continue;
         }
       }
+
+      // Got IP but no location from any API
+      setDeviceInfo((prev) => ({
+        ...prev,
+        ip: foundIp || "Không xác định",
+        location: "Không xác định",
+      }));
 
       setDeviceInfo((prev) => ({
         ...prev,
