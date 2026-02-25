@@ -43,14 +43,28 @@ export function useDeviceInfo() {
           url: "https://ipwho.is/",
           parse: (data: any) => ({
             ip: data.ip,
-            location: [data.city, data.region, data.country].filter(Boolean).join(", "),
+            location: data.success !== false ? [data.city, data.region, data.country].filter(Boolean).join(", ") : "",
+          }),
+        },
+        {
+          url: "https://freeipapi.com/api/json",
+          parse: (data: any) => ({
+            ip: data.ipAddress,
+            location: [data.cityName, data.regionName, data.countryName].filter(Boolean).join(", "),
+          }),
+        },
+        {
+          url: "https://ip-api.com/json/?fields=query,city,regionName,country",
+          parse: (data: any) => ({
+            ip: data.query,
+            location: [data.city, data.regionName, data.country].filter(Boolean).join(", "),
           }),
         },
         {
           url: "https://api.ipify.org?format=json",
           parse: (data: any) => ({
             ip: data.ip,
-            location: "Không xác định",
+            location: "",
           }),
         },
       ];
