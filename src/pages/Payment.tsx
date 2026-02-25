@@ -232,15 +232,15 @@ const Payment = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col relative bg-cover bg-center bg-no-repeat bg-fixed -mb-16"
+      className="fixed inset-0 flex flex-col bg-cover bg-center bg-no-repeat overflow-hidden"
       style={{ backgroundImage: `url(${bgImage})` }}
     >
       {/* Overlay */}
       <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
 
-      <div className="relative z-10 flex-1 flex flex-col">
-        {/* Header */}
-        <div className="container mx-auto px-4 pt-6 sm:pt-8">
+      <div className="relative z-10 flex flex-col h-full overflow-hidden">
+        {/* Header - fixed */}
+        <div className="shrink-0 container mx-auto px-4 pt-6 sm:pt-8">
           <button
             onClick={() => navigate("/")}
             className="group h-10 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white hover:bg-white/25 active:scale-95 transition-all duration-300 px-4 gap-2 mb-6"
@@ -250,8 +250,8 @@ const Payment = () => {
           </button>
         </div>
 
-        {/* Title */}
-        <div className="text-center mb-8 sm:mb-10 px-4">
+        {/* Title - fixed */}
+        <div className="shrink-0 text-center mb-6 sm:mb-8 px-4">
           <img
             src={miraiLogo}
             alt="Mirai JC"
@@ -265,8 +265,8 @@ const Payment = () => {
           </p>
         </div>
 
-        {/* Content */}
-        <div className="container mx-auto px-4 pb-20 flex-1">
+        {/* Scrollable event list */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-8">
           <div className="max-w-3xl mx-auto">
             {isLoading ? (
               <div className="text-center py-12">
