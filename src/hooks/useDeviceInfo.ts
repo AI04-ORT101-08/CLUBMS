@@ -37,25 +37,47 @@ export function useDeviceInfo() {
 
   useEffect(() => {
     const fetchIpInfo = async () => {
-      try {
-        const res = await fetch("https://ipapi.co/json/");
-        if (res.ok) {
-          const data = await res.json();
-          setDeviceInfo((prev) => ({
-            ...prev,
-            ip: data.ip || "Không xác định",
-            location: [data.city, data.region, data.country_name]
-              .filter(Boolean)
-              .join(", ") || "Không xác định",
-          }));
+      // Try multiple APIs as fallback
+      const apis = [
+        {
+          url: "https://ipwho.is/",
+          parse: (data: any) => ({
+            ip: data.ip,
+            location: [data.city, data.region, data.country].filter(Boolean).join(", "),
+          }),
+        },
+        {
+          url: "https://api.ipify.org?format=json",
+          parse: (data: any) => ({
+            ip: data.ip,
+            location: "Không xác định",
+          }),
+        },
+      ];
+
+      for (const api of apis) {
+        try {
+          const res = await fetch(api.url);
+          if (res.ok) {
+            const data = await res.json();
+            const parsed = api.parse(data);
+            setDeviceInfo((prev) => ({
+              ...prev,
+              ip: parsed.ip || "Không xác định",
+              location: parsed.location || "Không xác định",
+            }));
+            return;
+          }
+        } catch {
+          continue;
         }
-      } catch {
-        setDeviceInfo((prev) => ({
-          ...prev,
-          ip: "Không xác định",
-          location: "Không xác định",
-        }));
       }
+
+      setDeviceInfo((prev) => ({
+        ...prev,
+        ip: "Không xác định",
+        location: "Không xác định",
+      }));
     };
     fetchIpInfo();
   }, []);
