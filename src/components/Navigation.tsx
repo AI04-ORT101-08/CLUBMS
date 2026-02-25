@@ -260,10 +260,10 @@ const Navigation = () => {
             <Home className="mr-2 h-4 w-4" />
             Trang chủ
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => navigate("/")}>
+          {/* <DropdownMenuItem onClick={() => navigate("/")}>
             <Globe className="mr-2 h-4 w-4" />
             Trang Chủ
-          </DropdownMenuItem>
+          </DropdownMenuItem> */}
           <DropdownMenuItem onClick={() => navigate("/space")}>
             <Users className="mr-2 h-4 w-4" />
             MiraiSpace
