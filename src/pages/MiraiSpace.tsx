@@ -446,6 +446,19 @@ const MiraiSpace = () => {
       await supabase.from("space_likes").delete().eq("post_id", postId).eq("user_id", user.id);
     } else {
       await supabase.from("space_likes").insert({ post_id: postId, user_id: user.id });
+      // Send notification to post owner
+      const post = posts.find(p => p.id === postId);
+      if (post && post.user_id !== user.id) {
+        const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
+        await supabase.from("space_notifications").insert({
+          user_id: post.user_id,
+          actor_id: user.id,
+          reference_id: postId,
+          type: "like",
+          title: "Lượt thích mới",
+          content: `${senderName} đã thích bài viết của bạn`,
+        });
+      }
     }
     // Optimistic update
     setPosts((prev) =>
@@ -545,6 +558,22 @@ const MiraiSpace = () => {
       setReplyingTo(null);
       await fetchComments(postId);
       setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, comments_count: p.comments_count + 1 } : p)));
+      // Send notification to post owner
+      const post = posts.find(p => p.id === postId);
+      if (post && post.user_id !== user.id) {
+        const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
+        const truncated = content.split(/\s+/).length > 8
+          ? content.split(/\s+/).slice(0, 8).join(" ") + "..."
+          : content;
+        await supabase.from("space_notifications").insert({
+          user_id: post.user_id,
+          actor_id: user.id,
+          reference_id: postId,
+          type: "comment",
+          title: "Bình luận mới",
+          content: `${senderName} đã bình luận bài viết của bạn: "${truncated}"`,
+        });
+      }
     }
     setCommentLoading((prev) => ({ ...prev, [postId]: false }));
   };
@@ -614,7 +643,22 @@ const MiraiSpace = () => {
                       notifications.map((notif) => (
                         <div
                           key={notif.id}
-                          onClick={() => !notif.is_read && markNotificationRead(notif.id)}
+                          onClick={() => {
+                            if (!notif.is_read) markNotificationRead(notif.id);
+                            if ((notif.type === "like" || notif.type === "comment") && notif.reference_id) {
+                              // Scroll to post
+                              const postEl = document.getElementById(`post-${notif.reference_id}`);
+                              if (postEl) {
+                                postEl.scrollIntoView({ behavior: "smooth", block: "center" });
+                                postEl.classList.add("ring-2", "ring-pink-400");
+                                setTimeout(() => postEl.classList.remove("ring-2", "ring-pink-400"), 2000);
+                              }
+                              // Open comments if it's a comment notification
+                              if (notif.type === "comment") {
+                                toggleComments(notif.reference_id);
+                              }
+                            }
+                          }}
                           className={`px-4 py-3 border-b cursor-pointer transition-colors ${
                             isDark
                               ? `border-gray-800 ${notif.is_read ? "bg-gray-900" : "bg-gray-800/50"} hover:bg-gray-800`
@@ -760,7 +804,7 @@ const MiraiSpace = () => {
           </div>
         ) : (
           posts.map((post) => (
-            <div key={post.id} className={`rounded-xl overflow-hidden transition-colors duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+            <div key={post.id} id={`post-${post.id}`} className={`rounded-xl overflow-hidden transition-all duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
               {/* Post Header */}
               <div className="flex items-center gap-3 p-4 pb-2">
                 <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer">
