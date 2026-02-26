@@ -228,7 +228,7 @@ const SpaceChatDialog = ({ open, onOpenChange, userId, isDark, initialFriendId }
   // Desktop: floating bottom-right panel like Facebook Messenger
   return (
     <div
-      className={`fixed bottom-4 right-4 z-[60] w-[340px] h-[480px] rounded-lg shadow-2xl flex flex-col overflow-hidden border ${
+      className={`fixed bottom-20 right-4 z-[60] w-[340px] h-[480px] rounded-lg shadow-2xl flex flex-col overflow-hidden border ${
         isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"
       }`}
       style={{ maxHeight: "calc(100vh - 80px)" }}
