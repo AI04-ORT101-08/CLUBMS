@@ -42,7 +42,6 @@ const SpaceChatDialog = ({ open, onOpenChange, userId, isDark, initialFriendId }
   const [friends, setFriends] = useState<Friend[]>([]);
   const [loading, setLoading] = useState(true);
   const [openChats, setOpenChats] = useState<OpenChat[]>([]);
-  const [showFriendsList, setShowFriendsList] = useState(true);
   const isMobile = useIsMobile();
 
   const fetchFriends = useCallback(async () => {
@@ -119,10 +118,8 @@ const SpaceChatDialog = ({ open, onOpenChange, userId, isDark, initialFriendId }
   useEffect(() => {
     if (open) {
       fetchFriends();
-      setShowFriendsList(true);
     } else {
       setOpenChats([]);
-      setShowFriendsList(true);
     }
   }, [open, fetchFriends]);
 
@@ -140,7 +137,6 @@ const SpaceChatDialog = ({ open, onOpenChange, userId, isDark, initialFriendId }
       const updated = prev.map(c => ({ ...c, minimized: true }));
       return [...updated, { friend, minimized: false }];
     });
-    if (!isMobile) setShowFriendsList(false);
   };
 
   const closeChatBubble = (friendId: string) => {
@@ -152,11 +148,6 @@ const SpaceChatDialog = ({ open, onOpenChange, userId, isDark, initialFriendId }
       ...c,
       minimized: c.friend.id === friendId ? false : true,
     })));
-  };
-
-  const minimizeActiveChat = () => {
-    setOpenChats(prev => prev.map(c => ({ ...c, minimized: true })));
-    setShowFriendsList(true);
   };
 
   if (!open) return null;
@@ -178,7 +169,7 @@ const SpaceChatDialog = ({ open, onOpenChange, userId, isDark, initialFriendId }
           </>
         ) : (
           <>
-            <ChatHeader friend={activeChat.friend} isDark={isDark} onBack={minimizeActiveChat} onClose={() => onOpenChange(false)} />
+            <ChatHeader friend={activeChat.friend} isDark={isDark} onBack={() => setOpenChats(prev => prev.map(c => ({ ...c, minimized: true })))} onClose={() => closeChatBubble(activeChat.friend.id)} />
             <ChatBox userId={userId} friend={activeChat.friend} isDark={isDark} />
           </>
         )}
@@ -186,30 +177,39 @@ const SpaceChatDialog = ({ open, onOpenChange, userId, isDark, initialFriendId }
     );
   }
 
-  // Desktop: floating panels + bubbles
+  // Desktop
   const activeChat = openChats.find(c => !c.minimized);
   const minimizedChats = openChats.filter(c => c.minimized);
 
+  // Calculate positions: friends list is rightmost at right-4 (340px wide)
+  // Active chat panel sits to its left
+  // Bubbles sit to the left of the active chat (or friends list if no active)
+  const FRIENDS_WIDTH = 340;
+  const CHAT_WIDTH = 340;
+  const GAP = 8;
+  const BASE_RIGHT = 16; // right-4
+
+  const activeChatRight = BASE_RIGHT + FRIENDS_WIDTH + GAP;
+  const bubblesStartRight = activeChat
+    ? activeChatRight + CHAT_WIDTH + GAP
+    : BASE_RIGHT + FRIENDS_WIDTH + GAP;
+
   return (
     <>
-      {/* Minimized bubbles - stacked to the left of the active panel */}
+      {/* Minimized bubbles */}
       {minimizedChats.map((chat, idx) => (
         <div
           key={chat.friend.id}
           className="fixed z-[61] group"
-          style={{ bottom: "80px", right: `${(activeChat || showFriendsList ? 360 : 16) + idx * 56}px` }}
+          style={{ bottom: "80px", right: `${bubblesStartRight + idx * 56}px` }}
         >
-          <button
-            onClick={() => toggleBubble(chat.friend.id)}
-            className="relative block"
-          >
+          <button onClick={() => toggleBubble(chat.friend.id)} className="relative block">
             <Avatar className={`h-12 w-12 ring-2 shadow-lg cursor-pointer transition-transform hover:scale-110 ${isDark ? "ring-gray-700" : "ring-white"}`}>
               <AvatarImage src={chat.friend.avatar_url || ""} />
               <AvatarFallback className={`text-sm font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
                 {(chat.friend.full_name || chat.friend.email || "?")[0]?.toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            {/* Close button on hover */}
             <span
               onClick={(e) => { e.stopPropagation(); closeChatBubble(chat.friend.id); }}
               className={`absolute -top-1 -right-1 h-5 w-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer ${isDark ? "bg-gray-700 text-gray-300 hover:bg-gray-600" : "bg-gray-200 text-gray-600 hover:bg-gray-300"}`}
@@ -217,45 +217,45 @@ const SpaceChatDialog = ({ open, onOpenChange, userId, isDark, initialFriendId }
               <X className="h-3 w-3" />
             </span>
           </button>
-          {/* Name tooltip */}
           <p className={`text-[10px] text-center mt-1 max-w-[48px] truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>
             {chat.friend.full_name?.split(" ").pop() || chat.friend.email.split("@")[0]}
           </p>
         </div>
       ))}
 
-      {/* Active chat panel or friends list */}
-      {activeChat ? (
+      {/* Active chat panel - separate from friends list */}
+      {activeChat && (
         <div
-          className={`fixed bottom-20 right-4 z-[60] w-[340px] h-[480px] rounded-lg shadow-2xl flex flex-col overflow-hidden border ${
+          className={`fixed bottom-20 z-[60] w-[340px] h-[480px] rounded-lg shadow-2xl flex flex-col overflow-hidden border ${
             isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"
           }`}
-          style={{ maxHeight: "calc(100vh - 100px)" }}
+          style={{ right: `${activeChatRight}px`, maxHeight: "calc(100vh - 100px)" }}
         >
           <ChatHeader
             friend={activeChat.friend}
             isDark={isDark}
-            onBack={() => { minimizeActiveChat(); }}
+            onBack={() => setOpenChats(prev => prev.map(c => c.friend.id === activeChat.friend.id ? { ...c, minimized: true } : c))}
             onClose={() => closeChatBubble(activeChat.friend.id)}
           />
           <ChatBox userId={userId} friend={activeChat.friend} isDark={isDark} />
         </div>
-      ) : showFriendsList ? (
-        <div
-          className={`fixed bottom-20 right-4 z-[60] w-[340px] h-[480px] rounded-lg shadow-2xl flex flex-col overflow-hidden border ${
-            isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"
-          }`}
-          style={{ maxHeight: "calc(100vh - 100px)" }}
-        >
-          <div className={`flex items-center justify-between px-4 py-2.5 border-b shrink-0 ${isDark ? "border-gray-800" : "border-gray-100"}`}>
-            <span className={`text-sm font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Tin nhắn</span>
-            <button onClick={() => onOpenChange(false)} className={`p-1 rounded-full transition-colors ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <FriendsList friends={friends} loading={loading} isDark={isDark} onSelect={openChatWith} />
+      )}
+
+      {/* Friends list panel - always visible */}
+      <div
+        className={`fixed bottom-20 right-4 z-[60] w-[340px] h-[480px] rounded-lg shadow-2xl flex flex-col overflow-hidden border ${
+          isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"
+        }`}
+        style={{ maxHeight: "calc(100vh - 100px)" }}
+      >
+        <div className={`flex items-center justify-between px-4 py-2.5 border-b shrink-0 ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+          <span className={`text-sm font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Tin nhắn</span>
+          <button onClick={() => onOpenChange(false)} className={`p-1 rounded-full transition-colors ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
+            <X className="h-4 w-4" />
+          </button>
         </div>
-      ) : null}
+        <FriendsList friends={friends} loading={loading} isDark={isDark} onSelect={openChatWith} />
+      </div>
     </>
   );
 };
@@ -345,7 +345,6 @@ const ChatHeader = ({ friend, isDark, onBack, onClose }: {
   </div>
 );
 
-/** Self-contained chat box with messages + input */
 const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: Friend; isDark: boolean }) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
