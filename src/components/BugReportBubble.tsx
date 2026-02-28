@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
+import { useLocation } from "react-router-dom";
 import { Bug, X, Send, Loader2, CheckCircle2, ImagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +11,10 @@ const NAME_REGEX = /^[a-zA-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠàáâãèé
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const BugReportBubble = () => {
+  const location = useLocation();
   const { user, userProfile } = useAuth();
+
+  const isSpacePage = location.pathname === "/space";
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -53,6 +57,8 @@ const BugReportBubble = () => {
       setName(userProfile?.full_name || user.user_metadata?.full_name || "");
     }
   }, [user, userProfile]);
+
+  if (isSpacePage) return null;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
