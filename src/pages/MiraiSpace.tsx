@@ -10,7 +10,7 @@ import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import FriendSearchDialog from "@/components/FriendSearchDialog";
-import SpaceChatDialog from "@/components/SpaceChatDialog";
+import SpaceChatDialog, { ChatFriend } from "@/components/SpaceChatDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -64,8 +64,11 @@ const MiraiSpace = () => {
   const [replyingTo, setReplyingTo] = useState<{ commentId: string; name: string } | null>(null);
   const [userProfile, setUserProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
   const [friendSearchOpen, setFriendSearchOpen] = useState(false);
-  const [chatOpen, setChatOpen] = useState(false);
+  const [openChats, setOpenChats] = useState<{ friend: ChatFriend; minimized: boolean }[]>([]);
   const [unreadMessages, setUnreadMessages] = useState(0);
+  const [msgDropdownOpen, setMsgDropdownOpen] = useState(false);
+  const [msgFriends, setMsgFriends] = useState<ChatFriend[]>([]);
+  const [msgFriendsLoading, setMsgFriendsLoading] = useState(false);
   const [isClubMember, setIsClubMember] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -158,7 +161,7 @@ const MiraiSpace = () => {
         table: "space_messages",
         filter: `receiver_id=eq.${user.id}`,
       }, () => {
-        if (!chatOpen) setUnreadMessages(prev => prev + 1);
+        setUnreadMessages(prev => prev + 1);
       })
       .on("postgres_changes", {
         event: "UPDATE",
@@ -172,7 +175,88 @@ const MiraiSpace = () => {
       })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [user, chatOpen]);
+  }, [user]);
+
+  // Fetch friends for message dropdown
+  const fetchMsgFriends = useCallback(async () => {
+    if (!user) return;
+    setMsgFriendsLoading(true);
+    const { data: friendships } = await supabase
+      .from("friendships")
+      .select("id, requester_id, addressee_id")
+      .or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`)
+      .eq("status", "accepted");
+
+    if (!friendships || friendships.length === 0) {
+      setMsgFriends([]);
+      setMsgFriendsLoading(false);
+      return;
+    }
+
+    const friendIds = friendships.map(f =>
+      f.requester_id === user.id ? f.addressee_id : f.requester_id
+    );
+
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id, full_name, avatar_url, email")
+      .in("id", friendIds);
+
+    if (!profiles) {
+      setMsgFriends([]);
+      setMsgFriendsLoading(false);
+      return;
+    }
+
+    const enriched: ChatFriend[] = await Promise.all(
+      profiles.map(async (p) => {
+        const { data: lastMsg } = await supabase
+          .from("space_messages")
+          .select("content, created_at")
+          .or(`and(sender_id.eq.${user.id},receiver_id.eq.${p.id}),and(sender_id.eq.${p.id},receiver_id.eq.${user.id})`)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        const { count: unread } = await supabase
+          .from("space_messages")
+          .select("id", { count: "exact", head: true })
+          .eq("sender_id", p.id)
+          .eq("receiver_id", user.id)
+          .eq("is_read", false);
+
+        return {
+          ...p,
+          last_message: lastMsg?.content,
+          last_message_at: lastMsg?.created_at,
+          unread_count: unread || 0,
+        };
+      })
+    );
+
+    enriched.sort((a, b) => {
+      if (!a.last_message_at && !b.last_message_at) return 0;
+      if (!a.last_message_at) return 1;
+      if (!b.last_message_at) return -1;
+      return new Date(b.last_message_at).getTime() - new Date(a.last_message_at).getTime();
+    });
+
+    setMsgFriends(enriched);
+    setMsgFriendsLoading(false);
+  }, [user]);
+
+  const openChatFromDropdown = (friend: ChatFriend) => {
+    setMsgDropdownOpen(false);
+    setUnreadMessages(0);
+    setOpenChats(prev => {
+      const existing = prev.find(c => c.friend.id === friend.id);
+      if (existing) {
+        return prev.map(c => ({ ...c, minimized: c.friend.id !== friend.id }));
+      }
+      const updated = prev.map(c => ({ ...c, minimized: true }));
+      return [...updated, { friend, minimized: false }];
+    });
+  };
 
   const markNotificationRead = async (id: string) => {
     await supabase.from("space_notifications").update({ is_read: true }).eq("id", id);
@@ -608,14 +692,70 @@ const MiraiSpace = () => {
               <Button variant="ghost" size="icon" onClick={() => setFriendSearchOpen(true)} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
                 <Search className="h-5 w-5" />
               </Button>
-              <Button variant="ghost" size="icon" onClick={() => { setChatOpen(true); setUnreadMessages(0); }} className={`relative overflow-visible ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
-                <MessageSquare className="h-5 w-5" />
-                {unreadMessages > 0 && (
-                  <span className="absolute -top-1 -right-1 h-4 min-w-[16px] rounded-full bg-pink-500 text-white text-[10px] font-bold flex items-center justify-center px-1 pointer-events-none">
-                    {unreadMessages > 9 ? '9+' : unreadMessages}
-                  </span>
-                )}
-              </Button>
+              <Popover open={msgDropdownOpen} onOpenChange={(open) => { setMsgDropdownOpen(open); if (open) fetchMsgFriends(); }}>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="icon" className={`relative overflow-visible ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
+                    <MessageSquare className="h-5 w-5" />
+                    {unreadMessages > 0 && (
+                      <span className="absolute -top-1 -right-1 h-4 min-w-[16px] rounded-full bg-pink-500 text-white text-[10px] font-bold flex items-center justify-center px-1 pointer-events-none">
+                        {unreadMessages > 9 ? '9+' : unreadMessages}
+                      </span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className={`w-80 p-0 max-h-[400px] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200"}`}>
+                  <div className={`px-4 py-2.5 border-b font-bold text-sm ${isDark ? "border-gray-800" : "border-gray-100"}`}>Tin nhắn</div>
+                  <div className="flex-1 overflow-y-auto">
+                    {msgFriendsLoading ? (
+                      <div className="flex justify-center py-8">
+                        <Loader2 className={`h-5 w-5 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                      </div>
+                    ) : msgFriends.length === 0 ? (
+                      <div className={`text-center py-8 px-4 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                        <MessageSquare className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                        <p className="text-sm">Chưa có bạn bè nào</p>
+                      </div>
+                    ) : (
+                      msgFriends.map((friend) => (
+                        <button
+                          key={friend.id}
+                          onClick={() => openChatFromDropdown(friend)}
+                          className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}
+                        >
+                          <div className="relative">
+                            <Avatar className="h-10 w-10">
+                              <AvatarImage src={friend.avatar_url || ""} />
+                              <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                                {(friend.full_name || friend.email || "?")[0]?.toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            {(friend.unread_count || 0) > 0 && (
+                              <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-pink-500 text-white text-[9px] font-bold flex items-center justify-center">
+                                {friend.unread_count}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                              {friend.full_name || friend.email.split("@")[0]}
+                            </p>
+                            {friend.last_message && (
+                              <p className={`text-xs truncate mt-0.5 ${(friend.unread_count || 0) > 0 ? (isDark ? "text-gray-200 font-medium" : "text-gray-700 font-medium") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
+                                {friend.last_message}
+                              </p>
+                            )}
+                          </div>
+                          {friend.last_message_at && (
+                            <span className={`text-[10px] shrink-0 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+                              {formatDistanceToNow(new Date(friend.last_message_at), { addSuffix: false, locale: vi })}
+                            </span>
+                          )}
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </PopoverContent>
+              </Popover>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="ghost" size="icon" className={`relative ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
@@ -867,7 +1007,7 @@ const MiraiSpace = () => {
 
         {/* Friend Search Dialog */}
         {user && <FriendSearchDialog open={friendSearchOpen} onOpenChange={setFriendSearchOpen} userId={user.id} isDark={isDark} />}
-        {user && <SpaceChatDialog open={chatOpen} onOpenChange={setChatOpen} userId={user.id} isDark={isDark} />}
+        {user && <SpaceChatDialog userId={user.id} isDark={isDark} openChats={openChats} onOpenChatsChange={setOpenChats} />}
 
         {/* Comments Dialog */}
         <Dialog open={!!commentPostId} onOpenChange={(open) => { if (!open) { setCommentPostId(null); setReplyingTo(null); } }}>
