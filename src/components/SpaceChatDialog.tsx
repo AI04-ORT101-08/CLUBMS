@@ -6,7 +6,7 @@ import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-interface Friend {
+export interface ChatFriend {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
@@ -26,155 +26,56 @@ interface Message {
 }
 
 interface OpenChat {
-  friend: Friend;
+  friend: ChatFriend;
   minimized: boolean;
 }
 
 interface SpaceChatDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   userId: string;
   isDark: boolean;
-  initialFriendId?: string | null;
+  openChats: OpenChat[];
+  onOpenChatsChange: (chats: OpenChat[]) => void;
 }
 
-const SpaceChatDialog = ({ open, onOpenChange, userId, isDark, initialFriendId }: SpaceChatDialogProps) => {
-  const [friends, setFriends] = useState<Friend[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [openChats, setOpenChats] = useState<OpenChat[]>([]);
-  const [showFriendsList, setShowFriendsList] = useState(true);
+/**
+ * Renders active chat boxes + minimized bubbles at bottom-right.
+ * The friends list dropdown is handled in MiraiSpace header.
+ */
+const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: SpaceChatDialogProps) => {
   const isMobile = useIsMobile();
 
-  const fetchFriends = useCallback(async () => {
-    setLoading(true);
-    const { data: friendships } = await supabase
-      .from("friendships")
-      .select("id, requester_id, addressee_id")
-      .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
-      .eq("status", "accepted");
-
-    if (!friendships || friendships.length === 0) {
-      setFriends([]);
-      setLoading(false);
-      return;
-    }
-
-    const friendIds = friendships.map(f =>
-      f.requester_id === userId ? f.addressee_id : f.requester_id
-    );
-
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("id, full_name, avatar_url, email")
-      .in("id", friendIds);
-
-    if (!profiles) {
-      setFriends([]);
-      setLoading(false);
-      return;
-    }
-
-    const enrichedFriends: Friend[] = await Promise.all(
-      profiles.map(async (p) => {
-        const { data: lastMsg } = await supabase
-          .from("space_messages")
-          .select("content, created_at")
-          .or(`and(sender_id.eq.${userId},receiver_id.eq.${p.id}),and(sender_id.eq.${p.id},receiver_id.eq.${userId})`)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        const { count: unread } = await supabase
-          .from("space_messages")
-          .select("id", { count: "exact", head: true })
-          .eq("sender_id", p.id)
-          .eq("receiver_id", userId)
-          .eq("is_read", false);
-
-        return {
-          ...p,
-          last_message: lastMsg?.content,
-          last_message_at: lastMsg?.created_at,
-          unread_count: unread || 0,
-        };
-      })
-    );
-
-    enrichedFriends.sort((a, b) => {
-      if (!a.last_message_at && !b.last_message_at) return 0;
-      if (!a.last_message_at) return 1;
-      if (!b.last_message_at) return -1;
-      return new Date(b.last_message_at).getTime() - new Date(a.last_message_at).getTime();
-    });
-
-    setFriends(enrichedFriends);
-    setLoading(false);
-
-    if (initialFriendId) {
-      const friend = enrichedFriends.find(f => f.id === initialFriendId);
-      if (friend) openChatWith(friend);
-    }
-  }, [userId, initialFriendId]);
-
-  useEffect(() => {
-    if (open) {
-      fetchFriends();
-      setShowFriendsList(true);
-    } else {
-      setOpenChats([]);
-      setShowFriendsList(true);
-    }
-  }, [open, fetchFriends]);
-
-  const openChatWith = (friend: Friend) => {
-    setOpenChats(prev => {
-      const existing = prev.find(c => c.friend.id === friend.id);
-      if (existing) {
-        return prev.map(c => ({
-          ...c,
-          minimized: c.friend.id !== friend.id,
-        }));
-      }
-      const updated = prev.map(c => ({ ...c, minimized: true }));
-      return [...updated, { friend, minimized: false }];
-    });
-    setShowFriendsList(false);
-  };
-
   const closeChatBubble = (friendId: string) => {
-    setOpenChats(prev => prev.filter(c => c.friend.id !== friendId));
+    onOpenChatsChange(openChats.filter(c => c.friend.id !== friendId));
   };
 
   const toggleBubble = (friendId: string) => {
-    setOpenChats(prev => prev.map(c => ({
+    onOpenChatsChange(openChats.map(c => ({
       ...c,
       minimized: c.friend.id === friendId ? false : true,
     })));
   };
 
-  if (!open) return null;
+  const minimizeChat = (friendId: string) => {
+    onOpenChatsChange(openChats.map(c =>
+      c.friend.id === friendId ? { ...c, minimized: true } : c
+    ));
+  };
 
-  // Mobile: full-screen
+  if (openChats.length === 0) return null;
+
+  // Mobile: show active chat full-screen
   if (isMobile) {
     const activeChat = openChats.find(c => !c.minimized);
+    if (!activeChat) return null;
     return (
       <div className={`fixed inset-0 z-[60] flex flex-col ${isDark ? "bg-gray-900 text-gray-100" : "bg-white text-gray-900"}`}>
-        {!activeChat ? (
-          <>
-            <div className={`flex items-center justify-between px-4 py-3 border-b shrink-0 ${isDark ? "border-gray-800" : "border-pink-100"}`}>
-              <span className={`text-base font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Tin nhắn</span>
-              <button onClick={() => onOpenChange(false)} className={isDark ? "text-gray-400" : "text-gray-500"}>
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <FriendsList friends={friends} loading={loading} isDark={isDark} onSelect={openChatWith} />
-          </>
-        ) : (
-          <>
-            <ChatHeader friend={activeChat.friend} isDark={isDark} onBack={() => setOpenChats(prev => prev.map(c => ({ ...c, minimized: true })))} onClose={() => closeChatBubble(activeChat.friend.id)} />
-            <ChatBox userId={userId} friend={activeChat.friend} isDark={isDark} />
-          </>
-        )}
+        <ChatHeader
+          friend={activeChat.friend}
+          isDark={isDark}
+          onBack={() => minimizeChat(activeChat.friend.id)}
+          onClose={() => closeChatBubble(activeChat.friend.id)}
+        />
+        <ChatBox userId={userId} friend={activeChat.friend} isDark={isDark} />
       </div>
     );
   }
@@ -187,7 +88,6 @@ const SpaceChatDialog = ({ open, onOpenChange, userId, isDark, initialFriendId }
   const CHAT_WIDTH = 340;
   const GAP = 8;
 
-  // Bubbles sit to the left of the active chat panel
   const bubblesStartRight = activeChat
     ? BASE_RIGHT + CHAT_WIDTH + GAP
     : BASE_RIGHT;
@@ -232,31 +132,10 @@ const SpaceChatDialog = ({ open, onOpenChange, userId, isDark, initialFriendId }
           <ChatHeader
             friend={activeChat.friend}
             isDark={isDark}
-            onBack={() => {
-              setOpenChats(prev => prev.map(c => c.friend.id === activeChat.friend.id ? { ...c, minimized: true } : c));
-              setShowFriendsList(true);
-            }}
+            onBack={() => minimizeChat(activeChat.friend.id)}
             onClose={() => closeChatBubble(activeChat.friend.id)}
           />
           <ChatBox userId={userId} friend={activeChat.friend} isDark={isDark} />
-        </div>
-      )}
-
-      {/* Friends list panel - hidden when a chat is active */}
-      {showFriendsList && !activeChat && (
-        <div
-          className={`fixed bottom-20 right-4 z-[60] w-[340px] h-[480px] rounded-lg shadow-2xl flex flex-col overflow-hidden border ${
-            isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"
-          }`}
-          style={{ maxHeight: "calc(100vh - 100px)" }}
-        >
-          <div className={`flex items-center justify-between px-4 py-2.5 border-b shrink-0 ${isDark ? "border-gray-800" : "border-gray-100"}`}>
-            <span className={`text-sm font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Tin nhắn</span>
-            <button onClick={() => onOpenChange(false)} className={`p-1 rounded-full transition-colors ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <FriendsList friends={friends} loading={loading} isDark={isDark} onSelect={openChatWith} />
         </div>
       )}
     </>
@@ -265,66 +144,8 @@ const SpaceChatDialog = ({ open, onOpenChange, userId, isDark, initialFriendId }
 
 /* ─── Sub-components ─── */
 
-const FriendsList = ({ friends, loading, isDark, onSelect }: {
-  friends: Friend[];
-  loading: boolean;
-  isDark: boolean;
-  onSelect: (f: Friend) => void;
-}) => (
-  <div className="flex-1 overflow-y-auto">
-    {loading ? (
-      <div className="flex justify-center py-12">
-        <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
-      </div>
-    ) : friends.length === 0 ? (
-      <div className={`text-center py-12 px-4 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-        <MessageCircle className="h-10 w-10 mx-auto mb-3 opacity-50" />
-        <p className="text-sm font-medium">Chưa có bạn bè nào</p>
-        <p className="text-xs mt-1">Kết bạn để bắt đầu nhắn tin</p>
-      </div>
-    ) : (
-      friends.map((friend) => (
-        <button
-          key={friend.id}
-          onClick={() => onSelect(friend)}
-          className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}
-        >
-          <div className="relative">
-            <Avatar className="h-10 w-10">
-              <AvatarImage src={friend.avatar_url || ""} />
-              <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                {(friend.full_name || friend.email || "?")[0]?.toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            {(friend.unread_count || 0) > 0 && (
-              <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-pink-500 text-white text-[9px] font-bold flex items-center justify-center">
-                {friend.unread_count}
-              </span>
-            )}
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-              {friend.full_name || friend.email.split("@")[0]}
-            </p>
-            {friend.last_message && (
-              <p className={`text-xs truncate mt-0.5 ${(friend.unread_count || 0) > 0 ? (isDark ? "text-gray-200 font-medium" : "text-gray-700 font-medium") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
-                {friend.last_message}
-              </p>
-            )}
-          </div>
-          {friend.last_message_at && (
-            <span className={`text-[10px] shrink-0 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
-              {formatDistanceToNow(new Date(friend.last_message_at), { addSuffix: false, locale: vi })}
-            </span>
-          )}
-        </button>
-      ))
-    )}
-  </div>
-);
-
 const ChatHeader = ({ friend, isDark, onBack, onClose }: {
-  friend: Friend;
+  friend: ChatFriend;
   isDark: boolean;
   onBack: () => void;
   onClose: () => void;
@@ -348,7 +169,7 @@ const ChatHeader = ({ friend, isDark, onBack, onClose }: {
   </div>
 );
 
-const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: Friend; isDark: boolean }) => {
+const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: ChatFriend; isDark: boolean }) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
