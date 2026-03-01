@@ -6,6 +6,7 @@ import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import EmojiPicker, { EmojiClickData, Theme } from "emoji-picker-react";
 
 export interface ChatFriend {
   id: string;
@@ -34,7 +35,7 @@ interface Reaction {
   emoji: string;
 }
 
-const QUICK_EMOJIS = ["❤️", "😂", "😮", "😢", "😡", "👍"];
+
 
 interface OpenChat {
   friend: ChatFriend;
@@ -392,16 +393,16 @@ const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: ChatFrien
                           <Smile className="h-3.5 w-3.5" />
                         </button>
                       </PopoverTrigger>
-                      <PopoverContent side="top" className="w-auto p-1.5 flex gap-1" sideOffset={4}>
-                        {QUICK_EMOJIS.map(emoji => (
-                          <button
-                            key={emoji}
-                            onClick={() => handleReaction(msg.id, emoji)}
-                            className="text-lg hover:scale-125 transition-transform px-0.5"
-                          >
-                            {emoji}
-                          </button>
-                        ))}
+                      <PopoverContent side="top" className="w-auto p-0 border-none shadow-xl" sideOffset={4}>
+                        <EmojiPicker
+                          onEmojiClick={(emojiData: EmojiClickData) => handleReaction(msg.id, emojiData.emoji)}
+                          theme={isDark ? Theme.DARK : Theme.LIGHT}
+                          width={280}
+                          height={350}
+                          searchPlaceHolder="Tìm emoji..."
+                          previewConfig={{ showPreview: false }}
+                          lazyLoadEmojis
+                        />
                       </PopoverContent>
                     </Popover>
                   </div>
