@@ -87,8 +87,12 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
   const BASE_RIGHT = 16;
   const BASE_BOTTOM = 80;
   const BUBBLE_VERTICAL_GAP = 72;
-  const CHAT_WIDTH = 340;
+  const BUBBLE_WIDTH = 56;
   const GAP = 8;
+
+  const chatRight = minimizedChats.length > 0
+    ? BASE_RIGHT + BUBBLE_WIDTH + GAP
+    : BASE_RIGHT;
 
   return (
     <>
@@ -125,7 +129,7 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
           className={`fixed bottom-20 z-[60] w-[340px] h-[480px] rounded-lg shadow-2xl flex flex-col overflow-hidden border ${
             isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"
           }`}
-          style={{ maxHeight: "calc(100vh - 100px)", right: `${BASE_RIGHT}px` }}
+          style={{ maxHeight: "calc(100vh - 100px)", right: `${chatRight}px` }}
         >
           <ChatHeader
             friend={activeChat.friend}
