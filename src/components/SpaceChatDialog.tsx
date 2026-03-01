@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Send, Loader2, MessageCircle, X, ArrowLeft } from "lucide-react";
+import { Send, Loader2, MessageCircle, X, ArrowLeft, Reply, Smile } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export interface ChatFriend {
   id: string;
@@ -23,7 +24,17 @@ interface Message {
   content: string;
   is_read: boolean;
   created_at: string;
+  reply_to_id: string | null;
 }
+
+interface Reaction {
+  id: string;
+  message_id: string;
+  user_id: string;
+  emoji: string;
+}
+
+const QUICK_EMOJIS = ["❤️", "😂", "😮", "😢", "😡", "👍"];
 
 interface OpenChat {
   friend: ChatFriend;
@@ -173,9 +184,13 @@ const ChatHeader = ({ friend, isDark, onBack, onClose }: {
 
 const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: ChatFriend; isDark: boolean }) => {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [reactions, setReactions] = useState<Reaction[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const [hoveredMsg, setHoveredMsg] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const fetchMessages = useCallback(async () => {
     const { data } = await supabase
@@ -184,7 +199,16 @@ const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: ChatFrien
       .or(`and(sender_id.eq.${userId},receiver_id.eq.${friend.id}),and(sender_id.eq.${friend.id},receiver_id.eq.${userId})`)
       .order("created_at", { ascending: true })
       .limit(100);
-    setMessages(data || []);
+    setMessages((data as Message[]) || []);
+
+    if (data && data.length > 0) {
+      const msgIds = data.map(m => m.id);
+      const { data: rxns } = await supabase
+        .from("space_message_reactions")
+        .select("*")
+        .in("message_id", msgIds);
+      setReactions((rxns as Reaction[]) || []);
+    }
 
     await supabase
       .from("space_messages")
@@ -219,6 +243,17 @@ const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: ChatFrien
           }
         }
       })
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "space_message_reactions",
+      }, (payload) => {
+        if (payload.eventType === "INSERT") {
+          setReactions(prev => [...prev, payload.new as Reaction]);
+        } else if (payload.eventType === "DELETE") {
+          setReactions(prev => prev.filter(r => r.id !== (payload.old as Reaction).id));
+        }
+      })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [userId, friend.id]);
@@ -228,12 +263,49 @@ const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: ChatFrien
     setSending(true);
     const content = input.trim();
     setInput("");
-    await supabase.from("space_messages").insert({
+    const insertData: any = {
       sender_id: userId,
       receiver_id: friend.id,
       content,
-    });
+    };
+    if (replyTo) insertData.reply_to_id = replyTo.id;
+    setReplyTo(null);
+    await supabase.from("space_messages").insert(insertData);
     setSending(false);
+  };
+
+  const handleReply = (msg: Message) => {
+    setReplyTo(msg);
+    inputRef.current?.focus();
+  };
+
+  const handleReaction = async (messageId: string, emoji: string) => {
+    const existing = reactions.find(r => r.message_id === messageId && r.user_id === userId && r.emoji === emoji);
+    if (existing) {
+      await supabase.from("space_message_reactions").delete().eq("id", existing.id);
+    } else {
+      await supabase.from("space_message_reactions").insert({
+        message_id: messageId,
+        user_id: userId,
+        emoji,
+      });
+    }
+  };
+
+  const getReplyContent = (replyToId: string | null) => {
+    if (!replyToId) return null;
+    return messages.find(m => m.id === replyToId);
+  };
+
+  const getMsgReactions = (messageId: string) => {
+    const msgReactions = reactions.filter(r => r.message_id === messageId);
+    const grouped: Record<string, { emoji: string; count: number; byMe: boolean }> = {};
+    msgReactions.forEach(r => {
+      if (!grouped[r.emoji]) grouped[r.emoji] = { emoji: r.emoji, count: 0, byMe: false };
+      grouped[r.emoji].count++;
+      if (r.user_id === userId) grouped[r.emoji].byMe = true;
+    });
+    return Object.values(grouped);
   };
 
   return (
@@ -246,25 +318,117 @@ const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: ChatFrien
         )}
         {messages.map((msg) => {
           const isMine = msg.sender_id === userId;
+          const repliedMsg = getReplyContent(msg.reply_to_id);
+          const msgReactions = getMsgReactions(msg.id);
+          const isHovered = hoveredMsg === msg.id;
+
           return (
-            <div key={msg.id} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[75%] rounded-2xl px-3 py-1.5 ${
-                isMine
-                  ? (isDark ? "bg-pink-600 text-white" : "bg-pink-500 text-white")
-                  : (isDark ? "bg-gray-800 text-gray-100" : "bg-gray-100 text-gray-900")
-              }`}>
-                <p className="text-sm whitespace-pre-wrap break-words">{msg.content}</p>
-                <p className={`text-[9px] mt-0.5 ${isMine ? "text-white/60" : (isDark ? "text-gray-500" : "text-gray-400")}`}>
-                  {new Date(msg.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
-                </p>
+            <div
+              key={msg.id}
+              className={`flex ${isMine ? "justify-end" : "justify-start"}`}
+              onMouseEnter={() => setHoveredMsg(msg.id)}
+              onMouseLeave={() => setHoveredMsg(null)}
+            >
+              <div className={`relative max-w-[75%] ${isMine ? "items-end" : "items-start"}`}>
+                {/* Reply preview */}
+                {repliedMsg && (
+                  <div className={`text-[10px] rounded-t-lg px-2.5 py-1 mb-[-2px] ${
+                    isDark ? "bg-gray-800/70 text-gray-400" : "bg-gray-200/70 text-gray-500"
+                  }`}>
+                    <span className="font-medium">
+                      {repliedMsg.sender_id === userId ? "Bạn" : (friend.full_name?.split(" ").pop() || "?")}
+                    </span>
+                    <p className="truncate">{repliedMsg.content}</p>
+                  </div>
+                )}
+
+                {/* Message bubble */}
+                <div className={`rounded-2xl px-3 py-1.5 ${
+                  isMine
+                    ? (isDark ? "bg-pink-600 text-white" : "bg-pink-500 text-white")
+                    : (isDark ? "bg-gray-800 text-gray-100" : "bg-gray-100 text-gray-900")
+                } ${repliedMsg ? "rounded-t-md" : ""}`}>
+                  <p className="text-sm whitespace-pre-wrap break-words">{msg.content}</p>
+                  <p className={`text-[9px] mt-0.5 ${isMine ? "text-white/60" : (isDark ? "text-gray-500" : "text-gray-400")}`}>
+                    {new Date(msg.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
+                  </p>
+                </div>
+
+                {/* Reactions display */}
+                {msgReactions.length > 0 && (
+                  <div className={`flex gap-0.5 mt-[-4px] ${isMine ? "justify-end" : "justify-start"}`}>
+                    {msgReactions.map((r) => (
+                      <button
+                        key={r.emoji}
+                        onClick={() => handleReaction(msg.id, r.emoji)}
+                        className={`text-xs px-1 py-0.5 rounded-full border ${
+                          r.byMe
+                            ? (isDark ? "border-pink-500/50 bg-pink-900/30" : "border-pink-300 bg-pink-50")
+                            : (isDark ? "border-gray-700 bg-gray-800" : "border-gray-200 bg-white")
+                        }`}
+                      >
+                        {r.emoji}{r.count > 1 && <span className="text-[9px] ml-0.5">{r.count}</span>}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* Hover actions */}
+                {isHovered && (
+                  <div className={`absolute top-0 flex gap-0.5 ${isMine ? "left-0 -translate-x-full pr-1" : "right-0 translate-x-full pl-1"}`}>
+                    <button
+                      onClick={() => handleReply(msg)}
+                      className={`p-1 rounded-full transition-colors ${isDark ? "hover:bg-gray-700 text-gray-400" : "hover:bg-gray-200 text-gray-500"}`}
+                      title="Trả lời"
+                    >
+                      <Reply className="h-3.5 w-3.5" />
+                    </button>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button
+                          className={`p-1 rounded-full transition-colors ${isDark ? "hover:bg-gray-700 text-gray-400" : "hover:bg-gray-200 text-gray-500"}`}
+                          title="Thả cảm xúc"
+                        >
+                          <Smile className="h-3.5 w-3.5" />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent side="top" className="w-auto p-1.5 flex gap-1" sideOffset={4}>
+                        {QUICK_EMOJIS.map(emoji => (
+                          <button
+                            key={emoji}
+                            onClick={() => handleReaction(msg.id, emoji)}
+                            className="text-lg hover:scale-125 transition-transform px-0.5"
+                          >
+                            {emoji}
+                          </button>
+                        ))}
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                )}
               </div>
             </div>
           );
         })}
         <div ref={messagesEndRef} />
       </div>
+
+      {/* Reply bar */}
+      {replyTo && (
+        <div className={`flex items-center gap-2 px-3 py-1.5 border-t ${isDark ? "border-gray-800 bg-gray-800/50" : "border-gray-100 bg-gray-50"}`}>
+          <Reply className={`h-3.5 w-3.5 shrink-0 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
+          <p className={`text-xs truncate flex-1 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+            Trả lời <span className="font-medium">{replyTo.sender_id === userId ? "chính mình" : (friend.full_name?.split(" ").pop() || "?")}</span>: {replyTo.content}
+          </p>
+          <button onClick={() => setReplyTo(null)} className={`shrink-0 ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}>
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       <div className={`flex gap-2 items-center px-3 py-2 border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
         <input
+          ref={inputRef}
           className={`flex-1 rounded-full px-3 py-1.5 text-sm outline-none ${isDark ? "bg-gray-800 text-gray-100 placeholder:text-gray-500" : "bg-gray-100 text-gray-900 placeholder:text-gray-400"}`}
           placeholder="Aa"
           value={input}
