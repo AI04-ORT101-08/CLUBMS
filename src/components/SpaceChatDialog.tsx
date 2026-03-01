@@ -85,24 +85,19 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
   const minimizedChats = openChats.filter(c => c.minimized);
 
   const BASE_RIGHT = 16;
-  const BUBBLE_SIZE = 56;
+  const BASE_BOTTOM = 80;
+  const BUBBLE_VERTICAL_GAP = 72;
   const CHAT_WIDTH = 340;
   const GAP = 8;
 
-  // Bubbles at far right, chat box to their left
-  const bubbleCount = minimizedChats.length;
-  const chatRight = bubbleCount > 0
-    ? BASE_RIGHT + bubbleCount * BUBBLE_SIZE + GAP
-    : BASE_RIGHT;
-
   return (
     <>
-      {/* Minimized bubbles */}
+      {/* Minimized bubbles - stacked vertically */}
       {minimizedChats.map((chat, idx) => (
         <div
           key={chat.friend.id}
           className="fixed z-[61] group"
-          style={{ bottom: "80px", right: `${BASE_RIGHT + idx * BUBBLE_SIZE}px` }}
+          style={{ bottom: `${BASE_BOTTOM + idx * BUBBLE_VERTICAL_GAP}px`, right: `${BASE_RIGHT}px` }}
         >
           <button onClick={() => toggleBubble(chat.friend.id)} className="relative block">
             <Avatar className={`h-12 w-12 ring-2 shadow-lg cursor-pointer transition-transform hover:scale-110 ${isDark ? "ring-gray-700" : "ring-white"}`}>
@@ -130,7 +125,7 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
           className={`fixed bottom-20 z-[60] w-[340px] h-[480px] rounded-lg shadow-2xl flex flex-col overflow-hidden border ${
             isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"
           }`}
-          style={{ maxHeight: "calc(100vh - 100px)", right: `${chatRight}px` }}
+          style={{ maxHeight: "calc(100vh - 100px)", right: `${BASE_RIGHT}px` }}
         >
           <ChatHeader
             friend={activeChat.friend}
