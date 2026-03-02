@@ -349,7 +349,7 @@ const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: ChatFrien
                     ? (isDark ? "bg-pink-600 text-white" : "bg-pink-500 text-white")
                     : (isDark ? "bg-gray-800 text-gray-100" : "bg-gray-100 text-gray-900")
                 } ${repliedMsg ? "rounded-t-md" : ""}`}>
-                  <p className="text-sm whitespace-pre-wrap break-words">{msg.content}</p>
+                  <p className={`whitespace-pre-wrap break-words ${/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200d\uFE0F\s]+$/u.test(msg.content) ? "text-3xl leading-relaxed" : "text-sm"}`}>{msg.content}</p>
                   <p className={`text-[9px] mt-0.5 ${isMine ? "text-white/60" : (isDark ? "text-gray-500" : "text-gray-400")}`}>
                     {new Date(msg.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
                   </p>
