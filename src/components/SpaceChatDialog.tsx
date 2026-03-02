@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Send, Loader2, MessageCircle, X, ArrowLeft, Reply, Smile } from "lucide-react";
+import { Send, Loader2, MessageCircle, X, ArrowLeft, Reply, Smile, ChevronDown } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -81,13 +81,13 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
     if (!activeChat) return null;
     return (
       <div className={`fixed inset-0 z-[60] flex flex-col ${isDark ? "bg-gray-900 text-gray-100" : "bg-white text-gray-900"}`}>
-        <ChatHeader
+        <ChatBox
+          userId={userId}
           friend={activeChat.friend}
           isDark={isDark}
           onBack={() => minimizeChat(activeChat.friend.id)}
           onClose={() => closeChatBubble(activeChat.friend.id)}
         />
-        <ChatBox userId={userId} friend={activeChat.friend} isDark={isDark} />
       </div>
     );
   }
@@ -143,13 +143,13 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
           }`}
           style={{ maxHeight: "calc(100vh - 100px)", right: `${chatRight}px` }}
         >
-          <ChatHeader
+          <ChatBox
+            userId={userId}
             friend={activeChat.friend}
             isDark={isDark}
             onBack={() => minimizeChat(activeChat.friend.id)}
             onClose={() => closeChatBubble(activeChat.friend.id)}
           />
-          <ChatBox userId={userId} friend={activeChat.friend} isDark={isDark} />
         </div>
       )}
     </>
@@ -158,11 +158,13 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
 
 /* ─── Sub-components ─── */
 
-const ChatHeader = ({ friend, isDark, onBack, onClose }: {
+const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiChange }: {
   friend: ChatFriend;
   isDark: boolean;
   onBack: () => void;
   onClose: () => void;
+  quickEmoji: string;
+  onQuickEmojiChange: (emoji: string) => void;
 }) => (
   <div className={`flex items-center gap-2 px-3 py-2 border-b shrink-0 ${isDark ? "border-gray-800" : "border-gray-100"}`}>
     <button onClick={onBack} className={`p-1 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
@@ -177,17 +179,39 @@ const ChatHeader = ({ friend, isDark, onBack, onClose }: {
     <p className={`text-sm font-semibold truncate flex-1 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
       {friend.full_name || friend.email.split("@")[0]}
     </p>
+    <Popover>
+      <PopoverTrigger asChild>
+        <button className={`p-1 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`} title="Chọn emoji nhanh">
+          <ChevronDown className="h-4 w-4" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent side="bottom" className="w-auto p-0 border-none shadow-xl" sideOffset={4}>
+        <EmojiPicker
+          onEmojiClick={(emojiData: EmojiClickData) => onQuickEmojiChange(emojiData.emoji)}
+          theme={isDark ? Theme.DARK : Theme.LIGHT}
+          width={280}
+          height={350}
+          searchPlaceHolder="Tìm emoji..."
+          previewConfig={{ showPreview: false }}
+          lazyLoadEmojis
+        />
+      </PopoverContent>
+    </Popover>
     <button onClick={onClose} className={`p-1 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
       <X className="h-4 w-4" />
     </button>
   </div>
 );
 
-const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: ChatFriend; isDark: boolean }) => {
+const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
+  userId: string; friend: ChatFriend; isDark: boolean;
+  onBack: () => void; onClose: () => void;
+}) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [quickEmoji, setQuickEmoji] = useState("❤️");
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [hoveredMsg, setHoveredMsg] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -309,8 +333,26 @@ const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: ChatFrien
     return Object.values(grouped);
   };
 
+  const handleQuickEmojiSend = async () => {
+    setSending(true);
+    await supabase.from("space_messages").insert({
+      sender_id: userId,
+      receiver_id: friend.id,
+      content: quickEmoji,
+    });
+    setSending(false);
+  };
+
   return (
     <>
+      <ChatHeader
+        friend={friend}
+        isDark={isDark}
+        onBack={onBack}
+        onClose={onClose}
+        quickEmoji={quickEmoji}
+        onQuickEmojiChange={setQuickEmoji}
+      />
       <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1.5">
         {messages.length === 0 && (
           <p className={`text-xs text-center py-8 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
@@ -454,17 +496,27 @@ const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: ChatFrien
             />
           </PopoverContent>
         </Popover>
-        <button
-          className={`p-1.5 rounded-full transition-colors shrink-0 ${
-            !input.trim() || sending
-              ? (isDark ? "text-gray-600" : "text-gray-300")
-              : (isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-gray-100")
-          }`}
-          disabled={sending || !input.trim()}
-          onClick={handleSend}
-        >
-          <Send className="h-4 w-4" />
-        </button>
+        {input.trim() ? (
+          <button
+            className={`p-1.5 rounded-full transition-colors shrink-0 ${
+              sending
+                ? (isDark ? "text-gray-600" : "text-gray-300")
+                : (isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-gray-100")
+            }`}
+            disabled={sending}
+            onClick={handleSend}
+          >
+            <Send className="h-4 w-4" />
+          </button>
+        ) : (
+          <button
+            className={`p-1.5 rounded-full transition-colors shrink-0 text-xl leading-none ${sending ? "opacity-50" : "hover:scale-110"}`}
+            disabled={sending}
+            onClick={handleQuickEmojiSend}
+          >
+            {quickEmoji}
+          </button>
+        )}
       </div>
     </>
   );
