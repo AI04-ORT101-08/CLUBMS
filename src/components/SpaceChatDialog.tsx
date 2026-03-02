@@ -436,6 +436,24 @@ const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: ChatFrien
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
         />
+        <Popover>
+          <PopoverTrigger asChild>
+            <button className={`p-1.5 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
+              <Smile className="h-4 w-4" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent side="top" className="w-auto p-0 border-none shadow-xl" sideOffset={4}>
+            <EmojiPicker
+              onEmojiClick={(emojiData: EmojiClickData) => setInput(prev => prev + emojiData.emoji)}
+              theme={isDark ? Theme.DARK : Theme.LIGHT}
+              width={280}
+              height={350}
+              searchPlaceHolder="Tìm emoji..."
+              previewConfig={{ showPreview: false }}
+              lazyLoadEmojis
+            />
+          </PopoverContent>
+        </Popover>
         <button
           className={`p-1.5 rounded-full transition-colors shrink-0 ${
             !input.trim() || sending
