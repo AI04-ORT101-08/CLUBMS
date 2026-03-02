@@ -176,27 +176,29 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
         {(friend.full_name || "?")[0]?.toUpperCase()}
       </AvatarFallback>
     </Avatar>
-    <p className={`text-sm font-semibold truncate flex-1 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-      {friend.full_name || friend.email.split("@")[0]}
-    </p>
-    <Popover>
-      <PopoverTrigger asChild>
-        <button className={`p-1 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`} title="Chọn emoji nhanh">
-          <ChevronDown className="h-4 w-4" />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent side="bottom" className="w-auto p-0 border-none shadow-xl" sideOffset={4}>
-        <EmojiPicker
-          onEmojiClick={(emojiData: EmojiClickData) => onQuickEmojiChange(emojiData.emoji)}
-          theme={isDark ? Theme.DARK : Theme.LIGHT}
-          width={280}
-          height={350}
-          searchPlaceHolder="Tìm emoji..."
-          previewConfig={{ showPreview: false }}
-          lazyLoadEmojis
-        />
-      </PopoverContent>
-    </Popover>
+    <div className="flex items-center gap-0.5 flex-1 min-w-0">
+      <p className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+        {friend.full_name || friend.email.split("@")[0]}
+      </p>
+      <Popover>
+        <PopoverTrigger asChild>
+          <button className={`p-0.5 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`} title="Chọn emoji nhanh">
+            <ChevronDown className="h-3.5 w-3.5" />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent side="bottom" className="w-auto p-0 border-none shadow-xl" sideOffset={4}>
+          <EmojiPicker
+            onEmojiClick={(emojiData: EmojiClickData) => onQuickEmojiChange(emojiData.emoji)}
+            theme={isDark ? Theme.DARK : Theme.LIGHT}
+            width={280}
+            height={350}
+            searchPlaceHolder="Tìm emoji..."
+            previewConfig={{ showPreview: false }}
+            lazyLoadEmojis
+          />
+        </PopoverContent>
+      </Popover>
+    </div>
     <button onClick={onClose} className={`p-1 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
       <X className="h-4 w-4" />
     </button>
