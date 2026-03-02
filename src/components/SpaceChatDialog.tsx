@@ -357,7 +357,7 @@ const ChatBox = ({ userId, friend, isDark }: { userId: string; friend: ChatFrien
 
                 {/* Reactions display */}
                 {msgReactions.length > 0 && (
-                  <div className={`flex gap-0.5 mt-[-4px] ${isMine ? "justify-end" : "justify-start"}`}>
+                  <div className="flex gap-0.5 mt-[-4px] justify-end">
                     {msgReactions.map((r) => (
                       <button
                         key={r.emoji}
