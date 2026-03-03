@@ -1013,6 +1013,30 @@ export type Database = {
         }
         Relationships: []
       }
+      space_chat_settings: {
+        Row: {
+          friend_id: string
+          id: string
+          quick_emoji: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          friend_id: string
+          id?: string
+          quick_emoji?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          friend_id?: string
+          id?: string
+          quick_emoji?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       space_comment_likes: {
         Row: {
           comment_id: string

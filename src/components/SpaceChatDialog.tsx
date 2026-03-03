@@ -219,6 +219,61 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Load saved quick emoji from DB
+  useEffect(() => {
+    const loadQuickEmoji = async () => {
+      const { data } = await supabase
+        .from("space_chat_settings")
+        .select("quick_emoji")
+        .eq("user_id", userId)
+        .eq("friend_id", friend.id)
+        .maybeSingle();
+      if (data?.quick_emoji) setQuickEmoji(data.quick_emoji);
+    };
+    loadQuickEmoji();
+  }, [userId, friend.id]);
+
+  // Subscribe to chat settings changes (for the other side)
+  useEffect(() => {
+    const channel = supabase
+      .channel(`chat-settings-${userId}-${friend.id}`)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "space_chat_settings",
+      }, (payload) => {
+        const row = payload.new as any;
+        if (row && row.user_id === friend.id && row.friend_id === userId) {
+          setQuickEmoji(row.quick_emoji);
+        }
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [userId, friend.id]);
+
+  const handleQuickEmojiChange = async (emoji: string) => {
+    setQuickEmoji(emoji);
+    // Upsert to DB
+    await supabase
+      .from("space_chat_settings")
+      .upsert(
+        { user_id: userId, friend_id: friend.id, quick_emoji: emoji, updated_at: new Date().toISOString() },
+        { onConflict: "user_id,friend_id" }
+      );
+    // Send notification message
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("id", userId)
+      .single();
+    const name = profile?.full_name || "Bạn";
+    await supabase.from("space_messages").insert({
+      sender_id: userId,
+      receiver_id: friend.id,
+      content: `${name} đã đổi biểu tượng thành ${emoji}`,
+    });
+  };
+
   const fetchMessages = useCallback(async () => {
     const { data } = await supabase
       .from("space_messages")
@@ -353,7 +408,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
         onBack={onBack}
         onClose={onClose}
         quickEmoji={quickEmoji}
-        onQuickEmojiChange={setQuickEmoji}
+        onQuickEmojiChange={handleQuickEmojiChange}
       />
       <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1.5">
         {messages.length === 0 && (
