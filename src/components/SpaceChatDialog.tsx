@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Send, Loader2, MessageCircle, X, ArrowLeft, Reply, Smile, ChevronDown } from "lucide-react";
+import { Send, Loader2, MessageCircle, X, ArrowLeft, Reply, Smile, ChevronDown, Check, CheckCheck } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -216,6 +216,9 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
   const [quickEmoji, setQuickEmoji] = useState("❤️");
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [hoveredMsg, setHoveredMsg] = useState<string | null>(null);
+  const [friendIsTyping, setFriendIsTyping] = useState(false);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTypingBroadcast = useRef(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -304,7 +307,36 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, friendIsTyping]);
+
+  // Typing indicator channel
+  useEffect(() => {
+    const typingChannel = supabase
+      .channel(`typing-${[userId, friend.id].sort().join("-")}`)
+      .on("broadcast", { event: "typing" }, (payload) => {
+        if (payload.payload?.user_id === friend.id) {
+          setFriendIsTyping(true);
+          if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+          typingTimeoutRef.current = setTimeout(() => setFriendIsTyping(false), 3000);
+        }
+      })
+      .subscribe();
+    return () => {
+      supabase.removeChannel(typingChannel);
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    };
+  }, [userId, friend.id]);
+
+  const broadcastTyping = useCallback(() => {
+    const now = Date.now();
+    if (now - lastTypingBroadcast.current < 2000) return;
+    lastTypingBroadcast.current = now;
+    supabase.channel(`typing-${[userId, friend.id].sort().join("-")}`).send({
+      type: "broadcast",
+      event: "typing",
+      payload: { user_id: userId },
+    });
+  }, [userId, friend.id]);
 
   useEffect(() => {
     const channel = supabase
@@ -321,9 +353,18 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
         ) {
           setMessages(prev => [...prev, msg]);
           if (msg.sender_id === friend.id) {
+            setFriendIsTyping(false);
             supabase.from("space_messages").update({ is_read: true }).eq("id", msg.id);
           }
         }
+      })
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "space_messages",
+      }, (payload) => {
+        const updated = payload.new as Message;
+        setMessages(prev => prev.map(m => m.id === updated.id ? { ...m, is_read: updated.is_read } : m));
       })
       .on("postgres_changes", {
         event: "*",
@@ -449,9 +490,16 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
                     : (isDark ? "bg-gray-800 text-gray-100" : "bg-gray-100 text-gray-900")
                 } ${repliedMsg ? "rounded-t-md" : ""}`}>
                   <p className={`whitespace-pre-wrap break-words ${/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200d\uFE0F\s]+$/u.test(msg.content) ? "text-3xl leading-relaxed" : "text-sm"}`}>{msg.content}</p>
-                  <p className={`text-[9px] mt-0.5 ${isMine ? "text-white/60" : (isDark ? "text-gray-500" : "text-gray-400")}`}>
-                    {new Date(msg.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
-                  </p>
+                  <div className="flex items-center gap-1 mt-0.5">
+                    <p className={`text-[9px] ${isMine ? "text-white/60" : (isDark ? "text-gray-500" : "text-gray-400")}`}>
+                      {new Date(msg.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
+                    </p>
+                    {isMine && (
+                      msg.is_read
+                        ? <CheckCheck className={`h-3 w-3 ${isDark ? "text-blue-400" : "text-blue-500"}`} />
+                        : <Check className="h-3 w-3 text-white/50" />
+                    )}
+                  </div>
                 </div>
 
                 {/* Reactions display */}
@@ -510,6 +558,18 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
             </div>
           );
         })}
+        {/* Typing indicator */}
+        {friendIsTyping && (
+          <div className="flex justify-start animate-fade-in">
+            <div className={`rounded-2xl px-3 py-2 ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+              <div className="flex gap-1 items-center">
+                <div className={`w-1.5 h-1.5 rounded-full animate-bounce ${isDark ? "bg-gray-400" : "bg-gray-500"}`} style={{ animationDelay: "0ms" }} />
+                <div className={`w-1.5 h-1.5 rounded-full animate-bounce ${isDark ? "bg-gray-400" : "bg-gray-500"}`} style={{ animationDelay: "150ms" }} />
+                <div className={`w-1.5 h-1.5 rounded-full animate-bounce ${isDark ? "bg-gray-400" : "bg-gray-500"}`} style={{ animationDelay: "300ms" }} />
+              </div>
+            </div>
+          </div>
+        )}
         <div ref={messagesEndRef} />
       </div>
 
@@ -532,7 +592,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
           className={`flex-1 rounded-full px-3 py-1.5 text-sm outline-none ${isDark ? "bg-gray-800 text-gray-100 placeholder:text-gray-500" : "bg-gray-100 text-gray-900 placeholder:text-gray-400"}`}
           placeholder="Aa"
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(e) => { setInput(e.target.value); broadcastTyping(); }}
           onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
         />
         <Popover>
