@@ -1,11 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Send, Loader2, MessageCircle, X, ArrowLeft, Reply, Smile, ChevronDown, Check, CheckCheck } from "lucide-react";
+import { Send, Loader2, MessageCircle, X, ArrowLeft, Reply, Smile, ChevronDown, Check, CheckCheck, Heart, PenLine } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import EmojiPicker, { EmojiClickData, Theme } from "emoji-picker-react";
 
 export interface ChatFriend {
@@ -158,52 +160,84 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
 
 /* ─── Sub-components ─── */
 
-const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiChange }: {
+const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiChange, displayName, onOpenNicknameDialog }: {
   friend: ChatFriend;
   isDark: boolean;
   onBack: () => void;
   onClose: () => void;
   quickEmoji: string;
   onQuickEmojiChange: (emoji: string) => void;
-}) => (
-  <div className={`flex items-center gap-2 px-3 py-2 border-b shrink-0 ${isDark ? "border-gray-800" : "border-gray-100"}`}>
-    <button onClick={onBack} className={`p-1 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
-      <ArrowLeft className="h-4 w-4" />
-    </button>
-    <Avatar className="h-7 w-7 shrink-0">
-      <AvatarImage src={friend.avatar_url || ""} />
-      <AvatarFallback className={`text-xs ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-        {(friend.full_name || "?")[0]?.toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
-    <div className="flex items-center gap-0.5 flex-1 min-w-0">
-      <p className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-        {friend.full_name || friend.email.split("@")[0]}
-      </p>
-      <Popover>
-        <PopoverTrigger asChild>
-          <button className={`p-0.5 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`} title="Chọn emoji nhanh">
-            <ChevronDown className="h-3.5 w-3.5" />
-          </button>
-        </PopoverTrigger>
-        <PopoverContent side="bottom" className="w-auto p-0 border-none shadow-xl" sideOffset={4}>
+  displayName: string;
+  onOpenNicknameDialog: () => void;
+}) => {
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+
+  return (
+    <div className={`flex items-center gap-2 px-3 py-2 border-b shrink-0 ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+      <button onClick={onBack} className={`p-1 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
+        <ArrowLeft className="h-4 w-4" />
+      </button>
+      <Avatar className="h-7 w-7 shrink-0">
+        <AvatarImage src={friend.avatar_url || ""} />
+        <AvatarFallback className={`text-xs ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+          {(displayName || "?")[0]?.toUpperCase()}
+        </AvatarFallback>
+      </Avatar>
+      <div className="flex items-center gap-0.5 flex-1 min-w-0">
+        <p className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+          {displayName}
+        </p>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className={`p-0.5 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
+              <ChevronDown className="h-3.5 w-3.5" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="bottom" align="start" className={`min-w-[180px] ${isDark ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"}`}>
+            <DropdownMenuItem
+              onClick={() => setShowEmojiPicker(true)}
+              className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
+            >
+              <Heart className="h-4 w-4" />
+              Đổi emoji nhanh
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={onOpenNicknameDialog}
+              className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
+            >
+              <PenLine className="h-4 w-4" />
+              Đổi biệt danh
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <button onClick={onClose} className={`p-1 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
+        <X className="h-4 w-4" />
+      </button>
+
+      {/* Emoji picker dialog */}
+      <Dialog open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+        <DialogContent className={`p-0 w-auto max-w-[320px] border-none ${isDark ? "bg-gray-900" : "bg-white"}`}>
+          <DialogHeader className="sr-only">
+            <DialogTitle>Chọn emoji nhanh</DialogTitle>
+          </DialogHeader>
           <EmojiPicker
-            onEmojiClick={(emojiData: EmojiClickData) => onQuickEmojiChange(emojiData.emoji)}
+            onEmojiClick={(emojiData: EmojiClickData) => {
+              onQuickEmojiChange(emojiData.emoji);
+              setShowEmojiPicker(false);
+            }}
             theme={isDark ? Theme.DARK : Theme.LIGHT}
-            width={280}
-            height={350}
+            width={300}
+            height={380}
             searchPlaceHolder="Tìm emoji..."
             previewConfig={{ showPreview: false }}
             lazyLoadEmojis
           />
-        </PopoverContent>
-      </Popover>
+        </DialogContent>
+      </Dialog>
     </div>
-    <button onClick={onClose} className={`p-1 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
-      <X className="h-4 w-4" />
-    </button>
-  </div>
-);
+  );
+};
 
 const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
   userId: string; friend: ChatFriend; isDark: boolean;
@@ -217,23 +251,39 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [hoveredMsg, setHoveredMsg] = useState<string | null>(null);
   const [friendIsTyping, setFriendIsTyping] = useState(false);
+  const [nicknameDialogOpen, setNicknameDialogOpen] = useState(false);
+  const [myNickname, setMyNickname] = useState("");
+  const [friendNickname, setFriendNickname] = useState("");
+  const [savingNickname, setSavingNickname] = useState(false);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingBroadcast = useRef(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Load saved quick emoji from DB
+  // Load saved settings from DB (quick emoji + nicknames)
   useEffect(() => {
-    const loadQuickEmoji = async () => {
-      const { data } = await supabase
+    const loadSettings = async () => {
+      // Load my settings for this friend
+      const { data: mySettings } = await supabase
         .from("space_chat_settings")
-        .select("quick_emoji")
+        .select("quick_emoji, nickname_for_user, nickname_for_friend")
         .eq("user_id", userId)
         .eq("friend_id", friend.id)
         .maybeSingle();
-      if (data?.quick_emoji) setQuickEmoji(data.quick_emoji);
+      if (mySettings?.quick_emoji) setQuickEmoji(mySettings.quick_emoji);
+      if (mySettings?.nickname_for_user) setMyNickname(mySettings.nickname_for_user);
+      if (mySettings?.nickname_for_friend) setFriendNickname(mySettings.nickname_for_friend);
+
+      // Also check if friend set a nickname for me (to show their chosen name for me)
+      const { data: friendSettings } = await supabase
+        .from("space_chat_settings")
+        .select("nickname_for_friend")
+        .eq("user_id", friend.id)
+        .eq("friend_id", userId)
+        .maybeSingle();
+      // friendSettings.nickname_for_friend = what friend calls me  
     };
-    loadQuickEmoji();
+    loadSettings();
   }, [userId, friend.id]);
 
   // Subscribe to chat settings changes (for the other side)
@@ -248,11 +298,55 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
         const row = payload.new as any;
         if (row && row.user_id === friend.id && row.friend_id === userId) {
           setQuickEmoji(row.quick_emoji);
+          // If friend changed nickname for me or for themselves
+          if (row.nickname_for_friend !== undefined) {
+            // friend's nickname_for_friend = what friend calls me (the current user)
+            // We don't need to update display here since we show our own settings
+          }
+        }
+        // If it's our own row being updated (e.g. from another tab)
+        if (row && row.user_id === userId && row.friend_id === friend.id) {
+          if (row.quick_emoji) setQuickEmoji(row.quick_emoji);
+          if (row.nickname_for_user !== undefined) setMyNickname(row.nickname_for_user || "");
+          if (row.nickname_for_friend !== undefined) setFriendNickname(row.nickname_for_friend || "");
         }
       })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [userId, friend.id]);
+
+  const handleSaveNicknames = async () => {
+    setSavingNickname(true);
+    await supabase
+      .from("space_chat_settings")
+      .upsert(
+        {
+          user_id: userId,
+          friend_id: friend.id,
+          nickname_for_user: myNickname || null,
+          nickname_for_friend: friendNickname || null,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,friend_id" }
+      );
+    // Send system message
+    const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", userId).single();
+    const name = profile?.full_name || "Bạn";
+    const parts: string[] = [];
+    if (friendNickname) parts.push(`biệt danh của ${friend.full_name?.split(" ").pop() || "bạn bè"} thành "${friendNickname}"`);
+    if (myNickname) parts.push(`biệt danh của mình thành "${myNickname}"`);
+    if (parts.length > 0) {
+      await supabase.from("space_messages").insert({
+        sender_id: userId,
+        receiver_id: friend.id,
+        content: `${name} đã đổi ${parts.join(" và ")}`,
+      });
+    }
+    setSavingNickname(false);
+    setNicknameDialogOpen(false);
+  };
+
+  const displayName = friendNickname || friend.full_name || friend.email.split("@")[0];
 
   const handleQuickEmojiChange = async (emoji: string) => {
     setQuickEmoji(emoji);
@@ -450,7 +544,49 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
         onClose={onClose}
         quickEmoji={quickEmoji}
         onQuickEmojiChange={handleQuickEmojiChange}
+        displayName={displayName}
+        onOpenNicknameDialog={() => setNicknameDialogOpen(true)}
       />
+
+      {/* Nickname Dialog */}
+      <Dialog open={nicknameDialogOpen} onOpenChange={setNicknameDialogOpen}>
+        <DialogContent className={`max-w-[340px] ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}>
+          <DialogHeader>
+            <DialogTitle className="text-base">Đổi biệt danh</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 pt-2">
+            <div>
+              <label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                Biệt danh của {friend.full_name?.split(" ").pop() || friend.email.split("@")[0]}
+              </label>
+              <input
+                className={`w-full mt-1 rounded-lg px-3 py-2 text-sm outline-none border ${isDark ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500" : "bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400"}`}
+                placeholder={friend.full_name || friend.email.split("@")[0]}
+                value={friendNickname}
+                onChange={(e) => setFriendNickname(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                Biệt danh của bạn
+              </label>
+              <input
+                className={`w-full mt-1 rounded-lg px-3 py-2 text-sm outline-none border ${isDark ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500" : "bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400"}`}
+                placeholder="Nhập biệt danh cho bạn"
+                value={myNickname}
+                onChange={(e) => setMyNickname(e.target.value)}
+              />
+            </div>
+            <button
+              onClick={handleSaveNicknames}
+              disabled={savingNickname}
+              className={`w-full py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"} disabled:opacity-50`}
+            >
+              {savingNickname ? "Đang lưu..." : "Lưu biệt danh"}
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1.5">
         {messages.length === 0 && (
           <p className={`text-xs text-center py-8 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
