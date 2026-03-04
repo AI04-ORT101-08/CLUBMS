@@ -255,33 +255,27 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
   const [myNickname, setMyNickname] = useState("");
   const [friendNickname, setFriendNickname] = useState("");
   const [savingNickname, setSavingNickname] = useState(false);
+  const [editingNicknameFor, setEditingNicknameFor] = useState<"me" | "friend" | null>(null);
+  const [editingNicknameValue, setEditingNicknameValue] = useState("");
+  const [myProfile, setMyProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingBroadcast = useRef(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const nicknameInputRef = useRef<HTMLInputElement>(null);
 
   // Load saved settings from DB (quick emoji + nicknames)
+  // Load profile + settings
   useEffect(() => {
     const loadSettings = async () => {
-      // Load my settings for this friend
-      const { data: mySettings } = await supabase
-        .from("space_chat_settings")
-        .select("quick_emoji, nickname_for_user, nickname_for_friend")
-        .eq("user_id", userId)
-        .eq("friend_id", friend.id)
-        .maybeSingle();
+      const [{ data: profile }, { data: mySettings }] = await Promise.all([
+        supabase.from("profiles").select("full_name, avatar_url").eq("id", userId).single(),
+        supabase.from("space_chat_settings").select("quick_emoji, nickname_for_user, nickname_for_friend").eq("user_id", userId).eq("friend_id", friend.id).maybeSingle(),
+      ]);
+      if (profile) setMyProfile(profile);
       if (mySettings?.quick_emoji) setQuickEmoji(mySettings.quick_emoji);
       if (mySettings?.nickname_for_user) setMyNickname(mySettings.nickname_for_user);
       if (mySettings?.nickname_for_friend) setFriendNickname(mySettings.nickname_for_friend);
-
-      // Also check if friend set a nickname for me (to show their chosen name for me)
-      const { data: friendSettings } = await supabase
-        .from("space_chat_settings")
-        .select("nickname_for_friend")
-        .eq("user_id", friend.id)
-        .eq("friend_id", userId)
-        .maybeSingle();
-      // friendSettings.nickname_for_friend = what friend calls me  
     };
     loadSettings();
   }, [userId, friend.id]);
@@ -315,59 +309,59 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
     return () => { supabase.removeChannel(channel); };
   }, [userId, friend.id]);
 
-  const handleSaveNicknames = async () => {
+  const handleSaveNickname = async (target: "me" | "friend") => {
     setSavingNickname(true);
+    const newValue = editingNicknameValue.trim();
+    if (target === "friend") {
+      setFriendNickname(newValue);
+    } else {
+      setMyNickname(newValue);
+    }
     await supabase
       .from("space_chat_settings")
       .upsert(
         {
           user_id: userId,
           friend_id: friend.id,
-          nickname_for_user: myNickname || null,
-          nickname_for_friend: friendNickname || null,
+          ...(target === "friend" ? { nickname_for_friend: newValue || null } : { nickname_for_user: newValue || null }),
           updated_at: new Date().toISOString(),
         },
         { onConflict: "user_id,friend_id" }
       );
-    // Send system message
-    const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", userId).single();
-    const name = profile?.full_name || "Bạn";
-    const parts: string[] = [];
-    if (friendNickname) parts.push(`biệt danh của ${friend.full_name?.split(" ").pop() || "bạn bè"} thành "${friendNickname}"`);
-    if (myNickname) parts.push(`biệt danh của mình thành "${myNickname}"`);
-    if (parts.length > 0) {
+    const name = myProfile?.full_name || "Bạn";
+    const targetName = target === "friend"
+      ? (friend.full_name?.split(" ").pop() || "bạn bè")
+      : "mình";
+    if (newValue) {
       await supabase.from("space_messages").insert({
         sender_id: userId,
         receiver_id: friend.id,
-        content: `${name} đã đổi ${parts.join(" và ")}`,
+        content: `__SYSTEM__ ${name} đã đặt biệt danh của ${targetName} thành ${newValue}.`,
       });
     }
     setSavingNickname(false);
-    setNicknameDialogOpen(false);
+    setEditingNicknameFor(null);
+    setEditingNicknameValue("");
   };
 
   const displayName = friendNickname || friend.full_name || friend.email.split("@")[0];
 
+  const isSystemMessage = (content: string) => content.startsWith("__SYSTEM__");
+  const getSystemText = (content: string) => content.replace("__SYSTEM__ ", "");
+
   const handleQuickEmojiChange = async (emoji: string) => {
     setQuickEmoji(emoji);
-    // Upsert to DB
     await supabase
       .from("space_chat_settings")
       .upsert(
         { user_id: userId, friend_id: friend.id, quick_emoji: emoji, updated_at: new Date().toISOString() },
         { onConflict: "user_id,friend_id" }
       );
-    // Send notification message
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name")
-      .eq("id", userId)
-      .single();
-    const name = profile?.full_name || "Bạn";
+    const name = myProfile?.full_name || "Bạn";
     await supabase.from("space_messages").insert({
       sender_id: userId,
       receiver_id: friend.id,
-      content: `${name} đã đổi biểu tượng thành ${emoji}`,
+      content: `__SYSTEM__ ${name} đã đổi biểu tượng thành ${emoji}`,
     });
   };
 
@@ -549,41 +543,84 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
       />
 
       {/* Nickname Dialog */}
-      <Dialog open={nicknameDialogOpen} onOpenChange={setNicknameDialogOpen}>
-        <DialogContent className={`max-w-[340px] ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}>
-          <DialogHeader>
-            <DialogTitle className="text-base">Đổi biệt danh</DialogTitle>
+      <Dialog open={nicknameDialogOpen} onOpenChange={(open) => { setNicknameDialogOpen(open); if (!open) { setEditingNicknameFor(null); setEditingNicknameValue(""); } }}>
+        <DialogContent className={`max-w-[340px] p-0 ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}>
+          <DialogHeader className="px-4 pt-4 pb-2">
+            <DialogTitle className="text-center text-base font-bold">Biệt danh</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3 pt-2">
-            <div>
-              <label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                Biệt danh của {friend.full_name?.split(" ").pop() || friend.email.split("@")[0]}
-              </label>
-              <input
-                className={`w-full mt-1 rounded-lg px-3 py-2 text-sm outline-none border ${isDark ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500" : "bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400"}`}
-                placeholder={friend.full_name || friend.email.split("@")[0]}
-                value={friendNickname}
-                onChange={(e) => setFriendNickname(e.target.value)}
-              />
+          <div className="pb-3">
+            {/* Friend row */}
+            <div className={`flex items-center gap-3 px-4 py-2.5 ${isDark ? "hover:bg-gray-800/50" : "hover:bg-gray-50"}`}>
+              <Avatar className="h-10 w-10 shrink-0">
+                <AvatarImage src={friend.avatar_url || ""} />
+                <AvatarFallback className={`text-sm ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                  {(friend.full_name || "?")[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0">
+                {editingNicknameFor === "friend" ? (
+                  <input
+                    ref={nicknameInputRef}
+                    autoFocus
+                    className={`w-full text-sm font-semibold outline-none border-b pb-0.5 bg-transparent ${isDark ? "border-pink-500 text-gray-100" : "border-pink-400 text-gray-900"}`}
+                    value={editingNicknameValue}
+                    onChange={(e) => setEditingNicknameValue(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleSaveNickname("friend")}
+                    onBlur={() => handleSaveNickname("friend")}
+                    placeholder={friend.full_name || friend.email.split("@")[0]}
+                  />
+                ) : (
+                  <>
+                    <p className="text-sm font-semibold truncate">{friendNickname || friend.full_name || friend.email.split("@")[0]}</p>
+                    {friendNickname && <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{friend.full_name || friend.email.split("@")[0]}</p>}
+                  </>
+                )}
+              </div>
+              {editingNicknameFor !== "friend" && (
+                <button
+                  onClick={() => { setEditingNicknameFor("friend"); setEditingNicknameValue(friendNickname); }}
+                  className={`p-1.5 rounded-full shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-700" : "text-gray-400 hover:bg-gray-200"}`}
+                >
+                  <PenLine className="h-4 w-4" />
+                </button>
+              )}
             </div>
-            <div>
-              <label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                Biệt danh của bạn
-              </label>
-              <input
-                className={`w-full mt-1 rounded-lg px-3 py-2 text-sm outline-none border ${isDark ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500" : "bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400"}`}
-                placeholder="Nhập biệt danh cho bạn"
-                value={myNickname}
-                onChange={(e) => setMyNickname(e.target.value)}
-              />
+            {/* Me row */}
+            <div className={`flex items-center gap-3 px-4 py-2.5 ${isDark ? "hover:bg-gray-800/50" : "hover:bg-gray-50"}`}>
+              <Avatar className="h-10 w-10 shrink-0">
+                <AvatarImage src={myProfile?.avatar_url || ""} />
+                <AvatarFallback className={`text-sm ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                  {(myProfile?.full_name || "?")[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0">
+                {editingNicknameFor === "me" ? (
+                  <input
+                    ref={nicknameInputRef}
+                    autoFocus
+                    className={`w-full text-sm font-semibold outline-none border-b pb-0.5 bg-transparent ${isDark ? "border-pink-500 text-gray-100" : "border-pink-400 text-gray-900"}`}
+                    value={editingNicknameValue}
+                    onChange={(e) => setEditingNicknameValue(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleSaveNickname("me")}
+                    onBlur={() => handleSaveNickname("me")}
+                    placeholder={myProfile?.full_name || "Bạn"}
+                  />
+                ) : (
+                  <>
+                    <p className="text-sm font-semibold truncate">{myNickname || myProfile?.full_name || "Bạn"}</p>
+                    {myNickname && <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{myProfile?.full_name || "Bạn"}</p>}
+                  </>
+                )}
+              </div>
+              {editingNicknameFor !== "me" && (
+                <button
+                  onClick={() => { setEditingNicknameFor("me"); setEditingNicknameValue(myNickname); }}
+                  className={`p-1.5 rounded-full shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-700" : "text-gray-400 hover:bg-gray-200"}`}
+                >
+                  <PenLine className="h-4 w-4" />
+                </button>
+              )}
             </div>
-            <button
-              onClick={handleSaveNicknames}
-              disabled={savingNickname}
-              className={`w-full py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"} disabled:opacity-50`}
-            >
-              {savingNickname ? "Đang lưu..." : "Lưu biệt danh"}
-            </button>
           </div>
         </DialogContent>
       </Dialog>
@@ -594,6 +631,17 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
           </p>
         )}
         {messages.map((msg) => {
+          // System messages (nickname/emoji changes) → centered notice
+          if (isSystemMessage(msg.content)) {
+            return (
+              <div key={msg.id} className="flex justify-center py-1">
+                <p className={`text-[11px] text-center ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  {getSystemText(msg.content)}
+                </p>
+              </div>
+            );
+          }
+
           const isMine = msg.sender_id === userId;
           const repliedMsg = getReplyContent(msg.reply_to_id);
           const msgReactions = getMsgReactions(msg.id);
