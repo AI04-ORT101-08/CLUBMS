@@ -1017,6 +1017,8 @@ export type Database = {
         Row: {
           friend_id: string
           id: string
+          nickname_for_friend: string | null
+          nickname_for_user: string | null
           quick_emoji: string
           updated_at: string
           user_id: string
@@ -1024,6 +1026,8 @@ export type Database = {
         Insert: {
           friend_id: string
           id?: string
+          nickname_for_friend?: string | null
+          nickname_for_user?: string | null
           quick_emoji?: string
           updated_at?: string
           user_id: string
@@ -1031,6 +1035,8 @@ export type Database = {
         Update: {
           friend_id?: string
           id?: string
+          nickname_for_friend?: string | null
+          nickname_for_user?: string | null
           quick_emoji?: string
           updated_at?: string
           user_id?: string
