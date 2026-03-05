@@ -1181,6 +1181,7 @@ export type Database = {
           created_at: string
           id: string
           is_read: boolean
+          media_urls: string[] | null
           receiver_id: string
           reply_to_id: string | null
           sender_id: string
@@ -1190,6 +1191,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_read?: boolean
+          media_urls?: string[] | null
           receiver_id: string
           reply_to_id?: string | null
           sender_id: string
@@ -1199,6 +1201,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_read?: boolean
+          media_urls?: string[] | null
           receiver_id?: string
           reply_to_id?: string | null
           sender_id?: string

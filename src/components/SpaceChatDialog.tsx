@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, DragEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Send, Loader2, MessageCircle, X, ArrowLeft, Reply, Smile, ChevronDown, Check, CheckCheck, Heart, PenLine } from "lucide-react";
+import { Send, Loader2, MessageCircle, X, ArrowLeft, Reply, Smile, ChevronDown, Check, CheckCheck, Heart, PenLine, ImagePlus, Play } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -28,6 +28,7 @@ interface Message {
   is_read: boolean;
   created_at: string;
   reply_to_id: string | null;
+  media_urls: string[] | null;
 }
 
 interface Reaction {
@@ -258,11 +259,16 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
   const [editingNicknameFor, setEditingNicknameFor] = useState<"me" | "friend" | null>(null);
   const [editingNicknameValue, setEditingNicknameValue] = useState("");
   const [myProfile, setMyProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
+  const [mediaFiles, setMediaFiles] = useState<File[]>([]);
+  const [mediaPreviews, setMediaPreviews] = useState<{ url: string; type: "image" | "video" }[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingBroadcast = useRef(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const nicknameInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Load saved settings from DB (quick emoji + nicknames)
   // Load profile + settings - fetch both sides to sync quick_emoji
@@ -480,18 +486,38 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
   }, [userId, friend.id]);
 
   const handleSend = async () => {
-    if (!input.trim()) return;
+    if (!input.trim() && mediaFiles.length === 0) return;
     setSending(true);
     const content = input.trim();
     setInput("");
+
+    let uploadedUrls: string[] = [];
+    if (mediaFiles.length > 0) {
+      setUploading(true);
+      for (const file of mediaFiles) {
+        const ext = file.name.split(".").pop();
+        const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+        const { error } = await supabase.storage.from("chat-media").upload(path, file);
+        if (!error) {
+          const { data: urlData } = supabase.storage.from("chat-media").getPublicUrl(path);
+          uploadedUrls.push(urlData.publicUrl);
+        }
+      }
+      setUploading(false);
+      clearMedia();
+    }
+
     const insertData: any = {
       sender_id: userId,
       receiver_id: friend.id,
-      content,
+      content: content || (uploadedUrls.length > 0 ? "" : ""),
+      ...(uploadedUrls.length > 0 ? { media_urls: uploadedUrls } : {}),
     };
     if (replyTo) insertData.reply_to_id = replyTo.id;
     setReplyTo(null);
-    await supabase.from("space_messages").insert(insertData);
+    if (content || uploadedUrls.length > 0) {
+      await supabase.from("space_messages").insert(insertData);
+    }
     setSending(false);
   };
 
@@ -500,7 +526,45 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
     inputRef.current?.focus();
   };
 
-  const handleReaction = async (messageId: string, emoji: string) => {
+  const addFiles = (files: FileList | File[]) => {
+    const validFiles = Array.from(files).filter(f =>
+      f.type.startsWith("image/") || f.type.startsWith("video/")
+    );
+    if (validFiles.length === 0) return;
+    setMediaFiles(prev => [...prev, ...validFiles]);
+    const newPreviews = validFiles.map(f => ({
+      url: URL.createObjectURL(f),
+      type: (f.type.startsWith("video/") ? "video" : "image") as "image" | "video",
+    }));
+    setMediaPreviews(prev => [...prev, ...newPreviews]);
+  };
+
+  const removeMedia = (index: number) => {
+    URL.revokeObjectURL(mediaPreviews[index].url);
+    setMediaFiles(prev => prev.filter((_, i) => i !== index));
+    setMediaPreviews(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const clearMedia = () => {
+    mediaPreviews.forEach(p => URL.revokeObjectURL(p.url));
+    setMediaFiles([]);
+    setMediaPreviews([]);
+  };
+
+  const handleDragOver = (e: DragEvent<HTMLDivElement>) => { e.preventDefault(); setIsDragging(true); };
+  const handleDragLeave = (e: DragEvent<HTMLDivElement>) => { e.preventDefault(); setIsDragging(false); };
+  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (e.dataTransfer.files.length > 0) addFiles(e.dataTransfer.files);
+  };
+
+  const isMediaUrl = (url: string) => {
+    const lower = url.toLowerCase();
+    if (lower.match(/\.(mp4|webm|mov|avi|mkv)(\?|$)/)) return "video";
+    return "image";
+  };
+
     const existing = reactions.find(r => r.message_id === messageId && r.user_id === userId && r.emoji === emoji);
     if (existing) {
       await supabase.from("space_message_reactions").delete().eq("id", existing.id);
@@ -540,7 +604,15 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
   };
 
   return (
-    <>
+    <div className="flex flex-col flex-1 relative" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
+      {isDragging && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-lg border-2 border-dashed border-pink-400">
+          <div className="text-center">
+            <ImagePlus className="h-8 w-8 mx-auto text-pink-400 mb-1" />
+            <p className="text-sm text-white font-medium">Thả ảnh/video vào đây</p>
+          </div>
+        </div>
+      )}
       <ChatHeader
         friend={friend}
         isDark={isDark}
@@ -677,13 +749,26 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
                   </div>
                 )}
 
+                {/* Media attachments */}
+                {msg.media_urls && msg.media_urls.length > 0 && (
+                  <div className={`grid gap-1 mb-0.5 ${msg.media_urls.length === 1 ? "grid-cols-1" : "grid-cols-2"} max-w-[220px]`}>
+                    {msg.media_urls.map((url, i) => (
+                      isMediaUrl(url) === "video" ? (
+                        <video key={i} src={url} controls className="rounded-lg w-full max-h-[200px] object-cover" preload="metadata" />
+                      ) : (
+                        <img key={i} src={url} alt="" className="rounded-lg w-full max-h-[200px] object-cover cursor-pointer" loading="lazy" onClick={() => window.open(url, "_blank")} />
+                      )
+                    ))}
+                  </div>
+                )}
+
                 {/* Message bubble */}
                 <div className={`rounded-2xl px-3 py-1.5 ${
                   isMine
                     ? (isDark ? "bg-pink-600 text-white" : "bg-pink-500 text-white")
                     : (isDark ? "bg-gray-800 text-gray-100" : "bg-gray-100 text-gray-900")
-                } ${repliedMsg ? "rounded-t-md" : ""}`}>
-                  <p className={`whitespace-pre-wrap break-words ${/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200d\uFE0F\s]+$/u.test(msg.content) ? "text-3xl leading-relaxed" : "text-sm"}`}>{msg.content}</p>
+                } ${repliedMsg ? "rounded-t-md" : ""} ${msg.media_urls && msg.media_urls.length > 0 && !msg.content ? "px-1 py-1" : ""}`}>
+                  {msg.content && <p className={`whitespace-pre-wrap break-words ${/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200d\uFE0F\s]+$/u.test(msg.content) ? "text-3xl leading-relaxed" : "text-sm"}`}>{msg.content}</p>}
                   <div className="flex items-center gap-1 mt-0.5">
                     <p className={`text-[9px] ${isMine ? "text-white/60" : (isDark ? "text-gray-500" : "text-gray-400")}`}>
                       {new Date(msg.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
@@ -780,7 +865,46 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
         </div>
       )}
 
-      <div className={`flex gap-2 items-center px-3 py-2 border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+      {/* Media previews */}
+      {mediaPreviews.length > 0 && (
+        <div className={`flex gap-1.5 px-3 py-2 border-t overflow-x-auto ${isDark ? "border-gray-800 bg-gray-800/30" : "border-gray-100 bg-gray-50"}`}>
+          {mediaPreviews.map((p, i) => (
+            <div key={i} className="relative shrink-0">
+              {p.type === "video" ? (
+                <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-black">
+                  <video src={p.url} className="w-full h-full object-cover" />
+                  <Play className="absolute inset-0 m-auto h-5 w-5 text-white/80" />
+                </div>
+              ) : (
+                <img src={p.url} alt="" className="w-16 h-16 rounded-lg object-cover" />
+              )}
+              <button
+                onClick={() => removeMedia(i)}
+                className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-red-500 text-white flex items-center justify-center text-[10px]"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className={`flex gap-1.5 items-center px-3 py-2 border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*,video/*"
+          multiple
+          className="hidden"
+          onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ""; }}
+        />
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          className={`p-1.5 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}
+          title="Gửi ảnh/video"
+        >
+          <ImagePlus className="h-4 w-4" />
+        </button>
         <input
           ref={inputRef}
           className={`flex-1 rounded-full px-3 py-1.5 text-sm outline-none ${isDark ? "bg-gray-800 text-gray-100 placeholder:text-gray-500" : "bg-gray-100 text-gray-900 placeholder:text-gray-400"}`}
@@ -807,17 +931,17 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
             />
           </PopoverContent>
         </Popover>
-        {input.trim() ? (
+        {(input.trim() || mediaFiles.length > 0) ? (
           <button
             className={`p-1.5 rounded-full transition-colors shrink-0 ${
-              sending
+              (sending || uploading)
                 ? (isDark ? "text-gray-600" : "text-gray-300")
                 : (isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-gray-100")
             }`}
-            disabled={sending}
+            disabled={sending || uploading}
             onClick={handleSend}
           >
-            <Send className="h-4 w-4" />
+            {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           </button>
         ) : (
           <button
@@ -829,7 +953,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
           </button>
         )}
       </div>
-    </>
+    </div>
   );
 };
 
