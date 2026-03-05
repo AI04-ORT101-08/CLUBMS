@@ -265,15 +265,25 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
   const nicknameInputRef = useRef<HTMLInputElement>(null);
 
   // Load saved settings from DB (quick emoji + nicknames)
-  // Load profile + settings
+  // Load profile + settings - fetch both sides to sync quick_emoji
   useEffect(() => {
     const loadSettings = async () => {
-      const [{ data: profile }, { data: mySettings }] = await Promise.all([
+      const [{ data: profile }, { data: mySettings }, { data: friendSettings }] = await Promise.all([
         supabase.from("profiles").select("full_name, avatar_url").eq("id", userId).single(),
-        supabase.from("space_chat_settings").select("quick_emoji, nickname_for_user, nickname_for_friend").eq("user_id", userId).eq("friend_id", friend.id).maybeSingle(),
+        supabase.from("space_chat_settings").select("quick_emoji, nickname_for_user, nickname_for_friend, updated_at").eq("user_id", userId).eq("friend_id", friend.id).maybeSingle(),
+        supabase.from("space_chat_settings").select("quick_emoji, updated_at").eq("user_id", friend.id).eq("friend_id", userId).maybeSingle(),
       ]);
       if (profile) setMyProfile(profile);
-      if (mySettings?.quick_emoji) setQuickEmoji(mySettings.quick_emoji);
+      // Use the most recently updated quick_emoji from either side
+      if (mySettings && friendSettings) {
+        const myDate = new Date(mySettings.updated_at).getTime();
+        const friendDate = new Date(friendSettings.updated_at).getTime();
+        setQuickEmoji(friendDate > myDate ? friendSettings.quick_emoji : mySettings.quick_emoji);
+      } else if (friendSettings?.quick_emoji) {
+        setQuickEmoji(friendSettings.quick_emoji);
+      } else if (mySettings?.quick_emoji) {
+        setQuickEmoji(mySettings.quick_emoji);
+      }
       if (mySettings?.nickname_for_user) setMyNickname(mySettings.nickname_for_user);
       if (mySettings?.nickname_for_friend) setFriendNickname(mySettings.nickname_for_friend);
     };
