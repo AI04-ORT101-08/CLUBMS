@@ -52,6 +52,7 @@ const MiraiSpace = () => {
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const [posts, setPosts] = useState<Post[]>([]);
+  const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [newContent, setNewContent] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -974,7 +975,34 @@ const MiraiSpace = () => {
               </div>
 
               {/* Post Content */}
-              {post.content && <p className="px-4 pb-2 text-sm whitespace-pre-wrap">{post.content}</p>}
+              {post.content && (() => {
+                const MAX_LENGTH = 300;
+                const isLong = post.content.length > MAX_LENGTH;
+                const isExpanded = expandedPosts.has(post.id);
+                const toggleExpand = () => {
+                  setExpandedPosts(prev => {
+                    const next = new Set(prev);
+                    if (next.has(post.id)) next.delete(post.id);
+                    else next.add(post.id);
+                    return next;
+                  });
+                };
+                return (
+                  <div className="px-4 pb-2">
+                    <p className="text-sm whitespace-pre-wrap">
+                      {isLong && !isExpanded ? post.content.slice(0, MAX_LENGTH) + "..." : post.content}
+                    </p>
+                    {isLong && (
+                      <button
+                        onClick={toggleExpand}
+                        className={`text-sm font-medium mt-1 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
+                      >
+                        {isExpanded ? "Thu gọn" : "Xem thêm"}
+                      </button>
+                    )}
+                  </div>
+                );
+              })()}
               {post.image_url && (
                 <img src={post.image_url} alt="" className="w-full max-h-[500px] object-cover" loading="lazy" />
               )}
