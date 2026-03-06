@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film } from "lucide-react";
+import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
+import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import FriendSearchDialog from "@/components/FriendSearchDialog";
@@ -24,6 +26,7 @@ interface Post {
   user_id: string;
   content: string | null;
   image_url: string | null;
+  media_urls: string[] | null;
   created_at: string;
   profiles?: { full_name: string | null; avatar_url: string | null; email: string } | null;
   likes_count: number;
@@ -55,9 +58,10 @@ const MiraiSpace = () => {
   const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [newContent, setNewContent] = useState("");
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [mediaFiles, setMediaFiles] = useState<File[]>([]);
+  const [mediaPreviews, setMediaPreviews] = useState<{ url: string; type: 'image' | 'video' }[]>([]);
   const [posting, setPosting] = useState(false);
+  const [compressionProgress, setCompressionProgress] = useState<number | null>(null);
   const [commentPostId, setCommentPostId] = useState<string | null>(null);
   const [comments, setComments] = useState<Record<string, Comment[]>>({});
   const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
@@ -474,12 +478,27 @@ const MiraiSpace = () => {
     return () => { supabase.removeChannel(channel); };
   }, [fetchPosts]);
 
-  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setImageFile(file);
-      setImagePreview(URL.createObjectURL(file));
-    }
+  const handleMediaSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const maxTotal = 10;
+    const remaining = maxTotal - mediaFiles.length;
+    const toAdd = files.slice(0, remaining);
+    
+    const newPreviews = toAdd.map(f => ({
+      url: URL.createObjectURL(f),
+      type: getMediaType(f) as 'image' | 'video',
+    }));
+    
+    setMediaFiles(prev => [...prev, ...toAdd]);
+    setMediaPreviews(prev => [...prev, ...newPreviews]);
+    e.target.value = '';
+  };
+
+  const removeMedia = (index: number) => {
+    URL.revokeObjectURL(mediaPreviews[index].url);
+    setMediaFiles(prev => prev.filter((_, i) => i !== index));
+    setMediaPreviews(prev => prev.filter((_, i) => i !== index));
   };
 
   const handlePost = async () => {
@@ -487,37 +506,51 @@ const MiraiSpace = () => {
       toast({ title: "Vui lòng đăng nhập để đăng bài", variant: "destructive" });
       return;
     }
-    if (!newContent.trim() && !imageFile) return;
+    if (!newContent.trim() && mediaFiles.length === 0) return;
 
     setPosting(true);
-    let imageUrl: string | null = null;
+    const uploadedUrls: string[] = [];
 
     try {
-      if (imageFile) {
-        const ext = imageFile.name.split(".").pop();
-        const path = `${user.id}/${Date.now()}.${ext}`;
-        const { error: uploadError } = await supabase.storage.from("space-images").upload(path, imageFile);
+      // Process and upload each media file
+      for (let i = 0; i < mediaFiles.length; i++) {
+        const file = mediaFiles[i];
+        setCompressionProgress(null);
+        
+        const result = await processMediaFile(file, (p) => {
+          setCompressionProgress(Math.round(p * 100));
+        });
+
+        const ext = result.file.name.split(".").pop() || 'bin';
+        const path = `${user.id}/${Date.now()}_${i}.${ext}`;
+        const { error: uploadError } = await supabase.storage.from("space-images").upload(path, result.file);
         if (uploadError) throw uploadError;
         const { data: urlData } = supabase.storage.from("space-images").getPublicUrl(path);
-        imageUrl = urlData.publicUrl;
+        uploadedUrls.push(urlData.publicUrl);
       }
+
+      // For backward compatibility: first image goes to image_url, all go to media_urls
+      const firstImageUrl = uploadedUrls.length > 0 ? uploadedUrls[0] : null;
 
       const { error } = await supabase.from("space_posts").insert({
         user_id: user.id,
         content: newContent.trim() || null,
-        image_url: imageUrl,
+        image_url: firstImageUrl,
+        media_urls: uploadedUrls.length > 0 ? uploadedUrls : null,
       });
 
       if (error) throw error;
 
       setNewContent("");
-      setImageFile(null);
-      setImagePreview(null);
+      setMediaFiles([]);
+      setMediaPreviews([]);
+      setCompressionProgress(null);
       toast({ title: "Đã đăng bài thành công!" });
     } catch (err: any) {
       toast({ title: "Lỗi khi đăng bài", description: err.message, variant: "destructive" });
     } finally {
       setPosting(false);
+      setCompressionProgress(null);
     }
   };
 
@@ -903,27 +936,55 @@ const MiraiSpace = () => {
               onChange={(e) => setNewContent(e.target.value)}
               className={`resize-none border-0 focus-visible:ring-0 text-base min-h-[60px] ${isDark ? "bg-transparent text-gray-100 placeholder:text-gray-500" : "bg-transparent text-gray-900 placeholder:text-gray-400"}`}
             />
-            {imagePreview && (
-              <div className="relative">
-                <img src={imagePreview} alt="Preview" className="rounded-lg max-h-60 object-cover w-full" />
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  className="absolute top-2 right-2 h-7 w-7"
-                  onClick={() => { setImageFile(null); setImagePreview(null); }}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
+            {mediaPreviews.length > 0 && (
+              <div className="grid grid-cols-3 gap-2">
+                {mediaPreviews.map((preview, idx) => (
+                  <div key={idx} className="relative rounded-lg overflow-hidden aspect-square">
+                    {preview.type === 'video' ? (
+                      <video src={preview.url} className="w-full h-full object-cover" muted />
+                    ) : (
+                      <img src={preview.url} alt="Preview" className="w-full h-full object-cover" />
+                    )}
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      className="absolute top-1 right-1 h-6 w-6"
+                      onClick={() => removeMedia(idx)}
+                    >
+                      <X className="h-3 w-3" />
+                    </Button>
+                    {preview.type === 'video' && (
+                      <div className="absolute bottom-1 left-1">
+                        <Film className="h-4 w-4 text-white drop-shadow" />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            {compressionProgress !== null && (
+              <div className="space-y-1">
+                <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Đang nén video... {compressionProgress}%</p>
+                <Progress value={compressionProgress} className="h-1.5" />
               </div>
             )}
             <div className="flex items-center justify-between">
-              <label className={`cursor-pointer transition-colors ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}>
-                <ImageIcon className="h-5 w-5" />
-                <input type="file" accept="image/*" className="hidden" onChange={handleImageSelect} />
-              </label>
+              <div className="flex items-center gap-2">
+                <label className={`cursor-pointer transition-colors ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}>
+                  <ImageIcon className="h-5 w-5" />
+                  <input type="file" accept="image/*" multiple className="hidden" onChange={handleMediaSelect} />
+                </label>
+                <label className={`cursor-pointer transition-colors ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}>
+                  <Video className="h-5 w-5" />
+                  <input type="file" accept="video/*" multiple className="hidden" onChange={handleMediaSelect} />
+                </label>
+                {mediaFiles.length > 0 && (
+                  <span className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>{mediaFiles.length}/10</span>
+                )}
+              </div>
               <Button
                 onClick={handlePost}
-                disabled={posting || (!newContent.trim() && !imageFile)}
+                disabled={posting || (!newContent.trim() && mediaFiles.length === 0)}
                 size="sm"
                 className={`${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"}`}
               >
@@ -1003,9 +1064,24 @@ const MiraiSpace = () => {
                   </div>
                 );
               })()}
-              {post.image_url && (
-                <img src={post.image_url} alt="" className="w-full max-h-[500px] object-cover" loading="lazy" />
-              )}
+              {(() => {
+                const urls = post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : []);
+                if (urls.length === 0) return null;
+                const isVideo = (url: string) => /\.(mp4|webm|mov|avi|mkv)(\?|$)/i.test(url);
+                return (
+                  <div className={urls.length === 1 ? "" : `grid ${urls.length === 2 ? "grid-cols-2" : "grid-cols-2"} gap-0.5`}>
+                    {urls.map((url, i) => (
+                      <div key={i} className={urls.length === 1 ? "" : `${urls.length === 3 && i === 0 ? "col-span-2" : ""} aspect-square overflow-hidden`}>
+                        {isVideo(url) ? (
+                          <video src={url} controls className={`${urls.length === 1 ? "w-full max-h-[500px]" : "w-full h-full"} object-cover`} preload="metadata" />
+                        ) : (
+                          <img src={url} alt="" className={`${urls.length === 1 ? "w-full max-h-[500px]" : "w-full h-full"} object-cover`} loading="lazy" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
 
               {/* Actions */}
               <div className={`flex items-center gap-1 px-4 py-2 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
@@ -1313,9 +1389,24 @@ const MiraiSpace = () => {
                         {post.content && (
                           <p className={`text-sm mb-2 ${isDark ? "text-gray-200" : "text-gray-800"}`}>{post.content}</p>
                         )}
-                        {post.image_url && (
-                          <img src={post.image_url} alt="" className="rounded-lg max-h-48 w-full object-cover mb-2" />
-                        )}
+                        {(() => {
+                          const urls = post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : []);
+                          if (urls.length === 0) return null;
+                          const isVideo = (url: string) => /\.(mp4|webm|mov|avi|mkv)(\?|$)/i.test(url);
+                          return (
+                            <div className={urls.length === 1 ? "mb-2" : `grid grid-cols-2 gap-0.5 mb-2`}>
+                              {urls.map((url, i) => (
+                                <div key={i} className={urls.length === 1 ? "" : "aspect-square overflow-hidden rounded"}>
+                                  {isVideo(url) ? (
+                                    <video src={url} controls className="w-full h-full object-cover rounded-lg" preload="metadata" />
+                                  ) : (
+                                    <img src={url} alt="" className="w-full h-full object-cover rounded-lg" loading="lazy" />
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          );
+                        })()}
                         <div className={`flex items-center gap-4 text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                           <span className="flex items-center gap-1"><Heart className="h-3 w-3" /> {post.likes_count}</span>
                           <span className="flex items-center gap-1"><MessageCircle className="h-3 w-3" /> {post.comments_count}</span>
