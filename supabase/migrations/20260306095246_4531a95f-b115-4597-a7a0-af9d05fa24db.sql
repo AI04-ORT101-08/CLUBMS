@@ -1,0 +1,1 @@
+ALTER TABLE public.space_posts ADD COLUMN IF NOT EXISTS media_urls text[] DEFAULT NULL;
