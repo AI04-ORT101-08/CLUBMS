@@ -565,6 +565,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
     return "image";
   };
 
+  const handleReaction = async (messageId: string, emoji: string) => {
     const existing = reactions.find(r => r.message_id === messageId && r.user_id === userId && r.emoji === emoji);
     if (existing) {
       await supabase.from("space_message_reactions").delete().eq("id", existing.id);
