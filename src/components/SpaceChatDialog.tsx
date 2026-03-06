@@ -174,7 +174,7 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   return (
-    <div className={`flex items-center gap-2 px-3 py-2 border-b shrink-0 ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+    <div className={`flex items-center gap-2 px-3 py-2 border-b shrink-0 sticky top-0 z-10 ${isDark ? "border-gray-800 bg-gray-900" : "border-gray-100 bg-white"}`}>
       <button onClick={onBack} className={`p-1 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
         <ArrowLeft className="h-4 w-4" />
       </button>
@@ -605,7 +605,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
   };
 
   return (
-    <div className="flex flex-col flex-1 relative" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
+    <div className="flex flex-col flex-1 relative overflow-hidden" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
       {isDragging && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-lg border-2 border-dashed border-pink-400">
           <div className="text-center">
@@ -707,7 +707,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
           </div>
         </DialogContent>
       </Dialog>
-      <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1.5">
+      <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1.5 min-h-0">
         {messages.length === 0 && (
           <p className={`text-xs text-center py-8 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
             Hãy gửi tin nhắn đầu tiên!
