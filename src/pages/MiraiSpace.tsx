@@ -1119,15 +1119,26 @@ const MiraiSpace = () => {
 
               {/* Actions */}
               <div className={`flex items-center gap-1 px-4 py-2 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`gap-1.5 ${post.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
-                  onClick={() => handleLike(post.id, post.is_liked)}
-                >
-                  <Heart className={`h-4 w-4 ${post.is_liked ? "fill-pink-500" : ""}`} />
-                  <span className="text-xs">{post.likes_count || ""}</span>
-                </Button>
+                <TooltipProvider delayDuration={300}>
+                  <Tooltip onOpenChange={(open) => { if (open && post.likes_count > 0) fetchPostLikers(post.id); }}>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={`gap-1.5 ${post.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
+                        onClick={() => handleLike(post.id, post.is_liked)}
+                      >
+                        <Heart className={`h-4 w-4 ${post.is_liked ? "fill-pink-500" : ""}`} />
+                        <span className="text-xs">{post.likes_count || ""}</span>
+                      </Button>
+                    </TooltipTrigger>
+                    {post.likes_count > 0 && (
+                      <TooltipContent side="top" className={`text-xs max-w-[200px] ${isDark ? "bg-gray-800 text-gray-200 border-gray-700" : ""}`}>
+                        {getLikersText(post.id) || "Đang tải..."}
+                      </TooltipContent>
+                    )}
+                  </Tooltip>
+                </TooltipProvider>
                 <Button
                   variant="ghost"
                   size="sm"
