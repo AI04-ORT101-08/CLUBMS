@@ -186,7 +186,7 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
 
 /* ─── Sub-components ─── */
 
-const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiChange, displayName, onOpenNicknameDialog }: {
+const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiChange, displayName, onOpenNicknameDialog, isOnline }: {
   friend: ChatFriend;
   isDark: boolean;
   onBack: () => void;
@@ -195,6 +195,7 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
   onQuickEmojiChange: (emoji: string) => void;
   displayName: string;
   onOpenNicknameDialog: () => void;
+  isOnline: boolean;
 }) => {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
