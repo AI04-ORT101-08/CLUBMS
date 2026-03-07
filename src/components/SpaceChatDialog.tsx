@@ -271,9 +271,10 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
   );
 };
 
-const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
+const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
   userId: string; friend: ChatFriend; isDark: boolean;
   onBack: () => void; onClose: () => void;
+  isOnline: boolean;
 }) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [reactions, setReactions] = useState<Reaction[]>([]);
