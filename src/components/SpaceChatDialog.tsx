@@ -178,6 +178,7 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
             isDark={isDark}
             onBack={() => minimizeChat(activeChat.friend.id)}
             onClose={() => closeChatBubble(activeChat.friend.id)}
+            isOnline={onlineUsers.has(activeChat.friend.id)}
           />
         </div>
       )}
