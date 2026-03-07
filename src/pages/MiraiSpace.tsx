@@ -610,6 +610,8 @@ const MiraiSpace = () => {
         });
       }
     }
+    // Clear likers cache for this post
+    setPostLikers(prev => { const n = { ...prev }; delete n[postId]; return n; });
     // Optimistic update
     setPosts((prev) =>
       prev.map((p) =>
