@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import FriendSearchDialog from "@/components/FriendSearchDialog";
 import SpaceChatDialog, { ChatFriend } from "@/components/SpaceChatDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
