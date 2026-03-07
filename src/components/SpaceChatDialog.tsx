@@ -204,12 +204,15 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
       <button onClick={onBack} className={`p-1 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
         <ArrowLeft className="h-4 w-4" />
       </button>
-      <Avatar className="h-7 w-7 shrink-0">
-        <AvatarImage src={friend.avatar_url || ""} />
-        <AvatarFallback className={`text-xs ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-          {(displayName || "?")[0]?.toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <div className="relative shrink-0">
+        <Avatar className="h-7 w-7">
+          <AvatarImage src={friend.avatar_url || ""} />
+          <AvatarFallback className={`text-xs ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+            {(displayName || "?")[0]?.toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+        <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 ${isDark ? "border-gray-900" : "border-white"} ${isOnline ? "bg-green-500" : "bg-gray-400"}`} />
+      </div>
       <div className="flex items-center gap-0.5 flex-1 min-w-0">
         <p className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
           {displayName}
