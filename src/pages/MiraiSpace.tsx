@@ -1163,78 +1163,8 @@ const MiraiSpace = () => {
             </DialogHeader>
             <div className="flex-1 overflow-y-auto space-y-3 pr-1">
               {commentPostId && (comments[commentPostId] || []).map((c) => (
-                <div key={c.id} className="space-y-2">
-                  {/* Parent comment */}
-                  <div className="flex gap-2">
-                    <Avatar className="h-7 w-7 shrink-0">
-                      <AvatarImage src={c.profiles?.avatar_url || ""} />
-                      <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
-                        {(c.profiles?.full_name || "?")[0]?.toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 min-w-0">
-                      <div className={`rounded-xl px-3 py-1.5 ${isDark ? "bg-gray-800" : "bg-pink-50/80"}`}>
-                         <p className={`text-xs font-semibold flex items-center gap-1 ${isDark ? "" : "text-gray-900"}`}>
-                           {c.profiles?.full_name || "Người dùng"}
-                           {c.is_member && <span className={`inline-flex px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
-                         </p>
-                        <p className={`text-sm ${isDark ? "" : "text-gray-900"}`}>{c.content}</p>
-                      </div>
-                      <div className="flex items-center gap-3 mt-1 px-1">
-                        <button
-                          onClick={() => handleCommentLike(c.id, c.is_liked, commentPostId)}
-                          className={`text-[11px] font-medium ${c.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
-                        >
-                          Thích{c.likes_count > 0 ? ` (${c.likes_count})` : ""}
-                        </button>
-                        <button
-                          onClick={() => setReplyingTo({ commentId: c.id, name: c.profiles?.full_name || "Người dùng" })}
-                          className={`text-[11px] font-medium ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}
-                        >
-                          Trả lời
-                        </button>
-                        <span className={`text-[10px] ${isDark ? "text-gray-600" : "text-gray-300"}`}>
-                          {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: vi })}
-                        </span>
-                      </div>
-
-                      {/* Replies */}
-                      {(c.replies || []).length > 0 && (
-                        <div className="mt-2 space-y-2 pl-2 border-l-2 border-pink-200/30">
-                          {(c.replies || []).map((r) => (
-                            <div key={r.id} className="flex gap-2">
-                              <Avatar className="h-6 w-6 shrink-0">
-                                <AvatarImage src={r.profiles?.avatar_url || ""} />
-                                <AvatarFallback className={`text-[9px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
-                                  {(r.profiles?.full_name || "?")[0]?.toUpperCase()}
-                                </AvatarFallback>
-                              </Avatar>
-                              <div className="flex-1 min-w-0">
-                                <div className={`rounded-xl px-3 py-1.5 ${isDark ? "bg-gray-800/60" : "bg-pink-50/50"}`}>
-                                   <p className={`text-[11px] font-semibold flex items-center gap-1 ${isDark ? "" : "text-gray-900"}`}>
-                                     {r.profiles?.full_name || "Người dùng"}
-                                     {r.is_member && <span className={`inline-flex px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
-                                   </p>
-                                  <p className={`text-xs ${isDark ? "" : "text-gray-900"}`}>{r.content}</p>
-                                </div>
-                                <div className="flex items-center gap-3 mt-0.5 px-1">
-                                  <button
-                                    onClick={() => handleCommentLike(r.id, r.is_liked, commentPostId)}
-                                    className={`text-[10px] font-medium ${r.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
-                                  >
-                                    Thích{r.likes_count > 0 ? ` (${r.likes_count})` : ""}
-                                  </button>
-                                  <span className={`text-[9px] ${isDark ? "text-gray-600" : "text-gray-300"}`}>
-                                    {formatDistanceToNow(new Date(r.created_at), { addSuffix: true, locale: vi })}
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                <div key={c.id} className="space-y-1">
+                  {renderComment(c, 0)}
                 </div>
               ))}
               {commentPostId && (comments[commentPostId] || []).length === 0 && (
