@@ -655,6 +655,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
         onQuickEmojiChange={handleQuickEmojiChange}
         displayName={displayName}
         onOpenNicknameDialog={() => setNicknameDialogOpen(true)}
+        isOnline={isOnline}
       />
 
       {/* Nickname Dialog */}
