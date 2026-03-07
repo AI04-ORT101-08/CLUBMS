@@ -58,6 +58,28 @@ interface SpaceChatDialogProps {
  */
 const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: SpaceChatDialogProps) => {
   const isMobile = useIsMobile();
+  const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
+
+  // Track presence using Supabase Realtime
+  useEffect(() => {
+    const channel = supabase.channel('space-presence', {
+      config: { presence: { key: userId } },
+    });
+
+    channel
+      .on('presence', { event: 'sync' }, () => {
+        const state = channel.presenceState();
+        const online = new Set<string>(Object.keys(state));
+        setOnlineUsers(online);
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          await channel.track({ user_id: userId, online_at: new Date().toISOString() });
+        }
+      });
+
+    return () => { supabase.removeChannel(channel); };
+  }, [userId]);
 
   const closeChatBubble = (friendId: string) => {
     onOpenChatsChange(openChats.filter(c => c.friend.id !== friendId));
@@ -90,6 +112,7 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
           isDark={isDark}
           onBack={() => minimizeChat(activeChat.friend.id)}
           onClose={() => closeChatBubble(activeChat.friend.id)}
+          isOnline={onlineUsers.has(activeChat.friend.id)}
         />
       </div>
     );
@@ -119,12 +142,15 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
           style={{ bottom: `${BASE_BOTTOM + idx * BUBBLE_VERTICAL_GAP}px`, right: `${BASE_RIGHT}px` }}
         >
           <button onClick={() => toggleBubble(chat.friend.id)} className="relative block">
-            <Avatar className={`h-12 w-12 ring-2 shadow-lg cursor-pointer transition-transform hover:scale-110 ${isDark ? "ring-gray-700" : "ring-white"}`}>
-              <AvatarImage src={chat.friend.avatar_url || ""} />
-              <AvatarFallback className={`text-sm font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                {(chat.friend.full_name || chat.friend.email || "?")[0]?.toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <div className="relative">
+              <Avatar className={`h-12 w-12 ring-2 shadow-lg cursor-pointer transition-transform hover:scale-110 ${isDark ? "ring-gray-700" : "ring-white"}`}>
+                <AvatarImage src={chat.friend.avatar_url || ""} />
+                <AvatarFallback className={`text-sm font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                  {(chat.friend.full_name || chat.friend.email || "?")[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <span className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 ${isDark ? "border-gray-900" : "border-white"} ${onlineUsers.has(chat.friend.id) ? "bg-green-500" : "bg-gray-400"}`} />
+            </div>
             <span
               onClick={(e) => { e.stopPropagation(); closeChatBubble(chat.friend.id); }}
               className={`absolute -top-1 -right-1 h-5 w-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer ${isDark ? "bg-gray-700 text-gray-300 hover:bg-gray-600" : "bg-gray-200 text-gray-600 hover:bg-gray-300"}`}
@@ -152,6 +178,7 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
             isDark={isDark}
             onBack={() => minimizeChat(activeChat.friend.id)}
             onClose={() => closeChatBubble(activeChat.friend.id)}
+            isOnline={onlineUsers.has(activeChat.friend.id)}
           />
         </div>
       )}
@@ -161,7 +188,7 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
 
 /* ─── Sub-components ─── */
 
-const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiChange, displayName, onOpenNicknameDialog }: {
+const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiChange, displayName, onOpenNicknameDialog, isOnline }: {
   friend: ChatFriend;
   isDark: boolean;
   onBack: () => void;
@@ -170,6 +197,7 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
   onQuickEmojiChange: (emoji: string) => void;
   displayName: string;
   onOpenNicknameDialog: () => void;
+  isOnline: boolean;
 }) => {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
@@ -178,12 +206,15 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
       <button onClick={onBack} className={`p-1 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
         <ArrowLeft className="h-4 w-4" />
       </button>
-      <Avatar className="h-7 w-7 shrink-0">
-        <AvatarImage src={friend.avatar_url || ""} />
-        <AvatarFallback className={`text-xs ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-          {(displayName || "?")[0]?.toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <div className="relative shrink-0">
+        <Avatar className="h-7 w-7">
+          <AvatarImage src={friend.avatar_url || ""} />
+          <AvatarFallback className={`text-xs ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+            {(displayName || "?")[0]?.toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+        <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 ${isDark ? "border-gray-900" : "border-white"} ${isOnline ? "bg-green-500" : "bg-gray-400"}`} />
+      </div>
       <div className="flex items-center gap-0.5 flex-1 min-w-0">
         <p className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
           {displayName}
@@ -240,9 +271,10 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
   );
 };
 
-const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
+const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
   userId: string; friend: ChatFriend; isDark: boolean;
   onBack: () => void; onClose: () => void;
+  isOnline: boolean;
 }) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [reactions, setReactions] = useState<Reaction[]>([]);
@@ -623,6 +655,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose }: {
         onQuickEmojiChange={handleQuickEmojiChange}
         displayName={displayName}
         onOpenNicknameDialog={() => setNicknameDialogOpen(true)}
+        isOnline={isOnline}
       />
 
       {/* Nickname Dialog */}
