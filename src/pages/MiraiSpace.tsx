@@ -91,6 +91,7 @@ const MiraiSpace = () => {
   const [savingName, setSavingName] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [postLikers, setPostLikers] = useState<Record<string, string[]>>({});
+  const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
 
   const fetchPostLikers = useCallback(async (postId: string) => {
     if (postLikers[postId]) return;
