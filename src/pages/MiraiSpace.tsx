@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import FriendSearchDialog from "@/components/FriendSearchDialog";
 import SpaceChatDialog, { ChatFriend } from "@/components/SpaceChatDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
@@ -89,6 +90,37 @@ const MiraiSpace = () => {
   const [newName, setNewName] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [postLikers, setPostLikers] = useState<Record<string, string[]>>({});
+
+  const fetchPostLikers = useCallback(async (postId: string) => {
+    if (postLikers[postId]) return;
+    const { data } = await supabase
+      .from("space_likes")
+      .select("user_id")
+      .eq("post_id", postId)
+      .order("created_at", { ascending: false });
+    if (!data || data.length === 0) {
+      setPostLikers(prev => ({ ...prev, [postId]: [] }));
+      return;
+    }
+    const userIds = data.map(d => d.user_id);
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id, full_name")
+      .in("id", userIds);
+    const names = userIds.map(uid => {
+      const p = profiles?.find(pr => pr.id === uid);
+      return p?.full_name || "Người dùng";
+    });
+    setPostLikers(prev => ({ ...prev, [postId]: names }));
+  }, [postLikers]);
+
+  const getLikersText = (postId: string): string | null => {
+    const names = postLikers[postId];
+    if (!names || names.length === 0) return null;
+    if (names.length <= 2) return names.join(" và ");
+    return `${names[0]}, ${names[1]} và ${names.length - 2} người khác`;
+  };
 
   const toggleSpaceTheme = () => {
     setSpaceTheme((prev) => {
@@ -578,6 +610,8 @@ const MiraiSpace = () => {
         });
       }
     }
+    // Clear likers cache for this post
+    setPostLikers(prev => { const n = { ...prev }; delete n[postId]; return n; });
     // Optimistic update
     setPosts((prev) =>
       prev.map((p) =>
@@ -1085,15 +1119,26 @@ const MiraiSpace = () => {
 
               {/* Actions */}
               <div className={`flex items-center gap-1 px-4 py-2 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`gap-1.5 ${post.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
-                  onClick={() => handleLike(post.id, post.is_liked)}
-                >
-                  <Heart className={`h-4 w-4 ${post.is_liked ? "fill-pink-500" : ""}`} />
-                  <span className="text-xs">{post.likes_count || ""}</span>
-                </Button>
+                <TooltipProvider delayDuration={300}>
+                  <Tooltip onOpenChange={(open) => { if (open && post.likes_count > 0) fetchPostLikers(post.id); }}>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={`gap-1.5 ${post.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
+                        onClick={() => handleLike(post.id, post.is_liked)}
+                      >
+                        <Heart className={`h-4 w-4 ${post.is_liked ? "fill-pink-500" : ""}`} />
+                        <span className="text-xs">{post.likes_count || ""}</span>
+                      </Button>
+                    </TooltipTrigger>
+                    {post.likes_count > 0 && (
+                      <TooltipContent side="top" className={`text-xs max-w-[200px] ${isDark ? "bg-gray-800 text-gray-200 border-gray-700" : ""}`}>
+                        {getLikersText(post.id) || "Đang tải..."}
+                      </TooltipContent>
+                    )}
+                  </Tooltip>
+                </TooltipProvider>
                 <Button
                   variant="ghost"
                   size="sm"
