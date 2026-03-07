@@ -141,12 +141,15 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
           style={{ bottom: `${BASE_BOTTOM + idx * BUBBLE_VERTICAL_GAP}px`, right: `${BASE_RIGHT}px` }}
         >
           <button onClick={() => toggleBubble(chat.friend.id)} className="relative block">
-            <Avatar className={`h-12 w-12 ring-2 shadow-lg cursor-pointer transition-transform hover:scale-110 ${isDark ? "ring-gray-700" : "ring-white"}`}>
-              <AvatarImage src={chat.friend.avatar_url || ""} />
-              <AvatarFallback className={`text-sm font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                {(chat.friend.full_name || chat.friend.email || "?")[0]?.toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <div className="relative">
+              <Avatar className={`h-12 w-12 ring-2 shadow-lg cursor-pointer transition-transform hover:scale-110 ${isDark ? "ring-gray-700" : "ring-white"}`}>
+                <AvatarImage src={chat.friend.avatar_url || ""} />
+                <AvatarFallback className={`text-sm font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                  {(chat.friend.full_name || chat.friend.email || "?")[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <span className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 ${isDark ? "border-gray-900" : "border-white"} ${onlineUsers.has(chat.friend.id) ? "bg-green-500" : "bg-gray-400"}`} />
+            </div>
             <span
               onClick={(e) => { e.stopPropagation(); closeChatBubble(chat.friend.id); }}
               className={`absolute -top-1 -right-1 h-5 w-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer ${isDark ? "bg-gray-700 text-gray-300 hover:bg-gray-600" : "bg-gray-200 text-gray-600 hover:bg-gray-300"}`}
