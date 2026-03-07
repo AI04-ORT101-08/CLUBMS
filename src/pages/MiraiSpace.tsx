@@ -90,6 +90,37 @@ const MiraiSpace = () => {
   const [newName, setNewName] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [postLikers, setPostLikers] = useState<Record<string, string[]>>({});
+
+  const fetchPostLikers = useCallback(async (postId: string) => {
+    if (postLikers[postId]) return;
+    const { data } = await supabase
+      .from("space_likes")
+      .select("user_id")
+      .eq("post_id", postId)
+      .order("created_at", { ascending: false });
+    if (!data || data.length === 0) {
+      setPostLikers(prev => ({ ...prev, [postId]: [] }));
+      return;
+    }
+    const userIds = data.map(d => d.user_id);
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id, full_name")
+      .in("id", userIds);
+    const names = userIds.map(uid => {
+      const p = profiles?.find(pr => pr.id === uid);
+      return p?.full_name || "Người dùng";
+    });
+    setPostLikers(prev => ({ ...prev, [postId]: names }));
+  }, [postLikers]);
+
+  const getLikersText = (postId: string): string | null => {
+    const names = postLikers[postId];
+    if (!names || names.length === 0) return null;
+    if (names.length <= 2) return names.join(" và ");
+    return `${names[0]}, ${names[1]} và ${names.length - 2} người khác`;
+  };
 
   const toggleSpaceTheme = () => {
     setSpaceTheme((prev) => {
