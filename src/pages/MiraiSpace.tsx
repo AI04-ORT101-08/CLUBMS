@@ -669,23 +669,19 @@ const MiraiSpace = () => {
         })
       );
 
-      // Organize into parent comments with nested replies
-      const parentComments: Comment[] = [];
-      const replyMap = new Map<string, Comment[]>();
-      enriched.forEach((c) => {
-        if (c.parent_id) {
-          const existing = replyMap.get(c.parent_id) || [];
-          existing.push(c);
-          replyMap.set(c.parent_id, existing);
+      // Build recursive tree
+      const commentMap = new Map<string, Comment>();
+      enriched.forEach(c => { c.replies = []; commentMap.set(c.id, c); });
+      const rootComments: Comment[] = [];
+      enriched.forEach(c => {
+        if (c.parent_id && commentMap.has(c.parent_id)) {
+          commentMap.get(c.parent_id)!.replies!.push(c);
         } else {
-          parentComments.push(c);
+          rootComments.push(c);
         }
       });
-      parentComments.forEach((c) => {
-        c.replies = replyMap.get(c.id) || [];
-      });
 
-      setComments((prev) => ({ ...prev, [postId]: parentComments }));
+      setComments((prev) => ({ ...prev, [postId]: rootComments }));
     }
   };
 
