@@ -58,6 +58,28 @@ interface SpaceChatDialogProps {
  */
 const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: SpaceChatDialogProps) => {
   const isMobile = useIsMobile();
+  const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
+
+  // Track presence using Supabase Realtime
+  useEffect(() => {
+    const channel = supabase.channel('space-presence', {
+      config: { presence: { key: userId } },
+    });
+
+    channel
+      .on('presence', { event: 'sync' }, () => {
+        const state = channel.presenceState();
+        const online = new Set<string>(Object.keys(state));
+        setOnlineUsers(online);
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          await channel.track({ user_id: userId, online_at: new Date().toISOString() });
+        }
+      });
+
+    return () => { supabase.removeChannel(channel); };
+  }, [userId]);
 
   const closeChatBubble = (friendId: string) => {
     onOpenChatsChange(openChats.filter(c => c.friend.id !== friendId));
