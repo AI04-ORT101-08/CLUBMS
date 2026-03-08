@@ -2196,10 +2196,27 @@ const MiraiSpace = () => {
                   variant="ghost"
                   size="sm"
                   className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}
-                  onClick={() => toggleComments(post.id)}
+                  onClick={() => toggleComments(post.repost_of ? post.repost_of.id : post.id)}
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span className="text-xs">{post.comments_count || ""}</span>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-green-400" : "text-gray-400 hover:text-green-600"}`}
+                  onClick={() => { setRepostingPost(post); setRepostCaption(""); setRepostDialogOpen(true); }}
+                >
+                  <Repeat2 className="h-4 w-4" />
+                  <span className="text-xs">{post.reposts_count || ""}</span>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-blue-400" : "text-gray-400 hover:text-blue-600"}`}
+                  onClick={() => handleShare(post.repost_of || post)}
+                >
+                  <Share2 className="h-4 w-4" />
                 </Button>
               </div>
 
