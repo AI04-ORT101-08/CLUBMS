@@ -906,27 +906,48 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          bio: string | null
           created_at: string
+          date_of_birth: string | null
+          education: string | null
           email: string
           full_name: string | null
+          gender: string | null
+          hometown: string | null
           id: string
+          relationship_status: string | null
           updated_at: string
+          workplace: string | null
         }
         Insert: {
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string
+          date_of_birth?: string | null
+          education?: string | null
           email: string
           full_name?: string | null
+          gender?: string | null
+          hometown?: string | null
           id: string
+          relationship_status?: string | null
           updated_at?: string
+          workplace?: string | null
         }
         Update: {
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string
+          date_of_birth?: string | null
+          education?: string | null
           email?: string
           full_name?: string | null
+          gender?: string | null
+          hometown?: string | null
           id?: string
+          relationship_status?: string | null
           updated_at?: string
+          workplace?: string | null
         }
         Relationships: []
       }
