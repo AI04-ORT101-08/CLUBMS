@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { BarChart3, Flag, Users, FileText, Trash2, CheckCircle, Eye, AlertTriangle, Loader2, RefreshCw, Shield } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 
@@ -44,6 +46,10 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [stats, setStats] = useState({ totalPosts: 0, totalUsers: 0, totalReports: 0, pendingReports: 0 });
   const [loading, setLoading] = useState(true);
   const [reportFilter, setReportFilter] = useState<"pending" | "resolved" | "all">("pending");
+  const [dismissDialogOpen, setDismissDialogOpen] = useState(false);
+  const [dismissReason, setDismissReason] = useState("");
+  const [dismissingReport, setDismissingReport] = useState<Report | null>(null);
+  const [modProfile, setModProfile] = useState<{ full_name: string | null }>({ full_name: null });
 
   const cardBg = isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm";
   const textPrimary = isDark ? "text-gray-100" : "text-gray-900";
@@ -142,25 +148,59 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     fetchReports();
   }, [reportFilter, fetchReports]);
 
-  const handleResolveReport = async (reportId: string) => {
-    await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: new Date().toISOString() }).eq("id", reportId);
-    toast({ title: "Đã xử lý báo cáo" });
-    fetchReports();
-    fetchStats();
-  };
+  // Fetch moderator profile name
+  useEffect(() => {
+    supabase.from("profiles").select("full_name").eq("id", userId).single().then(({ data }) => {
+      if (data) setModProfile({ full_name: data.full_name });
+    });
+  }, [userId]);
 
   const handleDeleteReportedPost = async (report: Report) => {
     if (!report.post_id) return;
+    const now = new Date();
     await supabase.from("space_posts").delete().eq("id", report.post_id);
-    await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: new Date().toISOString() }).eq("id", report.id);
-    toast({ title: "Đã xóa bài viết và xử lý báo cáo" });
+    await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: now.toISOString() }).eq("id", report.id);
+    
+    // Notify reporter
+    await supabase.from("space_notifications").insert({
+      user_id: report.reporter_id,
+      actor_id: userId,
+      type: "report_resolved",
+      title: "Báo cáo đã được xử lý",
+      content: `Bài viết bạn báo cáo đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" vào ${format(now, "HH:mm dd/MM/yyyy")}. Cảm ơn bạn rất nhiều!`,
+      reference_id: report.id,
+    });
+    
+    toast({ title: "Đã xóa bài viết và thông báo cho người báo cáo" });
     fetchReports();
     fetchStats();
   };
 
-  const handleDismissReport = async (reportId: string) => {
-    await supabase.from("space_reports").update({ status: "dismissed", handled_by: userId, handled_at: new Date().toISOString() }).eq("id", reportId);
-    toast({ title: "Đã bỏ qua báo cáo" });
+  const openDismissDialog = (report: Report) => {
+    setDismissingReport(report);
+    setDismissReason("");
+    setDismissDialogOpen(true);
+  };
+
+  const handleConfirmDismiss = async () => {
+    if (!dismissingReport || !dismissReason.trim()) return;
+    const now = new Date();
+    await supabase.from("space_reports").update({ status: "dismissed", handled_by: userId, handled_at: now.toISOString() }).eq("id", dismissingReport.id);
+    
+    // Notify reporter with reason
+    await supabase.from("space_notifications").insert({
+      user_id: dismissingReport.reporter_id,
+      actor_id: userId,
+      type: "report_dismissed",
+      title: "Yêu cầu báo cáo bị từ chối",
+      content: `Yêu cầu xoá bài viết của bạn đã bị từ chối bởi "${modProfile.full_name || "Moderator"}" với lý do: "${dismissReason.trim()}"`,
+      reference_id: dismissingReport.id,
+    });
+    
+    toast({ title: "Đã bỏ qua báo cáo và thông báo cho người báo cáo" });
+    setDismissDialogOpen(false);
+    setDismissingReport(null);
+    setDismissReason("");
     fetchReports();
     fetchStats();
   };
@@ -181,6 +221,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   ];
 
   return (
+    <>
     <div className="space-y-4 max-w-3xl mx-auto">
       {/* Stats Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -281,7 +322,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                           <Button size="sm" variant="ghost" onClick={() => handleDeleteReportedPost(r)} className="text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 gap-1">
                             <Trash2 className="h-3 w-3" /> Xóa bài
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => handleDismissReport(r.id)} className={`text-xs gap-1 ${textSecondary}`}>
+                          <Button size="sm" variant="ghost" onClick={() => openDismissDialog(r)} className={`text-xs gap-1 ${textSecondary}`}>
                             <Eye className="h-3 w-3" /> Bỏ qua
                           </Button>
                         </div>
@@ -326,6 +367,35 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
         </TabsContent>
       </Tabs>
     </div>
+
+      {/* Dismiss Reason Dialog */}
+      <Dialog open={dismissDialogOpen} onOpenChange={setDismissDialogOpen}>
+        <DialogContent className={`${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100 text-gray-900"}`}>
+          <DialogHeader>
+            <DialogTitle>Lý do bỏ qua báo cáo</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+              Vui lòng nhập lý do bỏ qua báo cáo này. Người báo cáo sẽ nhận được thông báo.
+            </p>
+            <Textarea
+              value={dismissReason}
+              onChange={(e) => setDismissReason(e.target.value)}
+              placeholder="Nhập lý do..."
+              className={`min-h-[80px] ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`}
+            />
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="ghost" onClick={() => setDismissDialogOpen(false)} className="text-sm">
+              Hủy
+            </Button>
+            <Button onClick={handleConfirmDismiss} disabled={!dismissReason.trim()} className="text-sm">
+              Xác nhận bỏ qua
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 
