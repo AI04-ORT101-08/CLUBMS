@@ -1042,7 +1042,62 @@ const MiraiSpace = () => {
       </div>
 
       <div className="flex-1 overflow-y-auto pb-20">
-      <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">
+      <div className={`mx-auto px-4 py-4 ${isMobile ? "max-w-2xl space-y-4" : "max-w-[1100px] grid grid-cols-[260px_1fr_280px] gap-5"}`}>
+        
+        {/* LEFT SIDEBAR - Desktop only */}
+        {!isMobile && (
+          <div className="space-y-3 sticky top-4 self-start">
+            {/* User Profile Card */}
+            {user && userProfile && (
+              <div className={`rounded-xl p-4 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+                <div className="flex items-center gap-3">
+                  <button onClick={() => handleShowProfile()} className="cursor-pointer">
+                    <Avatar className="h-12 w-12">
+                      <AvatarImage src={userProfile.avatar_url || ""} />
+                      <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                        {(userProfile.full_name || user.email || "?")[0]?.toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  </button>
+                  <div className="min-w-0 flex-1">
+                    <p className={`font-semibold text-sm truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                      {userProfile.full_name || user.email?.split("@")[0]}
+                    </p>
+                    {isClubMember && (
+                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none mt-0.5 ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Quick Nav */}
+            <div className={`rounded-xl p-2 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+              <button onClick={() => handleShowProfile()} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
+                <User className="h-4 w-4" /> Profile
+              </button>
+              <button onClick={() => setFriendSearchOpen(true)} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
+                <Search className="h-4 w-4" /> Tìm bạn bè
+              </button>
+              {isClubMember && (
+                <button onClick={() => navigate("/admin")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
+                  <ArrowRightLeft className="h-4 w-4" /> Tài khoản nội bộ
+                </button>
+              )}
+              <button onClick={handleSignOut} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800 text-red-400" : "text-red-500 hover:bg-red-50"}`}>
+                <LogOut className="h-4 w-4" /> Đăng xuất
+              </button>
+            </div>
+
+            {/* Footer */}
+            <p className={`text-[10px] text-center ${isDark ? "text-gray-700" : "text-gray-300"}`}>
+              MiraiSpace © {new Date().getFullYear()}
+            </p>
+          </div>
+        )}
+
+        {/* CENTER - Feed */}
+        <div className="space-y-4 min-w-0">
         {/* Create Post */}
         {user && (
           <div className={`rounded-xl p-4 space-y-3 transition-colors duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
