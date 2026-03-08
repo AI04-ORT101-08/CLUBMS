@@ -86,6 +86,9 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [tagRejectReason, setTagRejectReason] = useState("");
   const [rejectingTagId, setRejectingTagId] = useState<string | null>(null);
   const [pendingTagCount, setPendingTagCount] = useState(0);
+  const [showCreateTag, setShowCreateTag] = useState(false);
+  const [newTagName, setNewTagName] = useState("");
+  const [creatingTag, setCreatingTag] = useState(false);
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
     const map = new Map<string, GroupedReport>();
