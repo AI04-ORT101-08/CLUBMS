@@ -305,16 +305,41 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     finally { setCreatingTag(false); }
   };
 
+  const fetchEvents = useCallback(async () => {
+    setEventsLoading(true);
+    try {
+      const { data, error } = await supabase.from("system_settings").select("value").eq("key", "space_events").single();
+      if (error) throw error;
+      const val = data.value as { events: typeof spaceEvents };
+      setSpaceEvents(val.events || []);
+    } catch { setSpaceEvents([]); }
+    finally { setEventsLoading(false); }
+  }, []);
+
+  const toggleEvent = async (eventId: string) => {
+    setTogglingEvent(eventId);
+    try {
+      const updated = spaceEvents.map(e => e.id === eventId ? { ...e, is_active: !e.is_active } : e);
+      const { error } = await supabase.from("system_settings").update({ value: { events: updated } as any, updated_at: new Date().toISOString(), updated_by: userId }).eq("key", "space_events");
+      if (error) throw error;
+      setSpaceEvents(updated);
+      const ev = updated.find(e => e.id === eventId);
+      toast({ title: ev?.is_active ? `Đã bật "${ev.name}"` : `Đã tắt "${ev?.name}"` });
+    } catch (err: any) { toast({ title: "Lỗi", description: err.message, variant: "destructive" }); }
+    finally { setTogglingEvent(null); }
+  };
+
   useEffect(() => { setLoading(true); Promise.all([fetchStats(), fetchReports(), fetchUsers()]).finally(() => setLoading(false)); }, [fetchStats, fetchReports, fetchUsers]);
   useEffect(() => { fetchReports(); }, [reportFilter, fetchReports]);
   useEffect(() => { supabase.from("profiles").select("full_name").eq("id", userId).single().then(({ data }) => { if (data) setModProfile({ full_name: data.full_name }); }); }, [userId]);
   useEffect(() => { if (activeSection === "posts" && allPosts.length === 0) fetchAllPosts(); }, [activeSection, allPosts.length, fetchAllPosts]);
   useEffect(() => { if (activeSection === "tags") fetchTagSuggestions(); }, [activeSection, fetchTagSuggestions]);
   useEffect(() => { fetchTagSuggestions(); }, [fetchTagSuggestions]); // initial count
+  useEffect(() => { if (activeSection === "events") fetchEvents(); }, [activeSection, fetchEvents]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([fetchReports(), fetchStats(), fetchUsers(), activeSection === "posts" ? fetchAllPosts() : Promise.resolve(), activeSection === "tags" ? fetchTagSuggestions() : Promise.resolve()]);
+    await Promise.all([fetchReports(), fetchStats(), fetchUsers(), activeSection === "posts" ? fetchAllPosts() : Promise.resolve(), activeSection === "tags" ? fetchTagSuggestions() : Promise.resolve(), activeSection === "events" ? fetchEvents() : Promise.resolve()]);
     setRefreshing(false);
   };
 
