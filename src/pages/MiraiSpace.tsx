@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart, EyeOff, Eye } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart, EyeOff, Eye, Calendar } from "lucide-react";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import { Progress } from "@/components/ui/progress";
