@@ -221,6 +221,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   ];
 
   return (
+    <>
     <div className="space-y-4 max-w-3xl mx-auto">
       {/* Stats Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
