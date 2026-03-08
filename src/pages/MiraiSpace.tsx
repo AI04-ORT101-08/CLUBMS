@@ -2105,10 +2105,35 @@ const MiraiSpace = () => {
                       <p className="text-sm whitespace-pre-wrap">{post.repost_of.content.length > 200 ? post.repost_of.content.slice(0, 200) + "..." : post.repost_of.content}</p>
                     </div>
                   )}
-                  <FacebookMediaGrid
-                    urls={post.repost_of.media_urls && post.repost_of.media_urls.length > 0 ? post.repost_of.media_urls : (post.repost_of.image_url ? [post.repost_of.image_url] : [])}
-                    isDark={isDark}
-                  />
+                  {post.repost_of.is_sensitive && !revealedSensitive.has(post.repost_of.id) ? (
+                    <div className={`mx-2.5 mb-2 rounded-lg flex flex-col items-center justify-center gap-2 py-8 ${isDark ? "bg-gray-800/80" : "bg-gray-100"}`}>
+                      <EyeOff className={`h-6 w-6 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
+                      <p className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>Nội dung nhạy cảm</p>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.add(post.repost_of!.id); return n; })}
+                        className={`text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}
+                      >
+                        <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      <FacebookMediaGrid
+                        urls={post.repost_of.media_urls && post.repost_of.media_urls.length > 0 ? post.repost_of.media_urls : (post.repost_of.image_url ? [post.repost_of.image_url] : [])}
+                        isDark={isDark}
+                      />
+                      {post.repost_of.is_sensitive && revealedSensitive.has(post.repost_of.id) && (
+                        <button
+                          onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.delete(post.repost_of!.id); return n; })}
+                          className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-gray-600 hover:bg-white"}`}
+                        >
+                          <EyeOff className="h-3 w-3 inline mr-1" />Làm mờ
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               ) : (
                 <>
