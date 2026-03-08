@@ -7,10 +7,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ImageIcon, Video, X, Loader2, Film, UserPlus, Check, Hash } from "lucide-react";
+import { ImageIcon, Video, X, Loader2, Film, UserPlus, Check, Hash, Plus } from "lucide-react";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import { useToast } from "@/hooks/use-toast";
 import { POST_TAGS, type PostTag } from "@/lib/postTags";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import SuggestTagDialog from "@/components/SuggestTagDialog";
 
 interface TaggableFriend {
   id: string;
