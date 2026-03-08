@@ -1334,9 +1334,7 @@ const MiraiSpace = () => {
       <div className="flex-1 overflow-y-auto pb-8">
 
       {/* Mobile: Notifications tab */}
-      {mobileTab === "notifications" && (
-        <div className="lg:hidden px-4 py-3 space-y-1">
-          <div className="flex items-center justify-between mb-3">
+      <div className={`flex-1 overflow-y-auto ${mobileTab === "notifications" ? "block lg:hidden" : "hidden"}`}>
             <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h2>
             {unreadCount > 0 && (
               <Button variant="ghost" size="sm" onClick={markAllRead} className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}>
