@@ -1581,6 +1581,13 @@ const MiraiSpace = () => {
       <div className="flex-1 overflow-y-auto pb-8">
 
 
+      {/* Mobile: Event tab */}
+      {user && (
+        <div className={`${mobileTab === "event" ? "block lg:hidden" : "hidden"}`}>
+          <SpaceEventTab isDark={isDark} userId={user.id} />
+        </div>
+      )}
+
       {/* Mobile: Friends tab */}
       <div className={`px-4 py-3 space-y-1 ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}>
         <div className="flex items-center justify-between mb-3">
