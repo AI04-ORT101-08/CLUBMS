@@ -573,6 +573,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 </Button>
               )}
             </div>
+            </ScrollArea>
           )}
         </DialogContent>
       </Dialog>
