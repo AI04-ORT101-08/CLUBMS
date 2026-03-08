@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart, EyeOff, Eye } from "lucide-react";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import { Progress } from "@/components/ui/progress";
@@ -33,6 +33,8 @@ interface Post {
   image_url: string | null;
   media_urls: string[] | null;
   tags?: string[] | null;
+  is_ai_content?: boolean;
+  is_sensitive?: boolean;
   created_at: string;
   profiles?: { full_name: string | null; avatar_url: string | null; email: string } | null;
   likes_count: number;
@@ -126,6 +128,7 @@ const MiraiSpace = () => {
   const [submittingRepost, setSubmittingRepost] = useState(false);
   const [banInfo, setBanInfo] = useState<{ banned: boolean; bannedUntil: string | null } | null>(null);
   const [filterTag, setFilterTag] = useState<string | null>(null);
+  const [revealedSensitive, setRevealedSensitive] = useState<Set<string>>(new Set());
   const handleReportPost = async () => {
     if (!reportingPostId || !reportReason || !user) return;
     setSubmittingReport(true);
@@ -2001,7 +2004,8 @@ const MiraiSpace = () => {
                        <span className="font-semibold text-sm flex items-center gap-1.5">
                          {post.profiles?.full_name || "Người dùng"}
                           {post.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>}
-                          {post.is_moderator && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-blue-100 text-blue-600 border border-blue-200"}`}>Moderator</span>}
+                           {post.is_moderator && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-blue-100 text-blue-600 border border-blue-200"}`}>Moderator</span>}
+                           {post.is_ai_content && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-purple-500/20 text-purple-400 border border-purple-500/30" : "bg-purple-100 text-purple-600 border border-purple-200"}`}>🤖 AI</span>}
                        </span>
                      </button>
                      {post.tagged_users && post.tagged_users.length > 0 && (
@@ -2154,10 +2158,33 @@ const MiraiSpace = () => {
                       })}
                     </div>
                   )}
-                  <FacebookMediaGrid
-                    urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])}
-                    isDark={isDark}
-                  />
+                  {/* Sensitive overlay or normal media */}
+                  {post.is_sensitive && !revealedSensitive.has(post.id) ? (
+                    <div className="relative">
+                      <div className="blur-xl opacity-50">
+                        <FacebookMediaGrid urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])} isDark={isDark} />
+                      </div>
+                      <div className={`absolute inset-0 flex flex-col items-center justify-center gap-2 ${isDark ? "bg-gray-900/60" : "bg-white/60"}`}>
+                        <EyeOff className={`h-8 w-8 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
+                        <p className={`text-sm font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>Nội dung nhạy cảm</p>
+                        <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Cân nhắc trước khi xem</p>
+                        <Button size="sm" variant="outline" onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.add(post.id); return n; })}
+                          className={`mt-1 text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}>
+                          <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      <FacebookMediaGrid urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])} isDark={isDark} />
+                      {post.is_sensitive && revealedSensitive.has(post.id) && (
+                        <button onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.delete(post.id); return n; })}
+                          className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-gray-600 hover:bg-white"}`}>
+                          <EyeOff className="h-3 w-3 inline mr-1" />Làm mờ
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </>
               )}
 
