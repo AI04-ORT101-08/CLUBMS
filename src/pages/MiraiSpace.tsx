@@ -1894,6 +1894,50 @@ const MiraiSpace = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Report Dialog */}
+      <Dialog open={!!reportingPostId} onOpenChange={(open) => { if (!open) { setReportingPostId(null); setReportReason(""); setReportDetails(""); } }}>
+        <DialogContent className={`max-w-md ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100"}`}>
+          <DialogHeader>
+            <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Báo cáo bài viết</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label className={`text-xs ${isDark ? "text-gray-300" : "text-gray-700"}`}>Lý do *</Label>
+              <select
+                value={reportReason}
+                onChange={(e) => setReportReason(e.target.value)}
+                className={`w-full mt-1 rounded-lg border p-2 text-sm ${isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}
+              >
+                <option value="">Chọn lý do</option>
+                <option value="Spam">Spam</option>
+                <option value="Nội dung không phù hợp">Nội dung không phù hợp</option>
+                <option value="Quấy rối">Quấy rối</option>
+                <option value="Thông tin sai lệch">Thông tin sai lệch</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+            <div>
+              <Label className={`text-xs ${isDark ? "text-gray-300" : "text-gray-700"}`}>Chi tiết (tùy chọn)</Label>
+              <Textarea
+                value={reportDetails}
+                onChange={(e) => setReportDetails(e.target.value)}
+                placeholder="Mô tả thêm..."
+                className={`mt-1 text-sm ${isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"}`}
+                rows={3}
+              />
+            </div>
+            <Button
+              onClick={handleReportPost}
+              disabled={!reportReason || submittingReport}
+              className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
+            >
+              {submittingReport ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Flag className="h-4 w-4 mr-2" />}
+              Gửi báo cáo
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       </div>
     </div>
   );
