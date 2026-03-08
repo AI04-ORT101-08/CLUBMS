@@ -396,7 +396,8 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
         <div className="grid grid-cols-2 gap-2.5">
           {statCards.map((s, i) => (
             <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-              className={`relative overflow-hidden rounded-2xl p-3.5 bg-gradient-to-br ${s.gradient} ${isDark ? "border border-white/[0.06]" : "border border-gray-100"}`}>
+              onClick={s.onClick}
+              className={`relative overflow-hidden rounded-2xl p-3.5 bg-gradient-to-br ${s.gradient} ${isDark ? "border border-white/[0.06]" : "border border-gray-100"} ${s.onClick ? "cursor-pointer hover:scale-[1.02] transition-transform" : ""}`}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className={`text-[11px] font-medium uppercase tracking-wider ${isDark ? "text-gray-500" : "text-gray-400"}`}>{s.label}</p>
