@@ -734,34 +734,89 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
 
           {/* ── Users Section ────────────────────────── */}
           {activeSection === "users" && (
-            <motion.div key="users" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-1.5">
-              {users.map((u, i) => (
+            <motion.div key="users" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-2">
+              <Input
+                placeholder="Tìm người dùng..."
+                value={userSearch}
+                onChange={(e) => setUserSearch(e.target.value)}
+                className={`h-9 rounded-xl text-sm ${isDark ? "bg-white/[0.04] border-white/[0.08] text-gray-200 placeholder:text-gray-600" : "bg-white border-gray-200 text-gray-900"}`}
+              />
+              {users
+                .filter(u => !userSearch.trim() || (u.full_name || "").toLowerCase().includes(userSearch.toLowerCase()) || u.email.toLowerCase().includes(userSearch.toLowerCase()))
+                .map((u, i) => (
                 <motion.div key={u.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.025 }}
-                  className={`flex items-center gap-3 p-3 rounded-2xl transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.05]" : "bg-white border border-gray-100 hover:border-gray-200 shadow-sm"}`}>
-                  <div className="relative">
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={u.avatar_url || ""} />
-                      <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
-                        {(u.full_name || "?")[0]?.toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    {u.is_moderator && (
-                      <div className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-blue-500 flex items-center justify-center ring-2 ring-background">
-                        <Shield className="h-2.5 w-2.5 text-white" />
+                  className={`rounded-2xl overflow-hidden transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                  <div className="flex items-center gap-3 p-3">
+                    <div className="relative">
+                      <Avatar className="h-10 w-10">
+                        <AvatarImage src={u.avatar_url || ""} />
+                        <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
+                          {(u.full_name || "?")[0]?.toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      {u.is_moderator && (
+                        <div className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-blue-500 flex items-center justify-center ring-2 ring-background">
+                          <Shield className="h-2.5 w-2.5 text-white" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-800"}`}>{u.full_name || u.email.split("@")[0]}</span>
+                        {u.is_banned && (
+                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${isDark ? "bg-red-500/20 text-red-300" : "bg-red-50 text-red-600"}`}>BAN</span>
+                        )}
+                        {u.is_post_banned && (
+                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${isDark ? "bg-orange-500/20 text-orange-300" : "bg-orange-50 text-orange-600"}`}>CẤM BÀI</span>
+                        )}
                       </div>
-                    )}
+                      <p className={`text-[11px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{u.email}</p>
+                    </div>
+                    <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${isDark ? "bg-white/[0.04]" : "bg-gray-50"}`}>
+                      <FileText className={`h-3 w-3 ${isDark ? "text-gray-500" : "text-gray-400"}`} />
+                      <span className={`text-sm font-bold tabular-nums ${isDark ? "text-gray-200" : "text-gray-700"}`}>{u.post_count}</span>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <span className={`text-sm font-semibold truncate block ${isDark ? "text-gray-100" : "text-gray-800"}`}>{u.full_name || u.email.split("@")[0]}</span>
-                    <p className={`text-[11px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{u.email}</p>
-                  </div>
-                  <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${isDark ? "bg-white/[0.04]" : "bg-gray-50"}`}>
-                    <FileText className={`h-3 w-3 ${isDark ? "text-gray-500" : "text-gray-400"}`} />
-                    <span className={`text-sm font-bold tabular-nums ${isDark ? "text-gray-200" : "text-gray-700"}`}>{u.post_count}</span>
-                  </div>
+                  {/* Status info */}
+                  {(u.is_banned || u.is_post_banned) && (
+                    <div className={`px-3 pb-2 space-y-1`}>
+                      {u.is_banned && (
+                        <div className={`flex items-center justify-between text-[10px] px-2 py-1 rounded-lg ${isDark ? "bg-red-500/10 text-red-300" : "bg-red-50 text-red-600"}`}>
+                          <span>⛔ Ban: {u.ban_reason} {u.ban_until ? `(đến ${new Date(u.ban_until).toLocaleDateString('vi-VN')})` : "(vĩnh viễn)"}</span>
+                          <button onClick={() => handleUnbanUser(u)} className={`font-semibold underline ml-2 ${isDark ? "text-green-400 hover:text-green-300" : "text-green-600 hover:text-green-500"}`}>Gỡ</button>
+                        </div>
+                      )}
+                      {u.is_post_banned && (
+                        <div className={`flex items-center justify-between text-[10px] px-2 py-1 rounded-lg ${isDark ? "bg-orange-500/10 text-orange-300" : "bg-orange-50 text-orange-600"}`}>
+                          <span>🚫 Cấm bài: {u.post_ban_reason} {u.post_ban_until ? `(đến ${new Date(u.post_ban_until).toLocaleDateString('vi-VN')})` : "(vĩnh viễn)"}</span>
+                          <button onClick={() => handleTogglePostBan(u)} className={`font-semibold underline ml-2 ${isDark ? "text-green-400 hover:text-green-300" : "text-green-600 hover:text-green-500"}`}>Gỡ</button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {/* Actions */}
+                  {!u.is_moderator && (
+                    <div className={`flex items-center gap-1 px-3 py-2 ${isDark ? "bg-white/[0.02] border-t border-white/[0.04]" : "bg-gray-50/50 border-t border-gray-100"}`}>
+                      <Button size="sm" variant="ghost" onClick={() => openUserAction(u, "warn")}
+                        className={`h-7 px-2 rounded-lg text-[11px] gap-1 ${isDark ? "text-gray-500 hover:text-yellow-300" : "text-gray-400 hover:text-yellow-600"}`}>
+                        <AlertTriangle className="h-3.5 w-3.5" /> Cảnh báo
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => openUserAction(u, "post_ban")}
+                        disabled={u.is_post_banned}
+                        className={`h-7 px-2 rounded-lg text-[11px] gap-1 ${isDark ? "text-gray-500 hover:text-orange-300" : "text-gray-400 hover:text-orange-600"}`}>
+                        <PenOff className="h-3.5 w-3.5" /> Cấm bài
+                      </Button>
+                      <div className="flex-1" />
+                      <Button size="sm" variant="ghost" onClick={() => openUserAction(u, "ban")}
+                        disabled={u.is_banned}
+                        className={`h-7 px-2 rounded-lg text-[11px] gap-1 ${isDark ? "text-gray-500 hover:text-red-400" : "text-gray-400 hover:text-red-500"}`}>
+                        <Ban className="h-3.5 w-3.5" /> Ban
+                      </Button>
+                    </div>
+                  )}
                 </motion.div>
               ))}
-              {users.length === 0 && (
+              {users.filter(u => !userSearch.trim() || (u.full_name || "").toLowerCase().includes(userSearch.toLowerCase()) || u.email.toLowerCase().includes(userSearch.toLowerCase())).length === 0 && (
                 <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
                   <Users className="h-8 w-8 mx-auto mb-2" />
                   <p className={`text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có người dùng nào</p>
