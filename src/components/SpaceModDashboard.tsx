@@ -7,12 +7,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, Loader2, RefreshCw, Shield, ChevronRight, MessageSquare, Gavel, ShieldAlert, Ban } from "lucide-react";
+import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, Loader2, RefreshCw, Shield, ChevronRight, MessageSquare, Gavel, ShieldAlert, Ban, Bot, EyeOff, Search } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
+import { POST_TAGS, getTagByValue } from "@/lib/postTags";
+import FacebookMediaGrid from "@/components/FacebookMediaGrid";
 
 interface SpaceModDashboardProps {
   isDark: boolean;
