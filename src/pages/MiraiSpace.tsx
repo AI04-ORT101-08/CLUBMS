@@ -1378,7 +1378,18 @@ const MiraiSpace = () => {
 
         {/* Row 2: Mobile Tab Bar (Facebook-style) */}
         {user && (
-          <div className={`lg:hidden flex items-center border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+          <div className={`lg:hidden flex items-center border-t relative ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+            {/* Sliding indicator */}
+            <div
+              className={`absolute top-0 h-[3px] rounded-full transition-all duration-300 ease-in-out ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
+              style={{
+                width: "25%",
+                left: `${["home", "friends", "notifications", "menu"].indexOf(mobileTab) * 25}%`,
+                paddingLeft: "1rem",
+                paddingRight: "1rem",
+                backgroundClip: "content-box",
+              }}
+            />
             {[
               { id: "home" as const, icon: Home, label: "Trang chủ" },
               { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length },
@@ -1393,16 +1404,15 @@ const MiraiSpace = () => {
                     setMobileTab(tab.id);
                     if (tab.id === "home") setActiveView("feed");
                   }}
-                  className={`flex-1 flex flex-col items-center justify-center py-2 relative transition-colors ${
+                  className={`flex-1 flex flex-col items-center justify-center py-2 relative transition-colors duration-200 ${
                     isActive
                       ? (isDark ? "text-pink-400" : "text-pink-500")
                       : (isDark ? "text-gray-500" : "text-gray-400")
                   }`}
                 >
-                  {isActive && <div className={`absolute top-0 left-4 right-4 h-[3px] rounded-full ${isDark ? "bg-pink-400" : "bg-pink-500"}`} />}
                   <div className="relative">
                     {tab.avatar ? (
-                      <Avatar className={`h-6 w-6 ${isActive ? "ring-2 ring-pink-500" : ""}`}>
+                      <Avatar className={`h-6 w-6 transition-all duration-200 ${isActive ? "ring-2 ring-pink-500" : ""}`}>
                         <AvatarImage src={userProfile?.avatar_url || ""} />
                         <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-gray-800 text-gray-400" : "bg-gray-100 text-gray-500"}`}>
                           {(userProfile?.full_name || "?")[0]?.toUpperCase()}
