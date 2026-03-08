@@ -1312,9 +1312,8 @@ const MiraiSpace = () => {
       {activeView === "feed" && (
       <div className="mx-auto px-3 py-3 max-w-2xl space-y-3 lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5">
         
-        {/* LEFT SIDEBAR - Desktop only */}
-        {!isMobile && (
-          <div className="space-y-2.5 sticky top-3 self-start">
+        {/* LEFT SIDEBAR - Desktop/Tablet landscape */}
+          <div className="hidden lg:block space-y-2.5 sticky top-3 self-start">
             {/* User Profile Card */}
             {user && userProfile && (
               <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
