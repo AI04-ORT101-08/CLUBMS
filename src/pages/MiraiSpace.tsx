@@ -17,6 +17,7 @@ import CreatePostDialog from "@/components/CreatePostDialog";
 import SpaceChatDialog, { ChatFriend } from "@/components/SpaceChatDialog";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import SuggestTagDialog from "@/components/SuggestTagDialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
