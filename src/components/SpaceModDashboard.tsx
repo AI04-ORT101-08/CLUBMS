@@ -86,6 +86,9 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [tagRejectReason, setTagRejectReason] = useState("");
   const [rejectingTagId, setRejectingTagId] = useState<string | null>(null);
   const [pendingTagCount, setPendingTagCount] = useState(0);
+  const [showCreateTag, setShowCreateTag] = useState(false);
+  const [newTagName, setNewTagName] = useState("");
+  const [creatingTag, setCreatingTag] = useState(false);
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
     const map = new Map<string, GroupedReport>();
@@ -237,6 +240,30 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     setTagRejectReason("");
     toast({ title: `Đã từ chối tag "${suggestion.tag_name}"` });
     fetchTagSuggestions();
+  };
+
+  const handleCreateTag = async () => {
+    if (!newTagName.trim()) return;
+    setCreatingTag(true);
+    try {
+      const { error } = await supabase.from("tag_suggestions" as any).insert({
+        user_id: userId, tag_name: newTagName.trim(), reason: "Tạo bởi moderator",
+        status: "approved", handled_by: userId, handled_at: new Date().toISOString(),
+      } as any);
+      if (error) throw error;
+      const { data: allUserIds } = await supabase.from("space_posts").select("user_id");
+      const uniqueIds = [...new Set((allUserIds || []).map((u: any) => u.user_id))].filter(id => id !== userId);
+      if (uniqueIds.length > 0) {
+        await supabase.from("space_notifications").insert(uniqueIds.map(uid => ({
+          user_id: uid, actor_id: userId, type: "new_tag",
+          title: "🏷️ Tag mới", content: `Tag "${newTagName.trim()}" đã được thêm vào MiraiSpace!`,
+        })));
+      }
+      toast({ title: `Đã tạo tag "${newTagName.trim()}"` });
+      setNewTagName(""); setShowCreateTag(false);
+      fetchTagSuggestions();
+    } catch { toast({ title: "Lỗi", variant: "destructive" }); }
+    finally { setCreatingTag(false); }
   };
 
   useEffect(() => { setLoading(true); Promise.all([fetchStats(), fetchReports(), fetchUsers()]).finally(() => setLoading(false)); }, [fetchStats, fetchReports, fetchUsers]);
@@ -619,6 +646,30 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
           {/* ── Tag Suggestions Section ──────────── */}
           {activeSection === "tags" && (
             <motion.div key="tags" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-2">
+              {/* Create tag button */}
+              {showCreateTag ? (
+                <div className={`p-3 rounded-2xl space-y-2 ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                  <Input
+                    value={newTagName}
+                    onChange={(e) => setNewTagName(e.target.value)}
+                    placeholder="Tên tag mới..."
+                    maxLength={30}
+                    className={`h-8 text-sm rounded-xl ${isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "bg-gray-50 border-gray-200"}`}
+                  />
+                  <div className="flex gap-2">
+                    <Button size="sm" className={`text-xs h-7 rounded-lg ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
+                      onClick={handleCreateTag} disabled={creatingTag || !newTagName.trim()}>
+                      {creatingTag ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Check className="h-3 w-3 mr-1" />} Tạo
+                    </Button>
+                    <Button size="sm" variant="ghost" className="text-xs h-7" onClick={() => { setShowCreateTag(false); setNewTagName(""); }}>Hủy</Button>
+                  </div>
+                </div>
+              ) : (
+                <Button size="sm" variant="outline" onClick={() => setShowCreateTag(true)}
+                  className={`w-full text-xs rounded-xl ${isDark ? "border-gray-700 text-gray-300 hover:bg-gray-800" : ""}`}>
+                  <TagIcon className="h-3.5 w-3.5 mr-1.5" /> Tạo tag mới
+                </Button>
+              )}
               {tagSuggestionsLoading ? (
                 <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-500" /></div>
               ) : tagSuggestions.length === 0 ? (
