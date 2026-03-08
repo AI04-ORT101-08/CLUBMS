@@ -195,7 +195,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     }
     if (notifications.length > 0) await supabase.from("space_notifications").insert(notifications);
     toast({ title: "Đã xóa bài viết và thông báo cho các bên liên quan" });
-    setDeleteDialogOpen(false); setDeletingGroup(null); setDeleteReason(""); setDetailGroup(null);
+    setActionDialogOpen(false); setActionDialogGroup(null); setDeletingGroup(null); setDeleteReason(""); setDetailGroup(null);
     fetchReports(); fetchStats();
   };
 
