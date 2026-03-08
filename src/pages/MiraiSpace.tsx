@@ -1184,7 +1184,7 @@ const MiraiSpace = () => {
           posts.map((post) => (
             <div key={post.id} id={`post-${post.id}`} className={`rounded-xl overflow-hidden transition-all duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
               {/* Post Header */}
-              <div className="flex items-center gap-3 p-4 pb-2">
+              <div className="flex items-center gap-2.5 px-3 pt-3 pb-1.5">
                 <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer">
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={post.profiles?.avatar_url || ""} />
