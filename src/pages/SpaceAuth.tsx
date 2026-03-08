@@ -381,7 +381,7 @@ const SpaceAuth = () => {
           <div className="space-y-6">
             <div className="text-center space-y-3">
               <Mail className={`h-12 w-12 mx-auto ${isDark ? "text-pink-400" : "text-pink-500"}`} />
-              <h3 className="text-lg font-semibold">Xác nhận email</h3>
+              <h3 className={`text-lg font-semibold ${headingClass}`}>Xác nhận email</h3>
               <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
                 Chúng tôi đã gửi một email xác nhận đến <span className="font-medium">{email}</span>
               </p>
