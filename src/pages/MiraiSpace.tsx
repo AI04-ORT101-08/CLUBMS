@@ -1050,7 +1050,7 @@ const MiraiSpace = () => {
   };
 
   return (
-    <div className={`fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "bg-gray-950 text-gray-100" : "bg-gradient-to-b from-pink-50 via-white to-pink-50/30 text-gray-900"}`}>
+    <div className={`fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "bg-black text-gray-100" : "bg-gray-100 lg:bg-gradient-to-b lg:from-pink-50 lg:via-white lg:to-pink-50/30 text-gray-900"}`}>
 
       {/* Banned overlay */}
       {banInfo?.banned && (
