@@ -27,8 +27,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return <Navigate to="/auth" replace />;
   }
 
-  // Block external accounts from accessing internal club pages
-  if ((userRole as string) === 'external') {
+  // Block external/invalid role accounts from accessing internal club pages
+  if (!userRole || userRole === 'external') {
     return <Navigate to="/?from=space" replace />;
   }
 
