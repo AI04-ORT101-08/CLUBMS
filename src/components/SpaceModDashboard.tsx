@@ -1219,50 +1219,194 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
           {/* ── Events Section ────────────────────────── */}
           {activeSection === "events" && (
             <motion.div key="events" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-3">
-              {eventsLoading ? (
-                <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-500" /></div>
-              ) : spaceEvents.length === 0 ? (
-                <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
-                  <Calendar className="h-8 w-8 mx-auto mb-2" />
-                  <p className={`text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có event nào</p>
-                </div>
-              ) : (
-                spaceEvents.map(event => (
-                  <motion.div key={event.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-                    className={`p-4 rounded-2xl transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Calendar className={`h-4 w-4 shrink-0 ${event.is_active ? "text-green-400" : isDark ? "text-gray-500" : "text-gray-400"}`} />
-                          <h4 className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-800"}`}>{event.name}</h4>
+              {/* Back button when managing */}
+              {eventManageId && (
+                <button onClick={() => setEventManageId(null)} className={`flex items-center gap-1.5 text-xs font-medium mb-2 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}>
+                  ← Quay lại danh sách event
+                </button>
+              )}
+
+              {/* Event 1 Management */}
+              {eventManageId === "dang-ky-nhanh-tay" && (
+                <div className="space-y-3">
+                  <h3 className={`text-sm font-bold ${isDark ? "text-gray-100" : "text-gray-800"}`}>📋 Log đăng ký sớm</h3>
+                  {eventLogLoading ? (
+                    <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-pink-500" /></div>
+                  ) : eventLogData.length === 0 ? (
+                    <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có tài khoản nào đăng ký trong sự kiện</p>
+                  ) : (
+                    <div className="space-y-2">
+                      <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>{eventLogData.length} tài khoản</p>
+                      {eventLogData.map((item: any) => (
+                        <div key={item.id} className={`p-3 rounded-xl ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                          <div className="flex items-center gap-2.5">
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={item.profile?.avatar_url || ""} />
+                              <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
+                                {(item.profile?.full_name || "?")[0]?.toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1 min-w-0">
+                              <p className={`text-xs font-semibold truncate ${isDark ? "text-gray-200" : "text-gray-800"}`}>{item.profile?.full_name || "Chưa đặt tên"}</p>
+                              <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{item.profile?.email}</p>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                {format(new Date(item.created_at), "dd/MM/yyyy HH:mm")}
+                              </p>
+                              <span className={`inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                                item.is_used
+                                  ? isDark ? "bg-blue-500/20 text-blue-400" : "bg-blue-100 text-blue-600"
+                                  : isDark ? "bg-green-500/20 text-green-400" : "bg-green-100 text-green-600"
+                              }`}>
+                                {item.is_used ? "Đã dùng" : "Chưa dùng"} • {item.code}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                        <p className={`text-xs ml-6 ${isDark ? "text-gray-500" : "text-gray-400"}`}>{event.description}</p>
-                        <div className="ml-6 mt-2">
-                          <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            event.is_active
-                              ? isDark ? "bg-green-500/20 text-green-400" : "bg-green-100 text-green-700"
-                              : isDark ? "bg-gray-700 text-gray-400" : "bg-gray-100 text-gray-500"
-                          }`}>
-                            <span className={`h-1.5 w-1.5 rounded-full ${event.is_active ? "bg-green-400 animate-pulse" : isDark ? "bg-gray-500" : "bg-gray-400"}`} />
-                            {event.is_active ? "Đang hoạt động" : "Đã tắt"}
-                          </span>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => toggleEvent(event.id)}
-                        disabled={togglingEvent === event.id}
-                        className={`shrink-0 p-2 rounded-xl transition-all ${
-                          togglingEvent === event.id ? "opacity-50" :
-                          event.is_active
-                            ? isDark ? "bg-green-500/20 text-green-400 hover:bg-green-500/30" : "bg-green-100 text-green-600 hover:bg-green-200"
-                            : isDark ? "bg-gray-700 text-gray-400 hover:bg-gray-600" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
-                        }`}
-                      >
-                        {togglingEvent === event.id ? <Loader2 className="h-5 w-5 animate-spin" /> : event.is_active ? <ToggleRight className="h-5 w-5" /> : <ToggleLeft className="h-5 w-5" />}
-                      </button>
+                      ))}
                     </div>
-                  </motion.div>
-                ))
+                  )}
+                </div>
+              )}
+
+              {/* Event 2 Management */}
+              {eventManageId === "first-2-weeks" && (
+                <div className="space-y-3">
+                  <h3 className={`text-sm font-bold ${isDark ? "text-gray-100" : "text-gray-800"}`}>📊 Tiến độ người dùng</h3>
+                  {event2Loading ? (
+                    <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-pink-500" /></div>
+                  ) : event2Users.length === 0 ? (
+                    <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có người dùng tham gia</p>
+                  ) : (
+                    <div className="space-y-2">
+                      <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>{event2Users.length} người dùng</p>
+                      {event2Users.map((u: any) => (
+                        <div key={u.id} className={`p-3 rounded-xl ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                          <div className="flex items-center gap-2.5 mb-2">
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={u.profile?.avatar_url || ""} />
+                              <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
+                                {(u.profile?.full_name || "?")[0]?.toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1 min-w-0">
+                              <p className={`text-xs font-semibold truncate ${isDark ? "text-gray-200" : "text-gray-800"}`}>{u.profile?.full_name || "Chưa đặt tên"}</p>
+                              <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{u.profile?.email}</p>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              {u.isComplete && (
+                                <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${isDark ? "bg-green-500/20 text-green-400" : "bg-green-100 text-green-600"}`}>
+                                  ✓ Hoàn thành
+                                </span>
+                              )}
+                              {u.voucher && !u.isDisqualified && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => handleDisqualifyUser(u.id)}
+                                  disabled={disqualifyingUser === u.id}
+                                  className={`h-6 px-2 text-[10px] rounded-lg ${isDark ? "text-red-400 hover:bg-red-500/10" : "text-red-500 hover:bg-red-50"}`}
+                                >
+                                  {disqualifyingUser === u.id ? <Loader2 className="h-3 w-3 animate-spin" /> : "Vô hiệu"}
+                                </Button>
+                              )}
+                              {u.isDisqualified && (
+                                <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${isDark ? "bg-red-500/20 text-red-400" : "bg-red-100 text-red-500"}`}>
+                                  Đã vô hiệu
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          {/* Progress bar */}
+                          <div className="mb-2">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Tổng tiến độ</span>
+                              <span className={`text-[10px] font-bold ${isDark ? "text-gray-300" : "text-gray-600"}`}>{u.totalProgress}%</span>
+                            </div>
+                            <Progress value={u.totalProgress} className={`h-1.5 ${isDark ? "bg-gray-800" : "bg-gray-100"}`} />
+                          </div>
+                          {/* Stats */}
+                          <div className="grid grid-cols-3 gap-2">
+                            <div className={`text-center py-1 rounded-lg ${isDark ? "bg-blue-500/5" : "bg-blue-50"}`}>
+                              <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Bài đăng</p>
+                              <p className={`text-xs font-bold ${isDark ? "text-blue-400" : "text-blue-600"}`}>{u.postDays}/14 ngày</p>
+                            </div>
+                            <div className={`text-center py-1 rounded-lg ${isDark ? "bg-pink-500/5" : "bg-pink-50"}`}>
+                              <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Like</p>
+                              <p className={`text-xs font-bold ${isDark ? "text-pink-400" : "text-pink-600"}`}>{u.totalLikes}/10</p>
+                            </div>
+                            <div className={`text-center py-1 rounded-lg ${isDark ? "bg-green-500/5" : "bg-green-50"}`}>
+                              <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Repost</p>
+                              <p className={`text-xs font-bold ${isDark ? "text-green-400" : "text-green-600"}`}>{u.totalReposts}/12</p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Event List */}
+              {!eventManageId && (
+                <>
+                  {eventsLoading ? (
+                    <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-500" /></div>
+                  ) : spaceEvents.length === 0 ? (
+                    <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+                      <Calendar className="h-8 w-8 mx-auto mb-2" />
+                      <p className={`text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có event nào</p>
+                    </div>
+                  ) : (
+                    spaceEvents.map(event => (
+                      <motion.div key={event.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+                        className={`p-4 rounded-2xl transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              <Calendar className={`h-4 w-4 shrink-0 ${event.is_active ? "text-green-400" : isDark ? "text-gray-500" : "text-gray-400"}`} />
+                              <h4 className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-800"}`}>{event.name}</h4>
+                            </div>
+                            <p className={`text-xs ml-6 ${isDark ? "text-gray-500" : "text-gray-400"}`}>{event.description}</p>
+                            <div className="ml-6 mt-2 flex items-center gap-2">
+                              <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                event.is_active
+                                  ? isDark ? "bg-green-500/20 text-green-400" : "bg-green-100 text-green-700"
+                                  : isDark ? "bg-gray-700 text-gray-400" : "bg-gray-100 text-gray-500"
+                              }`}>
+                                <span className={`h-1.5 w-1.5 rounded-full ${event.is_active ? "bg-green-400 animate-pulse" : isDark ? "bg-gray-500" : "bg-gray-400"}`} />
+                                {event.is_active ? "Đang hoạt động" : "Đã tắt"}
+                              </span>
+                              <button
+                                onClick={() => {
+                                  setEventManageId(event.id);
+                                  if (event.id === "dang-ky-nhanh-tay") fetchEvent1Log();
+                                  if (event.id === "first-2-weeks") fetchEvent2Users();
+                                }}
+                                className={`text-[10px] font-medium px-2 py-0.5 rounded-full transition-colors ${isDark ? "bg-pink-500/10 text-pink-400 hover:bg-pink-500/20" : "bg-pink-50 text-pink-600 hover:bg-pink-100"}`}
+                              >
+                                Quản lý →
+                              </button>
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => toggleEvent(event.id)}
+                            disabled={togglingEvent === event.id}
+                            className={`shrink-0 p-2 rounded-xl transition-all ${
+                              togglingEvent === event.id ? "opacity-50" :
+                              event.is_active
+                                ? isDark ? "bg-green-500/20 text-green-400 hover:bg-green-500/30" : "bg-green-100 text-green-600 hover:bg-green-200"
+                                : isDark ? "bg-gray-700 text-gray-400 hover:bg-gray-600" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                            }`}
+                          >
+                            {togglingEvent === event.id ? <Loader2 className="h-5 w-5 animate-spin" /> : event.is_active ? <ToggleRight className="h-5 w-5" /> : <ToggleLeft className="h-5 w-5" />}
+                          </button>
+                        </div>
+                      </motion.div>
+                    ))
+                  )}
+                </>
               )}
             </motion.div>
           )}
