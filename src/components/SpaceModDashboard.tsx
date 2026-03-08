@@ -124,7 +124,11 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
       const reporter = reportersRes.data?.find(p => p.id === r.reporter_id);
       const post = postsRes.data?.find(p => p.id === r.post_id);
       const authorProfile = post ? authorProfiles?.find(p => p.id === post.user_id) : null;
-      return { ...r, reporter: reporter || undefined, post: post ? { ...post, profiles: authorProfile || null } : undefined };
+      const postTags = tagsRes.data?.filter(t => t.post_id === r.post_id).map(t => {
+        const profile = taggedProfiles?.find(p => p.id === t.tagged_user_id);
+        return { id: t.tagged_user_id, full_name: profile?.full_name || null };
+      }) || [];
+      return { ...r, reporter: reporter || undefined, post: post ? { ...post, profiles: authorProfile || null, tagged_users: postTags } : undefined };
     });
     setReports(enriched);
   }, [reportFilter]);
