@@ -1046,7 +1046,7 @@ const MiraiSpace = () => {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto pb-20">
+      <div className="flex-1 overflow-y-auto pb-8">
       <div className={`mx-auto px-3 py-3 ${isMobile ? "max-w-2xl space-y-3" : "max-w-[1280px] grid grid-cols-[240px_1fr_260px] gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5"}`}>
         
         {/* LEFT SIDEBAR - Desktop only */}
