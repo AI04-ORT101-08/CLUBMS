@@ -58,7 +58,7 @@ const AdminSidebar = ({
   ];
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-white/10">
+    <Sidebar collapsible="icon" className="admin-sidebar border-r border-white/20">
       <SidebarHeader className="p-3 border-b border-white/10">
         <button
           onClick={() => navigate('/admin')}
