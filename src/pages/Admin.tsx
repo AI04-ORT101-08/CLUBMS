@@ -402,226 +402,157 @@ const Admin = () => {
   return (
     <div className="min-h-screen">
       <Navigation />
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
-            Admin Dashboard
+      <main className="container mx-auto px-4 py-4 sm:py-8 space-y-6">
+        {/* Header */}
+        <div>
+          <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+            Dashboard
           </h1>
-          <p className="text-muted-foreground">Quản lý hệ thống MyMirai</p>
+          <p className="text-sm text-muted-foreground mt-1">Tổng quan hệ thống MyMirai</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card 
-            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
-            onClick={() => navigate("/members")}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Quản lý thành viên</CardTitle>
-              <Users className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">Xem danh sách</div>
-              <p className="text-xs text-muted-foreground">Nhấn để quản lý</p>
-            </CardContent>
-          </Card>
+        {/* Stats Overview */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <button onClick={() => setShowTransactionsDialog(true)} className="text-left group">
+            <Card className="border-white/10 hover:border-primary/40 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)]">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="h-9 w-9 rounded-lg bg-primary/15 flex items-center justify-center">
+                    <Activity className="h-4 w-4 text-primary" />
+                  </div>
+                  <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />
+                </div>
+                <p className="text-2xl sm:text-3xl font-bold text-foreground">{totalTransactions}</p>
+                <p className="text-xs text-muted-foreground mt-1">Giao dịch hoàn thành</p>
+              </CardContent>
+            </Card>
+          </button>
 
-          <Card 
-            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
-            onClick={() => navigate("/user-management")}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Quản lý tài khoản</CardTitle>
-              <UserCog className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">Phân quyền</div>
-              <p className="text-xs text-muted-foreground">Nhấn để quản lý</p>
-            </CardContent>
-          </Card>
+          <button onClick={() => setShowRevenueDialog(true)} className="text-left group">
+            <Card className="border-white/10 hover:border-primary/40 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)]">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="h-9 w-9 rounded-lg bg-emerald-500/15 flex items-center justify-center">
+                    <Wallet className="h-4 w-4 text-emerald-400" />
+                  </div>
+                </div>
+                <p className="text-lg sm:text-2xl font-bold text-foreground">{totalRevenue > 0 ? `${(totalRevenue / 1000000).toFixed(1)}M` : '0'}<span className="text-xs font-normal text-muted-foreground ml-1">VNĐ</span></p>
+                <p className="text-xs text-muted-foreground mt-1">Tổng doanh thu</p>
+              </CardContent>
+            </Card>
+          </button>
 
-          <Card 
-            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
-            onClick={() => setShowTransactionsDialog(true)}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Tổng giao dịch</CardTitle>
-              <Activity className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">{totalTransactions}</div>
-              <p className="text-xs text-muted-foreground">Giao dịch hoàn thành</p>
-            </CardContent>
-          </Card>
+          <button onClick={() => navigate("/events")} className="text-left group">
+            <Card className="border-white/10 hover:border-primary/40 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)]">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="h-9 w-9 rounded-lg bg-blue-500/15 flex items-center justify-center">
+                    <Calendar className="h-4 w-4 text-blue-400" />
+                  </div>
+                </div>
+                <p className="text-2xl sm:text-3xl font-bold text-foreground">{eventsCount || 0}</p>
+                <p className="text-xs text-muted-foreground mt-1">Sự kiện</p>
+              </CardContent>
+            </Card>
+          </button>
 
-          <Card 
-            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
-            onClick={() => setShowRevenueDialog(true)}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Doanh thu</CardTitle>
-              <Wallet className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">{totalRevenue.toLocaleString('vi-VN')} VNĐ</div>
-              <p className="text-xs text-muted-foreground">Tổng thu từ quỹ</p>
-            </CardContent>
-          </Card>
-
-          <Card 
-            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
-            onClick={() => navigate("/system-settings")}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Cài đặt hệ thống</CardTitle>
-              <Settings className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">Tùy chỉnh</div>
-              <p className="text-xs text-muted-foreground">Giao diện & hiệu ứng</p>
-            </CardContent>
-          </Card>
-
-          <Card 
-            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
-            onClick={() => navigate("/events")}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Quản lý sự kiện</CardTitle>
-              <Calendar className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">{eventsCount || 0}</div>
-              <p className="text-xs text-muted-foreground">Sự kiện đang có</p>
-            </CardContent>
-          </Card>
-
-          <Card 
-            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
-            onClick={() => navigate("/google-sheets")}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Google Sheets</CardTitle>
-              <FileSpreadsheet className="h-4 w-4 text-green-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-600">Quản lý</div>
-              <p className="text-xs text-muted-foreground">Kết nối & chỉnh sửa</p>
-            </CardContent>
-          </Card>
-
-          <Card 
-            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
-            onClick={() => navigate("/registration-requests")}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Quản lý đăng ký</CardTitle>
-              <UserPlus className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">Duyệt thành viên</div>
-              <p className="text-xs text-muted-foreground">Phê duyệt yêu cầu đăng ký</p>
-            </CardContent>
-          </Card>
-
-          <Card 
-            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
-            onClick={() => navigate("/game")}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Quản lý trò chơi</CardTitle>
-              <Gamepad2 className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">Tài Xỉu</div>
-              <p className="text-xs text-muted-foreground">Tạo phòng & quản lý game</p>
-            </CardContent>
-          </Card>
-
-          <Card
-            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
-            onClick={() => setShowBgPaymentsDialog(true)}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Quét nền</CardTitle>
-              <div className="relative">
-                <Radio className="h-4 w-4 text-primary" />
-                {pendingCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
-                  </span>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">{pendingCount}</div>
-              <p className="text-xs text-muted-foreground">Giao dịch đang quét</p>
-            </CardContent>
-          </Card>
-
-          <Card
-            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
-            onClick={() => navigate("/bug-reports")}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Báo cáo lỗi</CardTitle>
-              <div className="relative">
-                <Bug className="h-4 w-4 text-destructive" />
-                {pendingBugCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-destructive"></span>
-                  </span>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-destructive">{pendingBugCount}</div>
-              <p className="text-xs text-muted-foreground">Lỗi chờ xử lý</p>
-            </CardContent>
-          </Card>
-          <Card
-            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
-            onClick={() => navigate("/kiosk-admin")}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Quản lý Kiosk</CardTitle>
-              <Monitor className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">Kiosk</div>
-              <p className="text-xs text-muted-foreground">Quản lý quầy bán vé</p>
-            </CardContent>
-          </Card>
-
-          <Card
-            className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer"
-            onClick={() => navigate("/speaker-admin")}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Loa xác nhận</CardTitle>
-              <Volume2 className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">Speaker</div>
-              <p className="text-xs text-muted-foreground">Quản lý loa thanh toán</p>
-            </CardContent>
-          </Card>
+          <button onClick={() => setShowBgPaymentsDialog(true)} className="text-left group relative">
+            <Card className="border-white/10 hover:border-primary/40 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)]">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="h-9 w-9 rounded-lg bg-amber-500/15 flex items-center justify-center relative">
+                    <Radio className="h-4 w-4 text-amber-400" />
+                    {pendingCount > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400"></span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <p className="text-2xl sm:text-3xl font-bold text-foreground">{pendingCount}</p>
+                <p className="text-xs text-muted-foreground mt-1">Đang quét nền</p>
+              </CardContent>
+            </Card>
+          </button>
         </div>
 
-        <Card
-          className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer mt-4"
-          onClick={() => setShowSpaceModDialog(true)}
-        >
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">MiraiSpace</CardTitle>
-            <Sparkles className="h-4 w-4 text-pink-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-pink-500">{spaceModerators?.length || 0}</div>
-            <p className="text-xs text-muted-foreground">Moderator đang hoạt động</p>
-          </CardContent>
-        </Card>
+        {/* Management Section */}
+        <div>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Quản lý</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+            {[
+              { label: 'Thành viên', desc: 'Danh sách & quản lý', icon: Users, onClick: () => navigate("/members"), color: 'text-primary', bg: 'bg-primary/15' },
+              { label: 'Tài khoản', desc: 'Phân quyền hệ thống', icon: UserCog, onClick: () => navigate("/user-management"), color: 'text-violet-400', bg: 'bg-violet-500/15' },
+              { label: 'Đăng ký', desc: 'Duyệt yêu cầu mới', icon: UserPlus, onClick: () => navigate("/registration-requests"), color: 'text-cyan-400', bg: 'bg-cyan-500/15' },
+              { label: 'Sự kiện', desc: 'Tạo & quản lý', icon: Calendar, onClick: () => navigate("/events"), color: 'text-blue-400', bg: 'bg-blue-500/15' },
+              { label: 'Trò chơi', desc: 'Tài Xỉu & minigame', icon: Gamepad2, onClick: () => navigate("/game"), color: 'text-orange-400', bg: 'bg-orange-500/15' },
+              { label: 'Google Sheets', desc: 'Kết nối & chỉnh sửa', icon: FileSpreadsheet, onClick: () => navigate("/google-sheets"), color: 'text-green-400', bg: 'bg-green-500/15' },
+              { label: 'Kiosk', desc: 'Quầy bán vé', icon: Monitor, onClick: () => navigate("/kiosk-admin"), color: 'text-sky-400', bg: 'bg-sky-500/15' },
+              { label: 'Speaker', desc: 'Loa xác nhận', icon: Volume2, onClick: () => navigate("/speaker-admin"), color: 'text-teal-400', bg: 'bg-teal-500/15' },
+            ].map((item) => (
+              <button key={item.label} onClick={item.onClick} className="text-left group">
+                <Card className="border-white/10 hover:border-white/25 transition-all duration-300 h-full group-hover:translate-y-[-2px] group-hover:shadow-[var(--shadow-medium)]">
+                  <CardContent className="p-4 sm:p-5">
+                    <div className={`h-10 w-10 rounded-xl ${item.bg} flex items-center justify-center mb-3`}>
+                      <item.icon className={`h-5 w-5 ${item.color}`} />
+                    </div>
+                    <p className="text-sm font-semibold text-foreground">{item.label}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{item.desc}</p>
+                  </CardContent>
+                </Card>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* System & Monitoring */}
+        <div>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Hệ thống</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+            <button onClick={() => navigate("/system-settings")} className="text-left group">
+              <Card className="border-white/10 hover:border-white/25 transition-all duration-300 h-full group-hover:translate-y-[-2px] group-hover:shadow-[var(--shadow-medium)]">
+                <CardContent className="p-4 sm:p-5">
+                  <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center mb-3">
+                    <Settings className="h-5 w-5 text-primary" />
+                  </div>
+                  <p className="text-sm font-semibold text-foreground">Cài đặt</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Giao diện & hiệu ứng</p>
+                </CardContent>
+              </Card>
+            </button>
+
+            <button onClick={() => navigate("/bug-reports")} className="text-left group relative">
+              <Card className="border-white/10 hover:border-white/25 transition-all duration-300 h-full group-hover:translate-y-[-2px] group-hover:shadow-[var(--shadow-medium)]">
+                <CardContent className="p-4 sm:p-5">
+                  <div className="h-10 w-10 rounded-xl bg-red-500/15 flex items-center justify-center mb-3 relative">
+                    <Bug className="h-5 w-5 text-red-400" />
+                    {pendingBugCount > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-400"></span>
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm font-semibold text-foreground">Báo lỗi</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{pendingBugCount > 0 ? `${pendingBugCount} lỗi chờ xử lý` : 'Không có lỗi mới'}</p>
+                </CardContent>
+              </Card>
+            </button>
+
+            <button onClick={() => setShowSpaceModDialog(true)} className="text-left group">
+              <Card className="border-white/10 hover:border-white/25 transition-all duration-300 h-full group-hover:translate-y-[-2px] group-hover:shadow-[var(--shadow-medium)]">
+                <CardContent className="p-4 sm:p-5">
+                  <div className="h-10 w-10 rounded-xl bg-pink-500/15 flex items-center justify-center mb-3">
+                    <Sparkles className="h-5 w-5 text-pink-400" />
+                  </div>
+                  <p className="text-sm font-semibold text-foreground">MiraiSpace</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{spaceModerators?.length || 0} moderator</p>
+                </CardContent>
+              </Card>
+            </button>
+          </div>
+        </div>
 
         <Dialog open={showSpaceModDialog} onOpenChange={setShowSpaceModDialog}>
           <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto w-[95vw] sm:w-auto">
