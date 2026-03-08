@@ -1527,8 +1527,8 @@ const MiraiSpace = () => {
             <div
               className={`absolute top-0 h-[3px] rounded-full transition-all duration-300 ease-in-out ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
               style={{
-                width: `${100 / 6}%`,
-                left: `${["home", "buy-tickets", "my-tickets", "friends", "notifications", "menu"].indexOf(mobileTab) * (100 / 6)}%`,
+                width: `${100 / 4}%`,
+                left: `${["home", "friends", "notifications", "menu"].indexOf(mobileTab) * (100 / 4)}%`,
                 paddingLeft: "1rem",
                 paddingRight: "1rem",
                 backgroundClip: "content-box",
@@ -1536,8 +1536,6 @@ const MiraiSpace = () => {
             />
             {[
               { id: "home" as const, icon: Home, label: "Trang chủ" },
-              { id: "buy-tickets" as const, icon: ShoppingCart, label: "Mua vé" },
-              { id: "my-tickets" as const, icon: Ticket, label: "Vé của bạn" },
               { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length },
               { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount },
               { id: "menu" as const, icon: User, label: "Menu", avatar: true },
