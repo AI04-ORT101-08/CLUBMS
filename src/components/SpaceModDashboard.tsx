@@ -616,7 +616,91 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
             </motion.div>
           )}
 
-          {/* ── Posts Management Section ──────────── */}
+          {/* ── Tag Suggestions Section ──────────── */}
+          {activeSection === "tags" && (
+            <motion.div key="tags" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-2">
+              {tagSuggestionsLoading ? (
+                <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-500" /></div>
+              ) : tagSuggestions.length === 0 ? (
+                <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+                  <TagIcon className="h-8 w-8 mx-auto mb-2" />
+                  <p className={`text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có đề xuất tag nào</p>
+                </div>
+              ) : (
+                tagSuggestions.map((s: any) => (
+                  <motion.div key={s.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+                    className={`p-3 rounded-2xl transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                    <div className="flex items-start gap-3">
+                      <Avatar className="h-8 w-8 mt-0.5">
+                        <AvatarImage src={s.profile?.avatar_url || ""} />
+                        <AvatarFallback className={`text-xs ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
+                          {(s.profile?.full_name || "?")[0]?.toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className={`text-sm font-semibold ${isDark ? "text-gray-100" : "text-gray-800"}`}>
+                            {s.profile?.full_name || "Ẩn danh"}
+                          </span>
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                            s.status === "pending"
+                              ? isDark ? "bg-yellow-500/20 text-yellow-400" : "bg-yellow-100 text-yellow-700"
+                              : s.status === "approved"
+                              ? isDark ? "bg-green-500/20 text-green-400" : "bg-green-100 text-green-700"
+                              : isDark ? "bg-red-500/20 text-red-400" : "bg-red-100 text-red-700"
+                          }`}>
+                            {s.status === "pending" ? "Chờ duyệt" : s.status === "approved" ? "Đã duyệt" : "Từ chối"}
+                          </span>
+                        </div>
+                        <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium mb-1.5 ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                          <TagIcon className="h-3 w-3" /> {s.tag_name}
+                        </div>
+                        <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{s.reason}</p>
+                        <p className={`text-[10px] mt-1 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+                          {formatDistanceToNow(new Date(s.created_at), { addSuffix: true, locale: vi })}
+                        </p>
+                        {s.status === "rejected" && s.reject_reason && (
+                          <p className={`text-xs mt-1 ${isDark ? "text-red-400" : "text-red-500"}`}>Lý do từ chối: {s.reject_reason}</p>
+                        )}
+                      </div>
+                    </div>
+                    {s.status === "pending" && (
+                      <div className="mt-3 space-y-2">
+                        {rejectingTagId === s.id ? (
+                          <div className="space-y-2">
+                            <Input
+                              value={tagRejectReason}
+                              onChange={(e) => setTagRejectReason(e.target.value)}
+                              placeholder="Lý do từ chối..."
+                              className={`h-8 text-xs rounded-xl ${isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "bg-gray-50 border-gray-200"}`}
+                            />
+                            <div className="flex gap-2">
+                              <Button size="sm" variant="destructive" className="text-xs h-7 rounded-lg" onClick={() => handleRejectTag(s)} disabled={!tagRejectReason.trim()}>
+                                Xác nhận từ chối
+                              </Button>
+                              <Button size="sm" variant="ghost" className="text-xs h-7" onClick={() => { setRejectingTagId(null); setTagRejectReason(""); }}>
+                                Hủy
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex gap-2">
+                            <Button size="sm" className={`text-xs h-7 rounded-lg ${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`} onClick={() => handleApproveTag(s)}>
+                              <Check className="h-3 w-3 mr-1" /> Duyệt
+                            </Button>
+                            <Button size="sm" variant="outline" className={`text-xs h-7 rounded-lg ${isDark ? "border-gray-700 text-gray-300" : ""}`} onClick={() => setRejectingTagId(s.id)}>
+                              <X className="h-3 w-3 mr-1" /> Từ chối
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </motion.div>
+                ))
+              )}
+            </motion.div>
+          )}
+
           {activeSection === "posts" && (
             <motion.div key="posts" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-3">
               {/* Search + Tag filter */}
