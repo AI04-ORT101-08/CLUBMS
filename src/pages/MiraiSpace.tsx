@@ -2721,6 +2721,7 @@ const MiraiSpace = () => {
           </div>
         </DialogContent>
       </Dialog>
+      {user && <SuggestTagDialog open={showSuggestTag} onOpenChange={setShowSuggestTag} isDark={isDark} userId={user.id} />}
     </div>
   );
 };
