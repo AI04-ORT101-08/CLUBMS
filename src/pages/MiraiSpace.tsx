@@ -682,7 +682,7 @@ const MiraiSpace = () => {
 
   // Fetch suggested friends (non-friends who share mutual friends)
   const fetchSuggestedFriends = useCallback(async () => {
-    if (!user || isMobile) return;
+    if (!user) return;
     const { data: myFriendships } = await supabase
       .from("friendships")
       .select("requester_id, addressee_id")
