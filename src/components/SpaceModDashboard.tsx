@@ -242,6 +242,30 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     fetchTagSuggestions();
   };
 
+  const handleCreateTag = async () => {
+    if (!newTagName.trim()) return;
+    setCreatingTag(true);
+    try {
+      const { error } = await supabase.from("tag_suggestions" as any).insert({
+        user_id: userId, tag_name: newTagName.trim(), reason: "Tạo bởi moderator",
+        status: "approved", handled_by: userId, handled_at: new Date().toISOString(),
+      } as any);
+      if (error) throw error;
+      const { data: allUserIds } = await supabase.from("space_posts").select("user_id");
+      const uniqueIds = [...new Set((allUserIds || []).map((u: any) => u.user_id))].filter(id => id !== userId);
+      if (uniqueIds.length > 0) {
+        await supabase.from("space_notifications").insert(uniqueIds.map(uid => ({
+          user_id: uid, actor_id: userId, type: "new_tag",
+          title: "🏷️ Tag mới", content: `Tag "${newTagName.trim()}" đã được thêm vào MiraiSpace!`,
+        })));
+      }
+      toast({ title: `Đã tạo tag "${newTagName.trim()}"` });
+      setNewTagName(""); setShowCreateTag(false);
+      fetchTagSuggestions();
+    } catch { toast({ title: "Lỗi", variant: "destructive" }); }
+    finally { setCreatingTag(false); }
+  };
+
   useEffect(() => { setLoading(true); Promise.all([fetchStats(), fetchReports(), fetchUsers()]).finally(() => setLoading(false)); }, [fetchStats, fetchReports, fetchUsers]);
   useEffect(() => { fetchReports(); }, [reportFilter, fetchReports]);
   useEffect(() => { supabase.from("profiles").select("full_name").eq("id", userId).single().then(({ data }) => { if (data) setModProfile({ full_name: data.full_name }); }); }, [userId]);
