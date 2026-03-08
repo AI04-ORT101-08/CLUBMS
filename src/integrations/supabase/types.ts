@@ -1350,6 +1350,8 @@ export type Database = {
           created_at: string
           id: string
           image_url: string | null
+          is_ai_content: boolean
+          is_sensitive: boolean
           media_urls: string[] | null
           tags: string[] | null
           updated_at: string
@@ -1360,6 +1362,8 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string | null
+          is_ai_content?: boolean
+          is_sensitive?: boolean
           media_urls?: string[] | null
           tags?: string[] | null
           updated_at?: string
@@ -1370,6 +1374,8 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string | null
+          is_ai_content?: boolean
+          is_sensitive?: boolean
           media_urls?: string[] | null
           tags?: string[] | null
           updated_at?: string
