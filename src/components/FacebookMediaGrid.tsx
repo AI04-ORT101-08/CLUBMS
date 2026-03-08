@@ -182,5 +182,3 @@ const FacebookMediaGrid = ({ urls, isDark }: FacebookMediaGridProps) => {
 };
 
 export default FacebookMediaGrid;
-
-export default FacebookMediaGrid;
