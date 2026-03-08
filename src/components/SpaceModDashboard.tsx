@@ -379,6 +379,97 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     toast({ title: "Đã gửi cảnh báo" });
   };
 
+  // ── User management actions ─────────────────────────────────
+  const openUserAction = (user: SpaceUser, type: "warn" | "post_ban" | "ban") => {
+    setUserActionDialog(user);
+    setUserActionType(type);
+    setUserActionReason("");
+    setUserBanDuration(7);
+  };
+
+  const handleUserWarn = async () => {
+    if (!userActionDialog || !userActionReason.trim()) return;
+    setUserActionLoading(true);
+    await supabase.from("space_notifications").insert({
+      user_id: userActionDialog.id, actor_id: userId, type: "warning",
+      title: "⚠️ Cảnh báo từ Moderator",
+      content: `Bạn đã nhận được cảnh báo từ moderator "${modProfile.full_name || "Moderator"}": "${userActionReason.trim()}"`,
+    });
+    toast({ title: `Đã gửi cảnh báo đến ${userActionDialog.full_name || "người dùng"}` });
+    setUserActionLoading(false);
+    setUserActionDialog(null); setUserActionType(null);
+  };
+
+  const handleUserPostBan = async () => {
+    if (!userActionDialog || !userActionReason.trim()) return;
+    setUserActionLoading(true);
+    const bannedUntil = userBanDuration ? new Date(Date.now() + userBanDuration * 86400000).toISOString() : null;
+    await supabase.from("space_post_bans" as any).insert({
+      user_id: userActionDialog.id,
+      banned_by: userId,
+      reason: userActionReason.trim(),
+      banned_until: bannedUntil,
+      is_active: true,
+    } as any);
+    const durationLabel = userBanDuration ? `${userBanDuration} ngày` : "vĩnh viễn";
+    await supabase.from("space_notifications").insert({
+      user_id: userActionDialog.id, actor_id: userId, type: "post_ban",
+      title: "🚫 Bạn đã bị cấm đăng bài",
+      content: `Bạn đã bị cấm đăng bài trên MiraiSpace trong ${durationLabel} bởi moderator "${modProfile.full_name || "Moderator"}". Lý do: "${userActionReason.trim()}"`,
+    });
+    toast({ title: `Đã cấm đăng bài ${userActionDialog.full_name || "người dùng"} trong ${durationLabel}` });
+    setUserActionLoading(false);
+    setUserActionDialog(null); setUserActionType(null);
+    fetchUsers();
+  };
+
+  const handleUserBan = async () => {
+    if (!userActionDialog || !userActionReason.trim()) return;
+    setUserActionLoading(true);
+    const bannedUntil = userBanDuration ? new Date(Date.now() + userBanDuration * 86400000).toISOString() : null;
+    await supabase.from("space_banned_users").insert({
+      user_id: userActionDialog.id,
+      banned_by: userId,
+      reason: userActionReason.trim(),
+      banned_until: bannedUntil,
+    });
+    const durationLabel = userBanDuration ? `${userBanDuration} ngày` : "vĩnh viễn";
+    await supabase.from("space_notifications").insert({
+      user_id: userActionDialog.id, actor_id: userId, type: "banned",
+      title: "⛔ Tài khoản bị cấm",
+      content: `Tài khoản của bạn đã bị cấm khỏi MiraiSpace (${durationLabel}) bởi moderator "${modProfile.full_name || "Moderator"}". Lý do: "${userActionReason.trim()}"`,
+    });
+    toast({ title: `Đã cấm ${userActionDialog.full_name || "người dùng"} (${durationLabel})` });
+    setUserActionLoading(false);
+    setUserActionDialog(null); setUserActionType(null);
+    fetchUsers();
+  };
+
+  const handleTogglePostBan = async (user: SpaceUser) => {
+    if (user.is_post_banned && user.post_ban_id) {
+      // Unban
+      await supabase.from("space_post_bans" as any).update({ is_active: false } as any).eq("id", user.post_ban_id);
+      await supabase.from("space_notifications").insert({
+        user_id: user.id, actor_id: userId, type: "post_unban",
+        title: "✅ Đã gỡ lệnh cấm đăng bài",
+        content: `Bạn đã được gỡ lệnh cấm đăng bài trên MiraiSpace bởi moderator "${modProfile.full_name || "Moderator"}"`,
+      });
+      toast({ title: `Đã gỡ cấm đăng bài cho ${user.full_name || "người dùng"}` });
+      fetchUsers();
+    }
+  };
+
+  const handleUnbanUser = async (user: SpaceUser) => {
+    await supabase.from("space_banned_users").delete().eq("user_id", user.id);
+    await supabase.from("space_notifications").insert({
+      user_id: user.id, actor_id: userId, type: "unbanned",
+      title: "✅ Đã gỡ lệnh cấm",
+      content: `Tài khoản của bạn đã được gỡ lệnh cấm khỏi MiraiSpace bởi moderator "${modProfile.full_name || "Moderator"}"`,
+    });
+    toast({ title: `Đã gỡ cấm ${user.full_name || "người dùng"}` });
+    fetchUsers();
+  };
+
   const openActionDialog = (group: GroupedReport) => {
     setActionDialogGroup(group);
     setDeleteReason("");
