@@ -49,6 +49,13 @@ interface SpaceUser {
   email: string;
   post_count: number;
   is_moderator: boolean;
+  is_banned: boolean;
+  ban_reason: string | null;
+  ban_until: string | null;
+  is_post_banned: boolean;
+  post_ban_reason: string | null;
+  post_ban_until: string | null;
+  post_ban_id: string | null;
 }
 
 const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
