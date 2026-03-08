@@ -481,6 +481,7 @@ const MiraiSpace = () => {
           comments_count: commentsRes.count || 0,
           is_liked: !!userLikeRes.data,
           is_member: (roleData && roleData.length > 0) || false,
+          is_moderator: modUserIds.has(post.user_id) || superadminIds.has(post.user_id),
         } as Post;
       })
     );
