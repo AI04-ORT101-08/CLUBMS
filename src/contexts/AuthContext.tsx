@@ -37,22 +37,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .maybeSingle();
 
       if (error) throw error;
-
-      if (!data?.role) {
-        setUserRole('external');
-
-        const { error: insertError } = await supabase
-          .from('user_roles')
-          .insert({ user_id: userId, role: 'external' });
-
-        if (insertError && insertError.code !== '23505') {
-          console.error('Error assigning external role:', insertError);
-        }
-
-        return;
-      }
-
-      setUserRole(data.role as UserRole);
+      setUserRole((data?.role as UserRole) ?? 'external');
     } catch (error) {
       console.error('Error fetching user role:', error);
       setUserRole('external');
