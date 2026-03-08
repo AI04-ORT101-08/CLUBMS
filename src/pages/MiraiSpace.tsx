@@ -2136,39 +2136,93 @@ const MiraiSpace = () => {
                 )}
               </div>
 
-              {/* Post Content */}
-              {post.content && (() => {
-                const MAX_LENGTH = 300;
-                const isLong = post.content.length > MAX_LENGTH;
-                const isExpanded = expandedPosts.has(post.id);
-                const toggleExpand = () => {
-                  setExpandedPosts(prev => {
-                    const next = new Set(prev);
-                    if (next.has(post.id)) next.delete(post.id);
-                    else next.add(post.id);
-                    return next;
-                  });
-                };
-                return (
-                  <div className="px-3 pb-1.5">
-                    <p className="text-sm whitespace-pre-wrap">
-                      {isLong && !isExpanded ? post.content.slice(0, MAX_LENGTH) + "..." : post.content}
-                    </p>
-                    {isLong && (
-                      <button
-                        onClick={toggleExpand}
-                        className={`text-sm font-medium mt-1 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
-                      >
-                        {isExpanded ? "Thu gọn" : "Xem thêm"}
+              {/* Repost indicator */}
+              {post.repost_of && (
+                <div className={`px-3 pb-1 text-xs flex items-center gap-1 ${isDark ? "text-green-400" : "text-green-600"}`}>
+                  <Repeat2 className="h-3 w-3" /> Đã repost
+                </div>
+              )}
+
+              {/* Caption for repost */}
+              {post.repost_of && post.repost_caption && (
+                <div className="px-3 pb-2">
+                  <p className="text-sm whitespace-pre-wrap">{post.repost_caption}</p>
+                </div>
+              )}
+
+              {/* Embedded original post (for reposts) */}
+              {post.repost_of ? (
+                <div className={`mx-3 mb-2 rounded-xl border overflow-hidden ${isDark ? "border-gray-700 bg-gray-800/50" : "border-gray-200 bg-gray-50"}`}>
+                  {/* Original post header */}
+                  <div className="flex items-center gap-2 p-2.5">
+                    <button onClick={() => handleShowProfile(post.repost_of!.user_id)} className="shrink-0">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src={post.repost_of.profiles?.avatar_url || ""} />
+                        <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                          {(post.repost_of.profiles?.full_name || "?")[0]?.toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <button onClick={() => handleShowProfile(post.repost_of!.user_id)} className="text-left">
+                        <span className="font-semibold text-xs flex items-center gap-1">
+                          {post.repost_of.profiles?.full_name || "Người dùng"}
+                          {post.repost_of.is_member && <span className={`inline-flex items-center px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
+                        </span>
                       </button>
-                    )}
+                      <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                        {formatDistanceToNow(new Date(post.repost_of.created_at), { addSuffix: true, locale: vi })}
+                      </p>
+                    </div>
                   </div>
-                );
-              })()}
-              <FacebookMediaGrid
-                urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])}
-                isDark={isDark}
-              />
+                  {/* Original post content */}
+                  {post.repost_of.content && (
+                    <div className="px-2.5 pb-1.5">
+                      <p className="text-sm whitespace-pre-wrap">{post.repost_of.content.length > 200 ? post.repost_of.content.slice(0, 200) + "..." : post.repost_of.content}</p>
+                    </div>
+                  )}
+                  <FacebookMediaGrid
+                    urls={post.repost_of.media_urls && post.repost_of.media_urls.length > 0 ? post.repost_of.media_urls : (post.repost_of.image_url ? [post.repost_of.image_url] : [])}
+                    isDark={isDark}
+                  />
+                </div>
+              ) : (
+                <>
+                  {/* Post Content */}
+                  {post.content && (() => {
+                    const MAX_LENGTH = 300;
+                    const isLong = post.content.length > MAX_LENGTH;
+                    const isExpanded = expandedPosts.has(post.id);
+                    const toggleExpand = () => {
+                      setExpandedPosts(prev => {
+                        const next = new Set(prev);
+                        if (next.has(post.id)) next.delete(post.id);
+                        else next.add(post.id);
+                        return next;
+                      });
+                    };
+                    return (
+                      <div className="px-3 pb-1.5">
+                        <p className="text-sm whitespace-pre-wrap">
+                          {isLong && !isExpanded ? post.content.slice(0, MAX_LENGTH) + "..." : post.content}
+                        </p>
+                        {isLong && (
+                          <button
+                            onClick={toggleExpand}
+                            className={`text-sm font-medium mt-1 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
+                          >
+                            {isExpanded ? "Thu gọn" : "Xem thêm"}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
+                  <FacebookMediaGrid
+                    urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])}
+                    isDark={isDark}
+                  />
+                </>
+              )}
 
               {/* Actions */}
               <div className={`flex items-center gap-1 px-3 py-1.5 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
