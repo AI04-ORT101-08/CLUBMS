@@ -307,7 +307,93 @@ const MiraiSpace = () => {
     fetchMods();
   }, []);
 
-  // Fetch notifications for current user
+  // Fetch friends list and friend requests
+  const fetchFriendsData = useCallback(async () => {
+    if (!user) return;
+    setFriendsLoading(true);
+    try {
+      // Fetch accepted friendships
+      const { data: friendships } = await supabase
+        .from("friendships")
+        .select("id, requester_id, addressee_id, status")
+        .or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`);
+
+      if (!friendships) { setFriendsLoading(false); return; }
+
+      const accepted = friendships.filter(f => f.status === "accepted");
+      const pending = friendships.filter(f => f.status === "pending" && f.addressee_id === user.id);
+
+      const friendIds = accepted.map(f => f.requester_id === user.id ? f.addressee_id : f.requester_id);
+      const requestIds = pending.map(f => f.requester_id);
+      const allIds = [...new Set([...friendIds, ...requestIds])];
+
+      if (allIds.length > 0) {
+        const [profilesRes, rolesRes] = await Promise.all([
+          supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", allIds),
+          supabase.from("user_roles").select("user_id, role").in("user_id", allIds).neq("role", "external" as any),
+        ]);
+        const profiles = profilesRes.data || [];
+        const memberIds = new Set((rolesRes.data || []).map(r => r.user_id));
+
+        setFriendsList(accepted.map(f => {
+          const fId = f.requester_id === user.id ? f.addressee_id : f.requester_id;
+          const p = profiles.find(pr => pr.id === fId);
+          return { id: fId, full_name: p?.full_name || null, avatar_url: p?.avatar_url || null, email: p?.email || "", is_member: memberIds.has(fId), friendship_id: f.id };
+        }));
+
+        setFriendRequests(pending.map(f => {
+          const p = profiles.find(pr => pr.id === f.requester_id);
+          return { id: f.requester_id, full_name: p?.full_name || null, avatar_url: p?.avatar_url || null, email: p?.email || "", is_member: memberIds.has(f.requester_id), friendship_id: f.id, requester_id: f.requester_id };
+        }));
+      } else {
+        setFriendsList([]);
+        setFriendRequests([]);
+      }
+    } catch (err) { console.error(err); }
+    setFriendsLoading(false);
+  }, [user]);
+
+  useEffect(() => { fetchFriendsData(); }, [fetchFriendsData]);
+
+  const handleAcceptRequest = async (friendshipId: string, requesterId: string) => {
+    setFriendActionLoading(requesterId);
+    try {
+      const { error } = await supabase.from("friendships").update({ status: "accepted" }).eq("id", friendshipId);
+      if (error) throw error;
+      const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user!.id).single();
+      await supabase.from("space_notifications").insert({
+        title: "Lời mời kết bạn được chấp nhận",
+        content: `${profile?.full_name || "Ai đó"} đã chấp nhận lời mời kết bạn của bạn.`,
+        user_id: requesterId, actor_id: user!.id, type: "friend_accepted",
+      });
+      toast({ title: "Đã chấp nhận lời mời kết bạn!" });
+      fetchFriendsData();
+    } catch (err: any) { toast({ title: "Lỗi", description: err.message, variant: "destructive" }); }
+    setFriendActionLoading(null);
+  };
+
+  const handleDeclineRequest = async (friendshipId: string, requesterId: string) => {
+    setFriendActionLoading(requesterId);
+    try {
+      const { error } = await supabase.from("friendships").delete().eq("id", friendshipId);
+      if (error) throw error;
+      toast({ title: "Đã từ chối lời mời kết bạn" });
+      fetchFriendsData();
+    } catch (err: any) { toast({ title: "Lỗi", description: err.message, variant: "destructive" }); }
+    setFriendActionLoading(null);
+  };
+
+  const handleRemoveFriend = async (friendshipId: string) => {
+    setFriendActionLoading(friendshipId);
+    try {
+      const { error } = await supabase.from("friendships").delete().eq("id", friendshipId);
+      if (error) throw error;
+      toast({ title: "Đã hủy kết bạn" });
+      fetchFriendsData();
+    } catch (err: any) { toast({ title: "Lỗi", description: err.message, variant: "destructive" }); }
+    setFriendActionLoading(null);
+  };
+
   const fetchNotifications = useCallback(async () => {
     if (!user) return;
     const { data } = await supabase
