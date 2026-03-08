@@ -167,6 +167,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     setDeleteReason("");
     setAdvancedReason("");
     setAdvancedActions({ deletePost: false, warnUser: false, banUser: false });
+    setBanDuration(null);
     setDismissReason("");
     setDismissingReport(null);
     setActionTab("dismiss");
