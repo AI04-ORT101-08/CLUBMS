@@ -49,6 +49,9 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [dismissDialogOpen, setDismissDialogOpen] = useState(false);
   const [dismissReason, setDismissReason] = useState("");
   const [dismissingReport, setDismissingReport] = useState<Report | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteReason, setDeleteReason] = useState("");
+  const [deletingReport, setDeletingReport] = useState<Report | null>(null);
   const [modProfile, setModProfile] = useState<{ full_name: string | null }>({ full_name: null });
 
   const cardBg = isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm";
@@ -155,23 +158,49 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     });
   }, [userId]);
 
-  const handleDeleteReportedPost = async (report: Report) => {
-    if (!report.post_id) return;
+  const openDeleteDialog = (report: Report) => {
+    setDeletingReport(report);
+    setDeleteReason("");
+    setDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingReport || !deletingReport.post_id || !deleteReason.trim()) return;
     const now = new Date();
-    await supabase.from("space_posts").delete().eq("id", report.post_id);
-    await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: now.toISOString() }).eq("id", report.id);
+    const postAuthorId = deletingReport.post?.user_id;
+    await supabase.from("space_posts").delete().eq("id", deletingReport.post_id);
+    await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: now.toISOString() }).eq("id", deletingReport.id);
     
-    // Notify reporter
-    await supabase.from("space_notifications").insert({
-      user_id: report.reporter_id,
-      actor_id: userId,
-      type: "report_resolved",
-      title: "Báo cáo đã được xử lý",
-      content: `Bài viết bạn báo cáo đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" vào ${format(now, "HH:mm dd/MM/yyyy")}. Cảm ơn bạn rất nhiều!`,
-      reference_id: report.id,
-    });
+    const notifications: any[] = [
+      // Notify reporter
+      {
+        user_id: deletingReport.reporter_id,
+        actor_id: userId,
+        type: "report_resolved",
+        title: "Báo cáo đã được xử lý",
+        content: `Bài viết bạn báo cáo đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" vào ${format(now, "HH:mm dd/MM/yyyy")}. Cảm ơn bạn rất nhiều!`,
+        reference_id: deletingReport.id,
+      },
+    ];
+
+    // Notify post author
+    if (postAuthorId && postAuthorId !== deletingReport.reporter_id) {
+      notifications.push({
+        user_id: postAuthorId,
+        actor_id: userId,
+        type: "post_deleted",
+        title: "Bài viết đã bị xoá",
+        content: `Bài viết của bạn đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" với lý do: "${deleteReason.trim()}"`,
+        reference_id: deletingReport.id,
+      });
+    }
+
+    await supabase.from("space_notifications").insert(notifications);
     
-    toast({ title: "Đã xóa bài viết và thông báo cho người báo cáo" });
+    toast({ title: "Đã xóa bài viết và thông báo cho các bên liên quan" });
+    setDeleteDialogOpen(false);
+    setDeletingReport(null);
+    setDeleteReason("");
     fetchReports();
     fetchStats();
   };
@@ -319,7 +348,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                       {/* Actions */}
                       {r.status === "pending" && (
                         <div className="flex gap-2 mt-2">
-                          <Button size="sm" variant="ghost" onClick={() => handleDeleteReportedPost(r)} className="text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 gap-1">
+                          <Button size="sm" variant="ghost" onClick={() => openDeleteDialog(r)} className="text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 gap-1">
                             <Trash2 className="h-3 w-3" /> Xóa bài
                           </Button>
                           <Button size="sm" variant="ghost" onClick={() => openDismissDialog(r)} className={`text-xs gap-1 ${textSecondary}`}>
@@ -391,6 +420,34 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
             </Button>
             <Button onClick={handleConfirmDismiss} disabled={!dismissReason.trim()} className="text-sm">
               Xác nhận bỏ qua
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Reason Dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent className={`${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100 text-gray-900"}`}>
+          <DialogHeader>
+            <DialogTitle>Lý do xoá bài viết</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+              Vui lòng nhập lý do xoá bài viết. Người đăng bài và người báo cáo sẽ nhận được thông báo.
+            </p>
+            <Textarea
+              value={deleteReason}
+              onChange={(e) => setDeleteReason(e.target.value)}
+              placeholder="Nhập lý do xoá..."
+              className={`min-h-[80px] ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`}
+            />
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="ghost" onClick={() => setDeleteDialogOpen(false)} className="text-sm">
+              Hủy
+            </Button>
+            <Button variant="destructive" onClick={handleConfirmDelete} disabled={!deleteReason.trim()} className="text-sm">
+              Xác nhận xoá
             </Button>
           </DialogFooter>
         </DialogContent>
