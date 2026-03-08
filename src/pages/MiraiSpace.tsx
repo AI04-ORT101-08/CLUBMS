@@ -33,6 +33,8 @@ interface Post {
   image_url: string | null;
   media_urls: string[] | null;
   tags?: string[] | null;
+  is_ai_content?: boolean;
+  is_sensitive?: boolean;
   created_at: string;
   profiles?: { full_name: string | null; avatar_url: string | null; email: string } | null;
   likes_count: number;
