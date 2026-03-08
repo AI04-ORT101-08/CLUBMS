@@ -57,7 +57,7 @@ const Index = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, userRole } = useAuth();
-  const isClubMember = user && userRole && userRole !== 'external';
+  const isClubMember = user && userRole && (userRole as string) !== 'external';
   const isMobile = useIsMobile();
   const [assetsLoaded, setAssetsLoaded] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
