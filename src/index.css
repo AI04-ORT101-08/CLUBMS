@@ -340,27 +340,15 @@ Primary/accent colors remain theme-specific.
   background: transparent;
 }
 
-/* Admin sidebar: floating right, no spacer */
-.admin-sidebar {
-  --sidebar-width: 16rem;
-}
+/* Admin sidebar */
 .admin-sidebar > div:first-child {
   width: 0 !important;
-  min-height: 0 !important;
-  height: auto !important;
-}
-.admin-sidebar > div:nth-child(2) {
-  top: 72px !important;
-  right: 8px !important;
-  left: auto !important;
-  height: calc(100vh - 72px - 56px) !important;
-  display: flex !important;
 }
 .admin-sidebar [data-sidebar="sidebar"] {
-  background: rgba(255, 255, 255, 0.1) !important;
+  background: hsl(var(--card) / 0.12) !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border: 1px solid hsl(var(--border) / 0.3) !important;
   border-radius: 1rem !important;
   overflow: hidden;
 }
