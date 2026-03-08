@@ -1941,7 +1941,6 @@ const MiraiSpace = () => {
           </div>
         </DialogContent>
       </Dialog>
-      </div>
     </div>
   );
 };
