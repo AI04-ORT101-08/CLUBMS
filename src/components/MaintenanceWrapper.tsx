@@ -19,9 +19,13 @@ const MaintenanceWrapper = ({ children }: MaintenanceWrapperProps) => {
     }
   }, [user, isAdmin, isSuperAdmin]);
 
-  // Show nothing while loading maintenance status
+  // Show loading state while resolving maintenance status
   if (isLoading) {
-    return null;
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
   }
 
   // If maintenance mode is off, show normal content
