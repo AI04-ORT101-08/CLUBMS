@@ -1284,6 +1284,29 @@ const MiraiSpace = () => {
     return "Sắp hết hạn";
   };
 
+  // Launch date gate for non-club members
+  const MIRAISPACE_LAUNCH = new Date("2026-03-18T00:00:00+07:00");
+  const isBeforeLaunch = Date.now() < MIRAISPACE_LAUNCH.getTime();
+  
+  if (user && !isClubMember && isBeforeLaunch && !loading) {
+    return (
+      <div className={`fixed inset-0 flex items-center justify-center ${isDark ? "bg-black text-gray-100" : "bg-gray-100 text-gray-900"}`}>
+        <div className="text-center max-w-sm mx-4">
+          <div className={`h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4 ${isDark ? "bg-pink-500/15" : "bg-pink-50"}`}>
+            <Clock className="h-8 w-8 text-pink-500" />
+          </div>
+          <h2 className="text-xl font-bold mb-2">MiraiSpace chưa ra mắt</h2>
+          <p className={`text-sm mb-4 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+            MiraiSpace sẽ chính thức ra mắt vào ngày 18/03/2026. Vui lòng quay lại sau!
+          </p>
+          <Button onClick={() => navigate("/")} className={`rounded-xl ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
+            Quay về trang chủ
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "bg-black text-gray-100" : "bg-gray-100 lg:bg-gradient-to-b lg:from-pink-50 lg:via-white lg:to-pink-50/30 text-gray-900"}`}>
 

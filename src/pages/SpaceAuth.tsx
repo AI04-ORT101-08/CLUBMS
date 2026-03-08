@@ -83,11 +83,11 @@ const SpaceAuth = () => {
         password,
         options: {
           data: { full_name: fullName },
+          emailRedirectTo: window.location.origin + "/space",
         },
       });
       if (error) throw error;
-      toast({ title: "Đã gửi mã OTP đến email của bạn", description: "Vui lòng kiểm tra hộp thư" });
-      setMode("signup-otp");
+      setMode("signup-confirm");
     } catch (err: any) {
       toast({ title: "Đăng ký thất bại", description: err.message, variant: "destructive" });
     } finally {
