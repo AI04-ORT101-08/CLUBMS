@@ -118,6 +118,10 @@ const MiraiSpace = () => {
   const [reportReason, setReportReason] = useState("");
   const [reportDetails, setReportDetails] = useState("");
   const [submittingReport, setSubmittingReport] = useState(false);
+  const [repostDialogOpen, setRepostDialogOpen] = useState(false);
+  const [repostingPost, setRepostingPost] = useState<Post | null>(null);
+  const [repostCaption, setRepostCaption] = useState("");
+  const [submittingRepost, setSubmittingRepost] = useState(false);
   const [banInfo, setBanInfo] = useState<{ banned: boolean; bannedUntil: string | null } | null>(null);
   const handleReportPost = async () => {
     if (!reportingPostId || !reportReason || !user) return;
