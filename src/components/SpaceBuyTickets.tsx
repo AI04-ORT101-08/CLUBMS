@@ -8,10 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
-import { Calendar, MapPin, Users, Clock, ArrowLeft, ArrowRight, Loader2, Ticket, ShoppingCart } from "lucide-react";
+import { Calendar, MapPin, Users, ArrowLeft, ArrowRight, Loader2, Ticket, ShoppingCart } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
-import { useEffect as useEffectAlias } from "react";
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
 
