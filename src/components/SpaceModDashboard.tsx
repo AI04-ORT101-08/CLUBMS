@@ -369,7 +369,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   };
 
   const statCards = [
-    { label: "Bài viết", value: stats.totalPosts, icon: FileText, gradient: isDark ? "from-blue-500/20 to-blue-600/5" : "from-blue-50 to-blue-100/50", iconColor: "text-blue-400" },
+    { label: "Bài viết", value: stats.totalPosts, icon: FileText, gradient: isDark ? "from-blue-500/20 to-blue-600/5" : "from-blue-50 to-blue-100/50", iconColor: "text-blue-400", onClick: () => setActiveSection("posts") },
     { label: "Người dùng", value: stats.totalUsers, icon: Users, gradient: isDark ? "from-emerald-500/20 to-emerald-600/5" : "from-emerald-50 to-emerald-100/50", iconColor: "text-emerald-400" },
     { label: "Tổng báo cáo", value: stats.totalReports, icon: Flag, gradient: isDark ? "from-orange-500/20 to-orange-600/5" : "from-orange-50 to-orange-100/50", iconColor: "text-orange-400" },
     { label: "Chờ xử lý", value: stats.pendingReports, icon: AlertTriangle, gradient: isDark ? "from-red-500/20 to-red-600/5" : "from-red-50 to-red-100/50", iconColor: "text-red-400" },
