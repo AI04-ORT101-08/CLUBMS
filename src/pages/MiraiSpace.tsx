@@ -2624,6 +2624,59 @@ const MiraiSpace = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Repost Dialog */}
+      <Dialog open={repostDialogOpen} onOpenChange={(open) => { setRepostDialogOpen(open); if (!open) { setRepostingPost(null); setRepostCaption(""); } }}>
+        <DialogContent className={`max-w-md ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}>
+          <DialogHeader>
+            <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>
+              <div className="flex items-center gap-2">
+                <Repeat2 className="h-5 w-5 text-green-500" />
+                Repost bài viết
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Textarea
+              value={repostCaption}
+              onChange={(e) => setRepostCaption(e.target.value)}
+              placeholder="Thêm bình luận của bạn (tùy chọn)..."
+              className={`text-sm ${isDark ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500" : "border-gray-200 text-gray-900"}`}
+              rows={3}
+            />
+            {/* Preview of original post */}
+            {repostingPost && (
+              <div className={`rounded-xl border overflow-hidden ${isDark ? "border-gray-700 bg-gray-800/50" : "border-gray-200 bg-gray-50"}`}>
+                <div className="flex items-center gap-2 p-2.5">
+                  <Avatar className="h-7 w-7">
+                    <AvatarImage src={(repostingPost.repost_of || repostingPost).profiles?.avatar_url || ""} />
+                    <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                      {((repostingPost.repost_of || repostingPost).profiles?.full_name || "?")[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="text-xs font-semibold">{(repostingPost.repost_of || repostingPost).profiles?.full_name || "Người dùng"}</p>
+                    <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                      {formatDistanceToNow(new Date((repostingPost.repost_of || repostingPost).created_at), { addSuffix: true, locale: vi })}
+                    </p>
+                  </div>
+                </div>
+                {(repostingPost.repost_of || repostingPost).content && (
+                  <p className="px-2.5 pb-2 text-xs text-muted-foreground line-clamp-3">{(repostingPost.repost_of || repostingPost).content}</p>
+                )}
+              </div>
+            )}
+            <Button
+              onClick={handleRepost}
+              disabled={submittingRepost}
+              className={`w-full ${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`}
+            >
+              {submittingRepost ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Repeat2 className="h-4 w-4 mr-2" />}
+              Repost
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
