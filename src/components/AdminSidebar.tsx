@@ -1,7 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   Users, UserCog, UserPlus, Calendar, Gamepad2, FileSpreadsheet,
-  Monitor, Volume2, Settings, Bug, Sparkles, Radio, LayoutDashboard, Home
+  Monitor, Volume2, Settings, Bug, Sparkles, Radio, LayoutDashboard, Home, PanelLeftClose, PanelRightClose
 } from "lucide-react";
 import {
   Sidebar,
@@ -13,6 +13,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarHeader,
+  SidebarFooter,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
@@ -34,7 +35,7 @@ const AdminSidebar = ({
 }: AdminSidebarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { state } = useSidebar();
+  const { state, toggleSidebar } = useSidebar();
   const collapsed = state === "collapsed";
 
   const isActive = (path: string) => location.pathname === path;
@@ -59,14 +60,20 @@ const AdminSidebar = ({
 
   return (
     <Sidebar side="right" variant="floating" collapsible="icon" className="admin-sidebar pt-[72px] pb-14 pr-2">
-      <SidebarHeader className="p-3 border-b border-white/10">
-        <button
-          onClick={() => navigate('/admin')}
-          className={`flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white/5 transition-colors w-full ${isActive('/admin') ? 'bg-white/10' : ''}`}
-        >
-          <LayoutDashboard className="h-4 w-4 text-primary shrink-0" />
-          {!collapsed && <span className="text-sm font-semibold text-foreground">Dashboard</span>}
-        </button>
+      <SidebarHeader className="p-2 border-b border-white/10">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={() => navigate('/admin')}
+              isActive={isActive('/admin')}
+              tooltip={collapsed ? 'Dashboard' : undefined}
+              className="hover:bg-white/5 data-[active=true]:bg-white/10"
+            >
+              <LayoutDashboard className="h-4 w-4 text-primary shrink-0" />
+              {!collapsed && <span className="text-sm font-semibold text-foreground">Dashboard</span>}
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarHeader>
 
       <SidebarContent>
@@ -154,6 +161,28 @@ const AdminSidebar = ({
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      {/* Toggle button inside sidebar */}
+      <SidebarFooter className="p-2 border-t border-white/10">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={toggleSidebar}
+              tooltip={collapsed ? 'Mở rộng' : undefined}
+              className="hover:bg-white/5"
+            >
+              {collapsed ? (
+                <PanelLeftClose className="h-4 w-4 text-muted-foreground shrink-0" />
+              ) : (
+                <>
+                  <PanelRightClose className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="text-sm text-muted-foreground">Thu gọn</span>
+                </>
+              )}
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 };

@@ -15,6 +15,7 @@ const BugReportBubble = () => {
   const { user, userProfile } = useAuth();
 
   const isSpacePage = location.pathname === "/space";
+  const isAdminPage = location.pathname === "/admin";
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -58,7 +59,7 @@ const BugReportBubble = () => {
     }
   }, [user, userProfile]);
 
-  if (isSpacePage) return null;
+  if (isSpacePage || isAdminPage) return null;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
