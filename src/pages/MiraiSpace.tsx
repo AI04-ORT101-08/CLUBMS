@@ -1051,7 +1051,7 @@ const MiraiSpace = () => {
         
         {/* LEFT SIDEBAR - Desktop only */}
         {!isMobile && (
-          <div className="space-y-3 sticky top-4 self-start">
+          <div className="space-y-2.5 sticky top-3 self-start">
             {/* User Profile Card */}
             {user && userProfile && (
               <div className={`rounded-xl p-4 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
