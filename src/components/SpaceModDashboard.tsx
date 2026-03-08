@@ -104,9 +104,15 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [userActionLoading, setUserActionLoading] = useState(false);
   const [userSearch, setUserSearch] = useState("");
   // Events management
-  const [spaceEvents, setSpaceEvents] = useState<{ id: string; name: string; description: string; is_active: boolean }[]>([]);
+  const [spaceEvents, setSpaceEvents] = useState<{ id: string; name: string; description: string; is_active: boolean; activated_at?: string; expires_at?: string }[]>([]);
   const [eventsLoading, setEventsLoading] = useState(false);
   const [togglingEvent, setTogglingEvent] = useState<string | null>(null);
+  const [eventManageId, setEventManageId] = useState<string | null>(null);
+  const [eventLogData, setEventLogData] = useState<any[]>([]);
+  const [eventLogLoading, setEventLogLoading] = useState(false);
+  const [event2Users, setEvent2Users] = useState<any[]>([]);
+  const [event2Loading, setEvent2Loading] = useState(false);
+  const [disqualifyingUser, setDisqualifyingUser] = useState<string | null>(null);
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
     const map = new Map<string, GroupedReport>();
