@@ -1947,6 +1947,30 @@ const MiraiSpace = () => {
               </div>
             </div>
 
+            {/* Vouchers */}
+            {user && userVouchers.length > 0 && (
+              <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+                <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                  🎟️ Voucher của bạn
+                </h3>
+                <div className="space-y-1.5">
+                  {userVouchers.map((v: any) => (
+                    <div key={v.id} className={`px-3 py-2 rounded-lg text-xs ${isDark ? "bg-green-500/10 border border-green-500/20" : "bg-green-50 border border-green-200"}`}>
+                      <div className="flex items-center justify-between">
+                        <span className={`font-bold ${isDark ? "text-green-400" : "text-green-700"}`}>
+                          Giảm {Number(v.discount_amount).toLocaleString("vi-VN")}đ
+                        </span>
+                        <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-600"}`}>Mua vé</span>
+                      </div>
+                      <p className={`text-[10px] mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                        Mã: {v.code} • HSD: {v.expires_at ? new Date(v.expires_at).toLocaleDateString("vi-VN") : "Không giới hạn"}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Footer */}
             <p className={`text-[10px] text-center ${isDark ? "text-gray-700" : "text-gray-300"}`}>
               MiraiSpace © {new Date().getFullYear()}
