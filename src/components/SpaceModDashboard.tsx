@@ -415,6 +415,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
         <div className={`flex rounded-xl p-1 ${isDark ? "bg-white/[0.04] border border-white/[0.06]" : "bg-gray-100 border border-gray-200/50"}`}>
           {([
             { key: "reports" as const, label: "Báo cáo", icon: Flag, count: stats.pendingReports },
+            { key: "posts" as const, label: "Bài viết", icon: FileText, count: 0 },
             { key: "users" as const, label: "Người dùng", icon: Users, count: 0 },
           ]).map(tab => (
             <button key={tab.key} onClick={() => setActiveSection(tab.key)}
