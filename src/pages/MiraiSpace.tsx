@@ -228,10 +228,32 @@ const MiraiSpace = () => {
 
   // Check if current user is a club member (non-external role)
   useEffect(() => {
-    if (!user) { setIsClubMember(false); return; }
+    if (!user) { setIsClubMember(false); setIsCurrentUserMod(false); return; }
     supabase.from("user_roles").select("role").eq("user_id", user.id).neq("role", "external" as any).limit(1)
       .then(({ data }) => setIsClubMember((data?.length || 0) > 0));
+    // Check if current user is moderator or superadmin
+    supabase.from("space_moderators").select("user_id").eq("user_id", user.id).maybeSingle()
+      .then(({ data }) => {
+        if (data) setIsCurrentUserMod(true);
+        else {
+          supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "superadmin" as any).maybeSingle()
+            .then(({ data: sa }) => setIsCurrentUserMod(!!sa));
+        }
+      });
   }, [user]);
+
+  // Fetch moderators and superadmins list for badge display
+  useEffect(() => {
+    const fetchMods = async () => {
+      const [modsRes, superRes] = await Promise.all([
+        supabase.from("space_moderators").select("user_id"),
+        supabase.from("user_roles").select("user_id").eq("role", "superadmin" as any),
+      ]);
+      setModUserIds(new Set((modsRes.data || []).map((m: any) => m.user_id)));
+      setSuperadminIds(new Set((superRes.data || []).map((s: any) => s.user_id)));
+    };
+    fetchMods();
+  }, []);
 
   // Fetch notifications for current user
   const fetchNotifications = useCallback(async () => {
