@@ -9,7 +9,7 @@ import { ArrowLeft, Loader2, Eye, EyeOff, Mail, KeyRound, UserPlus } from "lucid
 import { useToast } from "@/hooks/use-toast";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
-type AuthMode = "login" | "signup" | "signup-otp" | "signup-confirm" | "forgot" | "forgot-otp" | "reset-password";
+type AuthMode = "login" | "signup" | "signup-otp" | "signup-confirm" | "forgot" | "forgot-otp" | "forgot-confirm" | "reset-password";
 
 const SpaceAuth = () => {
   const navigate = useNavigate();
