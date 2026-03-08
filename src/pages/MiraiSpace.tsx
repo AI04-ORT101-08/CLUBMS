@@ -1352,12 +1352,36 @@ const MiraiSpace = () => {
                   </Avatar>
                 </button>
                 <div className="flex-1 min-w-0">
-                   <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer text-left">
-                     <p className="font-semibold text-sm truncate flex items-center gap-1.5">
-                       {post.profiles?.full_name || "Người dùng"}
-                       {post.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>}
-                     </p>
-                   </button>
+                   <div className="flex items-center flex-wrap gap-x-1">
+                     <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer text-left">
+                       <span className="font-semibold text-sm flex items-center gap-1.5">
+                         {post.profiles?.full_name || "Người dùng"}
+                         {post.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>}
+                       </span>
+                     </button>
+                     {post.tagged_users && post.tagged_users.length > 0 && (
+                       <span className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                         {" cùng với "}
+                         {post.tagged_users.length <= 2
+                           ? post.tagged_users.map((t, i) => (
+                               <span key={t.id}>
+                                 {i > 0 && " và "}
+                                 <button onClick={() => handleShowProfile(t.id)} className={`font-semibold hover:underline ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                                   {t.full_name || "Người dùng"}
+                                 </button>
+                               </span>
+                             ))
+                           : <>
+                               <button onClick={() => handleShowProfile(post.tagged_users![0].id)} className={`font-semibold hover:underline ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                                 {post.tagged_users[0].full_name || "Người dùng"}
+                               </button>
+                               {" và "}
+                               <span className="font-medium">{post.tagged_users.length - 1} người khác</span>
+                             </>
+                         }
+                       </span>
+                     )}
+                   </div>
                   <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                     {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}
                   </p>
