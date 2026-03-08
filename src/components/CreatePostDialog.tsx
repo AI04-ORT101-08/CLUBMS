@@ -42,6 +42,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
   const [friends, setFriends] = useState<TaggableFriend[]>([]);
   const [friendsLoading, setFriendsLoading] = useState(false);
   const [taggedFriends, setTaggedFriends] = useState<TaggableFriend[]>([]);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   // Fetch friends for tagging
   const fetchFriends = useCallback(async () => {
