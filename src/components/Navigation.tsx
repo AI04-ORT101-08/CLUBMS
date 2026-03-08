@@ -315,7 +315,7 @@ const Navigation = () => {
               </div>
             )}
 
-            <ThemeToggle />
+            
 
             {user && (
               <>
