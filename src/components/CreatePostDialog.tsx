@@ -7,9 +7,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ImageIcon, Video, X, Loader2, Film, UserPlus, Check } from "lucide-react";
+import { ImageIcon, Video, X, Loader2, Film, UserPlus, Check, Hash } from "lucide-react";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import { useToast } from "@/hooks/use-toast";
+import { POST_TAGS, type PostTag } from "@/lib/postTags";
 
 interface TaggableFriend {
   id: string;
@@ -41,6 +42,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
   const [friends, setFriends] = useState<TaggableFriend[]>([]);
   const [friendsLoading, setFriendsLoading] = useState(false);
   const [taggedFriends, setTaggedFriends] = useState<TaggableFriend[]>([]);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   // Fetch friends for tagging
   const fetchFriends = useCallback(async () => {
@@ -77,6 +79,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
       setMediaFiles([]);
       setMediaPreviews([]);
       setTaggedFriends([]);
+      setSelectedTags([]);
       setShowTagPicker(false);
       setTagSearch("");
       setCompressionProgress(null);
@@ -111,8 +114,20 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
     );
   };
 
+  const togglePostTag = (tagValue: string) => {
+    setSelectedTags(prev =>
+      prev.includes(tagValue)
+        ? prev.filter(t => t !== tagValue)
+        : [...prev, tagValue]
+    );
+  };
+
   const handlePost = async () => {
     if (!content.trim() && mediaFiles.length === 0) return;
+    if (selectedTags.length === 0) {
+      toast({ title: "Vui lòng chọn ít nhất 1 tag!", variant: "destructive" });
+      return;
+    }
     setPosting(true);
     const uploadedUrls: string[] = [];
 
@@ -138,7 +153,8 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
         content: content.trim() || null,
         image_url: firstImageUrl,
         media_urls: uploadedUrls.length > 0 ? uploadedUrls : null,
-      }).select("id").single();
+        tags: selectedTags,
+      } as any).select("id").single();
 
       if (error) throw error;
 
@@ -213,6 +229,33 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
                   </span>
                 </p>
               )}
+            </div>
+          </div>
+
+          {/* Tag picker */}
+          <div className="space-y-1.5">
+            <p className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>
+              <Hash className="h-3.5 w-3.5 inline mr-1" />
+              Chọn tag <span className={`font-normal ${isDark ? "text-gray-500" : "text-gray-400"}`}>(bắt buộc)</span>
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {POST_TAGS.map(tag => {
+                const isSelected = selectedTags.includes(tag.value);
+                return (
+                  <button
+                    key={tag.value}
+                    type="button"
+                    onClick={() => togglePostTag(tag.value)}
+                    className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
+                      isSelected
+                        ? `${isDark ? tag.darkColor : tag.color} ${isDark ? tag.darkTextColor : tag.textColor} ring-1 ring-current`
+                        : `${isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`
+                    }`}
+                  >
+                    {tag.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -336,7 +379,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
 
           <Button
             onClick={handlePost}
-            disabled={posting || (!content.trim() && mediaFiles.length === 0)}
+            disabled={posting || (!content.trim() && mediaFiles.length === 0) || selectedTags.length === 0}
             className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white disabled:bg-gray-800 disabled:text-gray-600" : "bg-pink-500 hover:bg-pink-600 text-white disabled:bg-gray-200 disabled:text-gray-400"}`}
           >
             {posting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}

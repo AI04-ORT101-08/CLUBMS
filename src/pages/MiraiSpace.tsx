@@ -24,6 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
+import { getTagByValue } from "@/lib/postTags";
 
 interface Post {
   id: string;
@@ -31,6 +32,7 @@ interface Post {
   content: string | null;
   image_url: string | null;
   media_urls: string[] | null;
+  tags?: string[] | null;
   created_at: string;
   profiles?: { full_name: string | null; avatar_url: string | null; email: string } | null;
   likes_count: number;
@@ -2244,6 +2246,23 @@ const MiraiSpace = () => {
                       </div>
                     );
                   })()}
+                  {/* Post Tags */}
+                  {post.tags && post.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1 px-3 pb-1.5">
+                      {post.tags.map(tagValue => {
+                        const tag = getTagByValue(tagValue);
+                        if (!tag) return null;
+                        return (
+                          <span
+                            key={tagValue}
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${isDark ? `${tag.darkColor} ${tag.darkTextColor}` : `${tag.color} ${tag.textColor}`}`}
+                          >
+                            #{tag.label}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
                   <FacebookMediaGrid
                     urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])}
                     isDark={isDark}
