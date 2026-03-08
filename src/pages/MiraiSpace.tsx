@@ -1333,6 +1333,142 @@ const MiraiSpace = () => {
 
       <div className="flex-1 overflow-y-auto pb-8">
 
+      {/* Mobile: Notifications tab */}
+      {mobileTab === "notifications" && (
+        <div className="lg:hidden px-4 py-3 space-y-1">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h2>
+            {unreadCount > 0 && (
+              <Button variant="ghost" size="sm" onClick={markAllRead} className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}>
+                Đọc tất cả
+              </Button>
+            )}
+          </div>
+          {notifications.length === 0 ? (
+            <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+              <Bell className="h-12 w-12 mx-auto mb-3 opacity-30" />
+              <p className="text-sm">Chưa có thông báo</p>
+            </div>
+          ) : (
+            notifications.map((notif) => (
+              <div
+                key={notif.id}
+                onClick={() => {
+                  if (!notif.is_read) markNotificationRead(notif.id);
+                  if ((notif.type === "like" || notif.type === "comment") && notif.reference_id) {
+                    setMobileTab("home");
+                    setTimeout(() => {
+                      const postEl = document.getElementById(`post-${notif.reference_id}`);
+                      if (postEl) {
+                        postEl.scrollIntoView({ behavior: "smooth", block: "center" });
+                        postEl.classList.add("ring-2", "ring-pink-400");
+                        setTimeout(() => postEl.classList.remove("ring-2", "ring-pink-400"), 2000);
+                      }
+                      if (notif.type === "comment") toggleComments(notif.reference_id);
+                    }, 100);
+                  }
+                }}
+                className={`flex items-start gap-3 px-3 py-3 rounded-xl cursor-pointer transition-colors ${
+                  isDark
+                    ? `${notif.is_read ? "" : "bg-gray-800/50"} hover:bg-gray-800/70`
+                    : `${notif.is_read ? "" : "bg-blue-50/60"} hover:bg-gray-50`
+                }`}
+              >
+                <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+                  {notif.type === "like" && <Heart className="h-5 w-5 text-pink-500" />}
+                  {notif.type === "comment" && <MessageCircle className="h-5 w-5 text-blue-500" />}
+                  {notif.type === "friend_request" && <UserPlus className="h-5 w-5 text-green-500" />}
+                  {!["like", "comment", "friend_request"].includes(notif.type) && <Bell className="h-5 w-5 text-gray-400" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className={`text-sm ${notif.is_read ? "" : "font-semibold"} ${isDark ? "text-gray-200" : "text-gray-800"}`}>{notif.content}</p>
+                  <p className={`text-xs mt-1 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                    {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: vi })}
+                  </p>
+                </div>
+                {!notif.is_read && <div className="h-3 w-3 rounded-full bg-pink-500 shrink-0 mt-1.5" />}
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {/* Mobile: Menu tab */}
+      {mobileTab === "menu" && (
+        <div className="lg:hidden px-4 py-3 space-y-3">
+          {/* User card */}
+          {user && userProfile && (
+            <button
+              onClick={() => handleShowProfile()}
+              className={`w-full flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "bg-gray-900 hover:bg-gray-800" : "bg-white shadow-sm hover:bg-gray-50"}`}
+            >
+              <Avatar className="h-12 w-12">
+                <AvatarImage src={userProfile.avatar_url || ""} />
+                <AvatarFallback className={`text-lg font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                  {(userProfile.full_name || "?")[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="text-left flex-1 min-w-0">
+                <p className={`font-bold text-base truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                  {userProfile.full_name || user.email?.split("@")[0]}
+                </p>
+                <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Xem trang cá nhân</p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {isClubMember && <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>}
+                {isCurrentUserMod && <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Mod</span>}
+              </div>
+            </button>
+          )}
+
+          {/* Menu items */}
+          <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
+            {[
+              { icon: User, label: "Profile", onClick: () => handleShowProfile() },
+              { icon: Search, label: "Tìm bạn bè", onClick: () => setFriendSearchOpen(true) },
+              ...(isClubMember ? [{ icon: ArrowRightLeft, label: "Tài khoản nội bộ", onClick: () => navigate("/admin") }] : []),
+              { icon: Home, label: "Trang chủ", onClick: () => navigate("/?from=space") },
+            ].map((item, i) => (
+              <button
+                key={i}
+                onClick={item.onClick}
+                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800 last:border-0" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100 last:border-0"}`}
+              >
+                <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+                  <item.icon className="h-4.5 w-4.5" />
+                </div>
+                <span className="text-sm font-medium">{item.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Theme + Logout */}
+          <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
+            <button
+              onClick={toggleSpaceTheme}
+              className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100"}`}
+            >
+              <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+                {isDark ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
+              </div>
+              <span className="text-sm font-medium">{isDark ? "Chế độ sáng" : "Chế độ tối"}</span>
+            </button>
+            <button
+              onClick={handleSignOut}
+              className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-red-400 hover:bg-gray-800" : "text-red-500 hover:bg-red-50"}`}
+            >
+              <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-red-500/10" : "bg-red-50"}`}>
+                <LogOut className="h-4.5 w-4.5" />
+              </div>
+              <span className="text-sm font-medium">Đăng xuất</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Feed / Dashboard content */}
+      {(mobileTab === "home" || typeof window !== 'undefined' && window.innerWidth >= 1024) && (
+      <>
       {activeView === "dashboard" && user && (
         <div className="px-3 py-4">
           <SpaceModDashboard isDark={isDark} userId={user.id} />
