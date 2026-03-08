@@ -39,6 +39,11 @@ interface Post {
   is_member: boolean;
   is_moderator: boolean;
   tagged_users?: { id: string; full_name: string | null }[];
+  // Repost fields
+  repost_of?: Post | null;
+  repost_caption?: string | null;
+  repost_user_id?: string | null;
+  reposts_count?: number;
 }
 
 interface Comment {
