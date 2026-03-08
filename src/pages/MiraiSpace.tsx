@@ -642,7 +642,14 @@ const MiraiSpace = () => {
       .slice(0, 5);
 
     if (sorted.length === 0) {
-      setSuggestedFriends([]);
+      // Fallback: show random non-friend profiles
+      const { data: randomProfiles } = await supabase
+        .from("profiles")
+        .select("id, full_name, avatar_url")
+        .neq("id", user.id)
+        .not("id", "in", `(${[...excludeIds, ...Array.from(pendingSentIds)].join(",")})`)
+        .limit(5);
+      setSuggestedFriends((randomProfiles || []).slice(0, 5).map(p => ({ ...p, mutualNames: [] })));
       return;
     }
 
