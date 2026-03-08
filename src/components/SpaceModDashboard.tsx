@@ -178,13 +178,34 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     posts.forEach(p => { userPostCount[p.user_id] = (userPostCount[p.user_id] || 0) + 1; });
     const userIds = Object.keys(userPostCount);
     if (userIds.length === 0) { setUsers([]); return; }
-    const [profilesRes, modsRes] = await Promise.all([
+    const [profilesRes, modsRes, bansRes, postBansRes] = await Promise.all([
       supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", userIds),
       supabase.from("space_moderators").select("user_id"),
+      supabase.from("space_banned_users").select("user_id, reason, banned_until").in("user_id", userIds),
+      supabase.from("space_post_bans" as any).select("id, user_id, reason, banned_until, is_active").in("user_id", userIds).eq("is_active", true),
     ]);
     const modIds = new Set(modsRes.data?.map(m => m.user_id) || []);
+    const bansMap = new Map<string, { reason: string | null; banned_until: string | null }>();
+    (bansRes.data || []).forEach((b: any) => bansMap.set(b.user_id, { reason: b.reason, banned_until: b.banned_until }));
+    const postBansMap = new Map<string, { id: string; reason: string; banned_until: string | null }>();
+    ((postBansRes.data as any[]) || []).forEach((b: any) => postBansMap.set(b.user_id, { id: b.id, reason: b.reason, banned_until: b.banned_until }));
     const spaceUsers: SpaceUser[] = (profilesRes.data || [])
-      .map(p => ({ ...p, post_count: userPostCount[p.id] || 0, is_moderator: modIds.has(p.id) }))
+      .map(p => {
+        const ban = bansMap.get(p.id);
+        const postBan = postBansMap.get(p.id);
+        return {
+          ...p,
+          post_count: userPostCount[p.id] || 0,
+          is_moderator: modIds.has(p.id),
+          is_banned: !!ban,
+          ban_reason: ban?.reason || null,
+          ban_until: ban?.banned_until || null,
+          is_post_banned: !!postBan,
+          post_ban_reason: postBan?.reason || null,
+          post_ban_until: postBan?.banned_until || null,
+          post_ban_id: postBan?.id || null,
+        };
+      })
       .sort((a, b) => b.post_count - a.post_count);
     setUsers(spaceUsers);
   }, []);
