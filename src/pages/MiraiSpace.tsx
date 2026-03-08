@@ -580,9 +580,15 @@ const MiraiSpace = () => {
     setUnreadCount(0);
   };
 
-  const handleShowProfile = async (targetUserId?: string) => {
+  const handleShowProfile = (targetUserId?: string) => {
     const profileUserId = targetUserId || user?.id;
     if (!profileUserId) return;
+    navigate(`/space/profile/${profileUserId}`);
+  };
+
+  // Popup version - only for friend request notifications
+  const handleShowProfilePopup = async (targetUserId: string) => {
+    const profileUserId = targetUserId;
     
     // Fetch profile info
     const { data: profileData } = await supabase.from("profiles").select("full_name, avatar_url, email").eq("id", profileUserId).single();
@@ -596,7 +602,7 @@ const MiraiSpace = () => {
       is_member: (roleData && roleData.length > 0) || false,
     });
 
-    // Fetch friendship status if viewing another user
+    // Fetch friendship status
     if (user && profileUserId !== user.id) {
       const { data: friendData } = await supabase
         .from("friendships")
@@ -615,31 +621,7 @@ const MiraiSpace = () => {
       setViewProfileFriendship(null);
     }
 
-    // Fetch posts
-    const { data: postsData } = await supabase
-      .from("space_posts")
-      .select("*")
-      .eq("user_id", profileUserId)
-      .order("created_at", { ascending: false });
-    const enriched = await Promise.all(
-      (postsData || []).map(async (post) => {
-        const [likesRes, commentsRes, userLikeRes] = await Promise.all([
-          supabase.from("space_likes").select("id", { count: "exact", head: true }).eq("post_id", post.id),
-          supabase.from("space_comments").select("id", { count: "exact", head: true }).eq("post_id", post.id),
-          user ? supabase.from("space_likes").select("id").eq("post_id", post.id).eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
-        ]);
-        return {
-          ...post,
-          profiles: profileData,
-          likes_count: likesRes.count || 0,
-          comments_count: commentsRes.count || 0,
-          is_liked: !!userLikeRes.data,
-          is_member: (roleData && roleData.length > 0) || false,
-          is_moderator: modUserIds.has(post.user_id) || superadminIds.has(post.user_id),
-        } as Post;
-      })
-    );
-    setProfilePosts(enriched);
+    setProfilePosts([]);
     setShowProfile(true);
   };
 
