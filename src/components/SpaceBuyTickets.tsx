@@ -1,5 +1,5 @@
-import { useState, useMemo, useEffect } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useState, useMemo, useEffect, useCallback } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -7,12 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { useNavigate } from "react-router-dom";
-import { Calendar, MapPin, Users, ArrowLeft, ArrowRight, Loader2, Ticket, ShoppingCart } from "lucide-react";
+import { Calendar, MapPin, Users, ArrowLeft, ArrowRight, Loader2, Ticket, ShoppingCart, Copy, Clock, AlertTriangle, CheckCircle2, QrCode } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
+import { useBackgroundPayment } from "@/contexts/BackgroundPaymentContext";
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
+const PAYMENT_TIMEOUT_SECONDS = 5 * 60;
 
 const NAME_REGEX = /^[a-zA-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠàáâãèéêìíòóôõùúăđĩũơƯĂẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼỀỀỂẾưăạảấầẩẫậắằẳẵặẹẻẽềềểếỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪễệỉịọỏốồổỗộớờởỡợụủứừỬỮỰỲỴÝỶỸửữựỳỵýỷỹ\s]+$/;
 const PHONE_REGEX = /^[0-9]{10}$/;
@@ -36,31 +37,6 @@ interface SpaceBuyTicketsProps {
   isDark: boolean;
 }
 
-const useCountdown = (targetDate: Date | null) => {
-  const [timeLeft, setTimeLeft] = useState("");
-  useEffect(() => {
-    if (!targetDate) return;
-    const update = () => {
-      const diff = targetDate.getTime() - Date.now();
-      if (diff <= 0) { setTimeLeft("0 giây"); return; }
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      const parts = [];
-      if (d > 0) parts.push(`${d} ngày`);
-      if (h > 0) parts.push(`${h} giờ`);
-      if (m > 0) parts.push(`${m} phút`);
-      if (s > 0 && d === 0) parts.push(`${s} giây`);
-      setTimeLeft(parts.join(" "));
-    };
-    update();
-    const i = setInterval(update, 1000);
-    return () => clearInterval(i);
-  }, [targetDate]);
-  return timeLeft;
-};
-
 const getEventStatus = (event: Event) => {
   const now = new Date();
   const saleStart = event.ticket_sale_start ? new Date(event.ticket_sale_start) : null;
@@ -72,18 +48,220 @@ const getEventStatus = (event: Event) => {
   return { status: "on-sale", label: "Đang mở bán" };
 };
 
+// ─── Checkout sub-component (inline in Space) ───
+const SpaceCheckout = ({ isDark, registrationId, userName, userEmail, quantity, totalAmount, isMember, onBack }: {
+  isDark: boolean; registrationId: string; userName: string; userEmail: string; quantity: number; totalAmount: number; isMember: boolean; onBack: () => void;
+}) => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(PAYMENT_TIMEOUT_SECONDS);
+  const [isExpired, setIsExpired] = useState(false);
+  const [startTime] = useState(() => Date.now());
+  const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const { registerPayment, markActive, markInactive, removePayment } = useBackgroundPayment();
+
+  const { data: sepaySettings } = useQuery({
+    queryKey: ["system-settings", "sepay_info"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("system_settings").select("value").eq("key", "sepay_info").single();
+      if (error) return { account_number: "VQRQAELYF2308", account_name: "Mirai JC", bank_name: "MBBank", bank_id: "970422" };
+      return data.value as { account_number: string; account_name: string; bank_name: string; bank_id?: string };
+    },
+  });
+
+  const qrCodeUrl = useMemo(() => {
+    if (!sepaySettings) return "";
+    const params = new URLSearchParams({ acc: sepaySettings.account_number, bank: sepaySettings.bank_name, amount: totalAmount.toString(), des: registrationId });
+    return `https://qr.sepay.vn/img?${params.toString()}`;
+  }, [sepaySettings, totalAmount, registrationId]);
+
+  const verifyPayment = useCallback(async (showToast = true) => {
+    if (isExpired || !registrationId) return false;
+    try {
+      const { data, error } = await supabase.functions.invoke('verify-event-payment', { body: { registration_id: registrationId } });
+      if (error) throw error;
+      if (data?.verified) {
+        queryClient.invalidateQueries({ queryKey: ["registration-counts"] });
+        queryClient.invalidateQueries({ queryKey: ["space-my-tickets"] });
+        setPaymentSuccess(true);
+        removePayment(registrationId);
+        return true;
+      }
+      return false;
+    } catch (error: any) {
+      if (showToast) toast({ title: "Lỗi xác thực", description: error.message || "Không thể kết nối", variant: "destructive" });
+      return false;
+    }
+  }, [isExpired, registrationId, queryClient, toast, removePayment]);
+
+  // Timer
+  useEffect(() => {
+    if (isExpired || !registrationId || paymentSuccess) return;
+    const interval = setInterval(() => {
+      const remaining = PAYMENT_TIMEOUT_SECONDS - Math.floor((Date.now() - startTime) / 1000);
+      if (remaining <= 0) { setTimeLeft(0); setIsExpired(true); clearInterval(interval); toast({ title: "Hết thời gian thanh toán", variant: "destructive" }); }
+      else setTimeLeft(remaining);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [startTime, isExpired, registrationId, toast, paymentSuccess]);
+
+  // Background payment registration
+  useEffect(() => {
+    if (!registrationId) return;
+    registerPayment(registrationId, "event", { registrationId, userName, amount: totalAmount, createdAt: Date.now(), isMember });
+    markActive(registrationId);
+    return () => { markInactive(registrationId); };
+  }, [registrationId, registerPayment, markActive, markInactive, userName, totalAmount, isMember]);
+
+  // Polling
+  useEffect(() => {
+    if (isExpired || !registrationId || paymentSuccess) return;
+    const poll = setInterval(async () => { const v = await verifyPayment(false); if (v) clearInterval(poll); }, 3000);
+    return () => clearInterval(poll);
+  }, [verifyPayment, isExpired, registrationId, paymentSuccess]);
+
+  const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    toast({ title: "Đã sao chép", description: `${label} đã được sao chép` });
+  };
+
+  if (paymentSuccess) {
+    return (
+      <div className="px-4 py-6 text-center space-y-4 animate-[slideUp_0.3s_ease-out]">
+        <div className={`mx-auto h-16 w-16 rounded-full flex items-center justify-center ${isDark ? "bg-green-500/20" : "bg-green-50"}`}>
+          <CheckCircle2 className="h-8 w-8 text-green-500" />
+        </div>
+        <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thanh toán thành công!</h2>
+        <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+          Vé sẽ được gửi đến <span className="font-semibold">{userEmail}</span>
+        </p>
+        <div className={`rounded-xl p-3 text-left text-sm space-y-1 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-gray-50 border border-gray-200"}`}>
+          <div className="flex justify-between"><span className={isDark ? "text-gray-400" : "text-gray-500"}>Người mua</span><span className={`font-medium ${isDark ? "text-gray-200" : ""}`}>{userName}</span></div>
+          <div className="flex justify-between"><span className={isDark ? "text-gray-400" : "text-gray-500"}>Số lượng</span><span className={`font-medium ${isDark ? "text-gray-200" : ""}`}>x{quantity}</span></div>
+          <div className={`flex justify-between pt-1 border-t ${isDark ? "border-gray-800" : "border-gray-200"}`}><span className="font-semibold">Tổng tiền</span><span className="font-bold">{totalAmount.toLocaleString("vi-VN")} VNĐ</span></div>
+        </div>
+        <Button onClick={onBack} className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
+          Quay lại danh sách sự kiện
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="px-4 py-3 space-y-3 animate-[slideUp_0.3s_ease-out]">
+      <div className="flex items-center justify-between">
+        <button onClick={onBack} className={`flex items-center gap-2 text-sm font-medium ${isDark ? "text-pink-400" : "text-pink-500"}`}>
+          <ArrowLeft className="h-4 w-4" /> Quay lại
+        </button>
+        {/* Timer */}
+        <div className={`rounded-full px-2.5 py-1 flex items-center gap-1.5 text-xs font-bold font-mono ${
+          isExpired ? (isDark ? "bg-red-500/20 text-red-400" : "bg-red-50 text-red-500") :
+          timeLeft <= 60 ? (isDark ? "bg-yellow-500/20 text-yellow-400" : "bg-yellow-50 text-yellow-600") :
+          isDark ? "bg-gray-800 text-gray-300" : "bg-gray-100 text-gray-700"
+        }`}>
+          {isExpired ? <AlertTriangle className="h-3 w-3" /> : <Clock className={`h-3 w-3 ${timeLeft <= 60 ? "animate-pulse" : ""}`} />}
+          {isExpired ? "Hết giờ" : formatTime(timeLeft)}
+        </div>
+      </div>
+
+      {/* QR Code */}
+      {sepaySettings && qrCodeUrl && (
+        <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+          <div className="p-3">
+            <div className="bg-white rounded-lg p-2 mx-auto max-w-[220px]">
+              <img src={qrCodeUrl} alt="QR Code" className="w-full h-auto" loading="lazy" />
+            </div>
+            <p className={`text-[10px] text-center mt-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>🔒 Quét mã để thanh toán</p>
+          </div>
+        </div>
+      )}
+
+      {/* Order + bank info */}
+      <div className={`rounded-xl p-3 space-y-3 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+        <h3 className={`text-xs font-bold flex items-center gap-1.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+          <CheckCircle2 className="h-3.5 w-3.5 text-green-500" /> Đơn hàng
+        </h3>
+        <div className="space-y-1 text-xs">
+          <div className="flex justify-between"><span className={isDark ? "text-gray-400" : "text-gray-500"}>Người mua</span><span className={`font-medium ${isDark ? "text-gray-200" : ""}`}>{userName}</span></div>
+          <div className="flex justify-between"><span className={isDark ? "text-gray-400" : "text-gray-500"}>Email</span><span className={`font-medium ${isDark ? "text-gray-200" : ""} text-[11px]`}>{userEmail}</span></div>
+          <div className="flex justify-between"><span className={isDark ? "text-gray-400" : "text-gray-500"}>Số lượng</span><span className={`font-medium ${isDark ? "text-gray-200" : ""}`}>x{quantity}</span></div>
+          <div className={`flex justify-between pt-1 border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+            <span className={`font-semibold ${isDark ? "text-gray-200" : ""}`}>Tổng tiền</span>
+            <span className={`font-bold ${isDark ? "text-gray-100" : ""}`}>{totalAmount.toLocaleString("vi-VN")} VNĐ</span>
+          </div>
+        </div>
+
+        {sepaySettings && (
+          <div className={`pt-3 border-t space-y-1.5 ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+            <h3 className={`text-xs font-bold flex items-center gap-1.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+              <QrCode className="h-3.5 w-3.5" /> Thông tin chuyển khoản
+            </h3>
+            {[
+              { label: "Ngân hàng", value: sepaySettings.bank_name },
+              { label: "Số TK", value: sepaySettings.account_number },
+              { label: "Chủ TK", value: sepaySettings.account_name },
+              { label: "Số tiền", value: `${totalAmount.toLocaleString("vi-VN")} VNĐ`, raw: totalAmount.toString() },
+            ].map((item) => (
+              <div key={item.label} className="flex items-center justify-between text-xs">
+                <span className={isDark ? "text-gray-500" : "text-gray-400"}>{item.label}</span>
+                <div className="flex items-center gap-1">
+                  <span className={`font-medium ${isDark ? "text-gray-200" : ""}`}>{item.value}</span>
+                  <button onClick={() => copyToClipboard(item.raw || item.value, item.label)} className={`p-1 rounded ${isDark ? "hover:bg-gray-800 text-gray-500" : "hover:bg-gray-100 text-gray-400"}`}>
+                    <Copy className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            ))}
+            <div className={`flex items-center justify-between text-xs pt-1 border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+              <span className={isDark ? "text-gray-500" : "text-gray-400"}>Nội dung CK</span>
+              <div className="flex items-center gap-1">
+                <span className="font-medium text-red-400 text-[10px] truncate max-w-[140px]">{registrationId}</span>
+                <button onClick={() => copyToClipboard(registrationId, "Nội dung")} className={`p-1 rounded ${isDark ? "hover:bg-gray-800 text-gray-500" : "hover:bg-gray-100 text-gray-400"}`}>
+                  <Copy className="h-3 w-3" />
+                </button>
+              </div>
+            </div>
+            <p className={`text-[10px] mt-1 ${isDark ? "text-yellow-400/70" : "text-yellow-600/70"}`}>⚠️ Nhập đúng nội dung CK để tự động xác nhận</p>
+          </div>
+        )}
+      </div>
+
+      {!isExpired && <p className={`text-[10px] text-center ${isDark ? "text-gray-500" : "text-gray-400"}`}>🔄 Đang tự động kiểm tra thanh toán...</p>}
+
+      <Button
+        onClick={async () => { setIsVerifying(true); const v = await verifyPayment(false); if (!v) toast({ title: "Chưa xác nhận được", description: "Vui lòng thử lại sau khi chuyển khoản", variant: "destructive" }); setIsVerifying(false); }}
+        disabled={isVerifying || isExpired}
+        className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
+      >
+        {isExpired ? "Hết thời gian" : isVerifying ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Đang xác nhận...</> : "Xác nhận thanh toán"}
+      </Button>
+      {isExpired && (
+        <Button onClick={onBack} variant="outline" className={`w-full ${isDark ? "border-gray-700 text-gray-300" : ""}`}>
+          Quay lại đăng ký
+        </Button>
+      )}
+    </div>
+  );
+};
+
+// ─── Main Component ───
 const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const navigate = useNavigate();
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  // Checkout state
+  const [checkoutData, setCheckoutData] = useState<{
+    registrationId: string; userName: string; userEmail: string; quantity: number; totalAmount: number; isMember: boolean;
+  } | null>(null);
 
-  // Auto-fill from profile
   const { data: profile } = useQuery({
     queryKey: ["space-profile-for-ticket", user?.id],
     queryFn: async () => {
@@ -94,10 +272,7 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
   });
 
   useEffect(() => {
-    if (profile) {
-      setGuestName(profile.full_name || "");
-      setGuestEmail(profile.email || "");
-    }
+    if (profile) { setGuestName(profile.full_name || ""); setGuestEmail(profile.email || ""); }
   }, [profile]);
 
   const { data: events, isLoading } = useQuery({
@@ -150,15 +325,13 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
       return data;
     },
     onSuccess: (data) => {
-      navigate(`/payment/${selectedEvent!.id}/checkout`, {
-        state: {
-          registrationId: data.id,
-          userName: data.user_name,
-          userEmail: data.user_email,
-          quantity: data.quantity,
-          totalAmount: data.total_amount,
-          isMember: !!user,
-        },
+      setCheckoutData({
+        registrationId: data.id,
+        userName: data.user_name,
+        userEmail: data.user_email,
+        quantity: data.quantity,
+        totalAmount: data.total_amount,
+        isMember: !!user,
       });
     },
     onError: (err: Error) => {
@@ -171,6 +344,19 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
     return (event.max_participants || 0) - (registrationCounts?.[event.id] || 0);
   };
 
+  const resetAll = () => {
+    setSelectedEvent(null);
+    setCheckoutData(null);
+    setQuantity(1);
+    setTouched({});
+  };
+
+  // ─── Checkout view ───
+  if (checkoutData) {
+    return <SpaceCheckout isDark={isDark} {...checkoutData} onBack={resetAll} />;
+  }
+
+  // ─── Registration form view ───
   if (selectedEvent) {
     const available = getAvailable(selectedEvent);
     return (
@@ -179,11 +365,8 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
           <ArrowLeft className="h-4 w-4" /> Quay lại danh sách
         </button>
 
-        {/* Event info */}
         <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-          {selectedEvent.thumbnail_url && (
-            <img src={selectedEvent.thumbnail_url} alt={selectedEvent.title} className="w-full h-36 object-cover" />
-          )}
+          {selectedEvent.thumbnail_url && <img src={selectedEvent.thumbnail_url} alt={selectedEvent.title} className="w-full h-36 object-cover" />}
           <div className="p-3">
             <h3 className={`font-bold text-base ${isDark ? "text-gray-100" : "text-gray-900"}`}>{selectedEvent.title}</h3>
             <div className={`flex flex-wrap gap-3 mt-2 text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
@@ -193,10 +376,8 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
           </div>
         </div>
 
-        {/* Registration form */}
         <div className={`rounded-xl p-4 space-y-4 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
           <h3 className={`font-semibold text-sm ${isDark ? "text-gray-200" : "text-gray-800"}`}>Thông tin đăng ký</h3>
-          
           <div className="space-y-3">
             <div className="space-y-1">
               <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-600"}`}>Họ và tên *</Label>
@@ -224,28 +405,13 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
               {available !== null && <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Còn lại {available} vé</p>}
             </div>
           </div>
-
-          {/* Price summary */}
           <div className={`pt-3 border-t space-y-1 ${isDark ? "border-gray-800" : "border-gray-100"}`}>
-            <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-              <span>Đơn giá:</span>
-              <span>{selectedEvent.ticket_price.toLocaleString("vi-VN")} VNĐ</span>
-            </div>
-            <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-              <span>Số lượng:</span>
-              <span>x {quantity}</span>
-            </div>
-            <div className={`flex justify-between text-sm font-bold pt-2 border-t ${isDark ? "text-gray-100 border-gray-800" : "text-gray-900 border-gray-100"}`}>
-              <span>Tổng cộng:</span>
-              <span>{(selectedEvent.ticket_price * quantity).toLocaleString("vi-VN")} VNĐ</span>
-            </div>
+            <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}><span>Đơn giá:</span><span>{selectedEvent.ticket_price.toLocaleString("vi-VN")} VNĐ</span></div>
+            <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}><span>Số lượng:</span><span>x {quantity}</span></div>
+            <div className={`flex justify-between text-sm font-bold pt-2 border-t ${isDark ? "text-gray-100 border-gray-800" : "text-gray-900 border-gray-100"}`}><span>Tổng cộng:</span><span>{(selectedEvent.ticket_price * quantity).toLocaleString("vi-VN")} VNĐ</span></div>
           </div>
-
-          <Button
-            onClick={() => createRegistration.mutate()}
-            disabled={createRegistration.isPending || !isFormValid}
-            className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
-          >
+          <Button onClick={() => createRegistration.mutate()} disabled={createRegistration.isPending || !isFormValid}
+            className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
             {createRegistration.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ArrowRight className="h-4 w-4 mr-2" />}
             Tiếp tục thanh toán
           </Button>
@@ -254,6 +420,7 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
     );
   }
 
+  // ─── Event list view ───
   return (
     <div className="px-4 py-3 space-y-3 animate-[slideUp_0.3s_ease-out]">
       <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
@@ -261,9 +428,7 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
       </h2>
 
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
-        </div>
+        <div className="flex justify-center py-12"><Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} /></div>
       ) : !events || events.length === 0 ? (
         <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
           <Ticket className="h-12 w-12 mx-auto mb-3 opacity-30" />
@@ -275,16 +440,6 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
           const available = getAvailable(event);
           const isSoldOut = available !== null && available <= 0;
           const canBuy = status.status === "on-sale" && !isSoldOut;
-          const countdownTarget = (() => {
-            const now = new Date();
-            const ss = event.ticket_sale_start ? new Date(event.ticket_sale_start) : null;
-            const se = event.ticket_sale_end ? new Date(event.ticket_sale_end) : null;
-            const ed = new Date(event.event_date);
-            if (ss && now < ss) return { target: ss, label: "Mở bán sau" };
-            if (se && now < se) return { target: se, label: "Đóng bán sau" };
-            if (now < ed) return { target: ed, label: "Bắt đầu sau" };
-            return null;
-          })();
 
           return (
             <div
@@ -293,9 +448,7 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
               className={`rounded-xl overflow-hidden transition-all duration-200 ${canBuy ? "cursor-pointer active:scale-[0.98]" : "opacity-60"} ${isDark ? "bg-gray-900 border border-gray-800 hover:border-gray-700" : "bg-white border border-pink-100 shadow-sm hover:shadow-md"}`}
               style={{ animation: `slideUp 0.3s ease-out ${idx * 0.05}s both` }}
             >
-              {event.thumbnail_url && (
-                <img src={event.thumbnail_url} alt={event.title} className="w-full h-32 object-cover" />
-              )}
+              {event.thumbnail_url && <img src={event.thumbnail_url} alt={event.title} className="w-full h-32 object-cover" />}
               <div className="p-3 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className={`font-bold text-sm truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>{event.title}</h3>
@@ -305,23 +458,14 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
                     isDark ? "bg-gray-700 text-gray-400" : "bg-gray-200 text-gray-500"
                   }`}>{status.label}</Badge>
                 </div>
-
                 <div className={`flex flex-wrap gap-x-3 gap-y-1 text-[11px] ${isDark ? "text-gray-400" : "text-gray-500"}`}>
                   <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{format(toZonedTime(new Date(event.event_date), VN_TIMEZONE), "dd/MM/yyyy HH:mm")}</span>
                   {event.location && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{event.location}</span>}
-                  <span className="flex items-center gap-1">
-                    <Users className="h-3 w-3" />
-                    {event.is_unlimited_tickets ? "Không giới hạn" : isSoldOut ? "Hết vé" : `Còn ${available}/${event.max_participants}`}
-                  </span>
+                  <span className="flex items-center gap-1"><Users className="h-3 w-3" />{event.is_unlimited_tickets ? "Không giới hạn" : isSoldOut ? "Hết vé" : `Còn ${available}/${event.max_participants}`}</span>
                 </div>
-
                 <div className={`flex items-center justify-between pt-2 border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
                   <span className={`font-bold text-sm ${isDark ? "text-gray-100" : "text-gray-900"}`}>{event.ticket_price.toLocaleString("vi-VN")} VNĐ</span>
-                  {canBuy && (
-                    <Button size="sm" className={`text-xs h-7 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
-                      Mua vé
-                    </Button>
-                  )}
+                  {canBuy && <Button size="sm" className={`text-xs h-7 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>Mua vé</Button>}
                 </div>
               </div>
             </div>
