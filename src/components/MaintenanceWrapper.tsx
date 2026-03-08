@@ -1,7 +1,7 @@
 import { ReactNode, useState, useEffect } from "react";
+import { Loader2 } from "lucide-react";
 import { useMaintenanceMode } from "@/hooks/useMaintenanceMode";
 import { useAuth } from "@/contexts/AuthContext";
-import MaintenancePage from "./MaintenancePage";
 
 interface MaintenanceWrapperProps {
   children: ReactNode;
