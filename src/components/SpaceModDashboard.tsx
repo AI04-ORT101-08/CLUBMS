@@ -553,8 +553,168 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
               )}
             </motion.div>
           )}
+
+          {/* ── Posts Management Section ──────────── */}
+          {activeSection === "posts" && (
+            <motion.div key="posts" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-3">
+              {/* Search + Tag filter */}
+              <Input
+                placeholder="Tìm bài viết..."
+                value={postsSearch}
+                onChange={(e) => setPostsSearch(e.target.value)}
+                className={`h-9 rounded-xl text-sm ${isDark ? "bg-white/[0.04] border-white/[0.08] text-gray-200 placeholder:text-gray-600" : "bg-white border-gray-200 text-gray-900"}`}
+              />
+              <div className="flex flex-wrap gap-1.5">
+                <button onClick={() => setPostsTagFilter(null)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
+                    postsTagFilter === null
+                      ? isDark ? "bg-pink-900/40 text-pink-300 ring-1 ring-pink-500/50" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
+                      : isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                  }`}>
+                  Tất cả
+                </button>
+                {POST_TAGS.map(tag => (
+                  <button key={tag.value} onClick={() => setPostsTagFilter(postsTagFilter === tag.value ? null : tag.value)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
+                      postsTagFilter === tag.value
+                        ? `${isDark ? tag.darkColor : tag.color} ${isDark ? tag.darkTextColor : tag.textColor} ring-1 ring-current`
+                        : isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                    }`}>
+                    {tag.label}
+                  </button>
+                ))}
+              </div>
+
+              {postsLoading ? (
+                <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-400" /></div>
+              ) : (
+                <div className="space-y-2.5">
+                  {allPosts
+                    .filter(p => !postsTagFilter || (p.tags && (p.tags as string[]).includes(postsTagFilter)))
+                    .filter(p => !postsSearch.trim() || (p.content || "").toLowerCase().includes(postsSearch.toLowerCase()) || (p.profiles?.full_name || "").toLowerCase().includes(postsSearch.toLowerCase()))
+                    .map((post, i) => (
+                    <motion.div key={post.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}
+                      className={`rounded-2xl overflow-hidden ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                      {/* Post header */}
+                      <div className="p-3 pb-2">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={post.profiles?.avatar_url || ""} />
+                            <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
+                              {(post.profiles?.full_name || "?")[0]?.toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <p className={`text-xs font-semibold truncate ${isDark ? "text-gray-200" : "text-gray-800"}`}>
+                              {post.profiles?.full_name || "Người dùng"}
+                            </p>
+                            <p className={`text-[10px] ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                              {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}
+                            </p>
+                          </div>
+                          {/* Status badges */}
+                          <div className="flex gap-1">
+                            {post.is_ai_content && (
+                              <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${isDark ? "bg-purple-500/20 text-purple-300" : "bg-purple-50 text-purple-600"}`}>AI</span>
+                            )}
+                            {post.is_sensitive && (
+                              <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${isDark ? "bg-red-500/20 text-red-300" : "bg-red-50 text-red-600"}`}>18+</span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Tags */}
+                        {post.tags && (post.tags as string[]).length > 0 && (
+                          <div className="flex flex-wrap gap-1 mb-1.5">
+                            {(post.tags as string[]).map((tv: string) => {
+                              const tag = getTagByValue(tv);
+                              if (!tag) return null;
+                              return <span key={tv} className={`px-1.5 py-0.5 rounded-full text-[9px] font-semibold ${isDark ? `${tag.darkColor} ${tag.darkTextColor}` : `${tag.color} ${tag.textColor}`}`}>#{tag.label}</span>;
+                            })}
+                          </div>
+                        )}
+
+                        {/* Content preview */}
+                        {post.content && (
+                          <p className={`text-xs leading-relaxed line-clamp-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                            {post.content}
+                          </p>
+                        )}
+
+                        {/* Media preview */}
+                        {(post.media_urls || post.image_url) && (
+                          <div className="mt-1.5 rounded-lg overflow-hidden max-h-32">
+                            <FacebookMediaGrid urls={post.media_urls && (post.media_urls as string[]).length > 0 ? post.media_urls as string[] : (post.image_url ? [post.image_url] : [])} isDark={isDark} />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Actions bar */}
+                      <div className={`flex items-center gap-1 px-3 py-2 ${isDark ? "bg-white/[0.02] border-t border-white/[0.04]" : "bg-gray-50/50 border-t border-gray-100"}`}>
+                        <Button size="sm" variant="ghost" onClick={() => handleToggleAiContent(post)}
+                          disabled={postActionLoading === post.id}
+                          className={`h-7 px-2 rounded-lg text-[11px] gap-1 ${post.is_ai_content ? (isDark ? "bg-purple-500/15 text-purple-300" : "bg-purple-50 text-purple-600") : (isDark ? "text-gray-500 hover:text-purple-300" : "text-gray-400 hover:text-purple-600")}`}>
+                          <Bot className="h-3.5 w-3.5" />
+                          AI
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => handleToggleSensitive(post)}
+                          disabled={postActionLoading === post.id}
+                          className={`h-7 px-2 rounded-lg text-[11px] gap-1 ${post.is_sensitive ? (isDark ? "bg-red-500/15 text-red-300" : "bg-red-50 text-red-600") : (isDark ? "text-gray-500 hover:text-red-300" : "text-gray-400 hover:text-red-600")}`}>
+                          <EyeOff className="h-3.5 w-3.5" />
+                          18+
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => { setWarnPostDialog(post); setWarnMessage(""); }}
+                          disabled={postActionLoading === post.id}
+                          className={`h-7 px-2 rounded-lg text-[11px] gap-1 ${isDark ? "text-gray-500 hover:text-yellow-300" : "text-gray-400 hover:text-yellow-600"}`}>
+                          <AlertTriangle className="h-3.5 w-3.5" />
+                          Cảnh báo
+                        </Button>
+                        <div className="flex-1" />
+                        <Button size="sm" variant="ghost" onClick={() => handleModDeletePost(post)}
+                          disabled={postActionLoading === post.id}
+                          className={`h-7 px-2 rounded-lg text-[11px] gap-1 ${isDark ? "text-gray-500 hover:text-red-400" : "text-gray-400 hover:text-red-500"}`}>
+                          {postActionLoading === post.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                          Xoá
+                        </Button>
+                      </div>
+                    </motion.div>
+                  ))}
+                  {allPosts.filter(p => !postsTagFilter || (p.tags && (p.tags as string[]).includes(postsTagFilter))).filter(p => !postsSearch.trim() || (p.content || "").toLowerCase().includes(postsSearch.toLowerCase())).length === 0 && (
+                    <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+                      <FileText className="h-8 w-8 mx-auto mb-2" />
+                      <p className={`text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Không có bài viết nào</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </motion.div>
+          )}
         </AnimatePresence>
       </div>
+
+      {/* ── Warn Post Author Dialog ───────────────── */}
+      <Dialog open={!!warnPostDialog} onOpenChange={(open) => { if (!open) { setWarnPostDialog(null); setWarnMessage(""); } }}>
+        <DialogContent className={`max-w-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200"}`}>
+          <DialogHeader>
+            <DialogTitle className="text-base flex items-center gap-2">
+              <AlertTriangle className={`h-4 w-4 ${isDark ? "text-yellow-400" : "text-yellow-500"}`} />
+              Cảnh báo người đăng
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+              Gửi cảnh báo đến <span className="font-semibold">{warnPostDialog?.profiles?.full_name || "người dùng"}</span> về bài viết này.
+            </p>
+            <Textarea value={warnMessage} onChange={(e) => setWarnMessage(e.target.value)} placeholder="Nhập nội dung cảnh báo..."
+              className={`min-h-[80px] rounded-xl text-sm ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`} />
+            <Button onClick={handleWarnPostAuthor} disabled={!warnMessage.trim() || postActionLoading === warnPostDialog?.id}
+              className="w-full text-xs rounded-xl">
+              {postActionLoading === warnPostDialog?.id ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
+              Gửi cảnh báo
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* ── Detail Dialog (Reports per Post, tabbed) ─────────── */}
       <Dialog open={!!detailGroup} onOpenChange={(open) => { if (!open) setDetailGroup(null); }}>
