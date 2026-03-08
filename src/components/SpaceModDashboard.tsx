@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, Loader2, RefreshCw, Shield, ChevronRight, MessageSquare, Gavel, ShieldAlert, Ban, Bot, EyeOff, Search } from "lucide-react";
+import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, Loader2, RefreshCw, Shield, ChevronRight, MessageSquare, Gavel, ShieldAlert, Ban, Bot, EyeOff, Search, TagIcon, Check, X } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
@@ -53,7 +53,7 @@ interface SpaceUser {
 
 const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const { toast } = useToast();
-  const [activeSection, setActiveSection] = useState<"reports" | "users" | "posts">("reports");
+  const [activeSection, setActiveSection] = useState<"reports" | "users" | "posts" | "tags">("reports");
   const [reports, setReports] = useState<Report[]>([]);
   const [users, setUsers] = useState<SpaceUser[]>([]);
   const [stats, setStats] = useState({ totalPosts: 0, totalUsers: 0, totalReports: 0, pendingReports: 0 });
@@ -80,6 +80,12 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [postActionLoading, setPostActionLoading] = useState<string | null>(null);
   const [warnPostDialog, setWarnPostDialog] = useState<any | null>(null);
   const [warnMessage, setWarnMessage] = useState("");
+  // Tag suggestions
+  const [tagSuggestions, setTagSuggestions] = useState<any[]>([]);
+  const [tagSuggestionsLoading, setTagSuggestionsLoading] = useState(false);
+  const [tagRejectReason, setTagRejectReason] = useState("");
+  const [rejectingTagId, setRejectingTagId] = useState<string | null>(null);
+  const [pendingTagCount, setPendingTagCount] = useState(0);
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
     const map = new Map<string, GroupedReport>();
@@ -180,14 +186,69 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     setPostsLoading(false);
   }, []);
 
+  const fetchTagSuggestions = useCallback(async () => {
+    setTagSuggestionsLoading(true);
+    const { data } = await supabase.from("tag_suggestions" as any).select("*").order("created_at", { ascending: false });
+    const suggestions = (data as any[]) || [];
+    // Enrich with user profiles
+    const userIds = [...new Set(suggestions.map((s: any) => s.user_id))];
+    const { data: profiles } = await supabase.from("profiles").select("id, full_name, avatar_url").in("id", userIds.length > 0 ? userIds : ["none"]);
+    const enriched = suggestions.map((s: any) => ({ ...s, profile: profiles?.find(p => p.id === s.user_id) || null }));
+    setTagSuggestions(enriched);
+    setPendingTagCount(enriched.filter((s: any) => s.status === "pending").length);
+    setTagSuggestionsLoading(false);
+  }, []);
+
+  const handleApproveTag = async (suggestion: any) => {
+    const { error } = await supabase.from("tag_suggestions" as any).update({ status: "approved", handled_by: userId, handled_at: new Date().toISOString() } as any).eq("id", suggestion.id);
+    if (error) { toast({ title: "Lỗi", variant: "destructive" }); return; }
+    // Notify requester
+    await supabase.from("space_notifications").insert({
+      user_id: suggestion.user_id, actor_id: userId, type: "tag_approved",
+      title: "✅ Tag đã được duyệt",
+      content: `Tag "${suggestion.tag_name}" mà bạn đề xuất đã được duyệt và sẽ sớm được thêm vào hệ thống!`,
+    });
+    // Notify all users who have posted (broadcast)
+    const { data: allUserIds } = await supabase.from("space_posts").select("user_id");
+    const uniqueIds = [...new Set((allUserIds || []).map((u: any) => u.user_id))].filter(id => id !== suggestion.user_id);
+    if (uniqueIds.length > 0) {
+      const notifications = uniqueIds.map(uid => ({
+        user_id: uid, actor_id: userId, type: "new_tag",
+        title: "🏷️ Tag mới",
+        content: `Tag "${suggestion.tag_name}" đã được thêm vào MiraiSpace!`,
+      }));
+      await supabase.from("space_notifications").insert(notifications);
+    }
+    toast({ title: `Đã duyệt tag "${suggestion.tag_name}"` });
+    fetchTagSuggestions();
+  };
+
+  const handleRejectTag = async (suggestion: any) => {
+    if (!tagRejectReason.trim()) { toast({ title: "Vui lòng nhập lý do từ chối", variant: "destructive" }); return; }
+    const { error } = await supabase.from("tag_suggestions" as any).update({ status: "rejected", handled_by: userId, handled_at: new Date().toISOString(), reject_reason: tagRejectReason.trim() } as any).eq("id", suggestion.id);
+    if (error) { toast({ title: "Lỗi", variant: "destructive" }); return; }
+    // Notify requester
+    await supabase.from("space_notifications").insert({
+      user_id: suggestion.user_id, actor_id: userId, type: "tag_rejected",
+      title: "❌ Tag bị từ chối",
+      content: `Tag "${suggestion.tag_name}" mà bạn đề xuất đã bị từ chối. Lý do: ${tagRejectReason.trim()}`,
+    });
+    setRejectingTagId(null);
+    setTagRejectReason("");
+    toast({ title: `Đã từ chối tag "${suggestion.tag_name}"` });
+    fetchTagSuggestions();
+  };
+
   useEffect(() => { setLoading(true); Promise.all([fetchStats(), fetchReports(), fetchUsers()]).finally(() => setLoading(false)); }, [fetchStats, fetchReports, fetchUsers]);
   useEffect(() => { fetchReports(); }, [reportFilter, fetchReports]);
   useEffect(() => { supabase.from("profiles").select("full_name").eq("id", userId).single().then(({ data }) => { if (data) setModProfile({ full_name: data.full_name }); }); }, [userId]);
   useEffect(() => { if (activeSection === "posts" && allPosts.length === 0) fetchAllPosts(); }, [activeSection, allPosts.length, fetchAllPosts]);
+  useEffect(() => { if (activeSection === "tags") fetchTagSuggestions(); }, [activeSection, fetchTagSuggestions]);
+  useEffect(() => { fetchTagSuggestions(); }, [fetchTagSuggestions]); // initial count
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([fetchReports(), fetchStats(), fetchUsers(), activeSection === "posts" ? fetchAllPosts() : Promise.resolve()]);
+    await Promise.all([fetchReports(), fetchStats(), fetchUsers(), activeSection === "posts" ? fetchAllPosts() : Promise.resolve(), activeSection === "tags" ? fetchTagSuggestions() : Promise.resolve()]);
     setRefreshing(false);
   };
 
@@ -416,6 +477,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
           {([
             { key: "reports" as const, label: "Báo cáo", icon: Flag, count: stats.pendingReports },
             { key: "posts" as const, label: "Bài viết", icon: FileText, count: 0 },
+            { key: "tags" as const, label: "Tag", icon: TagIcon, count: pendingTagCount },
             { key: "users" as const, label: "Người dùng", icon: Users, count: 0 },
           ]).map(tab => (
             <button key={tab.key} onClick={() => setActiveSection(tab.key)}
@@ -554,7 +616,91 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
             </motion.div>
           )}
 
-          {/* ── Posts Management Section ──────────── */}
+          {/* ── Tag Suggestions Section ──────────── */}
+          {activeSection === "tags" && (
+            <motion.div key="tags" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-2">
+              {tagSuggestionsLoading ? (
+                <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-500" /></div>
+              ) : tagSuggestions.length === 0 ? (
+                <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+                  <TagIcon className="h-8 w-8 mx-auto mb-2" />
+                  <p className={`text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có đề xuất tag nào</p>
+                </div>
+              ) : (
+                tagSuggestions.map((s: any) => (
+                  <motion.div key={s.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+                    className={`p-3 rounded-2xl transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                    <div className="flex items-start gap-3">
+                      <Avatar className="h-8 w-8 mt-0.5">
+                        <AvatarImage src={s.profile?.avatar_url || ""} />
+                        <AvatarFallback className={`text-xs ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
+                          {(s.profile?.full_name || "?")[0]?.toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className={`text-sm font-semibold ${isDark ? "text-gray-100" : "text-gray-800"}`}>
+                            {s.profile?.full_name || "Ẩn danh"}
+                          </span>
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                            s.status === "pending"
+                              ? isDark ? "bg-yellow-500/20 text-yellow-400" : "bg-yellow-100 text-yellow-700"
+                              : s.status === "approved"
+                              ? isDark ? "bg-green-500/20 text-green-400" : "bg-green-100 text-green-700"
+                              : isDark ? "bg-red-500/20 text-red-400" : "bg-red-100 text-red-700"
+                          }`}>
+                            {s.status === "pending" ? "Chờ duyệt" : s.status === "approved" ? "Đã duyệt" : "Từ chối"}
+                          </span>
+                        </div>
+                        <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium mb-1.5 ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                          <TagIcon className="h-3 w-3" /> {s.tag_name}
+                        </div>
+                        <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{s.reason}</p>
+                        <p className={`text-[10px] mt-1 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+                          {formatDistanceToNow(new Date(s.created_at), { addSuffix: true, locale: vi })}
+                        </p>
+                        {s.status === "rejected" && s.reject_reason && (
+                          <p className={`text-xs mt-1 ${isDark ? "text-red-400" : "text-red-500"}`}>Lý do từ chối: {s.reject_reason}</p>
+                        )}
+                      </div>
+                    </div>
+                    {s.status === "pending" && (
+                      <div className="mt-3 space-y-2">
+                        {rejectingTagId === s.id ? (
+                          <div className="space-y-2">
+                            <Input
+                              value={tagRejectReason}
+                              onChange={(e) => setTagRejectReason(e.target.value)}
+                              placeholder="Lý do từ chối..."
+                              className={`h-8 text-xs rounded-xl ${isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "bg-gray-50 border-gray-200"}`}
+                            />
+                            <div className="flex gap-2">
+                              <Button size="sm" variant="destructive" className="text-xs h-7 rounded-lg" onClick={() => handleRejectTag(s)} disabled={!tagRejectReason.trim()}>
+                                Xác nhận từ chối
+                              </Button>
+                              <Button size="sm" variant="ghost" className="text-xs h-7" onClick={() => { setRejectingTagId(null); setTagRejectReason(""); }}>
+                                Hủy
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex gap-2">
+                            <Button size="sm" className={`text-xs h-7 rounded-lg ${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`} onClick={() => handleApproveTag(s)}>
+                              <Check className="h-3 w-3 mr-1" /> Duyệt
+                            </Button>
+                            <Button size="sm" variant="outline" className={`text-xs h-7 rounded-lg ${isDark ? "border-gray-700 text-gray-300" : ""}`} onClick={() => setRejectingTagId(s.id)}>
+                              <X className="h-3 w-3 mr-1" /> Từ chối
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </motion.div>
+                ))
+              )}
+            </motion.div>
+          )}
+
           {activeSection === "posts" && (
             <motion.div key="posts" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-3">
               {/* Search + Tag filter */}

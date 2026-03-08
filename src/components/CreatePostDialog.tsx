@@ -7,10 +7,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ImageIcon, Video, X, Loader2, Film, UserPlus, Check, Hash } from "lucide-react";
+import { ImageIcon, Video, X, Loader2, Film, UserPlus, Check, Hash, Plus } from "lucide-react";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import { useToast } from "@/hooks/use-toast";
 import { POST_TAGS, type PostTag } from "@/lib/postTags";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import SuggestTagDialog from "@/components/SuggestTagDialog";
 
 interface TaggableFriend {
   id: string;
@@ -43,6 +45,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
   const [friendsLoading, setFriendsLoading] = useState(false);
   const [taggedFriends, setTaggedFriends] = useState<TaggableFriend[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [showSuggestTagInCreate, setShowSuggestTagInCreate] = useState(false);
 
   // Fetch friends for tagging
   const fetchFriends = useCallback(async () => {
@@ -199,6 +202,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
   });
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={`max-w-lg max-h-[85vh] flex flex-col p-0 gap-0 ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}>
         <DialogHeader className={`px-4 py-3 border-b ${isDark ? "border-gray-800" : "border-gray-100"}`}>
@@ -256,6 +260,22 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
                   </button>
                 );
               })}
+              <TooltipProvider delayDuration={200}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => setShowSuggestTagInCreate(true)}
+                      className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                        isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-pink-400" : "bg-gray-100 text-gray-400 hover:bg-gray-200 hover:text-pink-500"
+                      }`}
+                    >
+                      +
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="text-xs">Đề xuất tag</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           </div>
 
@@ -388,6 +408,8 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
         </div>
       </DialogContent>
     </Dialog>
+    <SuggestTagDialog open={showSuggestTagInCreate} onOpenChange={setShowSuggestTagInCreate} isDark={isDark} userId={userId} />
+    </>
   );
 };
 

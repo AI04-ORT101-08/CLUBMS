@@ -17,6 +17,7 @@ import CreatePostDialog from "@/components/CreatePostDialog";
 import SpaceChatDialog, { ChatFriend } from "@/components/SpaceChatDialog";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import SuggestTagDialog from "@/components/SuggestTagDialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -129,6 +130,7 @@ const MiraiSpace = () => {
   const [banInfo, setBanInfo] = useState<{ banned: boolean; bannedUntil: string | null } | null>(null);
   const [filterTag, setFilterTag] = useState<string | null>(null);
   const [revealedSensitive, setRevealedSensitive] = useState<Set<string>>(new Set());
+  const [showSuggestTag, setShowSuggestTag] = useState(false);
   const handleReportPost = async () => {
     if (!reportingPostId || !reportReason || !user) return;
     setSubmittingReport(true);
@@ -1911,6 +1913,23 @@ const MiraiSpace = () => {
                     {tag.label}
                   </button>
                 ))}
+                {user && (
+                  <TooltipProvider delayDuration={200}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button
+                          onClick={() => setShowSuggestTag(true)}
+                          className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
+                            isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-pink-400" : "bg-gray-100 text-gray-400 hover:bg-gray-200 hover:text-pink-500"
+                          }`}
+                        >
+                          +
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom" className="text-xs">Đề xuất tag</TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                )}
               </div>
             </div>
 
@@ -2702,6 +2721,7 @@ const MiraiSpace = () => {
           </div>
         </DialogContent>
       </Dialog>
+      {user && <SuggestTagDialog open={showSuggestTag} onOpenChange={setShowSuggestTag} isDark={isDark} userId={user.id} />}
     </div>
   );
 };
