@@ -190,6 +190,8 @@ export function BackgroundPaymentProvider({ children }: { children: React.ReactN
             verified = await verifyFundPayment(payment.payload);
           } else if (payment.type === "speaker") {
             verified = await verifySpeakerPayment(payment.payload);
+          } else if (payment.type === "donation") {
+            verified = await verifyDonationPayment(payment.payload);
           }
 
           if (verified) {
