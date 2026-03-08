@@ -1507,7 +1507,7 @@ const MiraiSpace = () => {
           ) : (
             friendRequests.map((req) => (
               <div key={req.id} className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}>
-                <button onClick={() => openViewProfile(req.id)} className="shrink-0">
+                <button onClick={() => handleShowProfile(req.id)} className="shrink-0">
                   <Avatar className="h-11 w-11">
                     <AvatarImage src={req.avatar_url || ""} />
                     <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
