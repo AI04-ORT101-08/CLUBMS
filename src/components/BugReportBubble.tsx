@@ -15,6 +15,7 @@ const BugReportBubble = () => {
   const { user, userProfile } = useAuth();
 
   const isSpacePage = location.pathname === "/space";
+  const isAdminPage = location.pathname === "/admin";
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
