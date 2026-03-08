@@ -351,7 +351,8 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     setAdvancedActions({ deletePost: false, warnUser: false, banUser: false });
     setBanDuration(null);
     setDismissReason("");
-    setDismissingReport(null);
+    const pendingReports = group.reports.filter(r => r.status === "pending");
+    setDismissingReport(pendingReports.length > 0 ? pendingReports[0] : null);
     setActionTab("dismiss");
     setActionDialogOpen(true);
   };
