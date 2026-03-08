@@ -199,6 +199,78 @@ const Admin = () => {
 
   const pendingBugCount = bugReports?.filter((r: any) => r.status === 'pending').length || 0;
 
+  // Query for space moderators
+  const { data: spaceModerators, refetch: refetchMods } = useQuery({
+    queryKey: ['space-moderators'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('space_moderators')
+        .select('id, user_id, created_at')
+        .order('created_at', { ascending: false });
+      if (error) return [];
+      // Fetch profiles for moderators
+      const userIds = (data || []).map((m: any) => m.user_id);
+      if (userIds.length === 0) return [];
+      const { data: profiles } = await supabase.from('profiles').select('id, full_name, email, avatar_url').in('id', userIds);
+      return (data || []).map((m: any) => ({
+        ...m,
+        profile: profiles?.find((p: any) => p.id === m.user_id),
+      }));
+    },
+    enabled: isAdmin,
+  });
+
+  // Query for club members (non-external) for moderator assignment
+  const { data: clubMembers } = useQuery({
+    queryKey: ['club-members-for-mod'],
+    queryFn: async () => {
+      const { data: roles } = await supabase
+        .from('user_roles')
+        .select('user_id, role')
+        .neq('role', 'external' as any);
+      if (!roles || roles.length === 0) return [];
+      const userIds = [...new Set(roles.map((r: any) => r.user_id))];
+      const { data: profiles } = await supabase.from('profiles').select('id, full_name, email, avatar_url').in('id', userIds);
+      return (profiles || []).map((p: any) => ({
+        ...p,
+        roles: roles.filter((r: any) => r.user_id === p.id).map((r: any) => r.role),
+      }));
+    },
+    enabled: isAdmin && showSpaceModDialog,
+  });
+
+  const addModerator = async (userId: string) => {
+    setAddingModId(userId);
+    const { error } = await supabase.from('space_moderators').insert({ user_id: userId, assigned_by: user?.id });
+    if (error) {
+      toast.error(error.message.includes('duplicate') ? 'Người này đã là moderator' : error.message);
+    } else {
+      toast.success('Đã thêm moderator');
+      refetchMods();
+    }
+    setAddingModId(null);
+  };
+
+  const removeModerator = async (modId: string) => {
+    setRemovingModId(modId);
+    const { error } = await supabase.from('space_moderators').delete().eq('id', modId);
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success('Đã xóa moderator');
+      refetchMods();
+    }
+    setRemovingModId(null);
+  };
+
+  const filteredClubMembers = clubMembers?.filter((m: any) => {
+    const modIds = new Set((spaceModerators || []).map((mod: any) => mod.user_id));
+    if (modIds.has(m.id)) return false;
+    if (!modSearchQuery) return true;
+    const q = modSearchQuery.toLowerCase();
+    return (m.full_name?.toLowerCase().includes(q) || m.email?.toLowerCase().includes(q));
+  }) || [];
+
   // Prepare chart data - group by date
   const chartData = completedPayments?.reduce((acc: any[], payment) => {
     const date = new Date(payment.created_at).toLocaleDateString('vi-VN');
