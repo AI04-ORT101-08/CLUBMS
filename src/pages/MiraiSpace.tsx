@@ -725,10 +725,17 @@ const MiraiSpace = () => {
       return;
     }
 
+    // Also fetch reposts
+    const { data: repostsData } = await supabase
+      .from("space_reposts" as any)
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(50);
+
     // Fetch profiles, likes count, comments count for each post
     const enrichedPosts = await Promise.all(
       (postsData || []).map(async (post) => {
-        const [profileRes, likesRes, commentsRes, userLikeRes, roleRes, tagsRes] = await Promise.all([
+        const [profileRes, likesRes, commentsRes, userLikeRes, roleRes, tagsRes, repostsCountRes] = await Promise.all([
           supabase.from("profiles").select("full_name, avatar_url, email").eq("id", post.user_id).single(),
           supabase.from("space_likes").select("id", { count: "exact", head: true }).eq("post_id", post.id),
           supabase.from("space_comments").select("id", { count: "exact", head: true }).eq("post_id", post.id),
@@ -737,6 +744,7 @@ const MiraiSpace = () => {
             : Promise.resolve({ data: null }),
           supabase.from("user_roles").select("role").eq("user_id", post.user_id).neq("role", "external" as any),
           supabase.from("space_post_tags").select("tagged_user_id").eq("post_id", post.id),
+          supabase.from("space_reposts" as any).select("id", { count: "exact", head: true }).eq("original_post_id", post.id),
         ]);
 
         // Fetch tagged user profiles
@@ -759,11 +767,65 @@ const MiraiSpace = () => {
           is_member: (roleRes.data && roleRes.data.length > 0) || false,
           is_moderator: modUserIds.has(post.user_id) || superadminIds.has(post.user_id),
           tagged_users,
+          reposts_count: (repostsCountRes as any).count || 0,
         };
       })
     );
 
-    setPosts(enrichedPosts);
+    // Build repost feed items
+    const repostItems: Post[] = await Promise.all(
+      (repostsData || []).map(async (repost: any) => {
+        // Get reposter profile
+        const { data: reposterProfile } = await supabase.from("profiles").select("full_name, avatar_url, email").eq("id", repost.user_id).single();
+        const { data: reposterRole } = await supabase.from("user_roles").select("role").eq("user_id", repost.user_id).neq("role", "external" as any);
+        // Find the original post in enrichedPosts or fetch it
+        let originalPost = enrichedPosts.find(p => p.id === repost.original_post_id);
+        if (!originalPost) {
+          const { data: origData } = await supabase.from("space_posts").select("*").eq("id", repost.original_post_id).single();
+          if (origData) {
+            const { data: origProfile } = await supabase.from("profiles").select("full_name, avatar_url, email").eq("id", origData.user_id).single();
+            const { data: origRole } = await supabase.from("user_roles").select("role").eq("user_id", origData.user_id).neq("role", "external" as any);
+            originalPost = {
+              ...origData,
+              profiles: origProfile,
+              likes_count: 0,
+              comments_count: 0,
+              is_liked: false,
+              is_member: (origRole && origRole.length > 0) || false,
+              is_moderator: false,
+              tagged_users: [],
+              reposts_count: 0,
+            };
+          }
+        }
+        if (!originalPost) return null;
+        return {
+          id: `repost-${repost.id}`,
+          user_id: repost.user_id,
+          content: null,
+          image_url: null,
+          media_urls: null,
+          created_at: repost.created_at,
+          profiles: reposterProfile,
+          likes_count: originalPost.likes_count,
+          comments_count: originalPost.comments_count,
+          is_liked: originalPost.is_liked,
+          is_member: (reposterRole && reposterRole.length > 0) || false,
+          is_moderator: modUserIds.has(repost.user_id) || superadminIds.has(repost.user_id),
+          tagged_users: [],
+          repost_of: originalPost,
+          repost_caption: repost.caption,
+          repost_user_id: repost.user_id,
+          reposts_count: 0,
+        } as Post;
+      })
+    );
+
+    // Merge and sort by created_at
+    const allPosts = [...enrichedPosts, ...repostItems.filter(Boolean) as Post[]]
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+    setPosts(allPosts);
     setLoading(false);
   }, [user]);
 
