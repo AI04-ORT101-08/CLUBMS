@@ -553,7 +553,7 @@ const MiraiSpace = () => {
     // Fetch profiles, likes count, comments count for each post
     const enrichedPosts = await Promise.all(
       (postsData || []).map(async (post) => {
-        const [profileRes, likesRes, commentsRes, userLikeRes, roleRes] = await Promise.all([
+        const [profileRes, likesRes, commentsRes, userLikeRes, roleRes, tagsRes] = await Promise.all([
           supabase.from("profiles").select("full_name, avatar_url, email").eq("id", post.user_id).single(),
           supabase.from("space_likes").select("id", { count: "exact", head: true }).eq("post_id", post.id),
           supabase.from("space_comments").select("id", { count: "exact", head: true }).eq("post_id", post.id),
@@ -561,7 +561,19 @@ const MiraiSpace = () => {
             ? supabase.from("space_likes").select("id").eq("post_id", post.id).eq("user_id", user.id).maybeSingle()
             : Promise.resolve({ data: null }),
           supabase.from("user_roles").select("role").eq("user_id", post.user_id).neq("role", "external" as any),
+          supabase.from("space_post_tags").select("tagged_user_id").eq("post_id", post.id),
         ]);
+
+        // Fetch tagged user profiles
+        let tagged_users: { id: string; full_name: string | null }[] = [];
+        if (tagsRes.data && tagsRes.data.length > 0) {
+          const taggedIds = tagsRes.data.map((t: any) => t.tagged_user_id);
+          const { data: taggedProfiles } = await supabase
+            .from("profiles")
+            .select("id, full_name")
+            .in("id", taggedIds);
+          tagged_users = taggedProfiles || [];
+        }
 
         return {
           ...post,
@@ -570,6 +582,7 @@ const MiraiSpace = () => {
           comments_count: commentsRes.count || 0,
           is_liked: !!userLikeRes.data,
           is_member: (roleRes.data && roleRes.data.length > 0) || false,
+          tagged_users,
         };
       })
     );
