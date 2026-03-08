@@ -1225,7 +1225,7 @@ const MiraiSpace = () => {
                   });
                 };
                 return (
-                  <div className="px-4 pb-2">
+                  <div className="px-3 pb-1.5">
                     <p className="text-sm whitespace-pre-wrap">
                       {isLong && !isExpanded ? post.content.slice(0, MAX_LENGTH) + "..." : post.content}
                     </p>
