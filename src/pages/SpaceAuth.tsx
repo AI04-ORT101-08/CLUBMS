@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,23 @@ type AuthMode = "login" | "signup" | "signup-otp" | "signup-confirm" | "forgot" 
 
 const SpaceAuth = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<AuthMode>("login");
+
+  // Auto-detect recovery mode from URL (when user clicks reset link in email)
+  useEffect(() => {
+    if (searchParams.get("mode") === "reset") {
+      // Check if we have a recovery session
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session) {
+          setMode("reset-password");
+        }
+      });
+    }
+  }, [searchParams]);
 
   // Form fields
   const [email, setEmail] = useState("");
