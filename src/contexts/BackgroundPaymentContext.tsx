@@ -142,6 +142,12 @@ export function BackgroundPaymentProvider({ children }: { children: React.ReactN
         title: "Thanh toán loa thành công! ✅",
         description: "Đã xác nhận thanh toán.",
       });
+    } else if (payment.type === "donation") {
+      queryClient.invalidateQueries({ queryKey: ["donate-leaderboard"] });
+      toast({
+        title: "Donate thành công! 💖",
+        description: "Cảm ơn bạn đã ủng hộ MiraiKohi.",
+      });
     }
   }, [removePayment, queryClient, toast]);
 
