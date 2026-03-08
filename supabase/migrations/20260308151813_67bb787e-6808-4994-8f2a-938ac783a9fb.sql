@@ -1,0 +1,1 @@
+ALTER TABLE public.space_posts ADD COLUMN tags text[] DEFAULT NULL;
