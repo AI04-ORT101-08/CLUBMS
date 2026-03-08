@@ -303,7 +303,7 @@ const SpaceAuth = () => {
               <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required placeholder="Nhập lại mật khẩu" className={inputClass} />
             </div>
             <Button type="submit" disabled={loading} className={btnClass}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Gửi mã xác nhận"}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Đăng ký"}
             </Button>
             <div className={`flex items-center gap-3 ${subtextClass}`}>
               <div className={`flex-1 h-px ${isDark ? "bg-gray-700" : "bg-pink-200"}`} />
