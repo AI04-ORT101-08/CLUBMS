@@ -1785,6 +1785,7 @@ const MiraiSpace = () => {
             { icon: Search, label: "Tìm bạn bè", onClick: () => setFriendSearchOpen(true) },
             { icon: ShoppingCart, label: "Mua vé", onClick: () => navigate("/space/buy-tickets") },
             { icon: Ticket, label: "Vé của bạn", onClick: () => navigate("/space/my-tickets") },
+            { icon: Heart, label: "Donate", onClick: () => navigate("/donate") },
             ...(isClubMember ? [{ icon: ArrowRightLeft, label: "Tài khoản nội bộ", onClick: () => navigate("/admin") }] : []),
             { icon: Home, label: "Trang chủ", onClick: () => navigate("/?from=space") },
           ].map((item, i) => (
