@@ -1092,6 +1092,7 @@ const Admin = () => {
             )}
           </DialogContent>
         </Dialog>
+      </SidebarProvider>
     </div>
   );
 };
