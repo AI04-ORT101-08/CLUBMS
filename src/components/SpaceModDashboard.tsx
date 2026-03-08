@@ -72,6 +72,14 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [advancedActions, setAdvancedActions] = useState<{ deletePost: boolean; warnUser: boolean; banUser: boolean }>({ deletePost: false, warnUser: false, banUser: false });
   const [banDuration, setBanDuration] = useState<number | null>(null); // days, null = permanent
   const [advancedReason, setAdvancedReason] = useState("");
+  // Posts management
+  const [allPosts, setAllPosts] = useState<any[]>([]);
+  const [postsLoading, setPostsLoading] = useState(false);
+  const [postsTagFilter, setPostsTagFilter] = useState<string | null>(null);
+  const [postsSearch, setPostsSearch] = useState("");
+  const [postActionLoading, setPostActionLoading] = useState<string | null>(null);
+  const [warnPostDialog, setWarnPostDialog] = useState<any | null>(null);
+  const [warnMessage, setWarnMessage] = useState("");
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
     const map = new Map<string, GroupedReport>();
