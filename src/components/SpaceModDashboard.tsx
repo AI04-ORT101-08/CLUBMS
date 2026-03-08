@@ -325,14 +325,125 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const toggleEvent = async (eventId: string) => {
     setTogglingEvent(eventId);
     try {
-      const updated = spaceEvents.map(e => e.id === eventId ? { ...e, is_active: !e.is_active } : e);
-      const { error } = await supabase.from("system_settings").update({ value: { events: updated } as any, updated_at: new Date().toISOString(), updated_by: userId }).eq("key", "space_events");
+      const now = new Date().toISOString();
+      const updated = spaceEvents.map(e => {
+        if (e.id !== eventId) return e;
+        const newActive = !e.is_active;
+        if (eventId === "first-2-weeks" && newActive) {
+          return { ...e, is_active: true, activated_at: now, expires_at: new Date(Date.now() + 14 * 86400000).toISOString() };
+        }
+        return { ...e, is_active: newActive };
+      });
+      const { error } = await supabase.from("system_settings").update({ value: { events: updated } as any, updated_at: now, updated_by: userId }).eq("key", "space_events");
       if (error) throw error;
       setSpaceEvents(updated);
       const ev = updated.find(e => e.id === eventId);
       toast({ title: ev?.is_active ? `Đã bật "${ev.name}"` : `Đã tắt "${ev?.name}"` });
     } catch (err: any) { toast({ title: "Lỗi", description: err.message, variant: "destructive" }); }
     finally { setTogglingEvent(null); }
+  };
+
+  // Event 1 management - log of created accounts
+  const fetchEvent1Log = useCallback(async () => {
+    setEventLogLoading(true);
+    try {
+      const { data: vouchers } = await supabase
+        .from("space_vouchers")
+        .select("*")
+        .eq("event_id", "dang-ky-nhanh-tay")
+        .order("created_at", { ascending: false });
+      if (!vouchers || vouchers.length === 0) { setEventLogData([]); setEventLogLoading(false); return; }
+      const userIds = vouchers.map(v => v.user_id);
+      const { data: profiles } = await supabase.from("profiles").select("id, full_name, avatar_url, email, created_at").in("id", userIds);
+      const enriched = vouchers.map(v => ({
+        ...v,
+        profile: profiles?.find(p => p.id === v.user_id) || null,
+      }));
+      setEventLogData(enriched);
+    } catch { setEventLogData([]); }
+    setEventLogLoading(false);
+  }, []);
+
+  // Event 2 management - user progress
+  const fetchEvent2Users = useCallback(async () => {
+    setEvent2Loading(true);
+    try {
+      const ev = spaceEvents.find(e => e.id === "first-2-weeks");
+      const activatedAt = ev?.activated_at || (ev?.expires_at ? new Date(new Date(ev.expires_at).getTime() - 14 * 86400000).toISOString() : new Date().toISOString());
+
+      // Get all users who have posted since event started
+      const { data: allPosts } = await supabase.from("space_posts").select("user_id, created_at").gte("created_at", activatedAt);
+      const { data: allLikes } = await supabase.from("space_likes").select("user_id, created_at").gte("created_at", activatedAt);
+      const { data: allReposts } = await supabase.from("space_reposts").select("user_id, created_at").gte("created_at", activatedAt);
+
+      const userIds = [...new Set([
+        ...(allPosts || []).map(p => p.user_id),
+        ...(allLikes || []).map(l => l.user_id),
+        ...(allReposts || []).map(r => r.user_id),
+      ])];
+
+      if (userIds.length === 0) { setEvent2Users([]); setEvent2Loading(false); return; }
+
+      const [profilesRes, vouchersRes] = await Promise.all([
+        supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", userIds),
+        supabase.from("space_vouchers").select("user_id, id, is_used, code").eq("event_id", "first-2-weeks").in("user_id", userIds),
+      ]);
+
+      const users = userIds.map(uid => {
+        const profile = profilesRes.data?.find(p => p.id === uid);
+        const voucher = vouchersRes.data?.find(v => v.user_id === uid);
+        
+        // Calculate progress
+        const userPosts = (allPosts || []).filter(p => p.user_id === uid);
+        const postDays = new Set(userPosts.map(p => new Date(p.created_at).toDateString())).size;
+        const userLikes = (allLikes || []).filter(l => l.user_id === uid).length;
+        
+        const userRepostsList = (allReposts || []).filter(r => r.user_id === uid);
+        const repostsByDay: Record<string, number> = {};
+        userRepostsList.forEach(r => {
+          const day = new Date(r.created_at).toDateString();
+          repostsByDay[day] = (repostsByDay[day] || 0) + 1;
+        });
+        const cappedReposts = Object.values(repostsByDay).reduce((sum, count) => sum + Math.min(count, 5), 0);
+
+        const totalProgress = (Math.min(postDays, 14) / 14 + Math.min(userLikes, 10) / 10 + Math.min(cappedReposts, 12) / 12) / 3 * 100;
+
+        return {
+          id: uid,
+          profile,
+          postDays: Math.min(postDays, 14),
+          totalLikes: Math.min(userLikes, 10),
+          totalReposts: Math.min(cappedReposts, 12),
+          totalPosts: userPosts.length,
+          totalProgress: Math.round(totalProgress),
+          isComplete: postDays >= 14 && userLikes >= 10 && cappedReposts >= 12,
+          voucher,
+          isDisqualified: voucher ? (voucher as any).is_used === true && !(voucher as any).used_for_registration_id : false,
+        };
+      }).sort((a, b) => b.totalProgress - a.totalProgress);
+
+      setEvent2Users(users);
+    } catch { setEvent2Users([]); }
+    setEvent2Loading(false);
+  }, [spaceEvents]);
+
+  const handleDisqualifyUser = async (uid: string) => {
+    setDisqualifyingUser(uid);
+    try {
+      // Delete their event voucher
+      await supabase.from("space_vouchers").delete().eq("user_id", uid).eq("event_id", "first-2-weeks");
+      // Notify user
+      await supabase.from("space_notifications").insert({
+        user_id: uid,
+        actor_id: userId,
+        type: "event_disqualified",
+        title: "⚠️ Vô hiệu giải thưởng",
+        content: `Giải thưởng sự kiện "First 2 weeks with MiraiSpace" của bạn đã bị vô hiệu bởi moderator do phát hiện gian lận.`,
+      });
+      toast({ title: "Đã vô hiệu giải thưởng người dùng" });
+      fetchEvent2Users();
+    } catch { toast({ title: "Lỗi", variant: "destructive" }); }
+    setDisqualifyingUser(null);
   };
 
   useEffect(() => { setLoading(true); Promise.all([fetchStats(), fetchReports(), fetchUsers()]).finally(() => setLoading(false)); }, [fetchStats, fetchReports, fetchUsers]);
