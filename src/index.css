@@ -341,9 +341,6 @@ Primary/accent colors remain theme-specific.
 }
 
 /* Admin sidebar */
-.admin-sidebar > div:first-child {
-  width: 0 !important;
-}
 .admin-sidebar [data-sidebar="sidebar"] {
   background: hsl(var(--card) / 0.12) !important;
   backdrop-filter: blur(20px) !important;
