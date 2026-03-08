@@ -1127,6 +1127,7 @@ const MiraiSpace = () => {
 
   const handleShare = async (post: Post) => {
     const postUrl = `${window.location.origin}/space?post=${post.id}`;
+    let shared = false;
     if (navigator.share) {
       try {
         await navigator.share({
@@ -1134,14 +1135,28 @@ const MiraiSpace = () => {
           text: post.content?.substring(0, 100) || "Xem bài viết trên MiraiSpace",
           url: postUrl,
         });
+        shared = true;
       } catch {
-        // User cancelled or error - fallback to copy
         await navigator.clipboard.writeText(postUrl);
         toast({ title: "Đã copy link bài viết!" });
+        shared = true;
       }
     } else {
       await navigator.clipboard.writeText(postUrl);
       toast({ title: "Đã copy link bài viết!" });
+      shared = true;
+    }
+    // Send notification to post author
+    if (shared && user && post.user_id !== user.id) {
+      const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
+      await supabase.from("space_notifications").insert({
+        user_id: post.user_id,
+        actor_id: user.id,
+        reference_id: post.id,
+        type: "share",
+        title: "Bài viết được chia sẻ",
+        content: `${senderName} đã chia sẻ bài viết của bạn`,
+      });
     }
   };
 
