@@ -323,6 +323,25 @@ const SpaceAuth = () => {
       case "signup-otp":
         return renderOtpInput(handleVerifySignupOtp);
 
+      case "signup-confirm":
+        return (
+          <div className="space-y-6">
+            <div className="text-center space-y-3">
+              <Mail className={`h-12 w-12 mx-auto ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+              <h3 className="text-lg font-semibold">Xác nhận email</h3>
+              <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                Chúng tôi đã gửi một email xác nhận đến <span className="font-medium">{email}</span>
+              </p>
+              <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                Vui lòng nhấp vào liên kết trong email để hoàn tất đăng ký, sau đó quay lại đăng nhập.
+              </p>
+            </div>
+            <Button onClick={() => { setMode("login"); resetForm(); }} className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
+              Quay lại đăng nhập
+            </Button>
+          </div>
+        );
+
       case "forgot":
         return (
           <form onSubmit={handleForgotPassword} className="space-y-4">
