@@ -127,7 +127,9 @@ const FacebookMediaGrid = ({ urls, isDark }: FacebookMediaGridProps) => {
 
   return (
     <>
-      {renderGrid()}
+      <div className="rounded-lg overflow-hidden">
+        {renderGrid()}
+      </div>
 
       {/* Lightbox */}
       <Dialog open={lightboxIndex !== null} onOpenChange={() => closeLightbox()}>
