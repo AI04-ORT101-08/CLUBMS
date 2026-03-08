@@ -37,7 +37,20 @@ const SpaceAuth = () => {
     setShowPassword(false);
   };
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleGoogleSignIn = async () => {
+    setLoading(true);
+    try {
+      const { error } = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin + "/space",
+      });
+      if (error) throw error;
+    } catch (err: any) {
+      toast({ title: "Đăng nhập Google thất bại", description: err.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
     e.preventDefault();
     setLoading(true);
     try {
