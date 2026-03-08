@@ -16,6 +16,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { POST_TAGS, getTagByValue } from "@/lib/postTags";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
+import { Progress } from "@/components/ui/progress";
 
 interface SpaceModDashboardProps {
   isDark: boolean;
