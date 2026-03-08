@@ -1027,7 +1027,62 @@ const MiraiSpace = () => {
     }
   };
 
-  const toggleComments = async (postId: string) => {
+  const handleRepost = async () => {
+    if (!user || !repostingPost) return;
+    setSubmittingRepost(true);
+    try {
+      const originalPostId = repostingPost.repost_of ? repostingPost.repost_of.id : repostingPost.id;
+      const { error } = await supabase.from("space_reposts" as any).insert({
+        user_id: user.id,
+        original_post_id: originalPostId,
+        caption: repostCaption.trim() || null,
+      });
+      if (error) throw error;
+      toast({ title: "Đã repost bài viết!" });
+      setRepostDialogOpen(false);
+      setRepostCaption("");
+      setRepostingPost(null);
+      // Send notification to original post author
+      const originalPost = repostingPost.repost_of || repostingPost;
+      if (originalPost.user_id !== user.id) {
+        const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
+        await supabase.from("space_notifications").insert({
+          user_id: originalPost.user_id,
+          actor_id: user.id,
+          reference_id: originalPost.id,
+          type: "repost",
+          title: "Bài viết được repost",
+          content: `${senderName} đã repost bài viết của bạn`,
+        });
+      }
+      // Refresh posts
+      fetchPosts();
+    } catch {
+      toast({ title: "Lỗi khi repost", variant: "destructive" });
+    }
+    setSubmittingRepost(false);
+  };
+
+  const handleShare = async (post: Post) => {
+    const postUrl = `${window.location.origin}/space?post=${post.id}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Bài viết trên MiraiSpace",
+          text: post.content?.substring(0, 100) || "Xem bài viết trên MiraiSpace",
+          url: postUrl,
+        });
+      } catch {
+        // User cancelled or error - fallback to copy
+        await navigator.clipboard.writeText(postUrl);
+        toast({ title: "Đã copy link bài viết!" });
+      }
+    } else {
+      await navigator.clipboard.writeText(postUrl);
+      toast({ title: "Đã copy link bài viết!" });
+    }
+  };
+
     if (commentPostId === postId) {
       setCommentPostId(null);
     } else {
