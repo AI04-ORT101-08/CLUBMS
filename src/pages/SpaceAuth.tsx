@@ -175,12 +175,13 @@ const SpaceAuth = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email);
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + "/space/auth?mode=reset",
+      });
       if (error) throw error;
-      toast({ title: "Đã gửi mã OTP đến email", description: "Vui lòng kiểm tra hộp thư" });
-      setMode("forgot-otp");
+      setMode("forgot-confirm" as AuthMode);
     } catch (err: any) {
-      toast({ title: "Gửi mã thất bại", description: err.message, variant: "destructive" });
+      toast({ title: "Gửi email thất bại", description: err.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
