@@ -67,6 +67,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [actionDialogGroup, setActionDialogGroup] = useState<GroupedReport | null>(null);
   const [actionTab, setActionTab] = useState<"dismiss" | "advanced">("dismiss");
   const [advancedActions, setAdvancedActions] = useState<{ deletePost: boolean; warnUser: boolean; banUser: boolean }>({ deletePost: false, warnUser: false, banUser: false });
+  const [banDuration, setBanDuration] = useState<number | null>(null); // days, null = permanent
   const [advancedReason, setAdvancedReason] = useState("");
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
