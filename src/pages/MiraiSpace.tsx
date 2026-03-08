@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import FriendSearchDialog from "@/components/FriendSearchDialog";
 import CreatePostDialog from "@/components/CreatePostDialog";
 import SpaceChatDialog, { ChatFriend } from "@/components/SpaceChatDialog";
+import FacebookMediaGrid from "@/components/FacebookMediaGrid";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
