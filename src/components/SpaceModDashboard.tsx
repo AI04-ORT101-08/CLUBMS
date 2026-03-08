@@ -366,6 +366,35 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
         </TabsContent>
       </Tabs>
     </div>
+
+      {/* Dismiss Reason Dialog */}
+      <Dialog open={dismissDialogOpen} onOpenChange={setDismissDialogOpen}>
+        <DialogContent className={`${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100 text-gray-900"}`}>
+          <DialogHeader>
+            <DialogTitle>Lý do bỏ qua báo cáo</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+              Vui lòng nhập lý do bỏ qua báo cáo này. Người báo cáo sẽ nhận được thông báo.
+            </p>
+            <Textarea
+              value={dismissReason}
+              onChange={(e) => setDismissReason(e.target.value)}
+              placeholder="Nhập lý do..."
+              className={`min-h-[80px] ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`}
+            />
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="ghost" onClick={() => setDismissDialogOpen(false)} className="text-sm">
+              Hủy
+            </Button>
+            <Button onClick={handleConfirmDismiss} disabled={!dismissReason.trim()} className="text-sm">
+              Xác nhận bỏ qua
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 
