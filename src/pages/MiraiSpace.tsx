@@ -35,6 +35,7 @@ interface Post {
   comments_count: number;
   is_liked: boolean;
   is_member: boolean;
+  is_moderator: boolean;
   tagged_users?: { id: string; full_name: string | null }[];
 }
 
