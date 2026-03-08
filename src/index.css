@@ -340,14 +340,15 @@ Primary/accent colors remain theme-specific.
   background: transparent;
 }
 
-/* Admin sidebar: fit between nav header and footer */
+/* Admin sidebar: fit between nav header and footer, right side */
 .admin-sidebar > div:first-child {
-  height: calc(100vh - 56px - 48px) !important;
+  height: calc(100vh - 72px - 48px) !important;
 }
 .admin-sidebar > div:nth-child(2) {
-  top: 64px !important;
-  left: 8px !important;
-  height: calc(100vh - 64px - 56px) !important;
+  top: 72px !important;
+  right: 8px !important;
+  left: auto !important;
+  height: calc(100vh - 72px - 56px) !important;
 }
 .admin-sidebar [data-sidebar="sidebar"] {
   background: rgba(255, 255, 255, 0.1) !important;
