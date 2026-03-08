@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, Loader2, RefreshCw, Shield, ChevronRight, MessageSquare, Gavel, ShieldAlert, Ban, Bot, EyeOff, Search, TagIcon, Check, X } from "lucide-react";
+import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, Loader2, RefreshCw, Shield, ChevronRight, MessageSquare, Gavel, ShieldAlert, Ban, Bot, EyeOff, Search, TagIcon, Check, X, MessageCircleWarning, PenOff, ToggleLeft, ToggleRight } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
@@ -49,6 +49,13 @@ interface SpaceUser {
   email: string;
   post_count: number;
   is_moderator: boolean;
+  is_banned: boolean;
+  ban_reason: string | null;
+  ban_until: string | null;
+  is_post_banned: boolean;
+  post_ban_reason: string | null;
+  post_ban_until: string | null;
+  post_ban_id: string | null;
 }
 
 const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
@@ -89,6 +96,13 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [showCreateTag, setShowCreateTag] = useState(false);
   const [newTagName, setNewTagName] = useState("");
   const [creatingTag, setCreatingTag] = useState(false);
+  // User management
+  const [userActionDialog, setUserActionDialog] = useState<SpaceUser | null>(null);
+  const [userActionType, setUserActionType] = useState<"warn" | "post_ban" | "ban" | null>(null);
+  const [userActionReason, setUserActionReason] = useState("");
+  const [userBanDuration, setUserBanDuration] = useState<number | null>(7);
+  const [userActionLoading, setUserActionLoading] = useState(false);
+  const [userSearch, setUserSearch] = useState("");
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
     const map = new Map<string, GroupedReport>();
@@ -164,13 +178,34 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     posts.forEach(p => { userPostCount[p.user_id] = (userPostCount[p.user_id] || 0) + 1; });
     const userIds = Object.keys(userPostCount);
     if (userIds.length === 0) { setUsers([]); return; }
-    const [profilesRes, modsRes] = await Promise.all([
+    const [profilesRes, modsRes, bansRes, postBansRes] = await Promise.all([
       supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", userIds),
       supabase.from("space_moderators").select("user_id"),
+      supabase.from("space_banned_users").select("user_id, reason, banned_until").in("user_id", userIds),
+      supabase.from("space_post_bans" as any).select("id, user_id, reason, banned_until, is_active").in("user_id", userIds).eq("is_active", true),
     ]);
     const modIds = new Set(modsRes.data?.map(m => m.user_id) || []);
+    const bansMap = new Map<string, { reason: string | null; banned_until: string | null }>();
+    (bansRes.data || []).forEach((b: any) => bansMap.set(b.user_id, { reason: b.reason, banned_until: b.banned_until }));
+    const postBansMap = new Map<string, { id: string; reason: string; banned_until: string | null }>();
+    ((postBansRes.data as any[]) || []).forEach((b: any) => postBansMap.set(b.user_id, { id: b.id, reason: b.reason, banned_until: b.banned_until }));
     const spaceUsers: SpaceUser[] = (profilesRes.data || [])
-      .map(p => ({ ...p, post_count: userPostCount[p.id] || 0, is_moderator: modIds.has(p.id) }))
+      .map(p => {
+        const ban = bansMap.get(p.id);
+        const postBan = postBansMap.get(p.id);
+        return {
+          ...p,
+          post_count: userPostCount[p.id] || 0,
+          is_moderator: modIds.has(p.id),
+          is_banned: !!ban,
+          ban_reason: ban?.reason || null,
+          ban_until: ban?.banned_until || null,
+          is_post_banned: !!postBan,
+          post_ban_reason: postBan?.reason || null,
+          post_ban_until: postBan?.banned_until || null,
+          post_ban_id: postBan?.id || null,
+        };
+      })
       .sort((a, b) => b.post_count - a.post_count);
     setUsers(spaceUsers);
   }, []);
@@ -342,6 +377,97 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     setWarnPostDialog(null);
     setWarnMessage("");
     toast({ title: "Đã gửi cảnh báo" });
+  };
+
+  // ── User management actions ─────────────────────────────────
+  const openUserAction = (user: SpaceUser, type: "warn" | "post_ban" | "ban") => {
+    setUserActionDialog(user);
+    setUserActionType(type);
+    setUserActionReason("");
+    setUserBanDuration(7);
+  };
+
+  const handleUserWarn = async () => {
+    if (!userActionDialog || !userActionReason.trim()) return;
+    setUserActionLoading(true);
+    await supabase.from("space_notifications").insert({
+      user_id: userActionDialog.id, actor_id: userId, type: "warning",
+      title: "⚠️ Cảnh báo từ Moderator",
+      content: `Bạn đã nhận được cảnh báo từ moderator "${modProfile.full_name || "Moderator"}": "${userActionReason.trim()}"`,
+    });
+    toast({ title: `Đã gửi cảnh báo đến ${userActionDialog.full_name || "người dùng"}` });
+    setUserActionLoading(false);
+    setUserActionDialog(null); setUserActionType(null);
+  };
+
+  const handleUserPostBan = async () => {
+    if (!userActionDialog || !userActionReason.trim()) return;
+    setUserActionLoading(true);
+    const bannedUntil = userBanDuration ? new Date(Date.now() + userBanDuration * 86400000).toISOString() : null;
+    await supabase.from("space_post_bans" as any).insert({
+      user_id: userActionDialog.id,
+      banned_by: userId,
+      reason: userActionReason.trim(),
+      banned_until: bannedUntil,
+      is_active: true,
+    } as any);
+    const durationLabel = userBanDuration ? `${userBanDuration} ngày` : "vĩnh viễn";
+    await supabase.from("space_notifications").insert({
+      user_id: userActionDialog.id, actor_id: userId, type: "post_ban",
+      title: "🚫 Bạn đã bị cấm đăng bài",
+      content: `Bạn đã bị cấm đăng bài trên MiraiSpace trong ${durationLabel} bởi moderator "${modProfile.full_name || "Moderator"}". Lý do: "${userActionReason.trim()}"`,
+    });
+    toast({ title: `Đã cấm đăng bài ${userActionDialog.full_name || "người dùng"} trong ${durationLabel}` });
+    setUserActionLoading(false);
+    setUserActionDialog(null); setUserActionType(null);
+    fetchUsers();
+  };
+
+  const handleUserBan = async () => {
+    if (!userActionDialog || !userActionReason.trim()) return;
+    setUserActionLoading(true);
+    const bannedUntil = userBanDuration ? new Date(Date.now() + userBanDuration * 86400000).toISOString() : null;
+    await supabase.from("space_banned_users").insert({
+      user_id: userActionDialog.id,
+      banned_by: userId,
+      reason: userActionReason.trim(),
+      banned_until: bannedUntil,
+    });
+    const durationLabel = userBanDuration ? `${userBanDuration} ngày` : "vĩnh viễn";
+    await supabase.from("space_notifications").insert({
+      user_id: userActionDialog.id, actor_id: userId, type: "banned",
+      title: "⛔ Tài khoản bị cấm",
+      content: `Tài khoản của bạn đã bị cấm khỏi MiraiSpace (${durationLabel}) bởi moderator "${modProfile.full_name || "Moderator"}". Lý do: "${userActionReason.trim()}"`,
+    });
+    toast({ title: `Đã cấm ${userActionDialog.full_name || "người dùng"} (${durationLabel})` });
+    setUserActionLoading(false);
+    setUserActionDialog(null); setUserActionType(null);
+    fetchUsers();
+  };
+
+  const handleTogglePostBan = async (user: SpaceUser) => {
+    if (user.is_post_banned && user.post_ban_id) {
+      // Unban
+      await supabase.from("space_post_bans" as any).update({ is_active: false } as any).eq("id", user.post_ban_id);
+      await supabase.from("space_notifications").insert({
+        user_id: user.id, actor_id: userId, type: "post_unban",
+        title: "✅ Đã gỡ lệnh cấm đăng bài",
+        content: `Bạn đã được gỡ lệnh cấm đăng bài trên MiraiSpace bởi moderator "${modProfile.full_name || "Moderator"}"`,
+      });
+      toast({ title: `Đã gỡ cấm đăng bài cho ${user.full_name || "người dùng"}` });
+      fetchUsers();
+    }
+  };
+
+  const handleUnbanUser = async (user: SpaceUser) => {
+    await supabase.from("space_banned_users").delete().eq("user_id", user.id);
+    await supabase.from("space_notifications").insert({
+      user_id: user.id, actor_id: userId, type: "unbanned",
+      title: "✅ Đã gỡ lệnh cấm",
+      content: `Tài khoản của bạn đã được gỡ lệnh cấm khỏi MiraiSpace bởi moderator "${modProfile.full_name || "Moderator"}"`,
+    });
+    toast({ title: `Đã gỡ cấm ${user.full_name || "người dùng"}` });
+    fetchUsers();
   };
 
   const openActionDialog = (group: GroupedReport) => {
@@ -608,34 +734,89 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
 
           {/* ── Users Section ────────────────────────── */}
           {activeSection === "users" && (
-            <motion.div key="users" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-1.5">
-              {users.map((u, i) => (
+            <motion.div key="users" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-2">
+              <Input
+                placeholder="Tìm người dùng..."
+                value={userSearch}
+                onChange={(e) => setUserSearch(e.target.value)}
+                className={`h-9 rounded-xl text-sm ${isDark ? "bg-white/[0.04] border-white/[0.08] text-gray-200 placeholder:text-gray-600" : "bg-white border-gray-200 text-gray-900"}`}
+              />
+              {users
+                .filter(u => !userSearch.trim() || (u.full_name || "").toLowerCase().includes(userSearch.toLowerCase()) || u.email.toLowerCase().includes(userSearch.toLowerCase()))
+                .map((u, i) => (
                 <motion.div key={u.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.025 }}
-                  className={`flex items-center gap-3 p-3 rounded-2xl transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.05]" : "bg-white border border-gray-100 hover:border-gray-200 shadow-sm"}`}>
-                  <div className="relative">
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={u.avatar_url || ""} />
-                      <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
-                        {(u.full_name || "?")[0]?.toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    {u.is_moderator && (
-                      <div className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-blue-500 flex items-center justify-center ring-2 ring-background">
-                        <Shield className="h-2.5 w-2.5 text-white" />
+                  className={`rounded-2xl overflow-hidden transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                  <div className="flex items-center gap-3 p-3">
+                    <div className="relative">
+                      <Avatar className="h-10 w-10">
+                        <AvatarImage src={u.avatar_url || ""} />
+                        <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
+                          {(u.full_name || "?")[0]?.toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      {u.is_moderator && (
+                        <div className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-blue-500 flex items-center justify-center ring-2 ring-background">
+                          <Shield className="h-2.5 w-2.5 text-white" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-800"}`}>{u.full_name || u.email.split("@")[0]}</span>
+                        {u.is_banned && (
+                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${isDark ? "bg-red-500/20 text-red-300" : "bg-red-50 text-red-600"}`}>BAN</span>
+                        )}
+                        {u.is_post_banned && (
+                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${isDark ? "bg-orange-500/20 text-orange-300" : "bg-orange-50 text-orange-600"}`}>CẤM BÀI</span>
+                        )}
                       </div>
-                    )}
+                      <p className={`text-[11px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{u.email}</p>
+                    </div>
+                    <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${isDark ? "bg-white/[0.04]" : "bg-gray-50"}`}>
+                      <FileText className={`h-3 w-3 ${isDark ? "text-gray-500" : "text-gray-400"}`} />
+                      <span className={`text-sm font-bold tabular-nums ${isDark ? "text-gray-200" : "text-gray-700"}`}>{u.post_count}</span>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <span className={`text-sm font-semibold truncate block ${isDark ? "text-gray-100" : "text-gray-800"}`}>{u.full_name || u.email.split("@")[0]}</span>
-                    <p className={`text-[11px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{u.email}</p>
-                  </div>
-                  <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${isDark ? "bg-white/[0.04]" : "bg-gray-50"}`}>
-                    <FileText className={`h-3 w-3 ${isDark ? "text-gray-500" : "text-gray-400"}`} />
-                    <span className={`text-sm font-bold tabular-nums ${isDark ? "text-gray-200" : "text-gray-700"}`}>{u.post_count}</span>
-                  </div>
+                  {/* Status info */}
+                  {(u.is_banned || u.is_post_banned) && (
+                    <div className={`px-3 pb-2 space-y-1`}>
+                      {u.is_banned && (
+                        <div className={`flex items-center justify-between text-[10px] px-2 py-1 rounded-lg ${isDark ? "bg-red-500/10 text-red-300" : "bg-red-50 text-red-600"}`}>
+                          <span>⛔ Ban: {u.ban_reason} {u.ban_until ? `(đến ${new Date(u.ban_until).toLocaleDateString('vi-VN')})` : "(vĩnh viễn)"}</span>
+                          <button onClick={() => handleUnbanUser(u)} className={`font-semibold underline ml-2 ${isDark ? "text-green-400 hover:text-green-300" : "text-green-600 hover:text-green-500"}`}>Gỡ</button>
+                        </div>
+                      )}
+                      {u.is_post_banned && (
+                        <div className={`flex items-center justify-between text-[10px] px-2 py-1 rounded-lg ${isDark ? "bg-orange-500/10 text-orange-300" : "bg-orange-50 text-orange-600"}`}>
+                          <span>🚫 Cấm bài: {u.post_ban_reason} {u.post_ban_until ? `(đến ${new Date(u.post_ban_until).toLocaleDateString('vi-VN')})` : "(vĩnh viễn)"}</span>
+                          <button onClick={() => handleTogglePostBan(u)} className={`font-semibold underline ml-2 ${isDark ? "text-green-400 hover:text-green-300" : "text-green-600 hover:text-green-500"}`}>Gỡ</button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {/* Actions */}
+                  {!u.is_moderator && (
+                    <div className={`flex items-center gap-1 px-3 py-2 ${isDark ? "bg-white/[0.02] border-t border-white/[0.04]" : "bg-gray-50/50 border-t border-gray-100"}`}>
+                      <Button size="sm" variant="ghost" onClick={() => openUserAction(u, "warn")}
+                        className={`h-7 px-2 rounded-lg text-[11px] gap-1 ${isDark ? "text-gray-500 hover:text-yellow-300" : "text-gray-400 hover:text-yellow-600"}`}>
+                        <AlertTriangle className="h-3.5 w-3.5" /> Cảnh báo
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => openUserAction(u, "post_ban")}
+                        disabled={u.is_post_banned}
+                        className={`h-7 px-2 rounded-lg text-[11px] gap-1 ${isDark ? "text-gray-500 hover:text-orange-300" : "text-gray-400 hover:text-orange-600"}`}>
+                        <PenOff className="h-3.5 w-3.5" /> Cấm bài
+                      </Button>
+                      <div className="flex-1" />
+                      <Button size="sm" variant="ghost" onClick={() => openUserAction(u, "ban")}
+                        disabled={u.is_banned}
+                        className={`h-7 px-2 rounded-lg text-[11px] gap-1 ${isDark ? "text-gray-500 hover:text-red-400" : "text-gray-400 hover:text-red-500"}`}>
+                        <Ban className="h-3.5 w-3.5" /> Ban
+                      </Button>
+                    </div>
+                  )}
                 </motion.div>
               ))}
-              {users.length === 0 && (
+              {users.filter(u => !userSearch.trim() || (u.full_name || "").toLowerCase().includes(userSearch.toLowerCase()) || u.email.toLowerCase().includes(userSearch.toLowerCase())).length === 0 && (
                 <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
                   <Users className="h-8 w-8 mx-auto mb-2" />
                   <p className={`text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có người dùng nào</p>
@@ -1212,6 +1393,87 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 </Button>
               </TabsContent>
             </Tabs>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* ── User Action Dialog ──────────────────────── */}
+      <Dialog open={!!userActionDialog && !!userActionType} onOpenChange={(open) => { if (!open) { setUserActionDialog(null); setUserActionType(null); } }}>
+        <DialogContent className={`max-w-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200"}`}>
+          <DialogHeader>
+            <DialogTitle className="text-base flex items-center gap-2">
+              {userActionType === "warn" && <><AlertTriangle className={`h-4 w-4 ${isDark ? "text-yellow-400" : "text-yellow-500"}`} /> Cảnh báo người dùng</>}
+              {userActionType === "post_ban" && <><PenOff className={`h-4 w-4 ${isDark ? "text-orange-400" : "text-orange-500"}`} /> Cấm đăng bài</>}
+              {userActionType === "ban" && <><Ban className={`h-4 w-4 ${isDark ? "text-red-400" : "text-red-500"}`} /> Cấm tài khoản</>}
+            </DialogTitle>
+          </DialogHeader>
+          {userActionDialog && (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2.5">
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src={userActionDialog.avatar_url || ""} />
+                  <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
+                    {(userActionDialog.full_name || "?")[0]?.toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <p className={`text-xs font-semibold ${isDark ? "text-gray-200" : "text-gray-800"}`}>{userActionDialog.full_name || userActionDialog.email}</p>
+                  <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>{userActionDialog.email}</p>
+                </div>
+              </div>
+
+              {/* Duration picker for post_ban and ban */}
+              {(userActionType === "post_ban" || userActionType === "ban") && (
+                <div className="space-y-2">
+                  <p className={`text-[11px] font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Thời gian:</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {([
+                      { label: "1 ngày", value: 1 },
+                      { label: "3 ngày", value: 3 },
+                      { label: "7 ngày", value: 7 },
+                      { label: "14 ngày", value: 14 },
+                      { label: "30 ngày", value: 30 },
+                      { label: "Vĩnh viễn", value: null },
+                    ] as { label: string; value: number | null }[]).map(opt => (
+                      <button key={opt.label} onClick={() => setUserBanDuration(opt.value)}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all ${
+                          userBanDuration === opt.value
+                            ? isDark
+                              ? opt.value === null ? "bg-red-500/20 text-red-300 ring-1 ring-red-500/30" : "bg-pink-500/20 text-pink-300 ring-1 ring-pink-500/30"
+                              : opt.value === null ? "bg-red-50 text-red-600 ring-1 ring-red-200" : "bg-pink-50 text-pink-600 ring-1 ring-pink-200"
+                            : isDark ? "text-gray-500 hover:text-gray-300 hover:bg-white/5 border border-white/[0.06]" : "text-gray-400 hover:text-gray-600 hover:bg-gray-50 border border-gray-200"
+                        }`}>
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  {userBanDuration === null && (
+                    <div className={`flex items-start gap-2 px-3 py-2 rounded-lg ${isDark ? "bg-red-500/10 border border-red-500/15" : "bg-red-50 border border-red-200"}`}>
+                      <Ban className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${isDark ? "text-red-400" : "text-red-500"}`} />
+                      <p className={`text-[11px] ${isDark ? "text-red-300" : "text-red-600"}`}>
+                        {userActionType === "ban" ? "Người dùng sẽ bị cấm vĩnh viễn khỏi MiraiSpace." : "Người dùng sẽ bị cấm đăng bài vĩnh viễn."}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <Textarea value={userActionReason} onChange={(e) => setUserActionReason(e.target.value)}
+                placeholder={userActionType === "warn" ? "Nhập nội dung cảnh báo..." : "Nhập lý do..."}
+                className={`min-h-[80px] rounded-xl text-sm ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`} />
+              <Button
+                variant={userActionType === "ban" ? "destructive" : "default"}
+                onClick={() => {
+                  if (userActionType === "warn") handleUserWarn();
+                  else if (userActionType === "post_ban") handleUserPostBan();
+                  else if (userActionType === "ban") handleUserBan();
+                }}
+                disabled={userActionLoading || !userActionReason.trim()}
+                className="w-full text-xs rounded-xl">
+                {userActionLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
+                {userActionType === "warn" ? "Gửi cảnh báo" : userActionType === "post_ban" ? "Xác nhận cấm đăng bài" : "Xác nhận cấm tài khoản"}
+              </Button>
+            </div>
           )}
         </DialogContent>
       </Dialog>

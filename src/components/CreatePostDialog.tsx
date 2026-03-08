@@ -131,6 +131,28 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
       toast({ title: "Vui lòng chọn ít nhất 1 tag!", variant: "destructive" });
       return;
     }
+
+    // Check for active post ban
+    const { data: postBans } = await supabase
+      .from("space_post_bans" as any)
+      .select("*")
+      .eq("user_id", userId)
+      .eq("is_active", true);
+    const activeBan = (postBans as any[] || []).find((b: any) =>
+      !b.banned_until || new Date(b.banned_until) > new Date()
+    );
+    if (activeBan) {
+      const until = activeBan.banned_until
+        ? `đến ${new Date(activeBan.banned_until).toLocaleDateString('vi-VN')}`
+        : "vĩnh viễn";
+      toast({
+        title: "Bạn đang bị cấm đăng bài",
+        description: `Lý do: ${activeBan.reason}. Thời hạn: ${until}`,
+        variant: "destructive",
+      });
+      return;
+    }
+
     setPosting(true);
     const uploadedUrls: string[] = [];
 
