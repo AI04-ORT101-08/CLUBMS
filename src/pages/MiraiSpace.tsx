@@ -102,6 +102,7 @@ const MiraiSpace = () => {
   const [suggestedFriends, setSuggestedFriends] = useState<{ id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]>([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
   const [activeView, setActiveView] = useState<"feed" | "dashboard">("feed");
+  const [mobileTab, setMobileTab] = useState<"home" | "search" | "notifications" | "menu">("home");
   const [reportingPostId, setReportingPostId] = useState<string | null>(null);
   const [reportReason, setReportReason] = useState("");
   const [reportDetails, setReportDetails] = useState("");
