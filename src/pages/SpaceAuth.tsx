@@ -398,7 +398,7 @@ const SpaceAuth = () => {
               <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="email@example.com" className={inputClass} />
             </div>
             <Button type="submit" disabled={loading} className={btnClass}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Gửi mã OTP"}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Gửi liên kết"}
             </Button>
             <button type="button" onClick={() => { setMode("login"); resetForm(); }} className={`text-sm ${linkClass} w-full text-center`}>
               Quay lại đăng nhập
