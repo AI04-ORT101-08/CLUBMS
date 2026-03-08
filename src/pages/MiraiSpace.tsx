@@ -1422,7 +1422,6 @@ const MiraiSpace = () => {
               MiraiSpace © {new Date().getFullYear()}
             </p>
           </div>
-        )}
 
         {/* CENTER - Feed */}
         <div className="space-y-3 min-w-0">
