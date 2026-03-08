@@ -1260,7 +1260,7 @@ const MiraiSpace = () => {
               })()}
 
               {/* Actions */}
-              <div className={`flex items-center gap-1 px-4 py-2 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
+              <div className={`flex items-center gap-1 px-3 py-1.5 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
                 <TooltipProvider delayDuration={300}>
                   <Tooltip onOpenChange={(open) => { if (open && post.likes_count > 0) fetchPostLikers(post.id); }}>
                     <TooltipTrigger asChild>
