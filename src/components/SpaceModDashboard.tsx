@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, Loader2, RefreshCw, Shield, ChevronRight, MessageSquare, Gavel, ShieldAlert, Ban, Bot, EyeOff, Search, TagIcon, Check, X, MessageCircleWarning, PenOff, ToggleLeft, ToggleRight } from "lucide-react";
+import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, Loader2, RefreshCw, Shield, ChevronRight, MessageSquare, Gavel, ShieldAlert, Ban, Bot, EyeOff, Search, TagIcon, Check, X, MessageCircleWarning, PenOff, ToggleLeft, ToggleRight, Calendar } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
@@ -60,7 +60,7 @@ interface SpaceUser {
 
 const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const { toast } = useToast();
-  const [activeSection, setActiveSection] = useState<"reports" | "users" | "posts" | "tags">("reports");
+  const [activeSection, setActiveSection] = useState<"reports" | "users" | "posts" | "tags" | "events">("reports");
   const [reports, setReports] = useState<Report[]>([]);
   const [users, setUsers] = useState<SpaceUser[]>([]);
   const [stats, setStats] = useState({ totalPosts: 0, totalUsers: 0, totalReports: 0, pendingReports: 0 });
@@ -103,6 +103,10 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [userBanDuration, setUserBanDuration] = useState<number | null>(7);
   const [userActionLoading, setUserActionLoading] = useState(false);
   const [userSearch, setUserSearch] = useState("");
+  // Events management
+  const [spaceEvents, setSpaceEvents] = useState<{ id: string; name: string; description: string; is_active: boolean }[]>([]);
+  const [eventsLoading, setEventsLoading] = useState(false);
+  const [togglingEvent, setTogglingEvent] = useState<string | null>(null);
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
     const map = new Map<string, GroupedReport>();
@@ -301,16 +305,41 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     finally { setCreatingTag(false); }
   };
 
+  const fetchEvents = useCallback(async () => {
+    setEventsLoading(true);
+    try {
+      const { data, error } = await supabase.from("system_settings").select("value").eq("key", "space_events").single();
+      if (error) throw error;
+      const val = data.value as { events: typeof spaceEvents };
+      setSpaceEvents(val.events || []);
+    } catch { setSpaceEvents([]); }
+    finally { setEventsLoading(false); }
+  }, []);
+
+  const toggleEvent = async (eventId: string) => {
+    setTogglingEvent(eventId);
+    try {
+      const updated = spaceEvents.map(e => e.id === eventId ? { ...e, is_active: !e.is_active } : e);
+      const { error } = await supabase.from("system_settings").update({ value: { events: updated } as any, updated_at: new Date().toISOString(), updated_by: userId }).eq("key", "space_events");
+      if (error) throw error;
+      setSpaceEvents(updated);
+      const ev = updated.find(e => e.id === eventId);
+      toast({ title: ev?.is_active ? `Đã bật "${ev.name}"` : `Đã tắt "${ev?.name}"` });
+    } catch (err: any) { toast({ title: "Lỗi", description: err.message, variant: "destructive" }); }
+    finally { setTogglingEvent(null); }
+  };
+
   useEffect(() => { setLoading(true); Promise.all([fetchStats(), fetchReports(), fetchUsers()]).finally(() => setLoading(false)); }, [fetchStats, fetchReports, fetchUsers]);
   useEffect(() => { fetchReports(); }, [reportFilter, fetchReports]);
   useEffect(() => { supabase.from("profiles").select("full_name").eq("id", userId).single().then(({ data }) => { if (data) setModProfile({ full_name: data.full_name }); }); }, [userId]);
   useEffect(() => { if (activeSection === "posts" && allPosts.length === 0) fetchAllPosts(); }, [activeSection, allPosts.length, fetchAllPosts]);
   useEffect(() => { if (activeSection === "tags") fetchTagSuggestions(); }, [activeSection, fetchTagSuggestions]);
   useEffect(() => { fetchTagSuggestions(); }, [fetchTagSuggestions]); // initial count
+  useEffect(() => { if (activeSection === "events") fetchEvents(); }, [activeSection, fetchEvents]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([fetchReports(), fetchStats(), fetchUsers(), activeSection === "posts" ? fetchAllPosts() : Promise.resolve(), activeSection === "tags" ? fetchTagSuggestions() : Promise.resolve()]);
+    await Promise.all([fetchReports(), fetchStats(), fetchUsers(), activeSection === "posts" ? fetchAllPosts() : Promise.resolve(), activeSection === "tags" ? fetchTagSuggestions() : Promise.resolve(), activeSection === "events" ? fetchEvents() : Promise.resolve()]);
     setRefreshing(false);
   };
 
@@ -633,6 +662,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
             { key: "posts" as const, label: "Bài viết", icon: FileText, count: 0 },
             { key: "tags" as const, label: "Tag", icon: TagIcon, count: pendingTagCount },
             { key: "users" as const, label: "Người dùng", icon: Users, count: 0 },
+            { key: "events" as const, label: "Event", icon: Calendar, count: 0 },
           ]).map(tab => (
             <button key={tab.key} onClick={() => setActiveSection(tab.key)}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium transition-all duration-200 ${
@@ -1065,6 +1095,57 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                     </div>
                   )}
                 </div>
+              )}
+            </motion.div>
+          )}
+
+          {/* ── Events Section ────────────────────────── */}
+          {activeSection === "events" && (
+            <motion.div key="events" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-3">
+              {eventsLoading ? (
+                <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-500" /></div>
+              ) : spaceEvents.length === 0 ? (
+                <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+                  <Calendar className="h-8 w-8 mx-auto mb-2" />
+                  <p className={`text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có event nào</p>
+                </div>
+              ) : (
+                spaceEvents.map(event => (
+                  <motion.div key={event.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+                    className={`p-4 rounded-2xl transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Calendar className={`h-4 w-4 shrink-0 ${event.is_active ? "text-green-400" : isDark ? "text-gray-500" : "text-gray-400"}`} />
+                          <h4 className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-800"}`}>{event.name}</h4>
+                        </div>
+                        <p className={`text-xs ml-6 ${isDark ? "text-gray-500" : "text-gray-400"}`}>{event.description}</p>
+                        <div className="ml-6 mt-2">
+                          <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            event.is_active
+                              ? isDark ? "bg-green-500/20 text-green-400" : "bg-green-100 text-green-700"
+                              : isDark ? "bg-gray-700 text-gray-400" : "bg-gray-100 text-gray-500"
+                          }`}>
+                            <span className={`h-1.5 w-1.5 rounded-full ${event.is_active ? "bg-green-400 animate-pulse" : isDark ? "bg-gray-500" : "bg-gray-400"}`} />
+                            {event.is_active ? "Đang hoạt động" : "Đã tắt"}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => toggleEvent(event.id)}
+                        disabled={togglingEvent === event.id}
+                        className={`shrink-0 p-2 rounded-xl transition-all ${
+                          togglingEvent === event.id ? "opacity-50" :
+                          event.is_active
+                            ? isDark ? "bg-green-500/20 text-green-400 hover:bg-green-500/30" : "bg-green-100 text-green-600 hover:bg-green-200"
+                            : isDark ? "bg-gray-700 text-gray-400 hover:bg-gray-600" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                        }`}
+                      >
+                        {togglingEvent === event.id ? <Loader2 className="h-5 w-5 animate-spin" /> : event.is_active ? <ToggleRight className="h-5 w-5" /> : <ToggleLeft className="h-5 w-5" />}
+                      </button>
+                    </div>
+                  </motion.div>
+                ))
               )}
             </motion.div>
           )}
