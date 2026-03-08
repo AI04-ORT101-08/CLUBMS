@@ -1297,69 +1297,33 @@ const MiraiSpace = () => {
         <div className="space-y-3 min-w-0">
         {/* Create Post */}
         {user && (
-          <div className={`rounded-xl p-3 space-y-2 transition-colors duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-            <Textarea
-              placeholder="Bạn đang nghĩ gì?"
-              value={newContent}
-              onChange={(e) => setNewContent(e.target.value)}
-              className={`resize-none border-0 focus-visible:ring-0 text-base min-h-[60px] ${isDark ? "bg-transparent text-gray-100 placeholder:text-gray-500" : "bg-transparent text-gray-900 placeholder:text-gray-400"}`}
-            />
-            {mediaPreviews.length > 0 && (
-              <div className="grid grid-cols-3 gap-2">
-                {mediaPreviews.map((preview, idx) => (
-                  <div key={idx} className="relative rounded-lg overflow-hidden aspect-square">
-                    {preview.type === 'video' ? (
-                      <video src={preview.url} className="w-full h-full object-cover" muted />
-                    ) : (
-                      <img src={preview.url} alt="Preview" className="w-full h-full object-cover" />
-                    )}
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      className="absolute top-1 right-1 h-6 w-6"
-                      onClick={() => removeMedia(idx)}
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                    {preview.type === 'video' && (
-                      <div className="absolute bottom-1 left-1">
-                        <Film className="h-4 w-4 text-white drop-shadow" />
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-            {compressionProgress !== null && (
-              <div className="space-y-1">
-                <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Đang nén video... {compressionProgress}%</p>
-                <Progress value={compressionProgress} className="h-1.5" />
-              </div>
-            )}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <label className={`cursor-pointer transition-colors ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}>
-                  <ImageIcon className="h-5 w-5" />
-                  <input type="file" accept="image/*" multiple className="hidden" onChange={handleMediaSelect} />
-                </label>
-                <label className={`cursor-pointer transition-colors ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}>
-                  <Video className="h-5 w-5" />
-                  <input type="file" accept="video/*" multiple className="hidden" onChange={handleMediaSelect} />
-                </label>
-                {mediaFiles.length > 0 && (
-                  <span className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>{mediaFiles.length}/10</span>
-                )}
-              </div>
-              <Button
-                onClick={handlePost}
-                disabled={posting || (!newContent.trim() && mediaFiles.length === 0)}
-                size="sm"
-                className={`${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"}`}
-              >
-                {posting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Đăng"}
-              </Button>
+          <div
+            onClick={() => setCreatePostOpen(true)}
+            className={`rounded-xl p-2.5 flex items-center gap-2.5 cursor-pointer transition-colors ${isDark ? "bg-gray-900 border border-gray-800 hover:bg-gray-800/70" : "bg-white border border-pink-100 shadow-sm hover:bg-pink-50/30"}`}
+          >
+            <Avatar className="h-9 w-9 shrink-0">
+              <AvatarImage src={userProfile?.avatar_url || ""} />
+              <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                {(userProfile?.full_name || "?")[0]?.toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div className={`flex-1 rounded-full border px-4 py-2 text-sm ${isDark ? "border-gray-700 text-gray-500" : "border-gray-200 text-gray-400"}`}>
+              {userProfile?.full_name ? `${userProfile.full_name} ơi, bạn đang nghĩ gì?` : "Bạn đang nghĩ gì?"}
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <div className={`p-1.5 rounded ${isDark ? "text-green-400" : "text-green-500"}`}><ImageIcon className="h-5 w-5" /></div>
+              <div className={`p-1.5 rounded ${isDark ? "text-red-400" : "text-red-500"}`}><Video className="h-5 w-5" /></div>
             </div>
           </div>
+
+          <CreatePostDialog
+            open={createPostOpen}
+            onOpenChange={setCreatePostOpen}
+            userId={user.id}
+            userProfile={userProfile}
+            isDark={isDark}
+            onPostCreated={fetchPosts}
+          />
         )}
 
         {/* Posts */}
