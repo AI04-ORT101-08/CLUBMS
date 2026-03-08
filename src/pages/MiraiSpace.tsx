@@ -1291,6 +1291,86 @@ const MiraiSpace = () => {
           ))
         )}
 
+        </div>{/* End center column */}
+
+        {/* RIGHT SIDEBAR - Desktop only */}
+        {!isMobile && (
+          <div className="space-y-3 sticky top-4 self-start">
+            {/* Online Friends / Recent Chats */}
+            <div className={`rounded-xl p-4 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+              <h3 className={`text-sm font-semibold mb-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                <MessageSquare className="h-4 w-4 inline mr-1.5" />Liên hệ
+              </h3>
+              {msgFriends.length === 0 ? (
+                <div>
+                  <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có bạn bè</p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setFriendSearchOpen(true)}
+                    className={`mt-2 w-full text-xs ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+                  >
+                    <UserPlus className="h-3.5 w-3.5 mr-1" /> Tìm bạn bè
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  {msgFriends.slice(0, 8).map((friend) => (
+                    <button
+                      key={friend.id}
+                      onClick={() => openChatFromDropdown(friend)}
+                      className={`w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800" : "hover:bg-pink-50"}`}
+                    >
+                      <Avatar className="h-8 w-8 shrink-0">
+                        <AvatarImage src={friend.avatar_url || ""} />
+                        <AvatarFallback className={`text-xs ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
+                          {(friend.full_name || "?")[0]?.toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0 text-left">
+                        <p className={`text-xs font-medium truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                          {friend.full_name || friend.email.split("@")[0]}
+                        </p>
+                        {friend.last_message && (
+                          <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                            {friend.last_message}
+                          </p>
+                        )}
+                      </div>
+                      {(friend.unread_count || 0) > 0 && (
+                        <span className="h-4 min-w-[16px] rounded-full bg-pink-500 text-white text-[10px] font-bold flex items-center justify-center px-1">
+                          {friend.unread_count}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Trending / Stats */}
+            <div className={`rounded-xl p-4 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+              <h3 className={`text-sm font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                📊 Thống kê
+              </h3>
+              <div className="space-y-2">
+                <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                  <span>Bài viết hôm nay</span>
+                  <span className="font-semibold">{posts.filter(p => {
+                    const today = new Date();
+                    const postDate = new Date(p.created_at);
+                    return postDate.toDateString() === today.toDateString();
+                  }).length}</span>
+                </div>
+                <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                  <span>Tổng bài viết</span>
+                  <span className="font-semibold">{posts.length}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Friend Search Dialog */}
         {user && <FriendSearchDialog open={friendSearchOpen} onOpenChange={setFriendSearchOpen} userId={user.id} isDark={isDark} />}
         {user && <SpaceChatDialog userId={user.id} isDark={isDark} openChats={openChats} onOpenChatsChange={setOpenChats} />}
@@ -1344,8 +1424,6 @@ const MiraiSpace = () => {
           </DialogContent>
         </Dialog>
       </div>
-
-      {/* Profile Dialog */}
       <Dialog open={showProfile} onOpenChange={(open) => { setShowProfile(open); if (!open) { setShowSettings(false); setEditingName(false); } }}>
         <DialogContent className={`max-w-lg max-h-[85vh] overflow-y-auto ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
           <DialogHeader>
