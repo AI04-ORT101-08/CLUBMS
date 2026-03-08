@@ -279,10 +279,52 @@ const MiraiSpace = () => {
   const isDark = spaceTheme === "dark";
 
   // Check if current user is a club member (non-external role)
+  // Also assign external role + voucher for new users (e.g. Google OAuth) who have no role yet
   useEffect(() => {
     if (!user) { setIsClubMember(false); setIsCurrentUserMod(false); return; }
-    supabase.from("user_roles").select("role").eq("user_id", user.id).neq("role", "external" as any).limit(1)
-      .then(({ data }) => setIsClubMember((data?.length || 0) > 0));
+    
+    const checkAndAssignRole = async () => {
+      // Check for any role
+      const { data: allRoles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
+      
+      if (!allRoles || allRoles.length === 0) {
+        // New user with no role - assign external role
+        await supabase.from("user_roles").insert({ user_id: user.id, role: "external" as any });
+        setIsClubMember(false);
+        
+        // Grant voucher for early registration event
+        try {
+          const { data: eventSettings } = await supabase.from("system_settings").select("value").eq("key", "space_events").single();
+          if (eventSettings) {
+            const events = (eventSettings.value as any)?.events || [];
+            const earlyEvent = events.find((e: any) => e.id === "dang-ky-nhanh-tay" && e.is_active);
+            if (earlyEvent) {
+              // Check if user already has a voucher for this event
+              const { data: existingVoucher } = await supabase.from("space_vouchers" as any)
+                .select("id").eq("user_id", user.id).eq("event_id", "dang-ky-nhanh-tay").maybeSingle();
+              if (!existingVoucher) {
+                const voucherCode = `EARLY-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+                await supabase.from("space_vouchers" as any).insert({
+                  user_id: user.id,
+                  code: voucherCode,
+                  discount_amount: 10000,
+                  event_id: "dang-ky-nhanh-tay",
+                  expires_at: "2026-03-18T00:00:00+07:00",
+                });
+                toast({ title: "🎉 Bạn nhận được voucher giảm 10k!", description: "Voucher sẽ được áp dụng khi mua vé trong MiraiSpace" });
+              }
+            }
+          }
+        } catch { /* silently fail */ }
+      } else {
+        // Check if has non-external role (club member)
+        const hasClubRole = allRoles.some(r => (r.role as string) !== "external");
+        setIsClubMember(hasClubRole);
+      }
+    };
+    
+    checkAndAssignRole();
+    
     // Check if current user is moderator or superadmin
     supabase.from("space_moderators").select("user_id").eq("user_id", user.id).maybeSingle()
       .then(({ data }) => {
