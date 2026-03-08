@@ -312,6 +312,18 @@ Primary/accent colors remain theme-specific.
   z-index: 9999;
 }
 
+/* Slide-up animation for lists */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Liquid glass scrollbar - hidden on mobile/tablet */
 @media (min-width: 1024px) {
   * {
