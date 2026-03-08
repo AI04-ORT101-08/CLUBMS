@@ -1,0 +1,1 @@
+UPDATE system_settings SET value = '{"events":[{"id":"dang-ky-nhanh-tay","name":"Uma Matsuri","description":"Sự kiện đăng ký nhanh tay nhận quà","is_active":false},{"id":"first-2-weeks","name":"Mirai Grand Prix","description":"Sự kiện 2 tuần đầu tiên cùng MiraiSpace","is_active":false}]}'::jsonb WHERE key = 'space_events'

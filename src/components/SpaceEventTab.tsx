@@ -122,7 +122,7 @@ const SpaceEventTab = ({ isDark, userId }: SpaceEventTabProps) => {
           user_id: userId,
           type: "voucher",
           title: "🎉 Chúc mừng! Bạn đã nhận voucher!",
-          content: `Bạn đã hoàn thành tất cả nhiệm vụ "First 2 weeks with MiraiSpace" và nhận được voucher giảm 10.000đ. Mã: ${code}`,
+          content: `Bạn đã hoàn thành tất cả nhiệm vụ "Mirai Grand Prix" và nhận được voucher giảm 10.000đ. Mã: ${code}`,
         });
         setVoucherGranted(true);
       }
