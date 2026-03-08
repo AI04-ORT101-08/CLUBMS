@@ -1888,6 +1888,12 @@ const MiraiSpace = () => {
               <button onClick={() => setFriendSearchOpen(true)} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
                 <Search className="h-4 w-4" /> Tìm bạn bè
               </button>
+              <button onClick={() => navigate("/payment")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
+                <ShoppingCart className="h-4 w-4" /> Mua vé
+              </button>
+              <button onClick={() => navigate("/tickets")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
+                <Ticket className="h-4 w-4" /> Vé của bạn
+              </button>
               {isClubMember && (
                 <button onClick={() => navigate("/admin")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
                   <ArrowRightLeft className="h-4 w-4" /> Tài khoản nội bộ
