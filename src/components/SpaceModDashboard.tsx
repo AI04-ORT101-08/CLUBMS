@@ -170,32 +170,31 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   };
 
   const handleConfirmDelete = async () => {
-    if (!deletingGroup || !deletingGroup.post_id || !deleteReason.trim()) return;
+    const group = actionDialogGroup;
+    if (!group || !group.post_id || !deleteReason.trim()) return;
     const now = new Date();
-    const postAuthorId = deletingGroup.post?.user_id;
-    await supabase.from("space_posts").delete().eq("id", deletingGroup.post_id);
-    // Resolve all pending reports for this post
-    const pendingIds = deletingGroup.reports.filter(r => r.status === "pending").map(r => r.id);
+    const postAuthorId = group.post?.user_id;
+    await supabase.from("space_posts").delete().eq("id", group.post_id);
+    const pendingIds = group.reports.filter(r => r.status === "pending").map(r => r.id);
     if (pendingIds.length > 0) {
       await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: now.toISOString() }).in("id", pendingIds);
     }
-    // Notify all reporters
-    const reporterIds = [...new Set(deletingGroup.reports.filter(r => r.status === "pending").map(r => r.reporter_id))];
+    const reporterIds = [...new Set(group.reports.filter(r => r.status === "pending").map(r => r.reporter_id))];
     const notifications: any[] = reporterIds.map(rid => ({
       user_id: rid, actor_id: userId, type: "report_resolved", title: "Báo cáo đã được xử lý",
       content: `Bài viết bạn báo cáo đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" vào ${format(now, "HH:mm dd/MM/yyyy")}. Cảm ơn bạn rất nhiều!`,
-      reference_id: deletingGroup.post_id,
+      reference_id: group.post_id,
     }));
     if (postAuthorId && !reporterIds.includes(postAuthorId)) {
       notifications.push({
         user_id: postAuthorId, actor_id: userId, type: "post_deleted", title: "Bài viết đã bị xoá",
         content: `Bài viết của bạn đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" với lý do: "${deleteReason.trim()}"`,
-        reference_id: deletingGroup.post_id,
+        reference_id: group.post_id,
       });
     }
     if (notifications.length > 0) await supabase.from("space_notifications").insert(notifications);
     toast({ title: "Đã xóa bài viết và thông báo cho các bên liên quan" });
-    setActionDialogOpen(false); setActionDialogGroup(null); setDeletingGroup(null); setDeleteReason(""); setDetailGroup(null);
+    setActionDialogOpen(false); setActionDialogGroup(null); setDeleteReason(""); setDetailGroup(null);
     fetchReports(); fetchStats();
   };
 
