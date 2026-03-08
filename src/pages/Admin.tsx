@@ -331,105 +331,108 @@ const Admin = () => {
     return (
        <div className="min-h-screen">
         <Navigation />
-        <main className="container mx-auto px-4 py-4 sm:py-8">
+        <main className="container mx-auto px-4 py-4 sm:py-8 max-w-4xl">
+          {/* Header */}
           <div className="mb-6 sm:mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
-              Thông tin cá nhân
+            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+              Xin chào, {member?.name || profile?.full_name || 'bạn'} 👋
             </h1>
-            <p className="text-sm sm:text-base text-muted-foreground">Xem thông tin tài khoản của bạn</p>
+            <p className="text-sm text-muted-foreground mt-1">Quản lý tài khoản và hoạt động của bạn</p>
           </div>
 
-          <div className="grid gap-4 sm:gap-6 mb-6 sm:mb-8">
-            <Card 
-              className="border-primary/20 shadow-[var(--shadow-soft)] cursor-pointer hover:shadow-[var(--shadow-medium)] transition-shadow"
-              onClick={() => navigate('/club-funds')}
-            >
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Wallet className="h-5 w-5 text-primary" />
-                    Quỹ CLB
-                  </div>
-                  {activeFundsCount && activeFundsCount > 0 && (
-                    <span className="relative flex h-3 w-3">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
-                    </span>
-                  )}
-                </CardTitle>
-                <CardDescription>
-                  {activeFundsCount && activeFundsCount > 0 
-                    ? `Có ${activeFundsCount} quỹ đang hoạt động` 
-                    : 'Chưa có quỹ nào'}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">
-                  Nhấn để xem chi tiết các quỹ đóng góp của CLB
-                </p>
-              </CardContent>
-            </Card>
+          {/* Quick Actions */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+            {[
+              { label: 'Quỹ CLB', icon: Wallet, path: '/club-funds', color: 'text-emerald-400', bg: 'bg-emerald-500/15', badge: activeFundsCount },
+              { label: 'Trò chơi', icon: Gamepad2, path: '/game', color: 'text-orange-400', bg: 'bg-orange-500/15' },
+              { label: 'Vé của tôi', icon: Calendar, path: '/tickets', color: 'text-blue-400', bg: 'bg-blue-500/15' },
+              { label: 'MiraiSpace', icon: Sparkles, path: '/space', color: 'text-pink-400', bg: 'bg-pink-500/15' },
+            ].map((item) => (
+              <button key={item.label} onClick={() => navigate(item.path)} className="text-left group">
+                <Card className="border-white/10 hover:border-primary/30 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)] h-full">
+                  <CardContent className="p-4 flex flex-col items-center text-center gap-2">
+                    <div className={`h-10 w-10 rounded-xl ${item.bg} flex items-center justify-center relative`}>
+                      <item.icon className={`h-5 w-5 ${item.color}`} />
+                      {item.badge && item.badge > 0 && (
+                        <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs font-medium text-foreground">{item.label}</span>
+                  </CardContent>
+                </Card>
+              </button>
+            ))}
+          </div>
 
-            <Card className="border-primary/20 shadow-[var(--shadow-soft)]">
-              <CardHeader>
-                <CardTitle>Thông tin thành viên</CardTitle>
-                <CardDescription>
-                  Chi tiết tài khoản MyMirai của bạn
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Họ và tên</p>
-                  <p className="text-lg font-medium">{member?.name || profile?.full_name || 'Chưa cập nhật'}</p>
+          {/* Member Info Card */}
+          <Card className="border-white/10 mb-6">
+            <CardHeader className="pb-3">
+              <div className="flex items-center gap-3">
+                <div className="h-12 w-12 rounded-xl bg-primary/15 flex items-center justify-center">
+                  <Users className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Email</p>
-                  <p className="text-lg font-medium">{profile?.email}</p>
+                  <CardTitle className="text-lg">Thông tin thành viên</CardTitle>
+                  <CardDescription>Tài khoản MyMirai của bạn</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1 p-3 rounded-lg bg-white/5">
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Họ và tên</p>
+                  <p className="text-sm font-semibold text-foreground">{member?.name || profile?.full_name || 'Chưa cập nhật'}</p>
+                </div>
+                <div className="space-y-1 p-3 rounded-lg bg-white/5">
+                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Email</p>
+                  <p className="text-sm font-semibold text-foreground truncate">{profile?.email}</p>
                 </div>
                 {member && (
                   <>
-                    <div>
-                      <p className="text-sm text-muted-foreground">MSSV</p>
-                      <p className="text-lg font-medium">{member.mssv}</p>
+                    <div className="space-y-1 p-3 rounded-lg bg-white/5">
+                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">MSSV</p>
+                      <p className="text-sm font-semibold text-foreground">{member.mssv}</p>
                     </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Ban</p>
-                      <p className="text-lg font-medium capitalize">{member.department}</p>
+                    <div className="space-y-1 p-3 rounded-lg bg-white/5">
+                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Ban</p>
+                      <p className="text-sm font-semibold text-foreground capitalize">{member.department}</p>
                     </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Khóa</p>
-                      <p className="text-lg font-medium">{member.khoa || 'Chưa xác định'}</p>
+                    <div className="space-y-1 p-3 rounded-lg bg-white/5">
+                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Khóa</p>
+                      <p className="text-sm font-semibold text-foreground">{member.khoa || 'Chưa xác định'}</p>
                     </div>
                     {member.phone && (
-                      <div>
-                        <p className="text-sm text-muted-foreground">Số điện thoại</p>
-                        <p className="text-lg font-medium">{member.phone}</p>
+                      <div className="space-y-1 p-3 rounded-lg bg-white/5">
+                        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Số điện thoại</p>
+                        <p className="text-sm font-semibold text-foreground">{member.phone}</p>
                       </div>
                     )}
                   </>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </CardContent>
+          </Card>
 
-            <Card 
-              className="border-primary/20 shadow-[var(--shadow-soft)] cursor-pointer hover:shadow-[var(--shadow-medium)] transition-shadow"
-              onClick={() => navigate('/game')}
-            >
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Gamepad2 className="h-5 w-5 text-primary" />
-                  Trò chơi
-                </CardTitle>
-                <CardDescription>Tài Xỉu realtime</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">
-                  Nhấn để tham gia trò chơi cùng CLB
-                </p>
-              </CardContent>
-            </Card>
-
-          </div>
+          {/* Fund status */}
+          {activeFundsCount && activeFundsCount > 0 && (
+            <button onClick={() => navigate('/club-funds')} className="w-full group">
+              <Card className="border-white/10 hover:border-emerald-500/30 transition-all duration-300">
+                <CardContent className="p-4 flex items-center gap-3">
+                  <div className="h-9 w-9 rounded-lg bg-emerald-500/15 flex items-center justify-center shrink-0">
+                    <Wallet className="h-4 w-4 text-emerald-400" />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <p className="text-sm font-medium text-foreground">Có {activeFundsCount} quỹ đang hoạt động</p>
+                    <p className="text-xs text-muted-foreground">Nhấn để xem chi tiết và đóng góp</p>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
+                </CardContent>
+              </Card>
+            </button>
+          )}
         </main>
       </div>
     );
