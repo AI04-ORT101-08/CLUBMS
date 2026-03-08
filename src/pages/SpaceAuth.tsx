@@ -391,7 +391,7 @@ const SpaceAuth = () => {
           <form onSubmit={handleForgotPassword} className="space-y-4">
             <div className="text-center mb-2">
               <KeyRound className={`h-8 w-8 mx-auto mb-2 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
-              <p className={`text-sm ${subtextClass}`}>Nhập email để nhận mã đặt lại mật khẩu</p>
+              <p className={`text-sm ${subtextClass}`}>Nhập email để nhận liên kết đặt lại mật khẩu</p>
             </div>
             <div className="space-y-2">
               <Label className={labelClass}>Email</Label>
