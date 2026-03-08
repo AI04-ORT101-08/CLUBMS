@@ -677,8 +677,8 @@ const MiraiSpace = () => {
 
   // Auto-fetch friends for right sidebar on desktop
   useEffect(() => {
-    if (user && !isMobile) fetchMsgFriends();
-  }, [user, isMobile, fetchMsgFriends]);
+    if (user) fetchMsgFriends();
+  }, [user, fetchMsgFriends]);
 
   // Fetch suggested friends (non-friends who share mutual friends)
   const fetchSuggestedFriends = useCallback(async () => {
