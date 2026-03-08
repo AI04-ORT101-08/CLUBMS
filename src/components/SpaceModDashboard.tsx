@@ -321,7 +321,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                           <Button size="sm" variant="ghost" onClick={() => handleDeleteReportedPost(r)} className="text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 gap-1">
                             <Trash2 className="h-3 w-3" /> Xóa bài
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => handleDismissReport(r.id)} className={`text-xs gap-1 ${textSecondary}`}>
+                          <Button size="sm" variant="ghost" onClick={() => openDismissDialog(r)} className={`text-xs gap-1 ${textSecondary}`}>
                             <Eye className="h-3 w-3" /> Bỏ qua
                           </Button>
                         </div>
