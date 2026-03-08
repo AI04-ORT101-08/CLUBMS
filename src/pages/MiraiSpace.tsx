@@ -2141,6 +2141,12 @@ const MiraiSpace = () => {
                       </div>
                     );
                   })()}
+                  {/* AI content notice */}
+                  {post.is_ai_content && (
+                    <div className={`px-3 pb-1.5 text-xs italic ${isDark ? "text-purple-400" : "text-purple-500"}`}>
+                      (bài viết có nội dung tạo bởi AI)
+                    </div>
+                  )}
                   {/* Post Tags */}
                   {post.tags && post.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 px-3 pb-1.5">
