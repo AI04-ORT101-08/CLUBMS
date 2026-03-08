@@ -209,7 +209,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
       reference_id: dismissingReport.id,
     });
     toast({ title: "Đã bỏ qua báo cáo" });
-    setDismissDialogOpen(false); setDismissingReport(null); setDismissReason("");
+    setActionDialogOpen(false); setActionDialogGroup(null); setDismissingReport(null); setDismissReason("");
     fetchReports(); fetchStats();
     // Refresh detail group if open
     if (detailGroup) {
