@@ -1472,7 +1472,7 @@ const MiraiSpace = () => {
                   </Avatar>
                 </button>
                 <div className="flex-1 min-w-0">
-                  <button onClick={() => openViewProfile(friend.id)} className="text-left">
+                  <button onClick={() => handleShowProfile(friend.id)} className="text-left">
                     <p className={`text-sm font-semibold truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
                       {friend.full_name || friend.email.split("@")[0]}
                       {friend.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
