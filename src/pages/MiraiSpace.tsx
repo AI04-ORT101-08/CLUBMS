@@ -2166,19 +2166,14 @@ const MiraiSpace = () => {
                   )}
                   {/* Sensitive overlay or normal media */}
                   {post.is_sensitive && !revealedSensitive.has(post.id) ? (
-                    <div className="relative">
-                      <div className="blur-xl opacity-50">
-                        <FacebookMediaGrid urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])} isDark={isDark} />
-                      </div>
-                      <div className={`absolute inset-0 flex flex-col items-center justify-center gap-2 ${isDark ? "bg-gray-900/60" : "bg-white/60"}`}>
-                        <EyeOff className={`h-8 w-8 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
-                        <p className={`text-sm font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>Nội dung nhạy cảm</p>
-                        <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Cân nhắc trước khi xem</p>
-                        <Button size="sm" variant="outline" onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.add(post.id); return n; })}
-                          className={`mt-1 text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}>
-                          <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
-                        </Button>
-                      </div>
+                    <div className={`relative flex flex-col items-center justify-center gap-2 py-12 ${isDark ? "bg-gray-800/80" : "bg-gray-100"}`}>
+                      <EyeOff className={`h-8 w-8 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
+                      <p className={`text-sm font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>Nội dung nhạy cảm</p>
+                      <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Cân nhắc trước khi xem</p>
+                      <Button size="sm" variant="outline" onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.add(post.id); return n; })}
+                        className={`mt-1 text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}>
+                        <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
+                      </Button>
                     </div>
                   ) : (
                     <div className="relative">
