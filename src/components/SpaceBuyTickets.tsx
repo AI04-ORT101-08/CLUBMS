@@ -251,12 +251,14 @@ const SpaceCheckout = ({ isDark, registrationId, userName, userEmail, quantity, 
 const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [selectedVoucherId, setSelectedVoucherId] = useState<string | null>(null);
   // Checkout state
   const [checkoutData, setCheckoutData] = useState<{
     registrationId: string; userName: string; userEmail: string; quantity: number; totalAmount: number; isMember: boolean;
