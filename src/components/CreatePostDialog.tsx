@@ -232,6 +232,33 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
             </div>
           </div>
 
+          {/* Tag picker */}
+          <div className="space-y-1.5">
+            <p className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>
+              <Hash className="h-3.5 w-3.5 inline mr-1" />
+              Chọn tag <span className={`font-normal ${isDark ? "text-gray-500" : "text-gray-400"}`}>(bắt buộc)</span>
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {POST_TAGS.map(tag => {
+                const isSelected = selectedTags.includes(tag.value);
+                return (
+                  <button
+                    key={tag.value}
+                    type="button"
+                    onClick={() => togglePostTag(tag.value)}
+                    className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
+                      isSelected
+                        ? `${isDark ? tag.darkColor : tag.color} ${isDark ? tag.darkTextColor : tag.textColor} ring-1 ring-current`
+                        : `${isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`
+                    }`}
+                  >
+                    {tag.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Content input */}
           <Textarea
             placeholder={`${userProfile?.full_name || "Bạn"} đang nghĩ gì?`}
