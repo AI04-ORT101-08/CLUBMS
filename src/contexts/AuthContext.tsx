@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { useNavigate } from 'react-router-dom';
 
 type UserRole = 'superadmin' | 'admin' | 'department_leader' | 'user' | 'external';
 
@@ -38,22 +37,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .maybeSingle();
 
       if (error) throw error;
-
-      if (!data?.role) {
-        setUserRole('external');
-
-        const { error: insertError } = await supabase
-          .from('user_roles')
-          .insert({ user_id: userId, role: 'external' });
-
-        if (insertError && insertError.code !== '23505') {
-          console.error('Error assigning external role:', insertError);
-        }
-
-        return;
-      }
-
-      setUserRole(data.role as UserRole);
+      setUserRole((data?.role as UserRole) ?? 'external');
     } catch (error) {
       console.error('Error fetching user role:', error);
       setUserRole('external');
@@ -86,17 +70,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     let initialLoadDone = false;
 
+    const loadUserState = async (currentUser: User) => {
+      await Promise.all([
+        fetchUserRole(currentUser.id),
+        fetchUserProfile(currentUser.id),
+      ]);
+    };
+
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
+      (_event, session) => {
         setSession(session);
-        setUser(session?.user ?? null);
+        const currentUser = session?.user ?? null;
+        setUser(currentUser);
 
-        if (session?.user) {
-          await Promise.all([
-            fetchUserRole(session.user.id),
-            fetchUserProfile(session.user.id),
-          ]);
+        if (currentUser) {
+          void loadUserState(currentUser);
         } else {
           setUserRole(null);
           setUserProfile(null);
@@ -110,21 +99,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
 
     // Check for existing session
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
+    void (async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        setSession(session);
+        const currentUser = session?.user ?? null;
+        setUser(currentUser);
 
-      if (session?.user) {
-        await Promise.all([
-          fetchUserRole(session.user.id),
-          fetchUserProfile(session.user.id),
-        ]);
+        if (currentUser) {
+          await loadUserState(currentUser);
+        }
+      } finally {
+        if (!initialLoadDone) {
+          initialLoadDone = true;
+          setLoading(false);
+        }
       }
-      if (!initialLoadDone) {
-        initialLoadDone = true;
-        setLoading(false);
-      }
-    });
+    })();
 
     return () => subscription.unsubscribe();
   }, []);
