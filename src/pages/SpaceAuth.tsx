@@ -249,12 +249,13 @@ const SpaceAuth = () => {
   };
 
   const inputClass = isDark
-    ? "bg-gray-800 border-gray-700 text-white"
-    : "bg-white border-pink-200 focus:border-pink-400 text-gray-900";
-  const labelClass = isDark ? "text-gray-300" : "text-gray-700";
-  const linkClass = isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600";
+    ? "bg-gray-800 border-gray-700 text-white placeholder:text-gray-500"
+    : "bg-white border-pink-200 focus:border-pink-400 text-gray-900 placeholder:text-gray-400";
+  const labelClass = isDark ? "text-gray-300" : "text-gray-900 font-medium";
+  const linkClass = isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-600 hover:text-pink-700";
   const btnClass = `w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`;
-  const subtextClass = isDark ? "text-gray-400" : "text-gray-500";
+  const subtextClass = isDark ? "text-gray-400" : "text-gray-600";
+  const headingClass = isDark ? "text-gray-100" : "text-gray-900";
 
   const renderOtpInput = (onComplete: () => void) => (
     <div className="space-y-6">
