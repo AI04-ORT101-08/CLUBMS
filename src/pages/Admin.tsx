@@ -461,7 +461,6 @@ const Admin = () => {
           <main className="flex-1 px-4 sm:px-6 py-4 sm:py-6 space-y-6 overflow-auto">
             {/* Header */}
             <div className="flex items-center gap-3">
-              <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
               <div className="flex-1">
                 <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
                   Dashboard
