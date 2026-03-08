@@ -584,6 +584,11 @@ const MiraiSpace = () => {
     }
   }, [user]);
 
+  // Auto-fetch friends for right sidebar on desktop
+  useEffect(() => {
+    if (user && !isMobile) fetchMsgFriends();
+  }, [user, isMobile, fetchMsgFriends]);
+
   useEffect(() => {
     fetchPosts();
 
