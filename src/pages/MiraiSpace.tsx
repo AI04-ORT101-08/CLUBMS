@@ -8,8 +8,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart } from "lucide-react";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
-import SpaceBuyTickets from "@/components/SpaceBuyTickets";
-import SpaceMyTickets from "@/components/SpaceMyTickets";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
@@ -109,8 +107,8 @@ const MiraiSpace = () => {
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [suggestedFriends, setSuggestedFriends] = useState<{ id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]>([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
-  const [activeView, setActiveView] = useState<"feed" | "dashboard" | "buy-tickets" | "my-tickets">("feed");
-  const [mobileTab, setMobileTab] = useState<"home" | "search" | "friends" | "notifications" | "menu" | "buy-tickets" | "my-tickets">("home");
+  const [activeView, setActiveView] = useState<"feed" | "dashboard">("feed");
+  const [mobileTab, setMobileTab] = useState<"home" | "search" | "friends" | "notifications" | "menu">("home");
   const [friendsList, setFriendsList] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string }[]>([]);
   const [friendRequests, setFriendRequests] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string; requester_id: string }[]>([]);
   const [friendsLoading, setFriendsLoading] = useState(false);
@@ -1527,8 +1525,8 @@ const MiraiSpace = () => {
             <div
               className={`absolute top-0 h-[3px] rounded-full transition-all duration-300 ease-in-out ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
               style={{
-                width: `${100 / 6}%`,
-                left: `${["home", "buy-tickets", "my-tickets", "friends", "notifications", "menu"].indexOf(mobileTab) * (100 / 6)}%`,
+                width: `${100 / 4}%`,
+                left: `${["home", "friends", "notifications", "menu"].indexOf(mobileTab) * (100 / 4)}%`,
                 paddingLeft: "1rem",
                 paddingRight: "1rem",
                 backgroundClip: "content-box",
@@ -1536,8 +1534,6 @@ const MiraiSpace = () => {
             />
             {[
               { id: "home" as const, icon: Home, label: "Trang chủ" },
-              { id: "buy-tickets" as const, icon: ShoppingCart, label: "Mua vé" },
-              { id: "my-tickets" as const, icon: Ticket, label: "Vé của bạn" },
               { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length },
               { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount },
               { id: "menu" as const, icon: User, label: "Menu", avatar: true },
@@ -1582,15 +1578,6 @@ const MiraiSpace = () => {
 
       <div className="flex-1 overflow-y-auto pb-8">
 
-      {/* Mobile: Buy Tickets tab */}
-      <div className={`${mobileTab === "buy-tickets" ? "block lg:hidden" : "hidden"}`}>
-        <SpaceBuyTickets isDark={isDark} />
-      </div>
-
-      {/* Mobile: My Tickets tab */}
-      <div className={`${mobileTab === "my-tickets" ? "block lg:hidden" : "hidden"}`}>
-        <SpaceMyTickets isDark={isDark} />
-      </div>
 
       {/* Mobile: Friends tab */}
       <div className={`px-4 py-3 space-y-1 ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}>
@@ -1806,8 +1793,8 @@ const MiraiSpace = () => {
           {[
             { icon: User, label: "Profile", onClick: () => handleShowProfile() },
             { icon: Search, label: "Tìm bạn bè", onClick: () => setFriendSearchOpen(true) },
-            { icon: ShoppingCart, label: "Mua vé", onClick: () => setMobileTab("buy-tickets") },
-            { icon: Ticket, label: "Vé của bạn", onClick: () => setMobileTab("my-tickets") },
+            { icon: ShoppingCart, label: "Mua vé", onClick: () => navigate("/space/buy-tickets") },
+            { icon: Ticket, label: "Vé của bạn", onClick: () => navigate("/space/my-tickets") },
             ...(isClubMember ? [{ icon: ArrowRightLeft, label: "Tài khoản nội bộ", onClick: () => navigate("/admin") }] : []),
             { icon: Home, label: "Trang chủ", onClick: () => navigate("/?from=space") },
           ].map((item, i) => (
@@ -1853,19 +1840,8 @@ const MiraiSpace = () => {
         </div>
       )}
 
-      {activeView === "buy-tickets" && (
-        <div className="max-w-2xl mx-auto">
-          <SpaceBuyTickets isDark={isDark} />
-        </div>
-      )}
 
-      {activeView === "my-tickets" && (
-        <div className="max-w-2xl mx-auto">
-          <SpaceMyTickets isDark={isDark} />
-        </div>
-      )}
-
-      {(activeView === "feed" || activeView === "buy-tickets" || activeView === "my-tickets") && (
+      {activeView === "feed" && (
       <div className={`mx-auto lg:px-3 py-1 lg:py-3 max-w-2xl space-y-2 lg:space-y-3 lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5`}>
         
         {/* LEFT SIDEBAR - Desktop/Tablet landscape */}
@@ -1902,10 +1878,10 @@ const MiraiSpace = () => {
               <button onClick={() => setFriendSearchOpen(true)} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
                 <Search className="h-4 w-4" /> Tìm bạn bè
               </button>
-              <button onClick={() => setActiveView("buy-tickets")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
+              <button onClick={() => navigate("/space/buy-tickets")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
                 <ShoppingCart className="h-4 w-4" /> Mua vé
               </button>
-              <button onClick={() => setActiveView("my-tickets")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
+              <button onClick={() => navigate("/space/my-tickets")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
                 <Ticket className="h-4 w-4" /> Vé của bạn
               </button>
               {isClubMember && (
@@ -2068,10 +2044,6 @@ const MiraiSpace = () => {
 
         {/* CENTER - Content */}
         <div className="space-y-3 min-w-0">
-
-        {/* Buy Tickets / My Tickets views in center column */}
-        {activeView === "buy-tickets" && <SpaceBuyTickets isDark={isDark} />}
-        {activeView === "my-tickets" && <SpaceMyTickets isDark={isDark} />}
 
         {activeView === "feed" && <>
         {/* Create Post */}
