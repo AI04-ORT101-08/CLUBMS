@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal } from "lucide-react";
+import SpaceModDashboard from "@/components/SpaceModDashboard";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
@@ -100,6 +101,31 @@ const MiraiSpace = () => {
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [suggestedFriends, setSuggestedFriends] = useState<{ id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]>([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
+  const [activeView, setActiveView] = useState<"feed" | "dashboard">("feed");
+  const [reportingPostId, setReportingPostId] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState("");
+  const [reportDetails, setReportDetails] = useState("");
+  const [submittingReport, setSubmittingReport] = useState(false);
+
+  const handleReportPost = async () => {
+    if (!reportingPostId || !reportReason || !user) return;
+    setSubmittingReport(true);
+    const { error } = await supabase.from("space_reports" as any).insert({
+      post_id: reportingPostId,
+      reporter_id: user.id,
+      reason: reportReason,
+      details: reportDetails || null,
+    });
+    setSubmittingReport(false);
+    if (error) {
+      toast({ title: "Lỗi khi gửi báo cáo", variant: "destructive" });
+    } else {
+      toast({ title: "Đã gửi báo cáo thành công" });
+    }
+    setReportingPostId(null);
+    setReportReason("");
+    setReportDetails("");
+  };
 
   const fetchPostLikers = useCallback(async (postId: string) => {
     if (postLikers[postId]) return;
@@ -1001,6 +1027,16 @@ const MiraiSpace = () => {
             MiraiSpace
           </h1>
           <div className="flex-1" />
+          {user && isCurrentUserMod && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setActiveView(activeView === "dashboard" ? "feed" : "dashboard")}
+              className={`${activeView === "dashboard" ? (isDark ? "bg-blue-500/20 text-blue-400" : "bg-blue-100 text-blue-600") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50")}`}
+            >
+              <BarChart3 className="h-5 w-5" />
+            </Button>
+          )}
           {user && (
             <>
               <Button variant="ghost" size="icon" onClick={() => setFriendSearchOpen(true)} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
@@ -1212,6 +1248,14 @@ const MiraiSpace = () => {
       </div>
 
       <div className="flex-1 overflow-y-auto pb-8">
+
+      {activeView === "dashboard" && user && (
+        <div className="px-3 py-4">
+          <SpaceModDashboard isDark={isDark} userId={user.id} />
+        </div>
+      )}
+
+      {activeView === "feed" && (
       <div className={`mx-auto px-3 py-3 ${isMobile ? "max-w-2xl space-y-3" : "max-w-[1280px] grid grid-cols-[240px_1fr_260px] gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5"}`}>
         
         {/* LEFT SIDEBAR - Desktop only */}
@@ -1421,10 +1465,28 @@ const MiraiSpace = () => {
                     {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}
                   </p>
                 </div>
-                {user && (user.id === post.user_id) && (
-                  <Button variant="ghost" size="icon" className={`h-8 w-8 ${isDark ? "text-gray-500 hover:bg-gray-800" : "text-gray-400 hover:bg-pink-50"}`} onClick={() => handleDeletePost(post.id)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                {user && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className={`h-8 w-8 ${isDark ? "text-gray-500 hover:bg-gray-800" : "text-gray-400 hover:bg-pink-50"}`}>
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className={isDark ? "bg-gray-900 border-gray-700" : "bg-white border-pink-100 shadow-lg"}>
+                      {user.id !== post.user_id && (
+                        <DropdownMenuItem onClick={() => setReportingPostId(post.id)} className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}>
+                          <Flag className="h-3.5 w-3.5 text-orange-400" />
+                          Báo cáo bài viết
+                        </DropdownMenuItem>
+                      )}
+                      {(user.id === post.user_id || isCurrentUserMod) && (
+                        <DropdownMenuItem onClick={() => handleDeletePost(post.id)} className={`cursor-pointer gap-2 text-red-400 ${isDark ? "focus:bg-gray-800" : "focus:bg-pink-50"}`}>
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Xóa bài viết
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 )}
               </div>
 
@@ -1592,6 +1654,8 @@ const MiraiSpace = () => {
             </div>
           </div>
         )}
+      </div>
+      )}
 
         {/* Friend Search Dialog */}
         {user && <FriendSearchDialog open={friendSearchOpen} onOpenChange={setFriendSearchOpen} userId={user.id} isDark={isDark} />}
@@ -1833,7 +1897,50 @@ const MiraiSpace = () => {
           )}
         </DialogContent>
       </Dialog>
-      </div>
+
+      {/* Report Dialog */}
+      <Dialog open={!!reportingPostId} onOpenChange={(open) => { if (!open) { setReportingPostId(null); setReportReason(""); setReportDetails(""); } }}>
+        <DialogContent className={`max-w-md ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100"}`}>
+          <DialogHeader>
+            <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Báo cáo bài viết</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label className={`text-xs ${isDark ? "text-gray-300" : "text-gray-700"}`}>Lý do *</Label>
+              <select
+                value={reportReason}
+                onChange={(e) => setReportReason(e.target.value)}
+                className={`w-full mt-1 rounded-lg border p-2 text-sm ${isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}
+              >
+                <option value="">Chọn lý do</option>
+                <option value="Spam">Spam</option>
+                <option value="Nội dung không phù hợp">Nội dung không phù hợp</option>
+                <option value="Quấy rối">Quấy rối</option>
+                <option value="Thông tin sai lệch">Thông tin sai lệch</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+            <div>
+              <Label className={`text-xs ${isDark ? "text-gray-300" : "text-gray-700"}`}>Chi tiết (tùy chọn)</Label>
+              <Textarea
+                value={reportDetails}
+                onChange={(e) => setReportDetails(e.target.value)}
+                placeholder="Mô tả thêm..."
+                className={`mt-1 text-sm ${isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"}`}
+                rows={3}
+              />
+            </div>
+            <Button
+              onClick={handleReportPost}
+              disabled={!reportReason || submittingReport}
+              className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
+            >
+              {submittingReport ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Flag className="h-4 w-4 mr-2" />}
+              Gửi báo cáo
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
