@@ -1629,9 +1629,8 @@ const MiraiSpace = () => {
 
         </div>{/* End center column */}
 
-        {/* RIGHT SIDEBAR - Desktop only */}
-        {!isMobile && (
-          <div className="space-y-2.5 sticky top-3 self-start">
+        {/* RIGHT SIDEBAR - Desktop/Tablet landscape */}
+          <div className="hidden lg:block space-y-2.5 sticky top-3 self-start">
             {/* Online Friends / Recent Chats */}
             <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
               <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
