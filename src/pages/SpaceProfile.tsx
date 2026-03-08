@@ -87,6 +87,7 @@ const SpaceProfile = () => {
   const [savingName, setSavingName] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [revealedSensitive, setRevealedSensitive] = useState<Set<string>>(new Set());
+  const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
 
   // Personal info editing
   const [editingInfo, setEditingInfo] = useState(false);
@@ -617,7 +618,31 @@ const SpaceProfile = () => {
               {posts.map((post) => (
                 <div key={post.id} className={`rounded-xl p-3 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
                   {post.content && (
-                    <p className={`text-sm mb-2 whitespace-pre-wrap ${isDark ? "text-gray-200" : "text-gray-800"}`}>{post.content}</p>
+                    <div className={`text-sm mb-2 whitespace-pre-wrap ${isDark ? "text-gray-200" : "text-gray-800"}`}>
+                      {post.content.length > 300 && !expandedPosts.has(post.id) ? (
+                        <>
+                          {post.content.slice(0, 300)}...
+                          <button
+                            onClick={() => setExpandedPosts(prev => { const n = new Set(prev); n.add(post.id); return n; })}
+                            className={`ml-1 font-semibold ${isDark ? "text-pink-400" : "text-pink-500"}`}
+                          >
+                            Xem thêm
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          {post.content}
+                          {post.content.length > 300 && (
+                            <button
+                              onClick={() => setExpandedPosts(prev => { const n = new Set(prev); n.delete(post.id); return n; })}
+                              className={`ml-1 font-semibold ${isDark ? "text-pink-400" : "text-pink-500"}`}
+                            >
+                              Thu gọn
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
                   )}
                   {post.is_ai_content && (
                     <p className={`text-xs italic mb-1.5 ${isDark ? "text-purple-400" : "text-purple-500"}`}>
