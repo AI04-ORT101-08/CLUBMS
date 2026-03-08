@@ -162,8 +162,11 @@ const Index = () => {
                 </AlertDialogDescription>
                 <CountdownTimer targetDate={new Date("2026-03-18T00:00:00+07:00")} />
               </AlertDialogHeader>
-              <AlertDialogFooter>
+              <AlertDialogFooter className="flex-col sm:flex-row gap-2">
                 <AlertDialogCancel className="bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">Tắt</AlertDialogCancel>
+                <AlertDialogAction onClick={() => navigate("/space/auth")} className="bg-pink-500/80 border border-pink-300/30 text-white hover:bg-pink-500">
+                  Đăng ký trước tài khoản
+                </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
