@@ -46,6 +46,10 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [stats, setStats] = useState({ totalPosts: 0, totalUsers: 0, totalReports: 0, pendingReports: 0 });
   const [loading, setLoading] = useState(true);
   const [reportFilter, setReportFilter] = useState<"pending" | "resolved" | "all">("pending");
+  const [dismissDialogOpen, setDismissDialogOpen] = useState(false);
+  const [dismissReason, setDismissReason] = useState("");
+  const [dismissingReport, setDismissingReport] = useState<Report | null>(null);
+  const [modProfile, setModProfile] = useState<{ full_name: string | null }>({ full_name: null });
 
   const cardBg = isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm";
   const textPrimary = isDark ? "text-gray-100" : "text-gray-900";
