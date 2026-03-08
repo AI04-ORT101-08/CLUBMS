@@ -84,10 +84,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
+    let initialLoadDone = false;
+
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
-        setLoading(true);
         setSession(session);
         setUser(session?.user ?? null);
 
@@ -101,7 +102,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setUserProfile(null);
         }
 
-        setLoading(false);
+        if (!initialLoadDone) {
+          initialLoadDone = true;
+          setLoading(false);
+        }
       }
     );
 
@@ -116,7 +120,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           fetchUserProfile(session.user.id),
         ]);
       }
-      setLoading(false);
+      if (!initialLoadDone) {
+        initialLoadDone = true;
+        setLoading(false);
+      }
     });
 
     return () => subscription.unsubscribe();
