@@ -1465,6 +1465,8 @@ const MiraiSpace = () => {
           </button>
         </div>
 
+        {/* Content with slide-up animation */}
+        <div key={friendsSubTab} className="animate-[slideUp_0.3s_ease-out]">
         {friendsLoading ? (
           <div className="flex justify-center py-12"><Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} /></div>
         ) : friendsSubTab === "list" ? (
@@ -1477,8 +1479,9 @@ const MiraiSpace = () => {
               </Button>
             </div>
           ) : (
-            friendsList.map((friend) => (
-              <div key={friend.id} className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}>
+            friendsList.map((friend, idx) => (
+              <div key={friend.id} className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}
+                style={{ animation: `slideUp 0.3s ease-out ${idx * 0.04}s both` }}>
                 <button onClick={() => handleShowProfile(friend.id)} className="shrink-0">
                   <Avatar className="h-11 w-11">
                     <AvatarImage src={friend.avatar_url || ""} />
@@ -1521,8 +1524,9 @@ const MiraiSpace = () => {
               <p className="text-sm">Không có yêu cầu kết bạn nào</p>
             </div>
           ) : (
-            friendRequests.map((req) => (
-              <div key={req.id} className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}>
+            friendRequests.map((req, idx) => (
+              <div key={req.id} className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}
+                style={{ animation: `slideUp 0.3s ease-out ${idx * 0.04}s both` }}>
                 <button onClick={() => handleShowProfile(req.id)} className="shrink-0">
                   <Avatar className="h-11 w-11">
                     <AvatarImage src={req.avatar_url || ""} />
@@ -1556,6 +1560,7 @@ const MiraiSpace = () => {
             ))
           )
         )}
+        </div>
       </div>
 
       {/* Mobile: Notifications tab */}
