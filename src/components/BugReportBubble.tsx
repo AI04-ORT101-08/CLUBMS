@@ -59,7 +59,7 @@ const BugReportBubble = () => {
     }
   }, [user, userProfile]);
 
-  if (isSpacePage) return null;
+  if (isSpacePage || isAdminPage) return null;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
