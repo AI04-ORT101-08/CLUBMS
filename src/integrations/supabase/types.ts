@@ -1016,6 +1016,7 @@ export type Database = {
       space_banned_users: {
         Row: {
           banned_by: string | null
+          banned_until: string | null
           created_at: string
           id: string
           reason: string | null
@@ -1023,6 +1024,7 @@ export type Database = {
         }
         Insert: {
           banned_by?: string | null
+          banned_until?: string | null
           created_at?: string
           id?: string
           reason?: string | null
@@ -1030,6 +1032,7 @@ export type Database = {
         }
         Update: {
           banned_by?: string | null
+          banned_until?: string | null
           created_at?: string
           id?: string
           reason?: string | null

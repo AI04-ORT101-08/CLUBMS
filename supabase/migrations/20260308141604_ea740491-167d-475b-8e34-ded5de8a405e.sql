@@ -1,0 +1,1 @@
+ALTER TABLE public.space_banned_users ADD COLUMN banned_until timestamp with time zone DEFAULT NULL;
