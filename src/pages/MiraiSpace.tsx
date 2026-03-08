@@ -642,7 +642,14 @@ const MiraiSpace = () => {
       .slice(0, 5);
 
     if (sorted.length === 0) {
-      setSuggestedFriends([]);
+      // Fallback: show random non-friend profiles
+      const { data: randomProfiles } = await supabase
+        .from("profiles")
+        .select("id, full_name, avatar_url")
+        .neq("id", user.id)
+        .not("id", "in", `(${[...excludeIds, ...Array.from(pendingSentIds)].join(",")})`)
+        .limit(5);
+      setSuggestedFriends((randomProfiles || []).slice(0, 5).map(p => ({ ...p, mutualNames: [] })));
       return;
     }
 
@@ -1203,7 +1210,7 @@ const MiraiSpace = () => {
             </div>
 
             {/* Suggested Friends */}
-            {suggestedFriends.length > 0 && (
+            {(
               <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
                 <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
                   <UserPlus className="h-3.5 w-3.5 inline mr-1" />Gợi ý kết bạn
@@ -1250,6 +1257,16 @@ const MiraiSpace = () => {
                     );
                   })}
                 </div>
+              </div>
+            )}
+            {suggestedFriends.length === 0 && (
+              <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+                <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                  <UserPlus className="h-3.5 w-3.5 inline mr-1" />Gợi ý kết bạn
+                </h3>
+                <p className={`text-[10px] text-center py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  Không có gợi ý nào
+                </p>
               </div>
             )}
 
