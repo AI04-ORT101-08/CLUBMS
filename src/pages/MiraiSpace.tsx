@@ -92,6 +92,7 @@ const MiraiSpace = () => {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [postLikers, setPostLikers] = useState<Record<string, string[]>>({});
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
+  const [suggestedFriends, setSuggestedFriends] = useState<{ id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]>([]);
 
   const fetchPostLikers = useCallback(async (postId: string) => {
     if (postLikers[postId]) return;
@@ -588,6 +589,113 @@ const MiraiSpace = () => {
   useEffect(() => {
     if (user && !isMobile) fetchMsgFriends();
   }, [user, isMobile, fetchMsgFriends]);
+
+  // Fetch suggested friends (non-friends who share mutual friends)
+  const fetchSuggestedFriends = useCallback(async () => {
+    if (!user || isMobile) return;
+    const { data: myFriendships } = await supabase
+      .from("friendships")
+      .select("requester_id, addressee_id")
+      .or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`)
+      .eq("status", "accepted");
+
+    const myFriendIds = (myFriendships || []).map(f =>
+      f.requester_id === user.id ? f.addressee_id : f.requester_id
+    );
+
+    const { data: pendingReqs } = await supabase
+      .from("friendships")
+      .select("addressee_id")
+      .eq("requester_id", user.id)
+      .eq("status", "pending");
+    const pendingSentIds = new Set((pendingReqs || []).map(r => r.addressee_id));
+
+    if (myFriendIds.length === 0) {
+      const { data: randomProfiles } = await supabase
+        .from("profiles")
+        .select("id, full_name, avatar_url")
+        .neq("id", user.id)
+        .limit(5);
+      setSuggestedFriends((randomProfiles || []).filter(p => !pendingSentIds.has(p.id)).slice(0, 5).map(p => ({ ...p, mutualNames: [] })));
+      return;
+    }
+
+    const { data: fofFriendships } = await supabase
+      .from("friendships")
+      .select("requester_id, addressee_id")
+      .eq("status", "accepted")
+      .or(myFriendIds.map(id => `requester_id.eq.${id},addressee_id.eq.${id}`).join(","));
+
+    const mutualMap = new Map<string, Set<string>>();
+    const excludeIds = new Set([user.id, ...myFriendIds]);
+
+    (fofFriendships || []).forEach(f => {
+      const friendId = myFriendIds.includes(f.requester_id) ? f.requester_id : f.addressee_id;
+      const candidateId = f.requester_id === friendId ? f.addressee_id : f.requester_id;
+      if (excludeIds.has(candidateId) || pendingSentIds.has(candidateId)) return;
+      if (!mutualMap.has(candidateId)) mutualMap.set(candidateId, new Set());
+      mutualMap.get(candidateId)!.add(friendId);
+    });
+
+    const sorted = Array.from(mutualMap.entries())
+      .sort((a, b) => b[1].size - a[1].size)
+      .slice(0, 5);
+
+    if (sorted.length === 0) {
+      setSuggestedFriends([]);
+      return;
+    }
+
+    const candidateIds = sorted.map(([id]) => id);
+    const allMutualIds = new Set<string>();
+    sorted.forEach(([, mSet]) => mSet.forEach(id => allMutualIds.add(id)));
+
+    const allIds = [...candidateIds, ...Array.from(allMutualIds)];
+    const { data: allProfiles } = await supabase
+      .from("profiles")
+      .select("id, full_name, avatar_url")
+      .in("id", allIds);
+
+    const profileMap = new Map((allProfiles || []).map(p => [p.id, p]));
+
+    const suggestions = sorted.map(([candidateId, mutualSet]) => {
+      const profile = profileMap.get(candidateId);
+      const mutualNames = Array.from(mutualSet).map(mid => profileMap.get(mid)?.full_name || "Người dùng");
+      return {
+        id: candidateId,
+        full_name: profile?.full_name || null,
+        avatar_url: profile?.avatar_url || null,
+        mutualNames,
+      };
+    });
+
+    setSuggestedFriends(suggestions);
+  }, [user, isMobile]);
+
+  useEffect(() => {
+    fetchSuggestedFriends();
+  }, [fetchSuggestedFriends]);
+
+  const sendFriendRequest = async (targetId: string) => {
+    if (!user) return;
+    setSuggestedFriends(prev => prev.map(f => f.id === targetId ? { ...f, sending: true } : f));
+    const { error } = await supabase.from("friendships").insert({ requester_id: user.id, addressee_id: targetId });
+    if (error) {
+      toast({ title: "Lỗi", description: error.message, variant: "destructive" });
+      setSuggestedFriends(prev => prev.map(f => f.id === targetId ? { ...f, sending: false } : f));
+    } else {
+      const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
+      await supabase.from("space_notifications").insert({
+        user_id: targetId,
+        actor_id: user.id,
+        type: "friend_request",
+        title: "Lời mời kết bạn",
+        content: `${senderName} đã gửi lời mời kết bạn`,
+      });
+      setSuggestedFriends(prev => prev.filter(f => f.id !== targetId));
+      toast({ title: "Đã gửi lời mời kết bạn" });
+    }
+  };
 
   useEffect(() => {
     fetchPosts();
@@ -1093,6 +1201,57 @@ const MiraiSpace = () => {
                 <LogOut className="h-4 w-4" /> Đăng xuất
               </button>
             </div>
+
+            {/* Suggested Friends */}
+            {suggestedFriends.length > 0 && (
+              <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+                <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                  <UserPlus className="h-3.5 w-3.5 inline mr-1" />Gợi ý kết bạn
+                </h3>
+                <div className="space-y-2">
+                  {suggestedFriends.map((sf) => {
+                    const mutualText = sf.mutualNames.length === 0
+                      ? null
+                      : sf.mutualNames.length <= 2
+                        ? `Bạn chung: ${sf.mutualNames.join(", ")}`
+                        : `Bạn chung: ${sf.mutualNames[0]}, ${sf.mutualNames[1]} và ${sf.mutualNames.length - 2} người khác`;
+                    return (
+                      <div key={sf.id} className="flex items-center gap-2">
+                        <button onClick={() => handleShowProfile(sf.id)} className="shrink-0">
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={sf.avatar_url || ""} />
+                            <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
+                              {(sf.full_name || "?")[0]?.toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                        </button>
+                        <div className="flex-1 min-w-0">
+                          <button onClick={() => handleShowProfile(sf.id)} className="block">
+                            <p className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                              {sf.full_name || "Người dùng"}
+                            </p>
+                          </button>
+                          {mutualText && (
+                            <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                              {mutualText}
+                            </p>
+                          )}
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className={`h-7 w-7 p-0 shrink-0 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+                          onClick={() => sendFriendRequest(sf.id)}
+                          disabled={sf.sending}
+                        >
+                          {sf.sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserPlus className="h-3.5 w-3.5" />}
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Footer */}
             <p className={`text-[10px] text-center ${isDark ? "text-gray-700" : "text-gray-300"}`}>
