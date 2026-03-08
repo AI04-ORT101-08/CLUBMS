@@ -298,6 +298,20 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
     enabled: !!events,
   });
 
+  // Fetch user's available vouchers
+  const { data: availableVouchers } = useQuery({
+    queryKey: ["space-vouchers", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("space_vouchers" as any).select("*").eq("user_id", user!.id).eq("is_used", false);
+      if (error) throw error;
+      return (data as any[]).filter((v: any) => !v.expires_at || new Date(v.expires_at) > new Date());
+    },
+    enabled: !!user,
+  });
+
+  const selectedVoucher = availableVouchers?.find((v: any) => v.id === selectedVoucherId) || null;
+  const voucherDiscount = selectedVoucher ? Number(selectedVoucher.discount_amount) : 0;
+
   const validationErrors = useMemo(() => {
     const errors: Record<string, string> = {};
     if (!guestName.trim()) errors.name = "Vui lòng nhập họ và tên";
@@ -313,20 +327,39 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
   const createRegistration = useMutation({
     mutationFn: async () => {
       if (!selectedEvent) throw new Error("No event");
+      const baseTotal = selectedEvent.ticket_price * quantity;
+      const finalTotal = Math.max(0, baseTotal - voucherDiscount);
       const { data, error } = await supabase.from("event_registrations").insert([{
         event_id: selectedEvent.id,
         user_id: user?.id || null,
         user_name: guestName.trim(),
         user_email: guestEmail.trim(),
         quantity,
-        total_amount: selectedEvent.ticket_price * quantity,
-        payment_status: "pending",
+        total_amount: finalTotal,
+        payment_status: finalTotal === 0 ? "completed" : "pending",
         payment_method: "sepay",
       }]).select().single();
       if (error) throw error;
+
+      // Mark voucher as used
+      if (selectedVoucher && user) {
+        await supabase.from("space_vouchers" as any).update({
+          is_used: true,
+          used_at: new Date().toISOString(),
+          used_for_registration_id: data.id,
+        }).eq("id", selectedVoucher.id);
+        queryClient.invalidateQueries({ queryKey: ["space-vouchers"] });
+      }
+
       return data;
     },
     onSuccess: (data) => {
+      if (data.total_amount === 0 || data.payment_status === "completed") {
+        toast({ title: "🎉 Đăng ký thành công!", description: "Voucher đã được áp dụng, bạn không cần thanh toán thêm." });
+        setSelectedEvent(null);
+        setSelectedVoucherId(null);
+        return;
+      }
       setCheckoutData({
         registrationId: data.id,
         userName: data.user_name,
