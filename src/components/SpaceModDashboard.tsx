@@ -186,14 +186,69 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     setPostsLoading(false);
   }, []);
 
+  const fetchTagSuggestions = useCallback(async () => {
+    setTagSuggestionsLoading(true);
+    const { data } = await supabase.from("tag_suggestions" as any).select("*").order("created_at", { ascending: false });
+    const suggestions = (data as any[]) || [];
+    // Enrich with user profiles
+    const userIds = [...new Set(suggestions.map((s: any) => s.user_id))];
+    const { data: profiles } = await supabase.from("profiles").select("id, full_name, avatar_url").in("id", userIds.length > 0 ? userIds : ["none"]);
+    const enriched = suggestions.map((s: any) => ({ ...s, profile: profiles?.find(p => p.id === s.user_id) || null }));
+    setTagSuggestions(enriched);
+    setPendingTagCount(enriched.filter((s: any) => s.status === "pending").length);
+    setTagSuggestionsLoading(false);
+  }, []);
+
+  const handleApproveTag = async (suggestion: any) => {
+    const { error } = await supabase.from("tag_suggestions" as any).update({ status: "approved", handled_by: userId, handled_at: new Date().toISOString() } as any).eq("id", suggestion.id);
+    if (error) { toast({ title: "Lỗi", variant: "destructive" }); return; }
+    // Notify requester
+    await supabase.from("space_notifications").insert({
+      user_id: suggestion.user_id, actor_id: userId, type: "tag_approved",
+      title: "✅ Tag đã được duyệt",
+      content: `Tag "${suggestion.tag_name}" mà bạn đề xuất đã được duyệt và sẽ sớm được thêm vào hệ thống!`,
+    });
+    // Notify all users who have posted (broadcast)
+    const { data: allUserIds } = await supabase.from("space_posts").select("user_id");
+    const uniqueIds = [...new Set((allUserIds || []).map((u: any) => u.user_id))].filter(id => id !== suggestion.user_id);
+    if (uniqueIds.length > 0) {
+      const notifications = uniqueIds.map(uid => ({
+        user_id: uid, actor_id: userId, type: "new_tag",
+        title: "🏷️ Tag mới",
+        content: `Tag "${suggestion.tag_name}" đã được thêm vào MiraiSpace!`,
+      }));
+      await supabase.from("space_notifications").insert(notifications);
+    }
+    toast({ title: `Đã duyệt tag "${suggestion.tag_name}"` });
+    fetchTagSuggestions();
+  };
+
+  const handleRejectTag = async (suggestion: any) => {
+    if (!tagRejectReason.trim()) { toast({ title: "Vui lòng nhập lý do từ chối", variant: "destructive" }); return; }
+    const { error } = await supabase.from("tag_suggestions" as any).update({ status: "rejected", handled_by: userId, handled_at: new Date().toISOString(), reject_reason: tagRejectReason.trim() } as any).eq("id", suggestion.id);
+    if (error) { toast({ title: "Lỗi", variant: "destructive" }); return; }
+    // Notify requester
+    await supabase.from("space_notifications").insert({
+      user_id: suggestion.user_id, actor_id: userId, type: "tag_rejected",
+      title: "❌ Tag bị từ chối",
+      content: `Tag "${suggestion.tag_name}" mà bạn đề xuất đã bị từ chối. Lý do: ${tagRejectReason.trim()}`,
+    });
+    setRejectingTagId(null);
+    setTagRejectReason("");
+    toast({ title: `Đã từ chối tag "${suggestion.tag_name}"` });
+    fetchTagSuggestions();
+  };
+
   useEffect(() => { setLoading(true); Promise.all([fetchStats(), fetchReports(), fetchUsers()]).finally(() => setLoading(false)); }, [fetchStats, fetchReports, fetchUsers]);
   useEffect(() => { fetchReports(); }, [reportFilter, fetchReports]);
   useEffect(() => { supabase.from("profiles").select("full_name").eq("id", userId).single().then(({ data }) => { if (data) setModProfile({ full_name: data.full_name }); }); }, [userId]);
   useEffect(() => { if (activeSection === "posts" && allPosts.length === 0) fetchAllPosts(); }, [activeSection, allPosts.length, fetchAllPosts]);
+  useEffect(() => { if (activeSection === "tags") fetchTagSuggestions(); }, [activeSection, fetchTagSuggestions]);
+  useEffect(() => { fetchTagSuggestions(); }, [fetchTagSuggestions]); // initial count
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([fetchReports(), fetchStats(), fetchUsers(), activeSection === "posts" ? fetchAllPosts() : Promise.resolve()]);
+    await Promise.all([fetchReports(), fetchStats(), fetchUsers(), activeSection === "posts" ? fetchAllPosts() : Promise.resolve(), activeSection === "tags" ? fetchTagSuggestions() : Promise.resolve()]);
     setRefreshing(false);
   };
 
