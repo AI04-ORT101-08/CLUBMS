@@ -148,25 +148,59 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     fetchReports();
   }, [reportFilter, fetchReports]);
 
-  const handleResolveReport = async (reportId: string) => {
-    await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: new Date().toISOString() }).eq("id", reportId);
-    toast({ title: "Đã xử lý báo cáo" });
-    fetchReports();
-    fetchStats();
-  };
+  // Fetch moderator profile name
+  useEffect(() => {
+    supabase.from("profiles").select("full_name").eq("id", userId).single().then(({ data }) => {
+      if (data) setModProfile({ full_name: data.full_name });
+    });
+  }, [userId]);
 
   const handleDeleteReportedPost = async (report: Report) => {
     if (!report.post_id) return;
+    const now = new Date();
     await supabase.from("space_posts").delete().eq("id", report.post_id);
-    await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: new Date().toISOString() }).eq("id", report.id);
-    toast({ title: "Đã xóa bài viết và xử lý báo cáo" });
+    await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: now.toISOString() }).eq("id", report.id);
+    
+    // Notify reporter
+    await supabase.from("space_notifications").insert({
+      user_id: report.reporter_id,
+      actor_id: userId,
+      type: "report_resolved",
+      title: "Báo cáo đã được xử lý",
+      content: `Bài viết bạn báo cáo đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" vào ${format(now, "HH:mm dd/MM/yyyy")}. Cảm ơn bạn rất nhiều!`,
+      reference_id: report.id,
+    });
+    
+    toast({ title: "Đã xóa bài viết và thông báo cho người báo cáo" });
     fetchReports();
     fetchStats();
   };
 
-  const handleDismissReport = async (reportId: string) => {
-    await supabase.from("space_reports").update({ status: "dismissed", handled_by: userId, handled_at: new Date().toISOString() }).eq("id", reportId);
-    toast({ title: "Đã bỏ qua báo cáo" });
+  const openDismissDialog = (report: Report) => {
+    setDismissingReport(report);
+    setDismissReason("");
+    setDismissDialogOpen(true);
+  };
+
+  const handleConfirmDismiss = async () => {
+    if (!dismissingReport || !dismissReason.trim()) return;
+    const now = new Date();
+    await supabase.from("space_reports").update({ status: "dismissed", handled_by: userId, handled_at: now.toISOString() }).eq("id", dismissingReport.id);
+    
+    // Notify reporter with reason
+    await supabase.from("space_notifications").insert({
+      user_id: dismissingReport.reporter_id,
+      actor_id: userId,
+      type: "report_dismissed",
+      title: "Yêu cầu báo cáo bị từ chối",
+      content: `Yêu cầu xoá bài viết của bạn đã bị từ chối bởi "${modProfile.full_name || "Moderator"}" với lý do: "${dismissReason.trim()}"`,
+      reference_id: dismissingReport.id,
+    });
+    
+    toast({ title: "Đã bỏ qua báo cáo và thông báo cho người báo cáo" });
+    setDismissDialogOpen(false);
+    setDismissingReport(null);
+    setDismissReason("");
     fetchReports();
     fetchStats();
   };
