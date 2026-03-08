@@ -424,6 +424,34 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Delete Reason Dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent className={`${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100 text-gray-900"}`}>
+          <DialogHeader>
+            <DialogTitle>Lý do xoá bài viết</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+              Vui lòng nhập lý do xoá bài viết. Người đăng bài và người báo cáo sẽ nhận được thông báo.
+            </p>
+            <Textarea
+              value={deleteReason}
+              onChange={(e) => setDeleteReason(e.target.value)}
+              placeholder="Nhập lý do xoá..."
+              className={`min-h-[80px] ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`}
+            />
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="ghost" onClick={() => setDeleteDialogOpen(false)} className="text-sm">
+              Hủy
+            </Button>
+            <Button variant="destructive" onClick={handleConfirmDelete} disabled={!deleteReason.trim()} className="text-sm">
+              Xác nhận xoá
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };
