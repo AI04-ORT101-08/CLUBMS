@@ -348,7 +348,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                       {/* Actions */}
                       {r.status === "pending" && (
                         <div className="flex gap-2 mt-2">
-                          <Button size="sm" variant="ghost" onClick={() => handleDeleteReportedPost(r)} className="text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 gap-1">
+                          <Button size="sm" variant="ghost" onClick={() => openDeleteDialog(r)} className="text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 gap-1">
                             <Trash2 className="h-3 w-3" /> Xóa bài
                           </Button>
                           <Button size="sm" variant="ghost" onClick={() => openDismissDialog(r)} className={`text-xs gap-1 ${textSecondary}`}>
