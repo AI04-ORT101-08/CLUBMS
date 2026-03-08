@@ -163,6 +163,35 @@ const Admin = () => {
   const totalRevenue = completedPayments?.reduce((sum, payment) => sum + Number(payment.amount), 0) || 0;
   const averageTransaction = totalTransactions > 0 ? totalRevenue / totalTransactions : 0;
 
+  // Query for members count
+  const { data: membersCount } = useQuery({
+    queryKey: ['members-count'],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('members')
+        .select('*', { count: 'exact', head: true });
+      if (error) return 0;
+      return count || 0;
+    },
+    enabled: isAdmin,
+  });
+
+  // Query for registration requests
+  const { data: registrationRequests } = useQuery({
+    queryKey: ['registration-requests-stats'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('registration_requests')
+        .select('id, status, created_at')
+        .order('created_at', { ascending: false });
+      if (error) return [];
+      return data || [];
+    },
+    enabled: isAdmin,
+  });
+
+  const pendingRegistrations = registrationRequests?.filter((r: any) => r.status === 'pending').length || 0;
+
   // Query for events count (admin only)
   const { data: eventsCount } = useQuery({
     queryKey: ['events-count'],
@@ -170,11 +199,20 @@ const Admin = () => {
       const { count, error } = await supabase
         .from('events')
         .select('*', { count: 'exact', head: true });
-      
-      if (error) {
-        console.error('Events count error:', error);
-        return 0;
-      }
+      if (error) return 0;
+      return count || 0;
+    },
+    enabled: isAdmin,
+  });
+
+  // Query for accounts count
+  const { data: accountsCount } = useQuery({
+    queryKey: ['accounts-count'],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true });
+      if (error) return 0;
       return count || 0;
     },
     enabled: isAdmin,
@@ -188,10 +226,7 @@ const Admin = () => {
         .from('bug_reports')
         .select('*')
         .order('created_at', { ascending: false });
-      if (error) {
-        console.error('Bug reports query error:', error);
-        return [];
-      }
+      if (error) return [];
       return data || [];
     },
     enabled: isAdmin,
