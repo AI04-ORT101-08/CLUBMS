@@ -9,6 +9,41 @@ import miraiLogo from "@/assets/mirai-logo.jpg";
 import bgDesktop from "@/assets/bg-desktop.jpg";
 import bgMobile from "@/assets/bg-mobile.jpg";
 
+const CountdownTimer = ({ targetDate }: { targetDate: Date }) => {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const calc = () => {
+      const diff = Math.max(0, targetDate.getTime() - Date.now());
+      setTimeLeft({
+        days: Math.floor(diff / 86400000),
+        hours: Math.floor((diff % 86400000) / 3600000),
+        minutes: Math.floor((diff % 3600000) / 60000),
+        seconds: Math.floor((diff % 60000) / 1000),
+      });
+    };
+    calc();
+    const id = setInterval(calc, 1000);
+    return () => clearInterval(id);
+  }, [targetDate]);
+
+  return (
+    <div className="flex justify-center gap-3 mt-4">
+      {[
+        { val: timeLeft.days, label: "Ngày" },
+        { val: timeLeft.hours, label: "Giờ" },
+        { val: timeLeft.minutes, label: "Phút" },
+        { val: timeLeft.seconds, label: "Giây" },
+      ].map((item) => (
+        <div key={item.label} className="flex flex-col items-center">
+          <span className="text-3xl sm:text-4xl font-bold text-white tabular-nums">{String(item.val).padStart(2, "0")}</span>
+          <span className="text-[10px] sm:text-xs text-white/60 mt-1">{item.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 const Index = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
