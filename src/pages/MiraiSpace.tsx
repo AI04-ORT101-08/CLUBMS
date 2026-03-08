@@ -2342,24 +2342,12 @@ const MiraiSpace = () => {
                         {post.content && (
                           <p className={`text-sm mb-2 ${isDark ? "text-gray-200" : "text-gray-800"}`}>{post.content}</p>
                         )}
-                        {(() => {
-                          const urls = post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : []);
-                          if (urls.length === 0) return null;
-                          const isVideo = (url: string) => /\.(mp4|webm|mov|avi|mkv)(\?|$)/i.test(url);
-                          return (
-                            <div className={urls.length === 1 ? "mb-2" : `grid grid-cols-2 gap-0.5 mb-2`}>
-                              {urls.map((url, i) => (
-                                <div key={i} className={urls.length === 1 ? "" : "aspect-square overflow-hidden rounded"}>
-                                  {isVideo(url) ? (
-                                    <video src={url} controls className="w-full h-full object-cover rounded-lg" preload="metadata" />
-                                  ) : (
-                                    <img src={url} alt="" className="w-full h-full object-cover rounded-lg" loading="lazy" />
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          );
-                        })()}
+                        <div className="mb-2">
+                          <FacebookMediaGrid
+                            urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])}
+                            isDark={isDark}
+                          />
+                        </div>
                         <div className={`flex items-center gap-4 text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                           <span className="flex items-center gap-1"><Heart className="h-3 w-3" /> {post.likes_count}</span>
                           <span className="flex items-center gap-1"><MessageCircle className="h-3 w-3" /> {post.comments_count}</span>
