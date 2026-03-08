@@ -561,23 +561,16 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                       </div>
                     </div>
 
-                    {/* Per-report dismiss action */}
-                    {r.status === "pending" && (
-                      <Button size="sm" variant="ghost" onClick={() => openDismissDialog(r)}
-                        className={`w-full h-7 text-[11px] font-medium gap-1.5 rounded-lg ${isDark ? "bg-white/5 text-gray-400 hover:bg-white/10 border border-white/[0.06]" : "bg-gray-100 text-gray-500 hover:bg-gray-200 border border-gray-200"}`}>
-                        <Eye className="h-3 w-3" /> Bỏ qua báo cáo này
-                      </Button>
-                    )}
                   </div>
                 );
               })()}
 
-              {/* Global action: delete post */}
+              {/* Action button: Xử lý */}
               {detailGroup.hasPending && (
-                <Button size="sm" onClick={() => openDeleteDialog(detailGroup)}
-                  className={`w-full h-9 text-xs font-medium gap-1.5 rounded-xl ${isDark ? "bg-red-500/15 text-red-300 hover:bg-red-500/25 border border-red-500/20" : "bg-red-50 text-red-600 hover:bg-red-100 border border-red-200"}`}
+                <Button size="sm" onClick={() => openActionDialog(detailGroup)}
+                  className={`w-full h-9 text-xs font-medium gap-1.5 rounded-xl ${isDark ? "bg-pink-500/15 text-pink-300 hover:bg-pink-500/25 border border-pink-500/20" : "bg-pink-50 text-pink-600 hover:bg-pink-100 border border-pink-200"}`}
                   variant="ghost">
-                  <Trash2 className="h-3.5 w-3.5" /> Xóa bài viết này
+                  <Gavel className="h-3.5 w-3.5" /> Xử lý
                 </Button>
               )}
             </div>
