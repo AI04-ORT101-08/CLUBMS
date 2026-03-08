@@ -160,8 +160,14 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const handleRefresh = async () => { setRefreshing(true); await Promise.all([fetchReports(), fetchStats(), fetchUsers()]); setRefreshing(false); };
 
   // ── actions ────────────────────────────────────────────────
-  const openDeleteDialog = (group: GroupedReport) => { setDeletingGroup(group); setDeleteReason(""); setDeleteDialogOpen(true); };
-  const openDismissDialog = (report: Report) => { setDismissingReport(report); setDismissReason(""); setDismissDialogOpen(true); };
+  const openActionDialog = (group: GroupedReport) => {
+    setActionDialogGroup(group);
+    setDeleteReason("");
+    setDismissReason("");
+    setDismissingReport(null);
+    setActionTab("dismiss");
+    setActionDialogOpen(true);
+  };
 
   const handleConfirmDelete = async () => {
     if (!deletingGroup || !deletingGroup.post_id || !deleteReason.trim()) return;
