@@ -79,6 +79,14 @@ async function verifySpeakerPayment(payload: Record<string, any>) {
   return data?.verified === true;
 }
 
+async function verifyDonationPayment(payload: Record<string, any>) {
+  const { data, error } = await supabase.functions.invoke("verify-donation-payment", {
+    body: { donation_id: payload.donationId },
+  });
+  if (error) throw error;
+  return data?.verified === true;
+}
+
 export function BackgroundPaymentProvider({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
