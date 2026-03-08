@@ -477,6 +477,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
           {([
             { key: "reports" as const, label: "Báo cáo", icon: Flag, count: stats.pendingReports },
             { key: "posts" as const, label: "Bài viết", icon: FileText, count: 0 },
+            { key: "tags" as const, label: "Tag", icon: TagIcon, count: pendingTagCount },
             { key: "users" as const, label: "Người dùng", icon: Users, count: 0 },
           ]).map(tab => (
             <button key={tab.key} onClick={() => setActiveSection(tab.key)}
