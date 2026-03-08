@@ -1302,9 +1302,9 @@ const MiraiSpace = () => {
         {!isMobile && (
           <div className="space-y-2.5 sticky top-3 self-start">
             {/* Online Friends / Recent Chats */}
-            <div className={`rounded-xl p-4 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-              <h3 className={`text-sm font-semibold mb-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                <MessageSquare className="h-4 w-4 inline mr-1.5" />Liên hệ
+            <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+              <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                <MessageSquare className="h-3.5 w-3.5 inline mr-1" />Liên hệ
               </h3>
               {msgFriends.length === 0 ? (
                 <div>
