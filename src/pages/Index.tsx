@@ -56,7 +56,8 @@ const CountdownTimer = ({ targetDate }: { targetDate: Date }) => {
 const Index = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user } = useAuth();
+  const { user, userRole } = useAuth();
+  const isClubMember = user && userRole && userRole !== 'external';
   const isMobile = useIsMobile();
   const [assetsLoaded, setAssetsLoaded] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
