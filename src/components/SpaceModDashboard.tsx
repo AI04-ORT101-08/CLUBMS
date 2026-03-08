@@ -626,13 +626,13 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
           </DialogHeader>
 
           {actionDialogGroup && (
-            <Tabs value={actionTab} onValueChange={(v) => setActionTab(v as "dismiss" | "delete")} className="w-full">
+            <Tabs value={actionTab} onValueChange={(v) => setActionTab(v as "dismiss" | "advanced")} className="w-full">
               <TabsList className={`w-full grid grid-cols-2 rounded-xl h-9 ${isDark ? "bg-white/[0.04]" : "bg-gray-100"}`}>
                 <TabsTrigger value="dismiss" className={`text-[11px] font-medium gap-1.5 rounded-lg data-[state=active]:shadow-sm ${isDark ? "data-[state=active]:bg-white/10 data-[state=active]:text-white" : ""}`}>
                   <Eye className="h-3 w-3" /> Bỏ qua báo cáo
                 </TabsTrigger>
-                <TabsTrigger value="delete" className={`text-[11px] font-medium gap-1.5 rounded-lg data-[state=active]:shadow-sm ${isDark ? "data-[state=active]:bg-white/10 data-[state=active]:text-white" : ""}`}>
-                  <Trash2 className="h-3 w-3" /> Xoá bài viết
+                <TabsTrigger value="advanced" className={`text-[11px] font-medium gap-1.5 rounded-lg data-[state=active]:shadow-sm ${isDark ? "data-[state=active]:bg-white/10 data-[state=active]:text-white" : ""}`}>
+                  <ShieldAlert className="h-3 w-3" /> Xử lý nâng cao
                 </TabsTrigger>
               </TabsList>
 
@@ -641,7 +641,6 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
                   Chọn báo cáo cần bỏ qua. Người báo cáo sẽ nhận thông báo kèm lý do.
                 </p>
-                {/* Pick which pending report to dismiss */}
                 <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
                   {actionDialogGroup.reports.filter(r => r.status === "pending").map(r => (
                     <button key={r.id} onClick={() => setDismissingReport(r)}
@@ -673,15 +672,59 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 </Button>
               </TabsContent>
 
-              {/* ── Tab: Delete post ─── */}
-              <TabsContent value="delete" className="space-y-3 mt-3">
+              {/* ── Tab: Advanced actions ─── */}
+              <TabsContent value="advanced" className="space-y-3 mt-3">
                 <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                  Bài viết sẽ bị xoá vĩnh viễn. Người đăng bài và tất cả người báo cáo sẽ nhận thông báo.
+                  Chọn các hành động cần thực hiện. Có thể chọn nhiều hành động cùng lúc.
                 </p>
-                <Textarea value={deleteReason} onChange={(e) => setDeleteReason(e.target.value)} placeholder="Nhập lý do xoá bài..."
+
+                {/* Action checkboxes */}
+                <div className="space-y-2">
+                  {([
+                    { key: "deletePost" as const, icon: Trash2, label: "Xoá bài viết", desc: "Xoá vĩnh viễn bài viết này", color: isDark ? "text-red-400" : "text-red-500" },
+                    { key: "warnUser" as const, icon: AlertTriangle, label: "Cảnh báo người dùng", desc: "Gửi cảnh báo đến tác giả bài viết", color: isDark ? "text-amber-400" : "text-amber-500" },
+                    { key: "banUser" as const, icon: Ban, label: "Cấm tài khoản", desc: "Cấm tác giả khỏi MiraiSpace", color: isDark ? "text-red-400" : "text-red-600" },
+                  ] as const).map(action => (
+                    <label key={action.key}
+                      className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all ${
+                        advancedActions[action.key]
+                          ? isDark ? "bg-white/[0.06] border border-white/10" : "bg-pink-50/80 border border-pink-200"
+                          : isDark ? "bg-white/[0.02] border border-white/[0.04] hover:bg-white/[0.04]" : "bg-gray-50/50 border border-gray-100 hover:bg-gray-50"
+                      }`}>
+                      <Checkbox
+                        checked={advancedActions[action.key]}
+                        onCheckedChange={(checked) => setAdvancedActions(prev => ({ ...prev, [action.key]: !!checked }))}
+                        className={isDark ? "border-gray-600 data-[state=checked]:bg-pink-500 data-[state=checked]:border-pink-500" : ""}
+                      />
+                      <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${isDark ? "bg-white/5" : "bg-white"}`}>
+                        <action.icon className={`h-4 w-4 ${action.color}`} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className={`text-xs font-semibold ${isDark ? "text-gray-200" : "text-gray-800"}`}>{action.label}</p>
+                        <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>{action.desc}</p>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+
+                {/* Ban warning */}
+                {advancedActions.banUser && (
+                  <div className={`flex items-start gap-2 px-3 py-2 rounded-lg ${isDark ? "bg-red-500/10 border border-red-500/15" : "bg-red-50 border border-red-200"}`}>
+                    <Ban className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${isDark ? "text-red-400" : "text-red-500"}`} />
+                    <p className={`text-[11px] ${isDark ? "text-red-300" : "text-red-600"}`}>
+                      Người dùng sẽ không thể truy cập MiraiSpace sau khi bị cấm.
+                    </p>
+                  </div>
+                )}
+
+                <Textarea value={advancedReason} onChange={(e) => setAdvancedReason(e.target.value)} placeholder="Nhập lý do xử lý..."
                   className={`min-h-[70px] rounded-xl text-sm ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`} />
-                <Button variant="destructive" onClick={handleConfirmDelete} disabled={!deleteReason.trim()} className="w-full text-xs rounded-xl">
-                  Xác nhận xoá bài viết
+                <Button
+                  variant={advancedActions.deletePost || advancedActions.banUser ? "destructive" : "default"}
+                  onClick={handleConfirmAdvanced}
+                  disabled={!advancedReason.trim() || (!advancedActions.deletePost && !advancedActions.warnUser && !advancedActions.banUser)}
+                  className="w-full text-xs rounded-xl">
+                  Xác nhận xử lý
                 </Button>
               </TabsContent>
             </Tabs>
