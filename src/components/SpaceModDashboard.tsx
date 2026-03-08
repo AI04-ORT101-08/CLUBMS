@@ -67,6 +67,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [actionDialogGroup, setActionDialogGroup] = useState<GroupedReport | null>(null);
   const [actionTab, setActionTab] = useState<"dismiss" | "advanced">("dismiss");
   const [advancedActions, setAdvancedActions] = useState<{ deletePost: boolean; warnUser: boolean; banUser: boolean }>({ deletePost: false, warnUser: false, banUser: false });
+  const [banDuration, setBanDuration] = useState<number | null>(null); // days, null = permanent
   const [advancedReason, setAdvancedReason] = useState("");
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
@@ -166,6 +167,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     setDeleteReason("");
     setAdvancedReason("");
     setAdvancedActions({ deletePost: false, warnUser: false, banUser: false });
+    setBanDuration(null);
     setDismissReason("");
     setDismissingReport(null);
     setActionTab("dismiss");
@@ -208,10 +210,12 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
 
     // Ban user
     if (advancedActions.banUser && postAuthorId) {
-      await supabase.from("space_banned_users" as any).upsert({ user_id: postAuthorId, banned_by: userId, reason: advancedReason.trim() }, { onConflict: "user_id" });
+      const bannedUntil = banDuration ? new Date(Date.now() + banDuration * 24 * 60 * 60 * 1000).toISOString() : null;
+      const durationLabel = banDuration ? `${banDuration} ngày` : "vĩnh viễn";
+      await supabase.from("space_banned_users" as any).upsert({ user_id: postAuthorId, banned_by: userId, reason: advancedReason.trim(), banned_until: bannedUntil }, { onConflict: "user_id" });
       await supabase.from("space_notifications").insert({
         user_id: postAuthorId, actor_id: userId, type: "banned", title: "🚫 Tài khoản đã bị cấm",
-        content: `Tài khoản của bạn đã bị cấm khỏi MiraiSpace bởi moderator "${modName}" với lý do: "${advancedReason.trim()}"`,
+        content: `Tài khoản của bạn đã bị cấm khỏi MiraiSpace (${durationLabel}) bởi moderator "${modName}" với lý do: "${advancedReason.trim()}"`,
         reference_id: group.post_id,
       });
     }
@@ -707,13 +711,39 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                   ))}
                 </div>
 
-                {/* Ban warning */}
+                {/* Ban duration picker */}
                 {advancedActions.banUser && (
-                  <div className={`flex items-start gap-2 px-3 py-2 rounded-lg ${isDark ? "bg-red-500/10 border border-red-500/15" : "bg-red-50 border border-red-200"}`}>
-                    <Ban className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${isDark ? "text-red-400" : "text-red-500"}`} />
-                    <p className={`text-[11px] ${isDark ? "text-red-300" : "text-red-600"}`}>
-                      Người dùng sẽ không thể truy cập MiraiSpace sau khi bị cấm.
-                    </p>
+                  <div className="space-y-2">
+                    <p className={`text-[11px] font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Thời gian cấm:</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {([
+                        { label: "1 ngày", value: 1 },
+                        { label: "3 ngày", value: 3 },
+                        { label: "7 ngày", value: 7 },
+                        { label: "14 ngày", value: 14 },
+                        { label: "30 ngày", value: 30 },
+                        { label: "Vĩnh viễn", value: null },
+                      ] as { label: string; value: number | null }[]).map(opt => (
+                        <button key={opt.label} onClick={() => setBanDuration(opt.value)}
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all ${
+                            banDuration === opt.value
+                              ? isDark
+                                ? opt.value === null ? "bg-red-500/20 text-red-300 ring-1 ring-red-500/30" : "bg-pink-500/20 text-pink-300 ring-1 ring-pink-500/30"
+                                : opt.value === null ? "bg-red-50 text-red-600 ring-1 ring-red-200" : "bg-pink-50 text-pink-600 ring-1 ring-pink-200"
+                              : isDark ? "text-gray-500 hover:text-gray-300 hover:bg-white/5 border border-white/[0.06]" : "text-gray-400 hover:text-gray-600 hover:bg-gray-50 border border-gray-200"
+                          }`}>
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                    {banDuration === null && (
+                      <div className={`flex items-start gap-2 px-3 py-2 rounded-lg ${isDark ? "bg-red-500/10 border border-red-500/15" : "bg-red-50 border border-red-200"}`}>
+                        <Ban className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${isDark ? "text-red-400" : "text-red-500"}`} />
+                        <p className={`text-[11px] ${isDark ? "text-red-300" : "text-red-600"}`}>
+                          Người dùng sẽ bị cấm vĩnh viễn khỏi MiraiSpace.
+                        </p>
+                      </div>
+                    )}
                   </div>
                 )}
 
