@@ -158,23 +158,49 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     });
   }, [userId]);
 
-  const handleDeleteReportedPost = async (report: Report) => {
-    if (!report.post_id) return;
+  const openDeleteDialog = (report: Report) => {
+    setDeletingReport(report);
+    setDeleteReason("");
+    setDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingReport || !deletingReport.post_id || !deleteReason.trim()) return;
     const now = new Date();
-    await supabase.from("space_posts").delete().eq("id", report.post_id);
-    await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: now.toISOString() }).eq("id", report.id);
+    const postAuthorId = deletingReport.post?.user_id;
+    await supabase.from("space_posts").delete().eq("id", deletingReport.post_id);
+    await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: now.toISOString() }).eq("id", deletingReport.id);
     
-    // Notify reporter
-    await supabase.from("space_notifications").insert({
-      user_id: report.reporter_id,
-      actor_id: userId,
-      type: "report_resolved",
-      title: "Báo cáo đã được xử lý",
-      content: `Bài viết bạn báo cáo đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" vào ${format(now, "HH:mm dd/MM/yyyy")}. Cảm ơn bạn rất nhiều!`,
-      reference_id: report.id,
-    });
+    const notifications: any[] = [
+      // Notify reporter
+      {
+        user_id: deletingReport.reporter_id,
+        actor_id: userId,
+        type: "report_resolved",
+        title: "Báo cáo đã được xử lý",
+        content: `Bài viết bạn báo cáo đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" vào ${format(now, "HH:mm dd/MM/yyyy")}. Cảm ơn bạn rất nhiều!`,
+        reference_id: deletingReport.id,
+      },
+    ];
+
+    // Notify post author
+    if (postAuthorId && postAuthorId !== deletingReport.reporter_id) {
+      notifications.push({
+        user_id: postAuthorId,
+        actor_id: userId,
+        type: "post_deleted",
+        title: "Bài viết đã bị xoá",
+        content: `Bài viết của bạn đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" với lý do: "${deleteReason.trim()}"`,
+        reference_id: deletingReport.id,
+      });
+    }
+
+    await supabase.from("space_notifications").insert(notifications);
     
-    toast({ title: "Đã xóa bài viết và thông báo cho người báo cáo" });
+    toast({ title: "Đã xóa bài viết và thông báo cho các bên liên quan" });
+    setDeleteDialogOpen(false);
+    setDeletingReport(null);
+    setDeleteReason("");
     fetchReports();
     fetchStats();
   };
