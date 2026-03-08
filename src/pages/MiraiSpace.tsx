@@ -1449,7 +1449,7 @@ const MiraiSpace = () => {
                             </p>
                             {notif.type === "friend_request" && notif.actor_id && (
                               <Button size="sm" variant="ghost" className={`h-6 text-[11px] px-2 ${isDark ? "text-pink-400 hover:bg-gray-700" : "text-pink-500 hover:bg-pink-100"}`}
-                                onClick={(e) => { e.stopPropagation(); handleShowProfile(notif.actor_id); }}>
+                                onClick={(e) => { e.stopPropagation(); handleShowProfilePopup(notif.actor_id); }}>
                                 Xem
                               </Button>
                             )}
