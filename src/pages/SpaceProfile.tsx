@@ -87,6 +87,7 @@ const SpaceProfile = () => {
   const [savingName, setSavingName] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [revealedSensitive, setRevealedSensitive] = useState<Set<string>>(new Set());
+  const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
 
   // Personal info editing
   const [editingInfo, setEditingInfo] = useState(false);
