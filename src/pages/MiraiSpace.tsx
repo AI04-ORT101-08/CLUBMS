@@ -2266,7 +2266,149 @@ const MiraiSpace = () => {
               )}
             </div>
 
-            {/* Trending / Stats */}
+            {/* Friends & Requests */}
+            <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+              <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                <UserCheck className="h-3.5 w-3.5 inline mr-1" />Bạn bè ({friendsList.length})
+              </h3>
+
+              {/* Friend Requests sub-section */}
+              {friendRequests.length > 0 && (
+                <div className={`mb-2 pb-2 ${isDark ? "border-b border-gray-800" : "border-b border-gray-100"}`}>
+                  <p className={`text-[10px] font-semibold uppercase tracking-wide mb-1.5 ${isDark ? "text-yellow-400" : "text-orange-500"}`}>
+                    <UserPlus className="h-3 w-3 inline mr-0.5" />Yêu cầu ({friendRequests.length})
+                  </p>
+                  <div className="space-y-2">
+                    {friendRequests.slice(0, 5).map((req) => (
+                      <div key={req.id} className="flex items-center gap-2">
+                        <button onClick={() => handleShowProfile(req.id)} className="shrink-0">
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={req.avatar_url || ""} />
+                            <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
+                              {(req.full_name || "?")[0]?.toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                        </button>
+                        <div className="flex-1 min-w-0">
+                          <p className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                            {req.full_name || req.email.split("@")[0]}
+                          </p>
+                        </div>
+                        <div className="flex gap-1">
+                          <Button size="sm" variant="ghost" onClick={() => handleAcceptRequest(req.friendship_id, req.requester_id)}
+                            disabled={friendActionLoading === req.requester_id}
+                            className={`h-6 w-6 p-0 ${isDark ? "text-green-400 hover:bg-gray-800" : "text-green-500 hover:bg-green-50"}`}>
+                            {friendActionLoading === req.requester_id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => handleDeclineRequest(req.friendship_id, req.requester_id)}
+                            disabled={friendActionLoading === req.requester_id}
+                            className={`h-6 w-6 p-0 ${isDark ? "text-gray-500 hover:text-red-400 hover:bg-gray-800" : "text-gray-400 hover:text-red-500 hover:bg-red-50"}`}>
+                            <X className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Friends list */}
+              {friendsList.length === 0 ? (
+                <p className={`text-xs text-center py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có bạn bè</p>
+              ) : (
+                <div className="space-y-1">
+                  {friendsList.slice(0, 8).map((friend) => (
+                    <div key={friend.id} className="flex items-center gap-2">
+                      <button onClick={() => handleShowProfile(friend.id)} className="shrink-0">
+                        <Avatar className="h-8 w-8">
+                          <AvatarImage src={friend.avatar_url || ""} />
+                          <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
+                            {(friend.full_name || "?")[0]?.toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                      </button>
+                      <div className="flex-1 min-w-0">
+                        <button onClick={() => handleShowProfile(friend.id)} className="block">
+                          <p className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                            {friend.full_name || friend.email.split("@")[0]}
+                          </p>
+                        </button>
+                      </div>
+                      <Button size="sm" variant="ghost" onClick={() => {
+                        const chatFriend: ChatFriend = { id: friend.id, full_name: friend.full_name, avatar_url: friend.avatar_url, email: friend.email };
+                        const exists = openChats.find(c => c.friend.id === friend.id);
+                        if (!exists) setOpenChats(prev => [...prev, { friend: chatFriend, minimized: false }]);
+                        else setOpenChats(prev => prev.map(c => c.friend.id === friend.id ? { ...c, minimized: false } : c));
+                      }} className={`h-6 w-6 p-0 shrink-0 ${isDark ? "text-gray-400 hover:text-pink-400 hover:bg-gray-800" : "text-gray-400 hover:text-pink-500 hover:bg-pink-50"}`}>
+                        <MessageSquare className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Suggested Friends */}
+            {suggestedFriends.length > 0 && (
+              <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+                <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                  <UserPlus className="h-3.5 w-3.5 inline mr-1" />Gợi ý kết bạn
+                </h3>
+                <div className="space-y-2">
+                  {suggestedFriends.map((sf) => {
+                    const mutualText = sf.mutualNames.length === 0
+                      ? null
+                      : sf.mutualNames.length <= 2
+                        ? `Bạn chung: ${sf.mutualNames.join(", ")}`
+                        : `Bạn chung: ${sf.mutualNames[0]}, ${sf.mutualNames[1]} và ${sf.mutualNames.length - 2} người khác`;
+                    return (
+                      <div key={sf.id} className="flex items-center gap-2">
+                        <button onClick={() => handleShowProfile(sf.id)} className="shrink-0">
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={sf.avatar_url || ""} />
+                            <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
+                              {(sf.full_name || "?")[0]?.toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                        </button>
+                        <div className="flex-1 min-w-0">
+                          <button onClick={() => handleShowProfile(sf.id)} className="block">
+                            <p className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                              {sf.full_name || "Người dùng"}
+                            </p>
+                          </button>
+                          {mutualText && (
+                            <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                              {mutualText}
+                            </p>
+                          )}
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className={`h-7 w-7 p-0 shrink-0 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+                          onClick={() => sendFriendRequest(sf.id)}
+                          disabled={sf.sending}
+                        >
+                          {sf.sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserPlus className="h-3.5 w-3.5" />}
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {suggestedFriends.length === 0 && (
+              <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+                <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                  <UserPlus className="h-3.5 w-3.5 inline mr-1" />Gợi ý kết bạn
+                </h3>
+                <p className={`text-[10px] text-center py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  Không có gợi ý nào
+                </p>
+              </div>
+            )}
+
             <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
               <h3 className={`text-xs font-semibold mb-1.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
                 📊 Thống kê
