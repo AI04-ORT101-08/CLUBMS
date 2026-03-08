@@ -1425,6 +1425,123 @@ const MiraiSpace = () => {
 
       <div className="flex-1 overflow-y-auto pb-8">
 
+      {/* Mobile: Friends tab */}
+      <div className={`px-4 py-3 space-y-1 ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Bạn bè</h2>
+          <Button variant="ghost" size="sm" onClick={() => setFriendSearchOpen(true)} className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}>
+            <Search className="h-3.5 w-3.5 mr-1" /> Tìm bạn
+          </Button>
+        </div>
+        {/* Sub-tabs */}
+        <div className={`flex rounded-lg overflow-hidden mb-3 ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+          <button
+            onClick={() => setFriendsSubTab("list")}
+            className={`flex-1 py-2 text-sm font-medium transition-colors ${friendsSubTab === "list" ? (isDark ? "bg-pink-600 text-white" : "bg-pink-500 text-white") : (isDark ? "text-gray-400" : "text-gray-500")}`}
+          >
+            Bạn bè ({friendsList.length})
+          </button>
+          <button
+            onClick={() => setFriendsSubTab("requests")}
+            className={`flex-1 py-2 text-sm font-medium transition-colors relative ${friendsSubTab === "requests" ? (isDark ? "bg-pink-600 text-white" : "bg-pink-500 text-white") : (isDark ? "text-gray-400" : "text-gray-500")}`}
+          >
+            Yêu cầu kết bạn {friendRequests.length > 0 && <span className="ml-1 inline-flex items-center justify-center h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[9px] font-bold px-1">{friendRequests.length}</span>}
+          </button>
+        </div>
+
+        {friendsLoading ? (
+          <div className="flex justify-center py-12"><Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} /></div>
+        ) : friendsSubTab === "list" ? (
+          friendsList.length === 0 ? (
+            <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+              <UserCheck className="h-12 w-12 mx-auto mb-3 opacity-30" />
+              <p className="text-sm">Chưa có bạn bè nào</p>
+              <Button variant="ghost" size="sm" onClick={() => setFriendSearchOpen(true)} className={`mt-2 text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}>
+                <Search className="h-3.5 w-3.5 mr-1" /> Tìm bạn bè
+              </Button>
+            </div>
+          ) : (
+            friendsList.map((friend) => (
+              <div key={friend.id} className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}>
+                <button onClick={() => openViewProfile(friend.id)} className="shrink-0">
+                  <Avatar className="h-11 w-11">
+                    <AvatarImage src={friend.avatar_url || ""} />
+                    <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                      {(friend.full_name || friend.email || "?")[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </button>
+                <div className="flex-1 min-w-0">
+                  <button onClick={() => openViewProfile(friend.id)} className="text-left">
+                    <p className={`text-sm font-semibold truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                      {friend.full_name || friend.email.split("@")[0]}
+                      {friend.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
+                    </p>
+                  </button>
+                  <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{friend.email}</p>
+                </div>
+                <div className="flex gap-1.5">
+                  <Button size="sm" variant="ghost" onClick={() => {
+                    const chatFriend: ChatFriend = { id: friend.id, full_name: friend.full_name, avatar_url: friend.avatar_url, email: friend.email };
+                    const exists = openChats.find(c => c.friend.id === friend.id);
+                    if (!exists) setOpenChats(prev => [...prev, { friend: chatFriend, minimized: false }]);
+                    else setOpenChats(prev => prev.map(c => c.friend.id === friend.id ? { ...c, minimized: false } : c));
+                  }} className={`h-8 w-8 p-0 ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-500 hover:text-pink-500"}`}>
+                    <MessageSquare className="h-4 w-4" />
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => handleRemoveFriend(friend.friendship_id)}
+                    disabled={friendActionLoading === friend.friendship_id}
+                    className={`h-8 w-8 p-0 ${isDark ? "text-gray-500 hover:text-red-400" : "text-gray-400 hover:text-red-500"}`}>
+                    {friendActionLoading === friend.friendship_id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </div>
+            ))
+          )
+        ) : (
+          friendRequests.length === 0 ? (
+            <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+              <UserPlus className="h-12 w-12 mx-auto mb-3 opacity-30" />
+              <p className="text-sm">Không có yêu cầu kết bạn nào</p>
+            </div>
+          ) : (
+            friendRequests.map((req) => (
+              <div key={req.id} className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}>
+                <button onClick={() => openViewProfile(req.id)} className="shrink-0">
+                  <Avatar className="h-11 w-11">
+                    <AvatarImage src={req.avatar_url || ""} />
+                    <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                      {(req.full_name || req.email || "?")[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </button>
+                <div className="flex-1 min-w-0">
+                  <button onClick={() => openViewProfile(req.id)} className="text-left">
+                    <p className={`text-sm font-semibold truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                      {req.full_name || req.email.split("@")[0]}
+                      {req.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
+                    </p>
+                  </button>
+                  <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{req.email}</p>
+                </div>
+                <div className="flex gap-1.5">
+                  <Button size="sm" onClick={() => handleAcceptRequest(req.friendship_id, req.requester_id)}
+                    disabled={friendActionLoading === req.requester_id}
+                    className={`h-8 text-xs ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"}`}>
+                    {friendActionLoading === req.requester_id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <><Check className="h-3.5 w-3.5 mr-1" /> Chấp nhận</>}
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => handleDeclineRequest(req.friendship_id, req.requester_id)}
+                    disabled={friendActionLoading === req.requester_id}
+                    className={`h-8 text-xs ${isDark ? "border-gray-700 text-gray-400 hover:text-red-400" : "border-gray-200 text-gray-500 hover:text-red-500"}`}>
+                    <X className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
+            ))
+          )
+        )}
+      </div>
+
       {/* Mobile: Notifications tab */}
       <div className={`px-4 py-3 space-y-1 ${mobileTab === "notifications" ? "block lg:hidden" : "hidden"}`}>
         <div className="flex items-center justify-between mb-3">
