@@ -101,6 +101,31 @@ const MiraiSpace = () => {
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [suggestedFriends, setSuggestedFriends] = useState<{ id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]>([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
+  const [activeView, setActiveView] = useState<"feed" | "dashboard">("feed");
+  const [reportingPostId, setReportingPostId] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState("");
+  const [reportDetails, setReportDetails] = useState("");
+  const [submittingReport, setSubmittingReport] = useState(false);
+
+  const handleReportPost = async () => {
+    if (!reportingPostId || !reportReason || !user) return;
+    setSubmittingReport(true);
+    const { error } = await supabase.from("space_reports" as any).insert({
+      post_id: reportingPostId,
+      reporter_id: user.id,
+      reason: reportReason,
+      details: reportDetails || null,
+    });
+    setSubmittingReport(false);
+    if (error) {
+      toast({ title: "Lỗi khi gửi báo cáo", variant: "destructive" });
+    } else {
+      toast({ title: "Đã gửi báo cáo thành công" });
+    }
+    setReportingPostId(null);
+    setReportReason("");
+    setReportDetails("");
+  };
 
   const fetchPostLikers = useCallback(async (postId: string) => {
     if (postLikers[postId]) return;
