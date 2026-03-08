@@ -1098,6 +1098,57 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
               )}
             </motion.div>
           )}
+
+          {/* ── Events Section ────────────────────────── */}
+          {activeSection === "events" && (
+            <motion.div key="events" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-3">
+              {eventsLoading ? (
+                <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-500" /></div>
+              ) : spaceEvents.length === 0 ? (
+                <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+                  <Calendar className="h-8 w-8 mx-auto mb-2" />
+                  <p className={`text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có event nào</p>
+                </div>
+              ) : (
+                spaceEvents.map(event => (
+                  <motion.div key={event.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+                    className={`p-4 rounded-2xl transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Calendar className={`h-4 w-4 shrink-0 ${event.is_active ? "text-green-400" : isDark ? "text-gray-500" : "text-gray-400"}`} />
+                          <h4 className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-800"}`}>{event.name}</h4>
+                        </div>
+                        <p className={`text-xs ml-6 ${isDark ? "text-gray-500" : "text-gray-400"}`}>{event.description}</p>
+                        <div className="ml-6 mt-2">
+                          <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            event.is_active
+                              ? isDark ? "bg-green-500/20 text-green-400" : "bg-green-100 text-green-700"
+                              : isDark ? "bg-gray-700 text-gray-400" : "bg-gray-100 text-gray-500"
+                          }`}>
+                            <span className={`h-1.5 w-1.5 rounded-full ${event.is_active ? "bg-green-400 animate-pulse" : isDark ? "bg-gray-500" : "bg-gray-400"}`} />
+                            {event.is_active ? "Đang hoạt động" : "Đã tắt"}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => toggleEvent(event.id)}
+                        disabled={togglingEvent === event.id}
+                        className={`shrink-0 p-2 rounded-xl transition-all ${
+                          togglingEvent === event.id ? "opacity-50" :
+                          event.is_active
+                            ? isDark ? "bg-green-500/20 text-green-400 hover:bg-green-500/30" : "bg-green-100 text-green-600 hover:bg-green-200"
+                            : isDark ? "bg-gray-700 text-gray-400 hover:bg-gray-600" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                        }`}
+                      >
+                        {togglingEvent === event.id ? <Loader2 className="h-5 w-5 animate-spin" /> : event.is_active ? <ToggleRight className="h-5 w-5" /> : <ToggleLeft className="h-5 w-5" />}
+                      </button>
+                    </div>
+                  </motion.div>
+                ))
+              )}
+            </motion.div>
+          )}
         </AnimatePresence>
       </div>
 
