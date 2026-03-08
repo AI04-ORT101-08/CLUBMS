@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 interface PendingPayment {
   id: string;
-  type: "event" | "fund" | "speaker";
+  type: "event" | "fund" | "speaker" | "donation";
   payload: Record<string, any>;
   registeredAt: number;
   isActive: boolean; // true = page is open (fast polling handled by page), false = background
