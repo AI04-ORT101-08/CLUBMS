@@ -1336,6 +1336,36 @@ export type Database = {
         }
         Relationships: []
       }
+      space_post_bans: {
+        Row: {
+          banned_by: string | null
+          banned_until: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          banned_by?: string | null
+          banned_until?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          reason: string
+          user_id: string
+        }
+        Update: {
+          banned_by?: string | null
+          banned_until?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       space_post_tags: {
         Row: {
           created_at: string
