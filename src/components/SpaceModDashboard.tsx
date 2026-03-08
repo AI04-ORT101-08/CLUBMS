@@ -58,7 +58,6 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [dismissReason, setDismissReason] = useState("");
   const [dismissingReport, setDismissingReport] = useState<Report | null>(null);
   const [deleteReason, setDeleteReason] = useState("");
-  const [deletingGroup, setDeletingGroup] = useState<GroupedReport | null>(null);
   const [modProfile, setModProfile] = useState<{ full_name: string | null }>({ full_name: null });
   const [refreshing, setRefreshing] = useState(false);
   const [detailGroup, setDetailGroup] = useState<GroupedReport | null>(null);
