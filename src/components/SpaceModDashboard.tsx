@@ -55,16 +55,17 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [stats, setStats] = useState({ totalPosts: 0, totalUsers: 0, totalReports: 0, pendingReports: 0 });
   const [loading, setLoading] = useState(true);
   const [reportFilter, setReportFilter] = useState<"pending" | "resolved" | "all">("pending");
-  const [dismissDialogOpen, setDismissDialogOpen] = useState(false);
   const [dismissReason, setDismissReason] = useState("");
   const [dismissingReport, setDismissingReport] = useState<Report | null>(null);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteReason, setDeleteReason] = useState("");
   const [deletingGroup, setDeletingGroup] = useState<GroupedReport | null>(null);
   const [modProfile, setModProfile] = useState<{ full_name: string | null }>({ full_name: null });
   const [refreshing, setRefreshing] = useState(false);
   const [detailGroup, setDetailGroup] = useState<GroupedReport | null>(null);
   const [detailTab, setDetailTab] = useState(0);
+  const [actionDialogOpen, setActionDialogOpen] = useState(false);
+  const [actionDialogGroup, setActionDialogGroup] = useState<GroupedReport | null>(null);
+  const [actionTab, setActionTab] = useState<"dismiss" | "delete">("dismiss");
 
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
