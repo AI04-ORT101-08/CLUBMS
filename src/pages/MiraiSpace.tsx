@@ -1054,7 +1054,7 @@ const MiraiSpace = () => {
           <div className="space-y-2.5 sticky top-3 self-start">
             {/* User Profile Card */}
             {user && userProfile && (
-              <div className={`rounded-xl p-4 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+              <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
                 <div className="flex items-center gap-3">
                   <button onClick={() => handleShowProfile()} className="cursor-pointer">
                     <Avatar className="h-12 w-12">
