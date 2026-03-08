@@ -20,6 +20,7 @@ const Admin = () => {
   const navigate = useNavigate();
   const { user, isAdmin, isSuperAdmin } = useAuth();
   const [showTransactionsDialog, setShowTransactionsDialog] = useState(false);
+  const [showDeptMembers, setShowDeptMembers] = useState(false);
   const [showRevenueDialog, setShowRevenueDialog] = useState(false);
   const [showBgPaymentsDialog, setShowBgPaymentsDialog] = useState(false);
   const [showBugReportsDialog, setShowBugReportsDialog] = useState(false); // kept for compat but unused
