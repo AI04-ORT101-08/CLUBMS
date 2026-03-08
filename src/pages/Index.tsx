@@ -9,6 +9,41 @@ import miraiLogo from "@/assets/mirai-logo.jpg";
 import bgDesktop from "@/assets/bg-desktop.jpg";
 import bgMobile from "@/assets/bg-mobile.jpg";
 
+const CountdownTimer = ({ targetDate }: { targetDate: Date }) => {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const calc = () => {
+      const diff = Math.max(0, targetDate.getTime() - Date.now());
+      setTimeLeft({
+        days: Math.floor(diff / 86400000),
+        hours: Math.floor((diff % 86400000) / 3600000),
+        minutes: Math.floor((diff % 3600000) / 60000),
+        seconds: Math.floor((diff % 60000) / 1000),
+      });
+    };
+    calc();
+    const id = setInterval(calc, 1000);
+    return () => clearInterval(id);
+  }, [targetDate]);
+
+  return (
+    <div className="flex justify-center gap-3 mt-4">
+      {[
+        { val: timeLeft.days, label: "Ngày" },
+        { val: timeLeft.hours, label: "Giờ" },
+        { val: timeLeft.minutes, label: "Phút" },
+        { val: timeLeft.seconds, label: "Giây" },
+      ].map((item) => (
+        <div key={item.label} className="flex flex-col items-center">
+          <span className="text-3xl sm:text-4xl font-bold text-white tabular-nums">{String(item.val).padStart(2, "0")}</span>
+          <span className="text-[10px] sm:text-xs text-white/60 mt-1">{item.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 const Index = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -112,14 +147,14 @@ const Index = () => {
             </AlertDialogTrigger>
             <AlertDialogContent className="bg-white/20 backdrop-blur-md border border-white/30 text-white">
               <AlertDialogHeader>
-                <AlertDialogTitle className="text-white">MiraiSpace</AlertDialogTitle>
-                <AlertDialogDescription className="text-white/80">
-                  MiraiSpace đang ở giai đoạn phát triển, hiện tại chỉ cho phép thành viên CLB sử dụng.
+                <AlertDialogTitle className="text-white text-xl">MiraiSpace</AlertDialogTitle>
+                <AlertDialogDescription className="text-white/80 text-base">
+                  MiraiSpace sẽ ra mắt vào:
                 </AlertDialogDescription>
+                <CountdownTimer targetDate={new Date("2026-03-18T00:00:00+07:00")} />
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel className="bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">Tắt</AlertDialogCancel>
-                <AlertDialogAction onClick={() => navigate("/space/auth")} className="bg-white/20 border border-white/30 text-white hover:bg-white/30">Tôi có tài khoản CLB</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
