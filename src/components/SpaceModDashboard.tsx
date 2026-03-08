@@ -166,13 +166,96 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     setUsers(spaceUsers);
   }, []);
 
+  const fetchAllPosts = useCallback(async () => {
+    setPostsLoading(true);
+    const { data } = await supabase.from("space_posts").select("*").order("created_at", { ascending: false });
+    if (!data) { setAllPosts([]); setPostsLoading(false); return; }
+    const userIds = [...new Set(data.map(p => p.user_id))];
+    const { data: profiles } = await supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", userIds.length > 0 ? userIds : ["none"]);
+    const enriched = data.map(p => ({
+      ...p,
+      profiles: profiles?.find(pr => pr.id === p.user_id) || null,
+    }));
+    setAllPosts(enriched);
+    setPostsLoading(false);
+  }, []);
+
   useEffect(() => { setLoading(true); Promise.all([fetchStats(), fetchReports(), fetchUsers()]).finally(() => setLoading(false)); }, [fetchStats, fetchReports, fetchUsers]);
   useEffect(() => { fetchReports(); }, [reportFilter, fetchReports]);
   useEffect(() => { supabase.from("profiles").select("full_name").eq("id", userId).single().then(({ data }) => { if (data) setModProfile({ full_name: data.full_name }); }); }, [userId]);
+  useEffect(() => { if (activeSection === "posts" && allPosts.length === 0) fetchAllPosts(); }, [activeSection, allPosts.length, fetchAllPosts]);
 
-  const handleRefresh = async () => { setRefreshing(true); await Promise.all([fetchReports(), fetchStats(), fetchUsers()]); setRefreshing(false); };
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await Promise.all([fetchReports(), fetchStats(), fetchUsers(), activeSection === "posts" ? fetchAllPosts() : Promise.resolve()]);
+    setRefreshing(false);
+  };
 
-  // ── actions ────────────────────────────────────────────────
+  // ── post moderation actions ────────────────────────────────
+  const handleToggleAiContent = async (post: any) => {
+    setPostActionLoading(post.id);
+    const newVal = !post.is_ai_content;
+    await supabase.from("space_posts").update({ is_ai_content: newVal } as any).eq("id", post.id);
+    if (newVal) {
+      await supabase.from("space_notifications").insert({
+        user_id: post.user_id, actor_id: userId, type: "ai_content_flag",
+        title: "🤖 Bài viết được đánh dấu AI",
+        content: `Bài viết của bạn đã được đánh dấu là nội dung được tạo bởi AI bởi moderator "${modProfile.full_name || "Moderator"}"`,
+        reference_id: post.id,
+      });
+    }
+    setAllPosts(prev => prev.map(p => p.id === post.id ? { ...p, is_ai_content: newVal } : p));
+    setPostActionLoading(null);
+    toast({ title: newVal ? "Đã đánh dấu nội dung AI" : "Đã bỏ đánh dấu nội dung AI" });
+  };
+
+  const handleToggleSensitive = async (post: any) => {
+    setPostActionLoading(post.id);
+    const newVal = !post.is_sensitive;
+    await supabase.from("space_posts").update({ is_sensitive: newVal } as any).eq("id", post.id);
+    if (newVal) {
+      await supabase.from("space_notifications").insert({
+        user_id: post.user_id, actor_id: userId, type: "sensitive_flag",
+        title: "⚠️ Nội dung nhạy cảm",
+        content: `Bài viết của bạn đã được đánh dấu là nội dung nhạy cảm bởi moderator "${modProfile.full_name || "Moderator"}"`,
+        reference_id: post.id,
+      });
+    }
+    setAllPosts(prev => prev.map(p => p.id === post.id ? { ...p, is_sensitive: newVal } : p));
+    setPostActionLoading(null);
+    toast({ title: newVal ? "Đã đánh dấu nhạy cảm" : "Đã bỏ đánh dấu nhạy cảm" });
+  };
+
+  const handleModDeletePost = async (post: any) => {
+    setPostActionLoading(post.id);
+    await supabase.from("space_posts").delete().eq("id", post.id);
+    await supabase.from("space_notifications").insert({
+      user_id: post.user_id, actor_id: userId, type: "post_deleted",
+      title: "Bài viết đã bị xoá",
+      content: `Bài viết của bạn đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}"`,
+      reference_id: post.id,
+    });
+    setAllPosts(prev => prev.filter(p => p.id !== post.id));
+    setPostActionLoading(null);
+    fetchStats();
+    toast({ title: "Đã xoá bài viết" });
+  };
+
+  const handleWarnPostAuthor = async () => {
+    if (!warnPostDialog || !warnMessage.trim()) return;
+    setPostActionLoading(warnPostDialog.id);
+    await supabase.from("space_notifications").insert({
+      user_id: warnPostDialog.user_id, actor_id: userId, type: "warning",
+      title: "⚠️ Cảnh báo từ Moderator",
+      content: `Bạn đã nhận được cảnh báo từ moderator "${modProfile.full_name || "Moderator"}" về bài viết của bạn: "${warnMessage.trim()}"`,
+      reference_id: warnPostDialog.id,
+    });
+    setPostActionLoading(null);
+    setWarnPostDialog(null);
+    setWarnMessage("");
+    toast({ title: "Đã gửi cảnh báo" });
+  };
+
   const openActionDialog = (group: GroupedReport) => {
     setActionDialogGroup(group);
     setDeleteReason("");
