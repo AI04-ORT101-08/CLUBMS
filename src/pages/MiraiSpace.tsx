@@ -1027,6 +1027,16 @@ const MiraiSpace = () => {
             MiraiSpace
           </h1>
           <div className="flex-1" />
+          {user && isCurrentUserMod && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setActiveView(activeView === "dashboard" ? "feed" : "dashboard")}
+              className={`${activeView === "dashboard" ? (isDark ? "bg-blue-500/20 text-blue-400" : "bg-blue-100 text-blue-600") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50")}`}
+            >
+              <BarChart3 className="h-5 w-5" />
+            </Button>
+          )}
           {user && (
             <>
               <Button variant="ghost" size="icon" onClick={() => setFriendSearchOpen(true)} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
