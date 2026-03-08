@@ -1983,7 +1983,7 @@ const MiraiSpace = () => {
             <p className="text-sm">Hãy là người đầu tiên chia sẻ!</p>
           </div>
         ) : (
-          posts.map((post) => (
+          posts.filter(p => !filterTag || (p.tags && p.tags.includes(filterTag))).map((post) => (
             <div key={post.id} id={`post-${post.id}`} className={`lg:rounded-xl overflow-hidden transition-all duration-300 ${isDark ? "bg-gray-900 border-y lg:border border-gray-800" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm"}`}>
               {/* Post Header */}
               <div className="flex items-center gap-2.5 px-3 pt-3 pb-1.5">
