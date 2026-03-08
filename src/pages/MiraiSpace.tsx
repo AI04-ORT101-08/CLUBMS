@@ -2018,24 +2018,10 @@ const MiraiSpace = () => {
                   </div>
                 );
               })()}
-              {(() => {
-                const urls = post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : []);
-                if (urls.length === 0) return null;
-                const isVideo = (url: string) => /\.(mp4|webm|mov|avi|mkv)(\?|$)/i.test(url);
-                return (
-                  <div className={urls.length === 1 ? "" : `grid ${urls.length === 2 ? "grid-cols-2" : "grid-cols-2"} gap-0.5`}>
-                    {urls.map((url, i) => (
-                      <div key={i} className={urls.length === 1 ? "" : `${urls.length === 3 && i === 0 ? "col-span-2" : ""} aspect-square overflow-hidden`}>
-                        {isVideo(url) ? (
-                          <video src={url} controls className={`${urls.length === 1 ? "w-full max-h-[500px]" : "w-full h-full"} object-cover`} preload="metadata" />
-                        ) : (
-                          <img src={url} alt="" className={`${urls.length === 1 ? "w-full max-h-[500px]" : "w-full h-full"} object-cover`} loading="lazy" />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                );
-              })()}
+              <FacebookMediaGrid
+                urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])}
+                isDark={isDark}
+              />
 
               {/* Actions */}
               <div className={`flex items-center gap-1 px-3 py-1.5 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
