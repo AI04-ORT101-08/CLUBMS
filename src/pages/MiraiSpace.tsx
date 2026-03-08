@@ -834,7 +834,7 @@ const MiraiSpace = () => {
     <div className={`fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "bg-gray-950 text-gray-100" : "bg-gradient-to-b from-pink-50 via-white to-pink-50/30 text-gray-900"}`}>
       {/* Header */}
       <div className={`sticky top-0 z-50 backdrop-blur-md border-b shrink-0 transition-colors duration-300 ${isDark ? "bg-gray-950/80 border-gray-800" : "bg-white/70 border-pink-100"}`}>
-        <div className="w-full flex items-center gap-3 px-4 py-3">
+        <div className="w-full flex items-center gap-2 px-4 py-2">
           <Button variant="ghost" size="icon" onClick={() => navigate('/?from=space')} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
             <Home className="h-5 w-5" />
           </Button>
@@ -1046,15 +1046,15 @@ const MiraiSpace = () => {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto pb-20">
-      <div className={`mx-auto px-4 py-4 ${isMobile ? "max-w-2xl space-y-4" : "max-w-[1100px] grid grid-cols-[260px_1fr_280px] gap-5"}`}>
+      <div className="flex-1 overflow-y-auto pb-8">
+      <div className={`mx-auto px-3 py-3 ${isMobile ? "max-w-2xl space-y-3" : "max-w-[1280px] grid grid-cols-[240px_1fr_260px] gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5"}`}>
         
         {/* LEFT SIDEBAR - Desktop only */}
         {!isMobile && (
-          <div className="space-y-3 sticky top-4 self-start">
+          <div className="space-y-2.5 sticky top-3 self-start">
             {/* User Profile Card */}
             {user && userProfile && (
-              <div className={`rounded-xl p-4 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+              <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
                 <div className="flex items-center gap-3">
                   <button onClick={() => handleShowProfile()} className="cursor-pointer">
                     <Avatar className="h-12 w-12">
@@ -1102,10 +1102,10 @@ const MiraiSpace = () => {
         )}
 
         {/* CENTER - Feed */}
-        <div className="space-y-4 min-w-0">
+        <div className="space-y-3 min-w-0">
         {/* Create Post */}
         {user && (
-          <div className={`rounded-xl p-4 space-y-3 transition-colors duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+          <div className={`rounded-xl p-3 space-y-2 transition-colors duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
             <Textarea
               placeholder="Bạn đang nghĩ gì?"
               value={newContent}
@@ -1184,7 +1184,7 @@ const MiraiSpace = () => {
           posts.map((post) => (
             <div key={post.id} id={`post-${post.id}`} className={`rounded-xl overflow-hidden transition-all duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
               {/* Post Header */}
-              <div className="flex items-center gap-3 p-4 pb-2">
+              <div className="flex items-center gap-2.5 px-3 pt-3 pb-1.5">
                 <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer">
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={post.profiles?.avatar_url || ""} />
@@ -1225,7 +1225,7 @@ const MiraiSpace = () => {
                   });
                 };
                 return (
-                  <div className="px-4 pb-2">
+                  <div className="px-3 pb-1.5">
                     <p className="text-sm whitespace-pre-wrap">
                       {isLong && !isExpanded ? post.content.slice(0, MAX_LENGTH) + "..." : post.content}
                     </p>
@@ -1260,7 +1260,7 @@ const MiraiSpace = () => {
               })()}
 
               {/* Actions */}
-              <div className={`flex items-center gap-1 px-4 py-2 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
+              <div className={`flex items-center gap-1 px-3 py-1.5 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
                 <TooltipProvider delayDuration={300}>
                   <Tooltip onOpenChange={(open) => { if (open && post.likes_count > 0) fetchPostLikers(post.id); }}>
                     <TooltipTrigger asChild>
@@ -1300,11 +1300,11 @@ const MiraiSpace = () => {
 
         {/* RIGHT SIDEBAR - Desktop only */}
         {!isMobile && (
-          <div className="space-y-3 sticky top-4 self-start">
+          <div className="space-y-2.5 sticky top-3 self-start">
             {/* Online Friends / Recent Chats */}
-            <div className={`rounded-xl p-4 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-              <h3 className={`text-sm font-semibold mb-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                <MessageSquare className="h-4 w-4 inline mr-1.5" />Liên hệ
+            <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+              <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                <MessageSquare className="h-3.5 w-3.5 inline mr-1" />Liên hệ
               </h3>
               {msgFriends.length === 0 ? (
                 <div>
@@ -1354,8 +1354,8 @@ const MiraiSpace = () => {
             </div>
 
             {/* Trending / Stats */}
-            <div className={`rounded-xl p-4 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-              <h3 className={`text-sm font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+            <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+              <h3 className={`text-xs font-semibold mb-1.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
                 📊 Thống kê
               </h3>
               <div className="space-y-2">
