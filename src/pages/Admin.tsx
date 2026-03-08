@@ -332,9 +332,9 @@ const Admin = () => {
     return (
        <div className="min-h-screen">
         <Navigation />
-        <main className="container mx-auto px-4 py-4 sm:py-8 max-w-4xl">
+        <main className="container mx-auto px-4 py-6 sm:py-10 max-w-5xl space-y-6">
           {/* Header */}
-          <div className="mb-6 sm:mb-8">
+          <div>
             <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
               Xin chào, {member?.name || profile?.full_name || 'bạn'} 👋
             </h1>
@@ -342,7 +342,7 @@ const Admin = () => {
           </div>
 
           {/* Quick Actions */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
               { label: 'Quỹ CLB', icon: Wallet, path: '/club-funds', color: 'text-emerald-400', bg: 'bg-emerald-500/15', badge: activeFundsCount },
               { label: 'Trò chơi', icon: Gamepad2, path: '/game', color: 'text-orange-400', bg: 'bg-orange-500/15' },
@@ -368,99 +368,95 @@ const Admin = () => {
             ))}
           </div>
 
-          {/* Member Info Card */}
-          <Card className="border-white/10 mb-6">
-            <CardHeader className="pb-3">
-              <div className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-xl bg-primary/15 flex items-center justify-center">
-                  <Users className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <CardTitle className="text-lg">Thông tin thành viên</CardTitle>
-                  <CardDescription>Tài khoản MyMirai của bạn</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1 p-3 rounded-lg bg-white/5">
-                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Họ và tên</p>
-                  <p className="text-sm font-semibold text-foreground">{member?.name || profile?.full_name || 'Chưa cập nhật'}</p>
-                </div>
-                <div className="space-y-1 p-3 rounded-lg bg-white/5">
-                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Email</p>
-                  <p className="text-sm font-semibold text-foreground truncate">{profile?.email}</p>
-                </div>
-                {member && (
-                  <>
-                    <div className="space-y-1 p-3 rounded-lg bg-white/5">
-                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">MSSV</p>
-                      <p className="text-sm font-semibold text-foreground">{member.mssv}</p>
-                    </div>
-                    <div className="space-y-1 p-3 rounded-lg bg-white/5">
-                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Ban</p>
-                      <p className="text-sm font-semibold text-foreground capitalize">{member.department}</p>
-                    </div>
-                    <div className="space-y-1 p-3 rounded-lg bg-white/5">
-                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Khóa</p>
-                      <p className="text-sm font-semibold text-foreground">{member.khoa || 'Chưa xác định'}</p>
-                    </div>
-                    {member.phone && (
-                      <div className="space-y-1 p-3 rounded-lg bg-white/5">
-                        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Số điện thoại</p>
-                        <p className="text-sm font-semibold text-foreground">{member.phone}</p>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Department Members */}
-          {member?.department && departmentMembers && departmentMembers.length > 0 && (
-            <Card className="border-white/10 mb-6">
+          {/* Two Column Layout: Info + Department Members */}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+            {/* Member Info - 3 cols */}
+            <Card className="border-white/10 lg:col-span-3">
               <CardHeader className="pb-3">
                 <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-xl bg-violet-500/15 flex items-center justify-center">
-                    <Users className="h-6 w-6 text-violet-400" />
+                  <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center">
+                    <Users className="h-5 w-5 text-primary" />
                   </div>
                   <div>
-                    <CardTitle className="text-lg capitalize">Ban {member.department}</CardTitle>
-                    <CardDescription>{departmentMembers.length} thành viên</CardDescription>
+                    <CardTitle className="text-base">Thông tin thành viên</CardTitle>
+                    <CardDescription className="text-xs">Tài khoản MyMirai của bạn</CardDescription>
                   </div>
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="space-y-2">
-                  {departmentMembers.map((m: any) => {
-                    const obscuredMssv = m.mssv ? m.mssv.substring(0, 2) + 'X'.repeat(m.mssv.length - 2) : '';
-                    const obscuredPhone = m.phone ? m.phone.substring(0, 2) + '***' + m.phone.substring(m.phone.length - 2) : '';
-                    return (
-                      <div key={m.id} className="flex items-center gap-3 p-3 rounded-lg bg-white/5">
-                        <div className="h-8 w-8 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
-                          <span className="text-xs font-bold text-primary">{m.name?.charAt(0)?.toUpperCase()}</span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-medium text-foreground truncate">{m.name}</p>
-                            {m.isLeader && (
-                              <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-500/50 text-amber-400 shrink-0">
-                                Trưởng ban
-                              </Badge>
-                            )}
-                          </div>
-                          <p className="text-xs text-muted-foreground">
-                            {obscuredMssv}{m.khoa ? ` · ${m.khoa}` : ''}{obscuredPhone ? ` · ${obscuredPhone}` : ''}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { label: 'Họ và tên', value: member?.name || profile?.full_name || 'Chưa cập nhật' },
+                    { label: 'Email', value: profile?.email, truncate: true },
+                    ...(member ? [
+                      { label: 'MSSV', value: member.mssv },
+                      { label: 'Ban', value: member.department, capitalize: true },
+                      { label: 'Khóa', value: member.khoa || 'Chưa xác định' },
+                      ...(member.phone ? [{ label: 'Số điện thoại', value: member.phone }] : []),
+                    ] : []),
+                  ].map((field: any) => (
+                    <div key={field.label} className="space-y-0.5 p-2.5 rounded-lg bg-white/5">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{field.label}</p>
+                      <p className={`text-sm font-semibold text-foreground ${field.truncate ? 'truncate' : ''} ${field.capitalize ? 'capitalize' : ''}`}>
+                        {field.value}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
-          )}
+
+            {/* Department Members - 2 cols */}
+            {member?.department && departmentMembers && departmentMembers.length > 0 && (
+              <Card className="border-white/10 lg:col-span-2">
+                <CardHeader className="pb-2">
+                  <button
+                    onClick={() => setShowDeptMembers(!showDeptMembers)}
+                    className="flex items-center gap-3 w-full text-left"
+                  >
+                    <div className="h-10 w-10 rounded-xl bg-accent/15 flex items-center justify-center shrink-0">
+                      <Users className="h-5 w-5 text-accent-foreground" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <CardTitle className="text-base capitalize">Ban {member.department}</CardTitle>
+                      <CardDescription className="text-xs">{departmentMembers.length} thành viên</CardDescription>
+                    </div>
+                    <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${showDeptMembers ? 'rotate-180' : ''}`} />
+                  </button>
+                </CardHeader>
+                {showDeptMembers && (
+                  <CardContent className="pt-1">
+                    <div className="space-y-1 max-h-[320px] overflow-y-auto scrollbar-thin pr-1">
+                      {departmentMembers.map((m: any) => {
+                        const obscuredMssv = m.mssv ? m.mssv.substring(0, 2) + 'X'.repeat(m.mssv.length - 2) : '';
+                        const obscuredPhone = m.phone ? m.phone.substring(0, 2) + '***' + m.phone.substring(m.phone.length - 2) : '';
+                        return (
+                          <div key={m.id} className="flex items-center gap-2.5 p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
+                            <div className="h-7 w-7 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
+                              <span className="text-[11px] font-bold text-primary">{m.name?.charAt(0)?.toUpperCase()}</span>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <p className="text-xs font-medium text-foreground truncate">{m.name}</p>
+                                {m.isLeader && (
+                                  <Badge variant="outline" className="text-[9px] px-1 py-0 leading-tight border-amber-500/50 text-amber-400 shrink-0">
+                                    TB
+                                  </Badge>
+                                )}
+                              </div>
+                              <p className="text-[10px] text-muted-foreground truncate">
+                                {obscuredMssv}{m.khoa ? ` · ${m.khoa}` : ''}{obscuredPhone ? ` · ${obscuredPhone}` : ''}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </CardContent>
+                )}
+              </Card>
+            )}
+          </div>
 
           {/* Fund status */}
           {activeFundsCount && activeFundsCount > 0 && (
