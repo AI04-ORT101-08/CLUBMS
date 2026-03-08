@@ -590,6 +590,113 @@ const MiraiSpace = () => {
     if (user && !isMobile) fetchMsgFriends();
   }, [user, isMobile, fetchMsgFriends]);
 
+  // Fetch suggested friends (non-friends who share mutual friends)
+  const fetchSuggestedFriends = useCallback(async () => {
+    if (!user || isMobile) return;
+    const { data: myFriendships } = await supabase
+      .from("friendships")
+      .select("requester_id, addressee_id")
+      .or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`)
+      .eq("status", "accepted");
+
+    const myFriendIds = (myFriendships || []).map(f =>
+      f.requester_id === user.id ? f.addressee_id : f.requester_id
+    );
+
+    const { data: pendingReqs } = await supabase
+      .from("friendships")
+      .select("addressee_id")
+      .eq("requester_id", user.id)
+      .eq("status", "pending");
+    const pendingSentIds = new Set((pendingReqs || []).map(r => r.addressee_id));
+
+    if (myFriendIds.length === 0) {
+      const { data: randomProfiles } = await supabase
+        .from("profiles")
+        .select("id, full_name, avatar_url")
+        .neq("id", user.id)
+        .limit(5);
+      setSuggestedFriends((randomProfiles || []).filter(p => !pendingSentIds.has(p.id)).slice(0, 5).map(p => ({ ...p, mutualNames: [] })));
+      return;
+    }
+
+    const { data: fofFriendships } = await supabase
+      .from("friendships")
+      .select("requester_id, addressee_id")
+      .eq("status", "accepted")
+      .or(myFriendIds.map(id => `requester_id.eq.${id},addressee_id.eq.${id}`).join(","));
+
+    const mutualMap = new Map<string, Set<string>>();
+    const excludeIds = new Set([user.id, ...myFriendIds]);
+
+    (fofFriendships || []).forEach(f => {
+      const friendId = myFriendIds.includes(f.requester_id) ? f.requester_id : f.addressee_id;
+      const candidateId = f.requester_id === friendId ? f.addressee_id : f.requester_id;
+      if (excludeIds.has(candidateId) || pendingSentIds.has(candidateId)) return;
+      if (!mutualMap.has(candidateId)) mutualMap.set(candidateId, new Set());
+      mutualMap.get(candidateId)!.add(friendId);
+    });
+
+    const sorted = Array.from(mutualMap.entries())
+      .sort((a, b) => b[1].size - a[1].size)
+      .slice(0, 5);
+
+    if (sorted.length === 0) {
+      setSuggestedFriends([]);
+      return;
+    }
+
+    const candidateIds = sorted.map(([id]) => id);
+    const allMutualIds = new Set<string>();
+    sorted.forEach(([, mSet]) => mSet.forEach(id => allMutualIds.add(id)));
+
+    const allIds = [...candidateIds, ...Array.from(allMutualIds)];
+    const { data: allProfiles } = await supabase
+      .from("profiles")
+      .select("id, full_name, avatar_url")
+      .in("id", allIds);
+
+    const profileMap = new Map((allProfiles || []).map(p => [p.id, p]));
+
+    const suggestions = sorted.map(([candidateId, mutualSet]) => {
+      const profile = profileMap.get(candidateId);
+      const mutualNames = Array.from(mutualSet).map(mid => profileMap.get(mid)?.full_name || "Người dùng");
+      return {
+        id: candidateId,
+        full_name: profile?.full_name || null,
+        avatar_url: profile?.avatar_url || null,
+        mutualNames,
+      };
+    });
+
+    setSuggestedFriends(suggestions);
+  }, [user, isMobile]);
+
+  useEffect(() => {
+    fetchSuggestedFriends();
+  }, [fetchSuggestedFriends]);
+
+  const sendFriendRequest = async (targetId: string) => {
+    if (!user) return;
+    setSuggestedFriends(prev => prev.map(f => f.id === targetId ? { ...f, sending: true } : f));
+    const { error } = await supabase.from("friendships").insert({ requester_id: user.id, addressee_id: targetId });
+    if (error) {
+      toast({ title: "Lỗi", description: error.message, variant: "destructive" });
+      setSuggestedFriends(prev => prev.map(f => f.id === targetId ? { ...f, sending: false } : f));
+    } else {
+      const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
+      await supabase.from("space_notifications").insert({
+        user_id: targetId,
+        actor_id: user.id,
+        type: "friend_request",
+        title: "Lời mời kết bạn",
+        content: `${senderName} đã gửi lời mời kết bạn`,
+      });
+      setSuggestedFriends(prev => prev.filter(f => f.id !== targetId));
+      toast({ title: "Đã gửi lời mời kết bạn" });
+    }
+  };
+
   useEffect(() => {
     fetchPosts();
 
