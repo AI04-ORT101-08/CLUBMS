@@ -439,7 +439,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
         actor_id: userId,
         type: "event_disqualified",
         title: "⚠️ Vô hiệu giải thưởng",
-        content: `Giải thưởng sự kiện "First 2 weeks with MiraiSpace" của bạn đã bị vô hiệu bởi moderator do phát hiện gian lận.`,
+        content: `Giải thưởng sự kiện "Mirai Grand Prix" của bạn đã bị vô hiệu bởi moderator do phát hiện gian lận.`,
       });
       toast({ title: "Đã vô hiệu giải thưởng người dùng" });
       fetchEvent2Users();
