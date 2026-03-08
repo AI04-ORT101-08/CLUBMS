@@ -416,6 +416,51 @@ const Admin = () => {
             </CardContent>
           </Card>
 
+          {/* Department Members */}
+          {member?.department && departmentMembers && departmentMembers.length > 0 && (
+            <Card className="border-white/10 mb-6">
+              <CardHeader className="pb-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-12 w-12 rounded-xl bg-violet-500/15 flex items-center justify-center">
+                    <Users className="h-6 w-6 text-violet-400" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg capitalize">Ban {member.department}</CardTitle>
+                    <CardDescription>{departmentMembers.length} thành viên</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  {departmentMembers.map((m: any) => {
+                    const obscuredMssv = m.mssv ? m.mssv.substring(0, 2) + 'X'.repeat(m.mssv.length - 2) : '';
+                    const obscuredPhone = m.phone ? m.phone.substring(0, 2) + '***' + m.phone.substring(m.phone.length - 2) : '';
+                    return (
+                      <div key={m.id} className="flex items-center gap-3 p-3 rounded-lg bg-white/5">
+                        <div className="h-8 w-8 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
+                          <span className="text-xs font-bold text-primary">{m.name?.charAt(0)?.toUpperCase()}</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-medium text-foreground truncate">{m.name}</p>
+                            {m.isLeader && (
+                              <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-500/50 text-amber-400 shrink-0">
+                                Trưởng ban
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            {obscuredMssv}{m.khoa ? ` · ${m.khoa}` : ''}{obscuredPhone ? ` · ${obscuredPhone}` : ''}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Fund status */}
           {activeFundsCount && activeFundsCount > 0 && (
             <button onClick={() => navigate('/club-funds')} className="w-full group">
