@@ -1845,11 +1845,23 @@ const MiraiSpace = () => {
         </div>
       </div>
 
-      {/* Feed / Dashboard content - always visible on desktop, only on home tab on mobile */}
+      {/* Feed / Dashboard / Tickets content - always visible on desktop, only on home tab on mobile */}
       <div className={`${mobileTab !== "home" ? "hidden lg:block" : ""}`}>
       {activeView === "dashboard" && user && (
         <div className="px-3 py-4">
           <SpaceModDashboard isDark={isDark} userId={user.id} />
+        </div>
+      )}
+
+      {activeView === "buy-tickets" && (
+        <div className="max-w-2xl mx-auto">
+          <SpaceBuyTickets isDark={isDark} />
+        </div>
+      )}
+
+      {activeView === "my-tickets" && (
+        <div className="max-w-2xl mx-auto">
+          <SpaceMyTickets isDark={isDark} />
         </div>
       )}
 
