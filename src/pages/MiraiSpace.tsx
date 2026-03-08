@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy } from "lucide-react";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import { Progress } from "@/components/ui/progress";
@@ -39,6 +39,11 @@ interface Post {
   is_member: boolean;
   is_moderator: boolean;
   tagged_users?: { id: string; full_name: string | null }[];
+  // Repost fields
+  repost_of?: Post | null;
+  repost_caption?: string | null;
+  repost_user_id?: string | null;
+  reposts_count?: number;
 }
 
 interface Comment {
@@ -113,6 +118,10 @@ const MiraiSpace = () => {
   const [reportReason, setReportReason] = useState("");
   const [reportDetails, setReportDetails] = useState("");
   const [submittingReport, setSubmittingReport] = useState(false);
+  const [repostDialogOpen, setRepostDialogOpen] = useState(false);
+  const [repostingPost, setRepostingPost] = useState<Post | null>(null);
+  const [repostCaption, setRepostCaption] = useState("");
+  const [submittingRepost, setSubmittingRepost] = useState(false);
   const [banInfo, setBanInfo] = useState<{ banned: boolean; bannedUntil: string | null } | null>(null);
   const handleReportPost = async () => {
     if (!reportingPostId || !reportReason || !user) return;
@@ -716,10 +725,17 @@ const MiraiSpace = () => {
       return;
     }
 
+    // Also fetch reposts
+    const { data: repostsData } = await supabase
+      .from("space_reposts" as any)
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(50);
+
     // Fetch profiles, likes count, comments count for each post
     const enrichedPosts = await Promise.all(
       (postsData || []).map(async (post) => {
-        const [profileRes, likesRes, commentsRes, userLikeRes, roleRes, tagsRes] = await Promise.all([
+        const [profileRes, likesRes, commentsRes, userLikeRes, roleRes, tagsRes, repostsCountRes] = await Promise.all([
           supabase.from("profiles").select("full_name, avatar_url, email").eq("id", post.user_id).single(),
           supabase.from("space_likes").select("id", { count: "exact", head: true }).eq("post_id", post.id),
           supabase.from("space_comments").select("id", { count: "exact", head: true }).eq("post_id", post.id),
@@ -728,6 +744,7 @@ const MiraiSpace = () => {
             : Promise.resolve({ data: null }),
           supabase.from("user_roles").select("role").eq("user_id", post.user_id).neq("role", "external" as any),
           supabase.from("space_post_tags").select("tagged_user_id").eq("post_id", post.id),
+          supabase.from("space_reposts" as any).select("id", { count: "exact", head: true }).eq("original_post_id", post.id),
         ]);
 
         // Fetch tagged user profiles
@@ -750,11 +767,65 @@ const MiraiSpace = () => {
           is_member: (roleRes.data && roleRes.data.length > 0) || false,
           is_moderator: modUserIds.has(post.user_id) || superadminIds.has(post.user_id),
           tagged_users,
+          reposts_count: (repostsCountRes as any).count || 0,
         };
       })
     );
 
-    setPosts(enrichedPosts);
+    // Build repost feed items
+    const repostItems: Post[] = await Promise.all(
+      (repostsData || []).map(async (repost: any) => {
+        // Get reposter profile
+        const { data: reposterProfile } = await supabase.from("profiles").select("full_name, avatar_url, email").eq("id", repost.user_id).single();
+        const { data: reposterRole } = await supabase.from("user_roles").select("role").eq("user_id", repost.user_id).neq("role", "external" as any);
+        // Find the original post in enrichedPosts or fetch it
+        let originalPost = enrichedPosts.find(p => p.id === repost.original_post_id);
+        if (!originalPost) {
+          const { data: origData } = await supabase.from("space_posts").select("*").eq("id", repost.original_post_id).single();
+          if (origData) {
+            const { data: origProfile } = await supabase.from("profiles").select("full_name, avatar_url, email").eq("id", origData.user_id).single();
+            const { data: origRole } = await supabase.from("user_roles").select("role").eq("user_id", origData.user_id).neq("role", "external" as any);
+            originalPost = {
+              ...origData,
+              profiles: origProfile,
+              likes_count: 0,
+              comments_count: 0,
+              is_liked: false,
+              is_member: (origRole && origRole.length > 0) || false,
+              is_moderator: false,
+              tagged_users: [],
+              reposts_count: 0,
+            };
+          }
+        }
+        if (!originalPost) return null;
+        return {
+          id: `repost-${repost.id}`,
+          user_id: repost.user_id,
+          content: null,
+          image_url: null,
+          media_urls: null,
+          created_at: repost.created_at,
+          profiles: reposterProfile,
+          likes_count: originalPost.likes_count,
+          comments_count: originalPost.comments_count,
+          is_liked: originalPost.is_liked,
+          is_member: (reposterRole && reposterRole.length > 0) || false,
+          is_moderator: modUserIds.has(repost.user_id) || superadminIds.has(repost.user_id),
+          tagged_users: [],
+          repost_of: originalPost,
+          repost_caption: repost.caption,
+          repost_user_id: repost.user_id,
+          reposts_count: 0,
+        } as Post;
+      })
+    );
+
+    // Merge and sort by created_at
+    const allPosts = [...enrichedPosts, ...repostItems.filter(Boolean) as Post[]]
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+    setPosts(allPosts);
     setLoading(false);
   }, [user]);
 
@@ -1015,6 +1086,62 @@ const MiraiSpace = () => {
     const { error } = await supabase.from("space_posts").delete().eq("id", postId);
     if (error) {
       toast({ title: "Lỗi khi xóa bài", variant: "destructive" });
+    }
+  };
+
+  const handleRepost = async () => {
+    if (!user || !repostingPost) return;
+    setSubmittingRepost(true);
+    try {
+      const originalPostId = repostingPost.repost_of ? repostingPost.repost_of.id : repostingPost.id;
+      const { error } = await supabase.from("space_reposts" as any).insert({
+        user_id: user.id,
+        original_post_id: originalPostId,
+        caption: repostCaption.trim() || null,
+      });
+      if (error) throw error;
+      toast({ title: "Đã repost bài viết!" });
+      setRepostDialogOpen(false);
+      setRepostCaption("");
+      setRepostingPost(null);
+      // Send notification to original post author
+      const originalPost = repostingPost.repost_of || repostingPost;
+      if (originalPost.user_id !== user.id) {
+        const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
+        await supabase.from("space_notifications").insert({
+          user_id: originalPost.user_id,
+          actor_id: user.id,
+          reference_id: originalPost.id,
+          type: "repost",
+          title: "Bài viết được repost",
+          content: `${senderName} đã repost bài viết của bạn`,
+        });
+      }
+      // Refresh posts
+      fetchPosts();
+    } catch {
+      toast({ title: "Lỗi khi repost", variant: "destructive" });
+    }
+    setSubmittingRepost(false);
+  };
+
+  const handleShare = async (post: Post) => {
+    const postUrl = `${window.location.origin}/space?post=${post.id}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Bài viết trên MiraiSpace",
+          text: post.content?.substring(0, 100) || "Xem bài viết trên MiraiSpace",
+          url: postUrl,
+        });
+      } catch {
+        // User cancelled or error - fallback to copy
+        await navigator.clipboard.writeText(postUrl);
+        toast({ title: "Đã copy link bài viết!" });
+      }
+    } else {
+      await navigator.clipboard.writeText(postUrl);
+      toast({ title: "Đã copy link bài viết!" });
     }
   };
 
@@ -2009,39 +2136,93 @@ const MiraiSpace = () => {
                 )}
               </div>
 
-              {/* Post Content */}
-              {post.content && (() => {
-                const MAX_LENGTH = 300;
-                const isLong = post.content.length > MAX_LENGTH;
-                const isExpanded = expandedPosts.has(post.id);
-                const toggleExpand = () => {
-                  setExpandedPosts(prev => {
-                    const next = new Set(prev);
-                    if (next.has(post.id)) next.delete(post.id);
-                    else next.add(post.id);
-                    return next;
-                  });
-                };
-                return (
-                  <div className="px-3 pb-1.5">
-                    <p className="text-sm whitespace-pre-wrap">
-                      {isLong && !isExpanded ? post.content.slice(0, MAX_LENGTH) + "..." : post.content}
-                    </p>
-                    {isLong && (
-                      <button
-                        onClick={toggleExpand}
-                        className={`text-sm font-medium mt-1 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
-                      >
-                        {isExpanded ? "Thu gọn" : "Xem thêm"}
+              {/* Repost indicator */}
+              {post.repost_of && (
+                <div className={`px-3 pb-1 text-xs flex items-center gap-1 ${isDark ? "text-green-400" : "text-green-600"}`}>
+                  <Repeat2 className="h-3 w-3" /> Đã repost
+                </div>
+              )}
+
+              {/* Caption for repost */}
+              {post.repost_of && post.repost_caption && (
+                <div className="px-3 pb-2">
+                  <p className="text-sm whitespace-pre-wrap">{post.repost_caption}</p>
+                </div>
+              )}
+
+              {/* Embedded original post (for reposts) */}
+              {post.repost_of ? (
+                <div className={`mx-3 mb-2 rounded-xl border overflow-hidden ${isDark ? "border-gray-700 bg-gray-800/50" : "border-gray-200 bg-gray-50"}`}>
+                  {/* Original post header */}
+                  <div className="flex items-center gap-2 p-2.5">
+                    <button onClick={() => handleShowProfile(post.repost_of!.user_id)} className="shrink-0">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src={post.repost_of.profiles?.avatar_url || ""} />
+                        <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                          {(post.repost_of.profiles?.full_name || "?")[0]?.toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <button onClick={() => handleShowProfile(post.repost_of!.user_id)} className="text-left">
+                        <span className="font-semibold text-xs flex items-center gap-1">
+                          {post.repost_of.profiles?.full_name || "Người dùng"}
+                          {post.repost_of.is_member && <span className={`inline-flex items-center px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
+                        </span>
                       </button>
-                    )}
+                      <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                        {formatDistanceToNow(new Date(post.repost_of.created_at), { addSuffix: true, locale: vi })}
+                      </p>
+                    </div>
                   </div>
-                );
-              })()}
-              <FacebookMediaGrid
-                urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])}
-                isDark={isDark}
-              />
+                  {/* Original post content */}
+                  {post.repost_of.content && (
+                    <div className="px-2.5 pb-1.5">
+                      <p className="text-sm whitespace-pre-wrap">{post.repost_of.content.length > 200 ? post.repost_of.content.slice(0, 200) + "..." : post.repost_of.content}</p>
+                    </div>
+                  )}
+                  <FacebookMediaGrid
+                    urls={post.repost_of.media_urls && post.repost_of.media_urls.length > 0 ? post.repost_of.media_urls : (post.repost_of.image_url ? [post.repost_of.image_url] : [])}
+                    isDark={isDark}
+                  />
+                </div>
+              ) : (
+                <>
+                  {/* Post Content */}
+                  {post.content && (() => {
+                    const MAX_LENGTH = 300;
+                    const isLong = post.content.length > MAX_LENGTH;
+                    const isExpanded = expandedPosts.has(post.id);
+                    const toggleExpand = () => {
+                      setExpandedPosts(prev => {
+                        const next = new Set(prev);
+                        if (next.has(post.id)) next.delete(post.id);
+                        else next.add(post.id);
+                        return next;
+                      });
+                    };
+                    return (
+                      <div className="px-3 pb-1.5">
+                        <p className="text-sm whitespace-pre-wrap">
+                          {isLong && !isExpanded ? post.content.slice(0, MAX_LENGTH) + "..." : post.content}
+                        </p>
+                        {isLong && (
+                          <button
+                            onClick={toggleExpand}
+                            className={`text-sm font-medium mt-1 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
+                          >
+                            {isExpanded ? "Thu gọn" : "Xem thêm"}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
+                  <FacebookMediaGrid
+                    urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])}
+                    isDark={isDark}
+                  />
+                </>
+              )}
 
               {/* Actions */}
               <div className={`flex items-center gap-1 px-3 py-1.5 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
@@ -2069,10 +2250,27 @@ const MiraiSpace = () => {
                   variant="ghost"
                   size="sm"
                   className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}
-                  onClick={() => toggleComments(post.id)}
+                  onClick={() => toggleComments(post.repost_of ? post.repost_of.id : post.id)}
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span className="text-xs">{post.comments_count || ""}</span>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-green-400" : "text-gray-400 hover:text-green-600"}`}
+                  onClick={() => { setRepostingPost(post); setRepostCaption(""); setRepostDialogOpen(true); }}
+                >
+                  <Repeat2 className="h-4 w-4" />
+                  <span className="text-xs">{post.reposts_count || ""}</span>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-blue-400" : "text-gray-400 hover:text-blue-600"}`}
+                  onClick={() => handleShare(post.repost_of || post)}
+                >
+                  <Share2 className="h-4 w-4" />
                 </Button>
               </div>
 
@@ -2422,6 +2620,59 @@ const MiraiSpace = () => {
             >
               {submittingReport ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Flag className="h-4 w-4 mr-2" />}
               Gửi báo cáo
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Repost Dialog */}
+      <Dialog open={repostDialogOpen} onOpenChange={(open) => { setRepostDialogOpen(open); if (!open) { setRepostingPost(null); setRepostCaption(""); } }}>
+        <DialogContent className={`max-w-md ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}>
+          <DialogHeader>
+            <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>
+              <div className="flex items-center gap-2">
+                <Repeat2 className="h-5 w-5 text-green-500" />
+                Repost bài viết
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Textarea
+              value={repostCaption}
+              onChange={(e) => setRepostCaption(e.target.value)}
+              placeholder="Thêm bình luận của bạn (tùy chọn)..."
+              className={`text-sm ${isDark ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500" : "border-gray-200 text-gray-900"}`}
+              rows={3}
+            />
+            {/* Preview of original post */}
+            {repostingPost && (
+              <div className={`rounded-xl border overflow-hidden ${isDark ? "border-gray-700 bg-gray-800/50" : "border-gray-200 bg-gray-50"}`}>
+                <div className="flex items-center gap-2 p-2.5">
+                  <Avatar className="h-7 w-7">
+                    <AvatarImage src={(repostingPost.repost_of || repostingPost).profiles?.avatar_url || ""} />
+                    <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                      {((repostingPost.repost_of || repostingPost).profiles?.full_name || "?")[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="text-xs font-semibold">{(repostingPost.repost_of || repostingPost).profiles?.full_name || "Người dùng"}</p>
+                    <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                      {formatDistanceToNow(new Date((repostingPost.repost_of || repostingPost).created_at), { addSuffix: true, locale: vi })}
+                    </p>
+                  </div>
+                </div>
+                {(repostingPost.repost_of || repostingPost).content && (
+                  <p className="px-2.5 pb-2 text-xs text-muted-foreground line-clamp-3">{(repostingPost.repost_of || repostingPost).content}</p>
+                )}
+              </div>
+            )}
+            <Button
+              onClick={handleRepost}
+              disabled={submittingRepost}
+              className={`w-full ${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`}
+            >
+              {submittingRepost ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Repeat2 className="h-4 w-4 mr-2" />}
+              Repost
             </Button>
           </div>
         </DialogContent>
