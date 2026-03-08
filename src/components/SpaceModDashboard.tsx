@@ -16,6 +16,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { POST_TAGS, getTagByValue } from "@/lib/postTags";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
+import { Progress } from "@/components/ui/progress";
 
 interface SpaceModDashboardProps {
   isDark: boolean;
@@ -104,9 +105,15 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [userActionLoading, setUserActionLoading] = useState(false);
   const [userSearch, setUserSearch] = useState("");
   // Events management
-  const [spaceEvents, setSpaceEvents] = useState<{ id: string; name: string; description: string; is_active: boolean }[]>([]);
+  const [spaceEvents, setSpaceEvents] = useState<{ id: string; name: string; description: string; is_active: boolean; activated_at?: string; expires_at?: string }[]>([]);
   const [eventsLoading, setEventsLoading] = useState(false);
   const [togglingEvent, setTogglingEvent] = useState<string | null>(null);
+  const [eventManageId, setEventManageId] = useState<string | null>(null);
+  const [eventLogData, setEventLogData] = useState<any[]>([]);
+  const [eventLogLoading, setEventLogLoading] = useState(false);
+  const [event2Users, setEvent2Users] = useState<any[]>([]);
+  const [event2Loading, setEvent2Loading] = useState(false);
+  const [disqualifyingUser, setDisqualifyingUser] = useState<string | null>(null);
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
     const map = new Map<string, GroupedReport>();
@@ -319,14 +326,125 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const toggleEvent = async (eventId: string) => {
     setTogglingEvent(eventId);
     try {
-      const updated = spaceEvents.map(e => e.id === eventId ? { ...e, is_active: !e.is_active } : e);
-      const { error } = await supabase.from("system_settings").update({ value: { events: updated } as any, updated_at: new Date().toISOString(), updated_by: userId }).eq("key", "space_events");
+      const now = new Date().toISOString();
+      const updated = spaceEvents.map(e => {
+        if (e.id !== eventId) return e;
+        const newActive = !e.is_active;
+        if (eventId === "first-2-weeks" && newActive) {
+          return { ...e, is_active: true, activated_at: now, expires_at: new Date(Date.now() + 14 * 86400000).toISOString() };
+        }
+        return { ...e, is_active: newActive };
+      });
+      const { error } = await supabase.from("system_settings").update({ value: { events: updated } as any, updated_at: now, updated_by: userId }).eq("key", "space_events");
       if (error) throw error;
       setSpaceEvents(updated);
       const ev = updated.find(e => e.id === eventId);
       toast({ title: ev?.is_active ? `Đã bật "${ev.name}"` : `Đã tắt "${ev?.name}"` });
     } catch (err: any) { toast({ title: "Lỗi", description: err.message, variant: "destructive" }); }
     finally { setTogglingEvent(null); }
+  };
+
+  // Event 1 management - log of created accounts
+  const fetchEvent1Log = useCallback(async () => {
+    setEventLogLoading(true);
+    try {
+      const { data: vouchers } = await supabase
+        .from("space_vouchers")
+        .select("*")
+        .eq("event_id", "dang-ky-nhanh-tay")
+        .order("created_at", { ascending: false });
+      if (!vouchers || vouchers.length === 0) { setEventLogData([]); setEventLogLoading(false); return; }
+      const userIds = vouchers.map(v => v.user_id);
+      const { data: profiles } = await supabase.from("profiles").select("id, full_name, avatar_url, email, created_at").in("id", userIds);
+      const enriched = vouchers.map(v => ({
+        ...v,
+        profile: profiles?.find(p => p.id === v.user_id) || null,
+      }));
+      setEventLogData(enriched);
+    } catch { setEventLogData([]); }
+    setEventLogLoading(false);
+  }, []);
+
+  // Event 2 management - user progress
+  const fetchEvent2Users = useCallback(async () => {
+    setEvent2Loading(true);
+    try {
+      const ev = spaceEvents.find(e => e.id === "first-2-weeks");
+      const activatedAt = ev?.activated_at || (ev?.expires_at ? new Date(new Date(ev.expires_at).getTime() - 14 * 86400000).toISOString() : new Date().toISOString());
+
+      // Get all users who have posted since event started
+      const { data: allPosts } = await supabase.from("space_posts").select("user_id, created_at").gte("created_at", activatedAt);
+      const { data: allLikes } = await supabase.from("space_likes").select("user_id, created_at").gte("created_at", activatedAt);
+      const { data: allReposts } = await supabase.from("space_reposts").select("user_id, created_at").gte("created_at", activatedAt);
+
+      const userIds = [...new Set([
+        ...(allPosts || []).map(p => p.user_id),
+        ...(allLikes || []).map(l => l.user_id),
+        ...(allReposts || []).map(r => r.user_id),
+      ])];
+
+      if (userIds.length === 0) { setEvent2Users([]); setEvent2Loading(false); return; }
+
+      const [profilesRes, vouchersRes] = await Promise.all([
+        supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", userIds),
+        supabase.from("space_vouchers").select("user_id, id, is_used, code").eq("event_id", "first-2-weeks").in("user_id", userIds),
+      ]);
+
+      const users = userIds.map(uid => {
+        const profile = profilesRes.data?.find(p => p.id === uid);
+        const voucher = vouchersRes.data?.find(v => v.user_id === uid);
+        
+        // Calculate progress
+        const userPosts = (allPosts || []).filter(p => p.user_id === uid);
+        const postDays = new Set(userPosts.map(p => new Date(p.created_at).toDateString())).size;
+        const userLikes = (allLikes || []).filter(l => l.user_id === uid).length;
+        
+        const userRepostsList = (allReposts || []).filter(r => r.user_id === uid);
+        const repostsByDay: Record<string, number> = {};
+        userRepostsList.forEach(r => {
+          const day = new Date(r.created_at).toDateString();
+          repostsByDay[day] = (repostsByDay[day] || 0) + 1;
+        });
+        const cappedReposts = Object.values(repostsByDay).reduce((sum, count) => sum + Math.min(count, 5), 0);
+
+        const totalProgress = (Math.min(postDays, 14) / 14 + Math.min(userLikes, 10) / 10 + Math.min(cappedReposts, 12) / 12) / 3 * 100;
+
+        return {
+          id: uid,
+          profile,
+          postDays: Math.min(postDays, 14),
+          totalLikes: Math.min(userLikes, 10),
+          totalReposts: Math.min(cappedReposts, 12),
+          totalPosts: userPosts.length,
+          totalProgress: Math.round(totalProgress),
+          isComplete: postDays >= 14 && userLikes >= 10 && cappedReposts >= 12,
+          voucher,
+          isDisqualified: voucher ? (voucher as any).is_used === true && !(voucher as any).used_for_registration_id : false,
+        };
+      }).sort((a, b) => b.totalProgress - a.totalProgress);
+
+      setEvent2Users(users);
+    } catch { setEvent2Users([]); }
+    setEvent2Loading(false);
+  }, [spaceEvents]);
+
+  const handleDisqualifyUser = async (uid: string) => {
+    setDisqualifyingUser(uid);
+    try {
+      // Delete their event voucher
+      await supabase.from("space_vouchers").delete().eq("user_id", uid).eq("event_id", "first-2-weeks");
+      // Notify user
+      await supabase.from("space_notifications").insert({
+        user_id: uid,
+        actor_id: userId,
+        type: "event_disqualified",
+        title: "⚠️ Vô hiệu giải thưởng",
+        content: `Giải thưởng sự kiện "First 2 weeks with MiraiSpace" của bạn đã bị vô hiệu bởi moderator do phát hiện gian lận.`,
+      });
+      toast({ title: "Đã vô hiệu giải thưởng người dùng" });
+      fetchEvent2Users();
+    } catch { toast({ title: "Lỗi", variant: "destructive" }); }
+    setDisqualifyingUser(null);
   };
 
   useEffect(() => { setLoading(true); Promise.all([fetchStats(), fetchReports(), fetchUsers()]).finally(() => setLoading(false)); }, [fetchStats, fetchReports, fetchUsers]);
@@ -1102,50 +1220,194 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
           {/* ── Events Section ────────────────────────── */}
           {activeSection === "events" && (
             <motion.div key="events" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-3">
-              {eventsLoading ? (
-                <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-500" /></div>
-              ) : spaceEvents.length === 0 ? (
-                <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
-                  <Calendar className="h-8 w-8 mx-auto mb-2" />
-                  <p className={`text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có event nào</p>
-                </div>
-              ) : (
-                spaceEvents.map(event => (
-                  <motion.div key={event.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-                    className={`p-4 rounded-2xl transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Calendar className={`h-4 w-4 shrink-0 ${event.is_active ? "text-green-400" : isDark ? "text-gray-500" : "text-gray-400"}`} />
-                          <h4 className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-800"}`}>{event.name}</h4>
+              {/* Back button when managing */}
+              {eventManageId && (
+                <button onClick={() => setEventManageId(null)} className={`flex items-center gap-1.5 text-xs font-medium mb-2 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}>
+                  ← Quay lại danh sách event
+                </button>
+              )}
+
+              {/* Event 1 Management */}
+              {eventManageId === "dang-ky-nhanh-tay" && (
+                <div className="space-y-3">
+                  <h3 className={`text-sm font-bold ${isDark ? "text-gray-100" : "text-gray-800"}`}>📋 Log đăng ký sớm</h3>
+                  {eventLogLoading ? (
+                    <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-pink-500" /></div>
+                  ) : eventLogData.length === 0 ? (
+                    <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có tài khoản nào đăng ký trong sự kiện</p>
+                  ) : (
+                    <div className="space-y-2">
+                      <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>{eventLogData.length} tài khoản</p>
+                      {eventLogData.map((item: any) => (
+                        <div key={item.id} className={`p-3 rounded-xl ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                          <div className="flex items-center gap-2.5">
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={item.profile?.avatar_url || ""} />
+                              <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
+                                {(item.profile?.full_name || "?")[0]?.toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1 min-w-0">
+                              <p className={`text-xs font-semibold truncate ${isDark ? "text-gray-200" : "text-gray-800"}`}>{item.profile?.full_name || "Chưa đặt tên"}</p>
+                              <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{item.profile?.email}</p>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                {format(new Date(item.created_at), "dd/MM/yyyy HH:mm")}
+                              </p>
+                              <span className={`inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                                item.is_used
+                                  ? isDark ? "bg-blue-500/20 text-blue-400" : "bg-blue-100 text-blue-600"
+                                  : isDark ? "bg-green-500/20 text-green-400" : "bg-green-100 text-green-600"
+                              }`}>
+                                {item.is_used ? "Đã dùng" : "Chưa dùng"} • {item.code}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                        <p className={`text-xs ml-6 ${isDark ? "text-gray-500" : "text-gray-400"}`}>{event.description}</p>
-                        <div className="ml-6 mt-2">
-                          <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            event.is_active
-                              ? isDark ? "bg-green-500/20 text-green-400" : "bg-green-100 text-green-700"
-                              : isDark ? "bg-gray-700 text-gray-400" : "bg-gray-100 text-gray-500"
-                          }`}>
-                            <span className={`h-1.5 w-1.5 rounded-full ${event.is_active ? "bg-green-400 animate-pulse" : isDark ? "bg-gray-500" : "bg-gray-400"}`} />
-                            {event.is_active ? "Đang hoạt động" : "Đã tắt"}
-                          </span>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => toggleEvent(event.id)}
-                        disabled={togglingEvent === event.id}
-                        className={`shrink-0 p-2 rounded-xl transition-all ${
-                          togglingEvent === event.id ? "opacity-50" :
-                          event.is_active
-                            ? isDark ? "bg-green-500/20 text-green-400 hover:bg-green-500/30" : "bg-green-100 text-green-600 hover:bg-green-200"
-                            : isDark ? "bg-gray-700 text-gray-400 hover:bg-gray-600" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
-                        }`}
-                      >
-                        {togglingEvent === event.id ? <Loader2 className="h-5 w-5 animate-spin" /> : event.is_active ? <ToggleRight className="h-5 w-5" /> : <ToggleLeft className="h-5 w-5" />}
-                      </button>
+                      ))}
                     </div>
-                  </motion.div>
-                ))
+                  )}
+                </div>
+              )}
+
+              {/* Event 2 Management */}
+              {eventManageId === "first-2-weeks" && (
+                <div className="space-y-3">
+                  <h3 className={`text-sm font-bold ${isDark ? "text-gray-100" : "text-gray-800"}`}>📊 Tiến độ người dùng</h3>
+                  {event2Loading ? (
+                    <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-pink-500" /></div>
+                  ) : event2Users.length === 0 ? (
+                    <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có người dùng tham gia</p>
+                  ) : (
+                    <div className="space-y-2">
+                      <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>{event2Users.length} người dùng</p>
+                      {event2Users.map((u: any) => (
+                        <div key={u.id} className={`p-3 rounded-xl ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                          <div className="flex items-center gap-2.5 mb-2">
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={u.profile?.avatar_url || ""} />
+                              <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
+                                {(u.profile?.full_name || "?")[0]?.toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1 min-w-0">
+                              <p className={`text-xs font-semibold truncate ${isDark ? "text-gray-200" : "text-gray-800"}`}>{u.profile?.full_name || "Chưa đặt tên"}</p>
+                              <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{u.profile?.email}</p>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              {u.isComplete && (
+                                <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${isDark ? "bg-green-500/20 text-green-400" : "bg-green-100 text-green-600"}`}>
+                                  ✓ Hoàn thành
+                                </span>
+                              )}
+                              {u.voucher && !u.isDisqualified && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => handleDisqualifyUser(u.id)}
+                                  disabled={disqualifyingUser === u.id}
+                                  className={`h-6 px-2 text-[10px] rounded-lg ${isDark ? "text-red-400 hover:bg-red-500/10" : "text-red-500 hover:bg-red-50"}`}
+                                >
+                                  {disqualifyingUser === u.id ? <Loader2 className="h-3 w-3 animate-spin" /> : "Vô hiệu"}
+                                </Button>
+                              )}
+                              {u.isDisqualified && (
+                                <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${isDark ? "bg-red-500/20 text-red-400" : "bg-red-100 text-red-500"}`}>
+                                  Đã vô hiệu
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          {/* Progress bar */}
+                          <div className="mb-2">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Tổng tiến độ</span>
+                              <span className={`text-[10px] font-bold ${isDark ? "text-gray-300" : "text-gray-600"}`}>{u.totalProgress}%</span>
+                            </div>
+                            <Progress value={u.totalProgress} className={`h-1.5 ${isDark ? "bg-gray-800" : "bg-gray-100"}`} />
+                          </div>
+                          {/* Stats */}
+                          <div className="grid grid-cols-3 gap-2">
+                            <div className={`text-center py-1 rounded-lg ${isDark ? "bg-blue-500/5" : "bg-blue-50"}`}>
+                              <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Bài đăng</p>
+                              <p className={`text-xs font-bold ${isDark ? "text-blue-400" : "text-blue-600"}`}>{u.postDays}/14 ngày</p>
+                            </div>
+                            <div className={`text-center py-1 rounded-lg ${isDark ? "bg-pink-500/5" : "bg-pink-50"}`}>
+                              <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Like</p>
+                              <p className={`text-xs font-bold ${isDark ? "text-pink-400" : "text-pink-600"}`}>{u.totalLikes}/10</p>
+                            </div>
+                            <div className={`text-center py-1 rounded-lg ${isDark ? "bg-green-500/5" : "bg-green-50"}`}>
+                              <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Repost</p>
+                              <p className={`text-xs font-bold ${isDark ? "text-green-400" : "text-green-600"}`}>{u.totalReposts}/12</p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Event List */}
+              {!eventManageId && (
+                <>
+                  {eventsLoading ? (
+                    <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-500" /></div>
+                  ) : spaceEvents.length === 0 ? (
+                    <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+                      <Calendar className="h-8 w-8 mx-auto mb-2" />
+                      <p className={`text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có event nào</p>
+                    </div>
+                  ) : (
+                    spaceEvents.map(event => (
+                      <motion.div key={event.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+                        className={`p-4 rounded-2xl transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              <Calendar className={`h-4 w-4 shrink-0 ${event.is_active ? "text-green-400" : isDark ? "text-gray-500" : "text-gray-400"}`} />
+                              <h4 className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-800"}`}>{event.name}</h4>
+                            </div>
+                            <p className={`text-xs ml-6 ${isDark ? "text-gray-500" : "text-gray-400"}`}>{event.description}</p>
+                            <div className="ml-6 mt-2 flex items-center gap-2">
+                              <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                event.is_active
+                                  ? isDark ? "bg-green-500/20 text-green-400" : "bg-green-100 text-green-700"
+                                  : isDark ? "bg-gray-700 text-gray-400" : "bg-gray-100 text-gray-500"
+                              }`}>
+                                <span className={`h-1.5 w-1.5 rounded-full ${event.is_active ? "bg-green-400 animate-pulse" : isDark ? "bg-gray-500" : "bg-gray-400"}`} />
+                                {event.is_active ? "Đang hoạt động" : "Đã tắt"}
+                              </span>
+                              <button
+                                onClick={() => {
+                                  setEventManageId(event.id);
+                                  if (event.id === "dang-ky-nhanh-tay") fetchEvent1Log();
+                                  if (event.id === "first-2-weeks") fetchEvent2Users();
+                                }}
+                                className={`text-[10px] font-medium px-2 py-0.5 rounded-full transition-colors ${isDark ? "bg-pink-500/10 text-pink-400 hover:bg-pink-500/20" : "bg-pink-50 text-pink-600 hover:bg-pink-100"}`}
+                              >
+                                Quản lý →
+                              </button>
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => toggleEvent(event.id)}
+                            disabled={togglingEvent === event.id}
+                            className={`shrink-0 p-2 rounded-xl transition-all ${
+                              togglingEvent === event.id ? "opacity-50" :
+                              event.is_active
+                                ? isDark ? "bg-green-500/20 text-green-400 hover:bg-green-500/30" : "bg-green-100 text-green-600 hover:bg-green-200"
+                                : isDark ? "bg-gray-700 text-gray-400 hover:bg-gray-600" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                            }`}
+                          >
+                            {togglingEvent === event.id ? <Loader2 className="h-5 w-5 animate-spin" /> : event.is_active ? <ToggleRight className="h-5 w-5" /> : <ToggleLeft className="h-5 w-5" />}
+                          </button>
+                        </div>
+                      </motion.div>
+                    ))
+                  )}
+                </>
               )}
             </motion.div>
           )}

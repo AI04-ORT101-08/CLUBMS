@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart, EyeOff, Eye } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart, EyeOff, Eye, Calendar } from "lucide-react";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
+import SpaceEventTab from "@/components/SpaceEventTab";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
@@ -113,7 +114,7 @@ const MiraiSpace = () => {
   const [suggestedFriends, setSuggestedFriends] = useState<{ id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]>([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
   const [activeView, setActiveView] = useState<"feed" | "dashboard">("feed");
-  const [mobileTab, setMobileTab] = useState<"home" | "search" | "friends" | "notifications" | "menu">("home");
+  const [mobileTab, setMobileTab] = useState<"home" | "search" | "friends" | "notifications" | "menu" | "event">("home");
   const [friendsList, setFriendsList] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string }[]>([]);
   const [friendRequests, setFriendRequests] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string; requester_id: string }[]>([]);
   const [friendsLoading, setFriendsLoading] = useState(false);
@@ -1525,8 +1526,8 @@ const MiraiSpace = () => {
             <div
               className={`absolute top-0 h-[3px] rounded-full transition-all duration-300 ease-in-out ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
               style={{
-                width: `${100 / 4}%`,
-                left: `${["home", "friends", "notifications", "menu"].indexOf(mobileTab) * (100 / 4)}%`,
+                width: `${100 / 5}%`,
+                left: `${["home", "event", "friends", "notifications", "menu"].indexOf(mobileTab) * (100 / 5)}%`,
                 paddingLeft: "1rem",
                 paddingRight: "1rem",
                 backgroundClip: "content-box",
@@ -1534,6 +1535,7 @@ const MiraiSpace = () => {
             />
             {[
               { id: "home" as const, icon: Home, label: "Trang chủ" },
+              { id: "event" as const, icon: Calendar, label: "Event" },
               { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length },
               { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount },
               { id: "menu" as const, icon: User, label: "Menu", avatar: true },
@@ -1578,6 +1580,13 @@ const MiraiSpace = () => {
 
       <div className="flex-1 overflow-y-auto pb-8">
 
+
+      {/* Mobile: Event tab */}
+      {user && (
+        <div className={`${mobileTab === "event" ? "block lg:hidden" : "hidden"}`}>
+          <SpaceEventTab isDark={isDark} userId={user.id} />
+        </div>
+      )}
 
       {/* Mobile: Friends tab */}
       <div className={`px-4 py-3 space-y-1 ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}>
