@@ -767,7 +767,7 @@ const MiraiSpace = () => {
     });
 
     setSuggestedFriends(suggestions);
-  }, [user, isMobile]);
+  }, [user]);
 
   useEffect(() => {
     fetchSuggestedFriends();
