@@ -1251,24 +1251,20 @@ const MiraiSpace = () => {
                       {(userProfile?.full_name || user.email || "?")[0]?.toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  {isMobile && isClubMember && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>
+                  {isClubMember && (
+                    <span className="lg:hidden px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>
                   )}
-                  {isMobile && isCurrentUserMod && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>
+                  {isCurrentUserMod && (
+                    <span className="lg:hidden px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>
                   )}
-                  {!isMobile && (
-                    <>
-                      <span className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
-                        {userProfile?.full_name || user.email?.split("@")[0]}
-                      </span>
-                      {isClubMember && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>
-                      )}
-                      {isCurrentUserMod && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>
-                      )}
-                    </>
+                  <span className={`hidden lg:inline text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                    {userProfile?.full_name || user.email?.split("@")[0]}
+                  </span>
+                  {isClubMember && (
+                    <span className="hidden lg:inline-flex px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>
+                  )}
+                  {isCurrentUserMod && (
+                    <span className="hidden lg:inline-flex px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>
                   )}
                 </button>
               </DropdownMenuTrigger>
