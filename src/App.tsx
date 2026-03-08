@@ -50,6 +50,7 @@ import BugReports from "./pages/BugReports";
 import BugReportDetail from "./pages/BugReportDetail";
 import KioskAdmin from "./pages/KioskAdmin";
 import SpeakerAdmin from "./pages/SpeakerAdmin";
+import Donate from "./pages/Donate";
 import Footer from "./components/Footer";
 import BugReportBubble from "./components/BugReportBubble";
 import PageTransition from "./components/PageTransition";
@@ -104,6 +105,7 @@ const AnimatedRoutes = () => {
         <Route path="/bug-reports/:id" element={<ProtectedRoute requireAdmin><P><BugReportDetail /></P></ProtectedRoute>} />
         <Route path="/kiosk-admin" element={<ProtectedRoute requireAdmin><P><KioskAdmin /></P></ProtectedRoute>} />
         <Route path="/speaker-admin" element={<ProtectedRoute requireAdmin><P><SpeakerAdmin /></P></ProtectedRoute>} />
+        <Route path="/donate" element={<P><Donate /></P>} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<P><NotFound /></P>} />
       </Routes>

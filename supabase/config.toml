@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.submit-bug-report]
 verify_jwt = false
+
+[functions.verify-donation-payment]
+verify_jwt = false

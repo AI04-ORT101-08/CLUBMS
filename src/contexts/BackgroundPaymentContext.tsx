@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 interface PendingPayment {
   id: string;
-  type: "event" | "fund" | "speaker";
+  type: "event" | "fund" | "speaker" | "donation";
   payload: Record<string, any>;
   registeredAt: number;
   isActive: boolean; // true = page is open (fast polling handled by page), false = background
@@ -79,6 +79,14 @@ async function verifySpeakerPayment(payload: Record<string, any>) {
   return data?.verified === true;
 }
 
+async function verifyDonationPayment(payload: Record<string, any>) {
+  const { data, error } = await supabase.functions.invoke("verify-donation-payment", {
+    body: { donation_id: payload.donationId },
+  });
+  if (error) throw error;
+  return data?.verified === true;
+}
+
 export function BackgroundPaymentProvider({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -142,6 +150,12 @@ export function BackgroundPaymentProvider({ children }: { children: React.ReactN
         title: "Thanh toán loa thành công! ✅",
         description: "Đã xác nhận thanh toán.",
       });
+    } else if (payment.type === "donation") {
+      queryClient.invalidateQueries({ queryKey: ["donate-leaderboard"] });
+      toast({
+        title: "Donate thành công! 💖",
+        description: "Cảm ơn bạn đã ủng hộ MiraiKohi.",
+      });
     }
   }, [removePayment, queryClient, toast]);
 
@@ -184,6 +198,8 @@ export function BackgroundPaymentProvider({ children }: { children: React.ReactN
             verified = await verifyFundPayment(payment.payload);
           } else if (payment.type === "speaker") {
             verified = await verifySpeakerPayment(payment.payload);
+          } else if (payment.type === "donation") {
+            verified = await verifyDonationPayment(payment.payload);
           }
 
           if (verified) {
