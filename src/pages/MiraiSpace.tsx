@@ -102,7 +102,12 @@ const MiraiSpace = () => {
   const [suggestedFriends, setSuggestedFriends] = useState<{ id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]>([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
   const [activeView, setActiveView] = useState<"feed" | "dashboard">("feed");
-  const [mobileTab, setMobileTab] = useState<"home" | "search" | "notifications" | "menu">("home");
+  const [mobileTab, setMobileTab] = useState<"home" | "search" | "friends" | "notifications" | "menu">("home");
+  const [friendsList, setFriendsList] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string }[]>([]);
+  const [friendRequests, setFriendRequests] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string; requester_id: string }[]>([]);
+  const [friendsLoading, setFriendsLoading] = useState(false);
+  const [friendsSubTab, setFriendsSubTab] = useState<"list" | "requests">("list");
+  const [friendActionLoading, setFriendActionLoading] = useState<string | null>(null);
   const [reportingPostId, setReportingPostId] = useState<string | null>(null);
   const [reportReason, setReportReason] = useState("");
   const [reportDetails, setReportDetails] = useState("");
