@@ -109,10 +109,17 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     const postIds = [...new Set(data.map(r => r.post_id))];
     const [reportersRes, postsRes] = await Promise.all([
       supabase.from("profiles").select("id, full_name, avatar_url").in("id", reporterIds),
-      supabase.from("space_posts").select("id, content, user_id").in("id", postIds),
+      supabase.from("space_posts").select("id, content, user_id, image_url, media_urls").in("id", postIds),
     ]);
     const postAuthorIds = [...new Set(postsRes.data?.map(p => p.user_id) || [])];
-    const { data: authorProfiles } = await supabase.from("profiles").select("id, full_name").in("id", postAuthorIds.length > 0 ? postAuthorIds : ["none"]);
+    const [authorProfilesRes, tagsRes] = await Promise.all([
+      supabase.from("profiles").select("id, full_name, avatar_url").in("id", postAuthorIds.length > 0 ? postAuthorIds : ["none"]),
+      supabase.from("space_post_tags").select("post_id, tagged_user_id").in("post_id", postIds),
+    ]);
+    const authorProfiles = authorProfilesRes.data;
+    // Get tagged user names
+    const taggedUserIds = [...new Set(tagsRes.data?.map(t => t.tagged_user_id) || [])];
+    const { data: taggedProfiles } = await supabase.from("profiles").select("id, full_name").in("id", taggedUserIds.length > 0 ? taggedUserIds : ["none"]);
     const enriched: Report[] = data.map(r => {
       const reporter = reportersRes.data?.find(p => p.id === r.reporter_id);
       const post = postsRes.data?.find(p => p.id === r.post_id);
