@@ -643,7 +643,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 </p>
                 <Textarea value={deleteReason} onChange={(e) => setDeleteReason(e.target.value)} placeholder="Nhập lý do xoá bài..."
                   className={`min-h-[70px] rounded-xl text-sm ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`} />
-                <Button variant="destructive" onClick={() => { setDeletingGroup(actionDialogGroup); handleConfirmDelete(); }} disabled={!deleteReason.trim()} className="w-full text-xs rounded-xl">
+                <Button variant="destructive" onClick={handleConfirmDelete} disabled={!deleteReason.trim()} className="w-full text-xs rounded-xl">
                   Xác nhận xoá bài viết
                 </Button>
               </TabsContent>
