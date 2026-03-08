@@ -268,6 +268,26 @@ const MiraiSpace = () => {
       });
   }, [user]);
 
+  // Check if current user is banned
+  useEffect(() => {
+    if (!user) { setBanInfo(null); return; }
+    const checkBan = async () => {
+      const { data } = await supabase.from("space_banned_users" as any).select("banned_until").eq("user_id", user.id).maybeSingle();
+      if (data) {
+        const bannedUntil = (data as any).banned_until;
+        if (bannedUntil && new Date(bannedUntil) < new Date()) {
+          await supabase.from("space_banned_users" as any).delete().eq("user_id", user.id);
+          setBanInfo(null);
+        } else {
+          setBanInfo({ banned: true, bannedUntil: bannedUntil || null });
+        }
+      } else {
+        setBanInfo(null);
+      }
+    };
+    checkBan();
+  }, [user]);
+
   // Fetch moderators and superadmins list for badge display
   useEffect(() => {
     const fetchMods = async () => {
