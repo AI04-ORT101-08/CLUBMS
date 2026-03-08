@@ -1380,6 +1380,7 @@ const MiraiSpace = () => {
           <div className={`lg:hidden flex items-center border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
             {[
               { id: "home" as const, icon: Home, label: "Trang chủ" },
+              { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length },
               { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount },
               { id: "menu" as const, icon: User, label: "Menu", avatar: true },
             ].map((tab) => {
