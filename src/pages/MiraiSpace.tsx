@@ -2521,203 +2521,87 @@ const MiraiSpace = () => {
           </DialogContent>
         </Dialog>
       </div>
-      <Dialog open={showProfile} onOpenChange={(open) => { setShowProfile(open); if (!open) { setShowSettings(false); setEditingName(false); } }}>
-        <DialogContent className={`max-w-lg max-h-[85vh] overflow-y-auto ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
+      {/* Friend Request Profile Popup */}
+      <Dialog open={showProfile} onOpenChange={(open) => { setShowProfile(open); }}>
+        <DialogContent className={`max-w-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
           <DialogHeader>
-            <DialogTitle className={isDark ? "text-gray-100" : ""}>Profile</DialogTitle>
+            <DialogTitle className={isDark ? "text-gray-100" : ""}>Yêu cầu kết bạn</DialogTitle>
           </DialogHeader>
           {viewProfileUser && (
-            <>
-              <div className="flex flex-col items-center gap-3 pb-4">
-               <div className="relative">
-                  <Avatar className="h-20 w-20">
-                    <AvatarImage src={viewProfileUser.avatar_url || ""} />
-                    <AvatarFallback className={`text-2xl font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                      {(viewProfileUser.full_name || viewProfileUser.email || "?")[0]?.toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  {user && viewProfileUser.id === user.id && showSettings && (
-                    <label className={`absolute bottom-0 right-0 h-7 w-7 rounded-full flex items-center justify-center cursor-pointer transition-colors ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
-                      {uploadingAvatar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
-                      <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={uploadingAvatar} />
-                    </label>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <h2 className={`text-lg font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-                    {viewProfileUser.full_name || viewProfileUser.email.split("@")[0]}
-                  </h2>
-                  {viewProfileUser.is_member && (
-                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>
-                  )}
-                </div>
-                <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>{viewProfileUser.email}</p>
+            <div className="flex flex-col items-center gap-3 pb-2">
+              <Avatar className="h-20 w-20">
+                <AvatarImage src={viewProfileUser.avatar_url || ""} />
+                <AvatarFallback className={`text-2xl font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                  {(viewProfileUser.full_name || viewProfileUser.email || "?")[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex items-center gap-2">
+                <h2 className={`text-lg font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                  {viewProfileUser.full_name || viewProfileUser.email.split("@")[0]}
+                </h2>
+                {viewProfileUser.is_member && (
+                  <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>
+                )}
+              </div>
+              <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>{viewProfileUser.email}</p>
 
-                {/* Friendship action */}
-                {user && viewProfileUser.id !== user.id && (
-                  <div className="flex items-center gap-2">
-                    {viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "received" ? (
-                      <>
-                        <Button
-                          size="sm"
-                          onClick={handleProfileFriendAction}
-                          className={`${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`}
-                        >
-                          <UserCheck className="h-4 w-4 mr-1.5" />Chấp nhận
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={async () => {
-                            await supabase.from("friendships").delete().or(`and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`);
-                            setViewProfileFriendship(null);
-                            toast({ title: "Đã từ chối lời mời kết bạn" });
-                          }}
-                          className={isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}
-                        >
-                          <X className="h-4 w-4 mr-1.5" />Từ chối
-                        </Button>
-                      </>
-                    ) : (
+              {/* Friendship action */}
+              {user && viewProfileUser.id !== user.id && (
+                <div className="flex items-center gap-2 mt-2">
+                  {viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "received" ? (
+                    <>
                       <Button
                         size="sm"
                         onClick={handleProfileFriendAction}
-                        variant={viewProfileFriendship?.status === "accepted" ? "outline" : "default"}
-                        className={
-                          !viewProfileFriendship
-                            ? `${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`
-                            : viewProfileFriendship.status === "pending" && viewProfileFriendship.direction === "sent"
-                            ? `${isDark ? "bg-gray-700 text-gray-400" : "bg-gray-200 text-gray-500"} cursor-default`
-                            : `${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`
-                        }
-                        disabled={viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent"}
+                        className={`${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`}
                       >
-                        {!viewProfileFriendship && <><UserPlus className="h-4 w-4 mr-1.5" />Kết bạn</>}
-                        {viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent" && <><Clock className="h-4 w-4 mr-1.5" />Đã gửi</>}
-                        {viewProfileFriendship?.status === "accepted" && <><UserCheck className="h-4 w-4 mr-1.5" />Bạn bè</>}
+                        <UserCheck className="h-4 w-4 mr-1.5" />Chấp nhận
                       </Button>
-                    )}
-                  </div>
-                )}
-               </div>
-
-              {/* Settings button for own profile */}
-              {user && viewProfileUser.id === user.id && (
-                <div className={`border-t pt-4 ${isDark ? "border-gray-700" : "border-pink-100"}`}>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setShowSettings(!showSettings);
-                      if (!showSettings) {
-                        setNewName(viewProfileUser.full_name || "");
-                        setEditingName(false);
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={async () => {
+                          await supabase.from("friendships").delete().or(`and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`);
+                          setViewProfileFriendship(null);
+                          toast({ title: "Đã từ chối lời mời kết bạn" });
+                        }}
+                        className={isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}
+                      >
+                        <X className="h-4 w-4 mr-1.5" />Từ chối
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      size="sm"
+                      onClick={handleProfileFriendAction}
+                      variant={viewProfileFriendship?.status === "accepted" ? "outline" : "default"}
+                      className={
+                        !viewProfileFriendship
+                          ? `${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`
+                          : viewProfileFriendship.status === "pending" && viewProfileFriendship.direction === "sent"
+                          ? `${isDark ? "bg-gray-700 text-gray-400" : "bg-gray-200 text-gray-500"} cursor-default`
+                          : `${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`
                       }
-                    }}
-                    className={`w-full justify-start gap-2 ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}
-                  >
-                    <Settings className="h-4 w-4" />
-                    Cài đặt tài khoản
-                  </Button>
-                  {showSettings && (
-                    <div className={`mt-3 space-y-4 rounded-lg p-3 ${isDark ? "bg-gray-800/50" : "bg-pink-50/50"}`}>
-                      {/* Change name */}
-                      <div className="space-y-2">
-                        <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>Tên hiển thị</Label>
-                        {editingName ? (
-                          <div className="flex gap-2">
-                            <Input
-                              value={newName}
-                              onChange={(e) => setNewName(e.target.value)}
-                              className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
-                              placeholder="Nhập tên mới"
-                              disabled={savingName}
-                            />
-                            <Button size="sm" className={`h-8 px-2 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`} onClick={handleSaveName} disabled={savingName || !newName.trim()}>
-                              {savingName ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                            </Button>
-                            <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => setEditingName(false)} disabled={savingName}>
-                              <X className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        ) : (
-                          <div className="flex items-center justify-between">
-                            <span className={`text-sm ${isDark ? "text-gray-200" : "text-gray-800"}`}>
-                              {viewProfileUser.full_name || "Chưa đặt tên"}
-                            </span>
-                            <Button size="sm" variant="ghost" className={`h-7 px-2 ${isDark ? "text-pink-400 hover:bg-gray-700" : "text-pink-500 hover:bg-pink-100"}`} onClick={() => { setNewName(viewProfileUser.full_name || ""); setEditingName(true); }}>
-                              <Pencil className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                      {/* Change avatar */}
-                      <div className="space-y-2">
-                        <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>Ảnh đại diện</Label>
-                        <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                          Nhấn vào biểu tượng camera trên avatar để đổi ảnh (tối đa 2MB)
-                        </p>
-                      </div>
-                    </div>
+                      disabled={viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent"}
+                    >
+                      {!viewProfileFriendship && <><UserPlus className="h-4 w-4 mr-1.5" />Kết bạn</>}
+                      {viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent" && <><Clock className="h-4 w-4 mr-1.5" />Đã gửi</>}
+                      {viewProfileFriendship?.status === "accepted" && <><UserCheck className="h-4 w-4 mr-1.5" />Bạn bè</>}
+                    </Button>
                   )}
                 </div>
               )}
 
-              <div className={`border-t pt-4 ${isDark ? "border-gray-700" : "border-pink-100"}`}>
-                <h3 className={`text-sm font-semibold mb-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                  Bài viết ({profilePosts.length})
-                </h3>
-                {profilePosts.length === 0 ? (
-                  <p className={`text-sm text-center py-4 ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có bài viết nào</p>
-                ) : (
-                  <div className="space-y-3">
-                    {profilePosts.map((post) => (
-                      <div key={post.id} className={`rounded-lg p-3 ${isDark ? "bg-gray-800 border border-gray-700" : "bg-pink-50/50 border border-pink-100"}`}>
-                        {post.content && (
-                          <p className={`text-sm mb-2 ${isDark ? "text-gray-200" : "text-gray-800"}`}>{post.content}</p>
-                        )}
-                        <div className="mb-2">
-                          {post.is_sensitive && !revealedSensitive.has(post.id) ? (
-                            <div className={`rounded-lg flex flex-col items-center justify-center gap-2 py-8 ${isDark ? "bg-gray-800/80" : "bg-gray-100"}`}>
-                              <EyeOff className={`h-6 w-6 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
-                              <p className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>Nội dung nhạy cảm</p>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.add(post.id); return n; })}
-                                className={`text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}
-                              >
-                                <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
-                              </Button>
-                            </div>
-                          ) : (
-                            <div className="relative">
-                              <FacebookMediaGrid
-                                urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])}
-                                isDark={isDark}
-                              />
-                              {post.is_sensitive && revealedSensitive.has(post.id) && (
-                                <button
-                                  onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.delete(post.id); return n; })}
-                                  className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-gray-600 hover:bg-white"}`}
-                                >
-                                  <EyeOff className="h-3 w-3 inline mr-1" />Làm mờ
-                                </button>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                        <div className={`flex items-center gap-4 text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                          <span className="flex items-center gap-1"><Heart className="h-3 w-3" /> {post.likes_count}</span>
-                          <span className="flex items-center gap-1"><MessageCircle className="h-3 w-3" /> {post.comments_count}</span>
-                          <span>{formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </>
+              {/* View full profile link */}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => { setShowProfile(false); navigate(`/space/profile/${viewProfileUser.id}`); }}
+                className={`mt-2 text-xs ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+              >
+                Xem trang cá nhân đầy đủ →
+              </Button>
+            </div>
           )}
         </DialogContent>
       </Dialog>
