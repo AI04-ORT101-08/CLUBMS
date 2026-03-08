@@ -1,6 +1,6 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle, Bug, Sparkles, X, Search, Loader2 } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle, Bug, Sparkles, X, Search, Loader2, ArrowUpRight, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,7 +12,7 @@ import { useState } from "react";
 import { useBackgroundPayment } from "@/contexts/BackgroundPaymentContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, Area, AreaChart } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, Area, AreaChart, PieChart, Pie, Cell } from 'recharts';
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -163,6 +163,35 @@ const Admin = () => {
   const totalRevenue = completedPayments?.reduce((sum, payment) => sum + Number(payment.amount), 0) || 0;
   const averageTransaction = totalTransactions > 0 ? totalRevenue / totalTransactions : 0;
 
+  // Query for members count
+  const { data: membersCount } = useQuery({
+    queryKey: ['members-count'],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('members')
+        .select('*', { count: 'exact', head: true });
+      if (error) return 0;
+      return count || 0;
+    },
+    enabled: isAdmin,
+  });
+
+  // Query for registration requests
+  const { data: registrationRequests } = useQuery({
+    queryKey: ['registration-requests-stats'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('registration_requests')
+        .select('id, status, created_at')
+        .order('created_at', { ascending: false });
+      if (error) return [];
+      return data || [];
+    },
+    enabled: isAdmin,
+  });
+
+  const pendingRegistrations = registrationRequests?.filter((r: any) => r.status === 'pending').length || 0;
+
   // Query for events count (admin only)
   const { data: eventsCount } = useQuery({
     queryKey: ['events-count'],
@@ -170,11 +199,20 @@ const Admin = () => {
       const { count, error } = await supabase
         .from('events')
         .select('*', { count: 'exact', head: true });
-      
-      if (error) {
-        console.error('Events count error:', error);
-        return 0;
-      }
+      if (error) return 0;
+      return count || 0;
+    },
+    enabled: isAdmin,
+  });
+
+  // Query for accounts count
+  const { data: accountsCount } = useQuery({
+    queryKey: ['accounts-count'],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true });
+      if (error) return 0;
       return count || 0;
     },
     enabled: isAdmin,
@@ -188,10 +226,7 @@ const Admin = () => {
         .from('bug_reports')
         .select('*')
         .order('created_at', { ascending: false });
-      if (error) {
-        console.error('Bug reports query error:', error);
-        return [];
-      }
+      if (error) return [];
       return data || [];
     },
     enabled: isAdmin,
@@ -398,159 +433,234 @@ const Admin = () => {
     );
   }
 
+  const CHART_COLORS = ['hsl(0, 73%, 65%)', 'hsl(200, 70%, 55%)', 'hsl(150, 60%, 45%)', 'hsl(45, 90%, 55%)', 'hsl(280, 60%, 55%)'];
+
+  // Recent transactions for activity feed
+  const recentTransactions = completedPayments?.slice(0, 5) || [];
+
+  // Transaction count by fund for pie chart
+  const fundBreakdown = completedPayments?.reduce((acc: any[], payment: any) => {
+    const fundName = payment.fund?.name || 'Khác';
+    const existing = acc.find(item => item.name === fundName);
+    if (existing) {
+      existing.value += Number(payment.amount);
+    } else {
+      acc.push({ name: fundName, value: Number(payment.amount) });
+    }
+    return acc;
+  }, []) || [];
+
   // Giao diện cho admin
   return (
     <div className="min-h-screen">
       <Navigation />
       <main className="container mx-auto px-4 py-4 sm:py-8 space-y-6">
         {/* Header */}
-        <div>
-          <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
-            Dashboard
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">Tổng quan hệ thống MyMirai</p>
-        </div>
-
-        {/* Stats Overview */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <button onClick={() => setShowTransactionsDialog(true)} className="text-left group">
-            <Card className="border-white/10 hover:border-primary/40 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)]">
-              <CardContent className="p-4 sm:p-5">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="h-9 w-9 rounded-lg bg-primary/15 flex items-center justify-center">
-                    <Activity className="h-4 w-4 text-primary" />
-                  </div>
-                  <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />
-                </div>
-                <p className="text-2xl sm:text-3xl font-bold text-foreground">{totalTransactions}</p>
-                <p className="text-xs text-muted-foreground mt-1">Giao dịch hoàn thành</p>
-              </CardContent>
-            </Card>
-          </button>
-
-          <button onClick={() => setShowRevenueDialog(true)} className="text-left group">
-            <Card className="border-white/10 hover:border-primary/40 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)]">
-              <CardContent className="p-4 sm:p-5">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="h-9 w-9 rounded-lg bg-emerald-500/15 flex items-center justify-center">
-                    <Wallet className="h-4 w-4 text-emerald-400" />
-                  </div>
-                </div>
-                <p className="text-lg sm:text-2xl font-bold text-foreground">{totalRevenue > 0 ? `${(totalRevenue / 1000000).toFixed(1)}M` : '0'}<span className="text-xs font-normal text-muted-foreground ml-1">VNĐ</span></p>
-                <p className="text-xs text-muted-foreground mt-1">Tổng doanh thu</p>
-              </CardContent>
-            </Card>
-          </button>
-
-          <button onClick={() => navigate("/events")} className="text-left group">
-            <Card className="border-white/10 hover:border-primary/40 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)]">
-              <CardContent className="p-4 sm:p-5">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="h-9 w-9 rounded-lg bg-blue-500/15 flex items-center justify-center">
-                    <Calendar className="h-4 w-4 text-blue-400" />
-                  </div>
-                </div>
-                <p className="text-2xl sm:text-3xl font-bold text-foreground">{eventsCount || 0}</p>
-                <p className="text-xs text-muted-foreground mt-1">Sự kiện</p>
-              </CardContent>
-            </Card>
-          </button>
-
-          <button onClick={() => setShowBgPaymentsDialog(true)} className="text-left group relative">
-            <Card className="border-white/10 hover:border-primary/40 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)]">
-              <CardContent className="p-4 sm:p-5">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="h-9 w-9 rounded-lg bg-amber-500/15 flex items-center justify-center relative">
-                    <Radio className="h-4 w-4 text-amber-400" />
-                    {pendingCount > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400"></span>
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <p className="text-2xl sm:text-3xl font-bold text-foreground">{pendingCount}</p>
-                <p className="text-xs text-muted-foreground mt-1">Đang quét nền</p>
-              </CardContent>
-            </Card>
-          </button>
-        </div>
-
-        {/* Management Section */}
-        <div>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Quản lý</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            {[
-              { label: 'Thành viên', desc: 'Danh sách & quản lý', icon: Users, onClick: () => navigate("/members"), color: 'text-primary', bg: 'bg-primary/15' },
-              { label: 'Tài khoản', desc: 'Phân quyền hệ thống', icon: UserCog, onClick: () => navigate("/user-management"), color: 'text-violet-400', bg: 'bg-violet-500/15' },
-              { label: 'Đăng ký', desc: 'Duyệt yêu cầu mới', icon: UserPlus, onClick: () => navigate("/registration-requests"), color: 'text-cyan-400', bg: 'bg-cyan-500/15' },
-              { label: 'Sự kiện', desc: 'Tạo & quản lý', icon: Calendar, onClick: () => navigate("/events"), color: 'text-blue-400', bg: 'bg-blue-500/15' },
-              { label: 'Trò chơi', desc: 'Tài Xỉu & minigame', icon: Gamepad2, onClick: () => navigate("/game"), color: 'text-orange-400', bg: 'bg-orange-500/15' },
-              { label: 'Google Sheets', desc: 'Kết nối & chỉnh sửa', icon: FileSpreadsheet, onClick: () => navigate("/google-sheets"), color: 'text-green-400', bg: 'bg-green-500/15' },
-              { label: 'Kiosk', desc: 'Quầy bán vé', icon: Monitor, onClick: () => navigate("/kiosk-admin"), color: 'text-sky-400', bg: 'bg-sky-500/15' },
-              { label: 'Speaker', desc: 'Loa xác nhận', icon: Volume2, onClick: () => navigate("/speaker-admin"), color: 'text-teal-400', bg: 'bg-teal-500/15' },
-            ].map((item) => (
-              <button key={item.label} onClick={item.onClick} className="text-left group">
-                <Card className="border-white/10 hover:border-white/25 transition-all duration-300 h-full group-hover:translate-y-[-2px] group-hover:shadow-[var(--shadow-medium)]">
-                  <CardContent className="p-4 sm:p-5">
-                    <div className={`h-10 w-10 rounded-xl ${item.bg} flex items-center justify-center mb-3`}>
-                      <item.icon className={`h-5 w-5 ${item.color}`} />
-                    </div>
-                    <p className="text-sm font-semibold text-foreground">{item.label}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{item.desc}</p>
-                  </CardContent>
-                </Card>
-              </button>
-            ))}
+        <div className="flex items-end justify-between">
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+              Dashboard
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1">Tổng quan hệ thống MyMirai</p>
           </div>
+          <p className="text-xs text-muted-foreground hidden sm:block">
+            <Clock className="h-3 w-3 inline mr-1" />
+            {new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+          </p>
         </div>
 
-        {/* System & Monitoring */}
-        <div>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Hệ thống</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            <button onClick={() => navigate("/system-settings")} className="text-left group">
-              <Card className="border-white/10 hover:border-white/25 transition-all duration-300 h-full group-hover:translate-y-[-2px] group-hover:shadow-[var(--shadow-medium)]">
-                <CardContent className="p-4 sm:p-5">
-                  <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center mb-3">
-                    <Settings className="h-5 w-5 text-primary" />
+        {/* Stats Overview - 2 rows on mobile, 1 row on desktop */}
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          {[
+            { label: 'Thành viên', value: membersCount || 0, icon: Users, color: 'text-blue-400', bg: 'bg-blue-500/15', onClick: () => navigate("/members") },
+            { label: 'Tài khoản', value: accountsCount || 0, icon: UserCog, color: 'text-violet-400', bg: 'bg-violet-500/15', onClick: () => navigate("/user-management") },
+            { label: 'Giao dịch', value: totalTransactions, icon: Activity, color: 'text-primary', bg: 'bg-primary/15', onClick: () => setShowTransactionsDialog(true) },
+            { label: 'Doanh thu', value: totalRevenue > 0 ? `${(totalRevenue / 1000000).toFixed(1)}M` : '0', suffix: 'đ', icon: Wallet, color: 'text-emerald-400', bg: 'bg-emerald-500/15', onClick: () => setShowRevenueDialog(true) },
+            { label: 'Sự kiện', value: eventsCount || 0, icon: Calendar, color: 'text-amber-400', bg: 'bg-amber-500/15', onClick: () => navigate("/events") },
+          ].map((stat) => (
+            <button key={stat.label} onClick={stat.onClick} className="text-left group">
+              <Card className="border-white/10 hover:border-primary/30 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)]">
+                <CardContent className="p-3 sm:p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className={`h-7 w-7 rounded-lg ${stat.bg} flex items-center justify-center`}>
+                      <stat.icon className={`h-3.5 w-3.5 ${stat.color}`} />
+                    </div>
+                    <ArrowUpRight className="h-3 w-3 text-muted-foreground ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
-                  <p className="text-sm font-semibold text-foreground">Cài đặt</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Giao diện & hiệu ứng</p>
+                  <p className="text-xl sm:text-2xl font-bold text-foreground">
+                    {stat.value}{stat.suffix && <span className="text-xs font-normal text-muted-foreground ml-0.5">{stat.suffix}</span>}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">{stat.label}</p>
                 </CardContent>
               </Card>
             </button>
+          ))}
+        </div>
 
-            <button onClick={() => navigate("/bug-reports")} className="text-left group relative">
-              <Card className="border-white/10 hover:border-white/25 transition-all duration-300 h-full group-hover:translate-y-[-2px] group-hover:shadow-[var(--shadow-medium)]">
-                <CardContent className="p-4 sm:p-5">
-                  <div className="h-10 w-10 rounded-xl bg-red-500/15 flex items-center justify-center mb-3 relative">
-                    <Bug className="h-5 w-5 text-red-400" />
-                    {pendingBugCount > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-400"></span>
+        {/* Charts Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Revenue Chart - spans 2 columns */}
+          <Card className="border-white/10 lg:col-span-2">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-medium">Doanh thu theo ngày</CardTitle>
+                <button onClick={() => setShowRevenueDialog(true)} className="text-xs text-primary hover:underline">Chi tiết →</button>
+              </div>
+            </CardHeader>
+            <CardContent className="pb-4">
+              {chartData.length > 0 ? (
+                <ResponsiveContainer width="100%" height={200}>
+                  <AreaChart data={chartData}>
+                    <defs>
+                      <linearGradient id="colorRevDash" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.6}/>
+                        <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0.05}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                    <XAxis dataKey="date" stroke="rgba(255,255,255,0.3)" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} />
+                    <YAxis stroke="rgba(255,255,255,0.3)" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} tickFormatter={(v) => v >= 1000000 ? `${(v/1000000).toFixed(0)}M` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : v} />
+                    <Tooltip
+                      formatter={(value: number) => [`${value.toLocaleString('vi-VN')} đ`, 'Doanh thu']}
+                      contentStyle={{ backgroundColor: 'hsl(0 0% 10%)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', fontSize: '12px' }}
+                      labelStyle={{ color: 'rgba(255,255,255,0.7)' }}
+                    />
+                    <Area type="monotone" dataKey="amount" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#colorRevDash)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-[200px] flex items-center justify-center text-sm text-muted-foreground">Chưa có dữ liệu giao dịch</div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Fund Breakdown Pie */}
+          <Card className="border-white/10">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">Phân bổ theo quỹ</CardTitle>
+            </CardHeader>
+            <CardContent className="pb-4">
+              {fundBreakdown.length > 0 ? (
+                <div>
+                  <ResponsiveContainer width="100%" height={140}>
+                    <PieChart>
+                      <Pie data={fundBreakdown} cx="50%" cy="50%" innerRadius={35} outerRadius={60} paddingAngle={3} dataKey="value">
+                        {fundBreakdown.map((_: any, index: number) => (
+                          <Cell key={index} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(value: number) => `${value.toLocaleString('vi-VN')} đ`} contentStyle={{ backgroundColor: 'hsl(0 0% 10%)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', fontSize: '11px' }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="space-y-1 mt-2">
+                    {fundBreakdown.slice(0, 4).map((item: any, i: number) => (
+                      <div key={item.name} className="flex items-center gap-2 text-xs">
+                        <div className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: CHART_COLORS[i % CHART_COLORS.length] }} />
+                        <span className="truncate text-muted-foreground flex-1">{item.name}</span>
+                        <span className="font-medium text-foreground">{(item.value / 1000).toFixed(0)}K</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="h-[200px] flex items-center justify-center text-sm text-muted-foreground">Chưa có dữ liệu</div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Activity Feed + Quick Actions */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Recent Activity */}
+          <Card className="border-white/10 lg:col-span-1">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-medium">Hoạt động gần đây</CardTitle>
+                <button onClick={() => setShowTransactionsDialog(true)} className="text-xs text-primary hover:underline">Tất cả →</button>
+              </div>
+            </CardHeader>
+            <CardContent className="pb-4">
+              {recentTransactions.length > 0 ? (
+                <div className="space-y-3">
+                  {recentTransactions.map((tx: any) => (
+                    <div key={tx.id} className="flex items-start gap-3">
+                      <div className="h-7 w-7 rounded-full bg-primary/15 flex items-center justify-center shrink-0 mt-0.5">
+                        <Wallet className="h-3 w-3 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-medium text-foreground truncate">{tx.user?.full_name || 'N/A'}</p>
+                        <p className="text-[10px] text-muted-foreground truncate">{tx.fund?.name} · {Number(tx.amount).toLocaleString('vi-VN')}đ</p>
+                      </div>
+                      <span className="text-[10px] text-muted-foreground shrink-0">
+                        {new Date(tx.created_at).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })}
                       </span>
-                    )}
-                  </div>
-                  <p className="text-sm font-semibold text-foreground">Báo lỗi</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{pendingBugCount > 0 ? `${pendingBugCount} lỗi chờ xử lý` : 'Không có lỗi mới'}</p>
-                </CardContent>
-              </Card>
-            </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground text-center py-6">Chưa có hoạt động</p>
+              )}
 
-            <button onClick={() => setShowSpaceModDialog(true)} className="text-left group">
-              <Card className="border-white/10 hover:border-white/25 transition-all duration-300 h-full group-hover:translate-y-[-2px] group-hover:shadow-[var(--shadow-medium)]">
-                <CardContent className="p-4 sm:p-5">
-                  <div className="h-10 w-10 rounded-xl bg-pink-500/15 flex items-center justify-center mb-3">
-                    <Sparkles className="h-5 w-5 text-pink-400" />
-                  </div>
-                  <p className="text-sm font-semibold text-foreground">MiraiSpace</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{spaceModerators?.length || 0} moderator</p>
-                </CardContent>
-              </Card>
-            </button>
+              {/* Alerts */}
+              {(pendingBugCount > 0 || pendingRegistrations > 0 || pendingCount > 0) && (
+                <div className="mt-4 pt-3 border-t border-white/10 space-y-2">
+                  {pendingRegistrations > 0 && (
+                    <button onClick={() => navigate("/registration-requests")} className="w-full flex items-center gap-2 p-2 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 transition-colors">
+                      <UserPlus className="h-3.5 w-3.5 text-cyan-400" />
+                      <span className="text-xs text-cyan-400 font-medium">{pendingRegistrations} yêu cầu đăng ký mới</span>
+                    </button>
+                  )}
+                  {pendingBugCount > 0 && (
+                    <button onClick={() => navigate("/bug-reports")} className="w-full flex items-center gap-2 p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition-colors">
+                      <Bug className="h-3.5 w-3.5 text-red-400" />
+                      <span className="text-xs text-red-400 font-medium">{pendingBugCount} lỗi chờ xử lý</span>
+                    </button>
+                  )}
+                  {pendingCount > 0 && (
+                    <button onClick={() => setShowBgPaymentsDialog(true)} className="w-full flex items-center gap-2 p-2 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 transition-colors">
+                      <Radio className="h-3.5 w-3.5 text-amber-400" />
+                      <span className="text-xs text-amber-400 font-medium">{pendingCount} giao dịch đang quét</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Quick Actions Grid */}
+          <div className="lg:col-span-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[
+                { label: 'Thành viên', icon: Users, onClick: () => navigate("/members"), color: 'text-blue-400', bg: 'bg-blue-500/10' },
+                { label: 'Phân quyền', icon: UserCog, onClick: () => navigate("/user-management"), color: 'text-violet-400', bg: 'bg-violet-500/10' },
+                { label: 'Đăng ký', icon: UserPlus, onClick: () => navigate("/registration-requests"), color: 'text-cyan-400', bg: 'bg-cyan-500/10', badge: pendingRegistrations > 0 ? pendingRegistrations : null },
+                { label: 'Sự kiện', icon: Calendar, onClick: () => navigate("/events"), color: 'text-blue-400', bg: 'bg-blue-500/10' },
+                { label: 'Trò chơi', icon: Gamepad2, onClick: () => navigate("/game"), color: 'text-orange-400', bg: 'bg-orange-500/10' },
+                { label: 'Sheets', icon: FileSpreadsheet, onClick: () => navigate("/google-sheets"), color: 'text-green-400', bg: 'bg-green-500/10' },
+                { label: 'Kiosk', icon: Monitor, onClick: () => navigate("/kiosk-admin"), color: 'text-sky-400', bg: 'bg-sky-500/10' },
+                { label: 'Speaker', icon: Volume2, onClick: () => navigate("/speaker-admin"), color: 'text-teal-400', bg: 'bg-teal-500/10' },
+                { label: 'Cài đặt', icon: Settings, onClick: () => navigate("/system-settings"), color: 'text-primary', bg: 'bg-primary/10' },
+                { label: 'Báo lỗi', icon: Bug, onClick: () => navigate("/bug-reports"), color: 'text-red-400', bg: 'bg-red-500/10', badge: pendingBugCount > 0 ? pendingBugCount : null },
+                { label: 'MiraiSpace', icon: Sparkles, onClick: () => setShowSpaceModDialog(true), color: 'text-pink-400', bg: 'bg-pink-500/10' },
+                { label: 'Quét nền', icon: Radio, onClick: () => setShowBgPaymentsDialog(true), color: 'text-amber-400', bg: 'bg-amber-500/10', badge: pendingCount > 0 ? pendingCount : null },
+              ].map((item) => (
+                <button key={item.label} onClick={item.onClick} className="group relative">
+                  <Card className="border-white/10 hover:border-white/20 transition-all duration-200 group-hover:translate-y-[-1px] group-hover:shadow-[var(--shadow-soft)]">
+                    <CardContent className="p-3 flex flex-col items-center text-center gap-2">
+                      <div className={`h-9 w-9 rounded-xl ${item.bg} flex items-center justify-center relative`}>
+                        <item.icon className={`h-4 w-4 ${item.color}`} />
+                        {item.badge && (
+                          <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-[9px] font-bold text-white flex items-center justify-center">
+                            {item.badge}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] font-medium text-foreground">{item.label}</p>
+                    </CardContent>
+                  </Card>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
