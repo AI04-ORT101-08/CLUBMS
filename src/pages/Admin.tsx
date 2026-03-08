@@ -16,11 +16,15 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 
 const Admin = () => {
   const navigate = useNavigate();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isSuperAdmin } = useAuth();
   const [showTransactionsDialog, setShowTransactionsDialog] = useState(false);
   const [showRevenueDialog, setShowRevenueDialog] = useState(false);
   const [showBgPaymentsDialog, setShowBgPaymentsDialog] = useState(false);
   const [showBugReportsDialog, setShowBugReportsDialog] = useState(false); // kept for compat but unused
+  const [showSpaceModDialog, setShowSpaceModDialog] = useState(false);
+  const [modSearchQuery, setModSearchQuery] = useState("");
+  const [addingModId, setAddingModId] = useState<string | null>(null);
+  const [removingModId, setRemovingModId] = useState<string | null>(null);
   const { pendingCount, pendingPayments, manualConfirm } = useBackgroundPayment();
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
