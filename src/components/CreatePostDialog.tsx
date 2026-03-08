@@ -153,7 +153,8 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
         content: content.trim() || null,
         image_url: firstImageUrl,
         media_urls: uploadedUrls.length > 0 ? uploadedUrls : null,
-      }).select("id").single();
+        tags: selectedTags,
+      } as any).select("id").single();
 
       if (error) throw error;
 
