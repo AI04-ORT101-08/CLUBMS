@@ -164,38 +164,74 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const openActionDialog = (group: GroupedReport) => {
     setActionDialogGroup(group);
     setDeleteReason("");
+    setAdvancedReason("");
+    setAdvancedActions({ deletePost: false, warnUser: false, banUser: false });
     setDismissReason("");
     setDismissingReport(null);
     setActionTab("dismiss");
     setActionDialogOpen(true);
   };
 
-  const handleConfirmDelete = async () => {
+  const handleConfirmAdvanced = async () => {
     const group = actionDialogGroup;
-    if (!group || !group.post_id || !deleteReason.trim()) return;
+    if (!group || !group.post_id || !advancedReason.trim()) return;
+    if (!advancedActions.deletePost && !advancedActions.warnUser && !advancedActions.banUser) return;
     const now = new Date();
     const postAuthorId = group.post?.user_id;
-    await supabase.from("space_posts").delete().eq("id", group.post_id);
-    const pendingIds = group.reports.filter(r => r.status === "pending").map(r => r.id);
-    if (pendingIds.length > 0) {
-      await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: now.toISOString() }).in("id", pendingIds);
+    const modName = modProfile.full_name || "Moderator";
+
+    // Delete post
+    if (advancedActions.deletePost) {
+      await supabase.from("space_posts").delete().eq("id", group.post_id);
+      const pendingIds = group.reports.filter(r => r.status === "pending").map(r => r.id);
+      if (pendingIds.length > 0) {
+        await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: now.toISOString() }).in("id", pendingIds);
+      }
+      // Notify reporters
+      const reporterIds = [...new Set(group.reports.filter(r => r.status === "pending").map(r => r.reporter_id))];
+      const reporterNotifs = reporterIds.map(rid => ({
+        user_id: rid, actor_id: userId, type: "report_resolved", title: "Báo cáo đã được xử lý",
+        content: `Bài viết bạn báo cáo đã bị xoá bởi moderator "${modName}" vào ${format(now, "HH:mm dd/MM/yyyy")}. Cảm ơn bạn rất nhiều!`,
+        reference_id: group.post_id,
+      }));
+      if (reporterNotifs.length > 0) await supabase.from("space_notifications").insert(reporterNotifs);
     }
-    const reporterIds = [...new Set(group.reports.filter(r => r.status === "pending").map(r => r.reporter_id))];
-    const notifications: any[] = reporterIds.map(rid => ({
-      user_id: rid, actor_id: userId, type: "report_resolved", title: "Báo cáo đã được xử lý",
-      content: `Bài viết bạn báo cáo đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" vào ${format(now, "HH:mm dd/MM/yyyy")}. Cảm ơn bạn rất nhiều!`,
-      reference_id: group.post_id,
-    }));
-    if (postAuthorId && !reporterIds.includes(postAuthorId)) {
-      notifications.push({
-        user_id: postAuthorId, actor_id: userId, type: "post_deleted", title: "Bài viết đã bị xoá",
-        content: `Bài viết của bạn đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" với lý do: "${deleteReason.trim()}"`,
+
+    // Warn user
+    if (advancedActions.warnUser && postAuthorId) {
+      await supabase.from("space_notifications").insert({
+        user_id: postAuthorId, actor_id: userId, type: "warning", title: "⚠️ Cảnh báo từ Moderator",
+        content: `Bạn đã nhận được cảnh báo từ moderator "${modName}" với lý do: "${advancedReason.trim()}"`,
         reference_id: group.post_id,
       });
     }
-    if (notifications.length > 0) await supabase.from("space_notifications").insert(notifications);
-    toast({ title: "Đã xóa bài viết và thông báo cho các bên liên quan" });
-    setActionDialogOpen(false); setActionDialogGroup(null); setDeleteReason(""); setDetailGroup(null);
+
+    // Ban user
+    if (advancedActions.banUser && postAuthorId) {
+      await supabase.from("space_banned_users" as any).upsert({ user_id: postAuthorId, banned_by: userId, reason: advancedReason.trim() }, { onConflict: "user_id" });
+      await supabase.from("space_notifications").insert({
+        user_id: postAuthorId, actor_id: userId, type: "banned", title: "🚫 Tài khoản đã bị cấm",
+        content: `Tài khoản của bạn đã bị cấm khỏi MiraiSpace bởi moderator "${modName}" với lý do: "${advancedReason.trim()}"`,
+        reference_id: group.post_id,
+      });
+    }
+
+    // Notify post author about deletion (if not already warned/banned)
+    if (advancedActions.deletePost && postAuthorId && !advancedActions.warnUser && !advancedActions.banUser) {
+      await supabase.from("space_notifications").insert({
+        user_id: postAuthorId, actor_id: userId, type: "post_deleted", title: "Bài viết đã bị xoá",
+        content: `Bài viết của bạn đã bị xoá bởi moderator "${modName}" với lý do: "${advancedReason.trim()}"`,
+        reference_id: group.post_id,
+      });
+    }
+
+    const actions = [
+      advancedActions.deletePost && "xoá bài viết",
+      advancedActions.warnUser && "cảnh báo",
+      advancedActions.banUser && "cấm tài khoản",
+    ].filter(Boolean).join(", ");
+    toast({ title: `Đã thực hiện: ${actions}` });
+    setActionDialogOpen(false); setActionDialogGroup(null); setAdvancedReason(""); setDetailGroup(null);
     fetchReports(); fetchStats();
   };
 
