@@ -1,6 +1,6 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle, Bug, Sparkles, X, Search, Loader2, ArrowUpRight, Clock, PanelLeft } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle, Bug, Sparkles, X, Search, Loader2, ArrowUpRight, Clock, PanelLeft, ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
