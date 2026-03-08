@@ -458,14 +458,7 @@ const Admin = () => {
       <Navigation />
       <SidebarProvider>
         <div className="flex w-full min-h-[calc(100vh-64px)]">
-          <AdminSidebar
-            pendingRegistrations={pendingRegistrations}
-            pendingBugCount={pendingBugCount}
-            pendingCount={pendingCount}
-            onOpenSpaceMod={() => setShowSpaceModDialog(true)}
-            onOpenBgPayments={() => setShowBgPaymentsDialog(true)}
-          />
-          <main className="flex-1 px-4 sm:px-6 py-4 sm:py-6 space-y-6 overflow-auto md:pr-[calc(var(--sidebar-width)+1rem)]">
+          <main className="flex-1 px-4 sm:px-6 py-4 sm:py-6 space-y-6 overflow-auto">
             {/* Header */}
             <div className="flex items-center gap-3">
               <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
