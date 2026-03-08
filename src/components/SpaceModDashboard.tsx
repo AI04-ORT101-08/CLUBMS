@@ -96,6 +96,13 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [showCreateTag, setShowCreateTag] = useState(false);
   const [newTagName, setNewTagName] = useState("");
   const [creatingTag, setCreatingTag] = useState(false);
+  // User management
+  const [userActionDialog, setUserActionDialog] = useState<SpaceUser | null>(null);
+  const [userActionType, setUserActionType] = useState<"warn" | "post_ban" | "ban" | null>(null);
+  const [userActionReason, setUserActionReason] = useState("");
+  const [userBanDuration, setUserBanDuration] = useState<number | null>(7);
+  const [userActionLoading, setUserActionLoading] = useState(false);
+  const [userSearch, setUserSearch] = useState("");
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
     const map = new Map<string, GroupedReport>();
