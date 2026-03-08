@@ -251,12 +251,14 @@ const SpaceCheckout = ({ isDark, registrationId, userName, userEmail, quantity, 
 const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [selectedVoucherId, setSelectedVoucherId] = useState<string | null>(null);
   // Checkout state
   const [checkoutData, setCheckoutData] = useState<{
     registrationId: string; userName: string; userEmail: string; quantity: number; totalAmount: number; isMember: boolean;
@@ -296,6 +298,20 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
     enabled: !!events,
   });
 
+  // Fetch user's available vouchers
+  const { data: availableVouchers } = useQuery({
+    queryKey: ["space-vouchers", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("space_vouchers" as any).select("*").eq("user_id", user!.id).eq("is_used", false);
+      if (error) throw error;
+      return (data as any[]).filter((v: any) => !v.expires_at || new Date(v.expires_at) > new Date());
+    },
+    enabled: !!user,
+  });
+
+  const selectedVoucher = availableVouchers?.find((v: any) => v.id === selectedVoucherId) || null;
+  const voucherDiscount = selectedVoucher ? Number(selectedVoucher.discount_amount) : 0;
+
   const validationErrors = useMemo(() => {
     const errors: Record<string, string> = {};
     if (!guestName.trim()) errors.name = "Vui lòng nhập họ và tên";
@@ -311,20 +327,39 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
   const createRegistration = useMutation({
     mutationFn: async () => {
       if (!selectedEvent) throw new Error("No event");
+      const baseTotal = selectedEvent.ticket_price * quantity;
+      const finalTotal = Math.max(0, baseTotal - voucherDiscount);
       const { data, error } = await supabase.from("event_registrations").insert([{
         event_id: selectedEvent.id,
         user_id: user?.id || null,
         user_name: guestName.trim(),
         user_email: guestEmail.trim(),
         quantity,
-        total_amount: selectedEvent.ticket_price * quantity,
-        payment_status: "pending",
+        total_amount: finalTotal,
+        payment_status: finalTotal === 0 ? "completed" : "pending",
         payment_method: "sepay",
       }]).select().single();
       if (error) throw error;
+
+      // Mark voucher as used
+      if (selectedVoucher && user) {
+        await supabase.from("space_vouchers" as any).update({
+          is_used: true,
+          used_at: new Date().toISOString(),
+          used_for_registration_id: data.id,
+        }).eq("id", selectedVoucher.id);
+        queryClient.invalidateQueries({ queryKey: ["space-vouchers"] });
+      }
+
       return data;
     },
     onSuccess: (data) => {
+      if (data.total_amount === 0 || data.payment_status === "completed") {
+        toast({ title: "🎉 Đăng ký thành công!", description: "Voucher đã được áp dụng, bạn không cần thanh toán thêm." });
+        setSelectedEvent(null);
+        setSelectedVoucherId(null);
+        return;
+      }
       setCheckoutData({
         registrationId: data.id,
         userName: data.user_name,
@@ -408,7 +443,37 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
           <div className={`pt-3 border-t space-y-1 ${isDark ? "border-gray-800" : "border-gray-100"}`}>
             <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}><span>Đơn giá:</span><span>{selectedEvent.ticket_price.toLocaleString("vi-VN")} VNĐ</span></div>
             <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}><span>Số lượng:</span><span>x {quantity}</span></div>
-            <div className={`flex justify-between text-sm font-bold pt-2 border-t ${isDark ? "text-gray-100 border-gray-800" : "text-gray-900 border-gray-100"}`}><span>Tổng cộng:</span><span>{(selectedEvent.ticket_price * quantity).toLocaleString("vi-VN")} VNĐ</span></div>
+            {/* Voucher selection */}
+            {availableVouchers && availableVouchers.length > 0 && (
+              <div className={`pt-2 border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+                <p className={`text-[10px] font-semibold mb-1.5 ${isDark ? "text-gray-300" : "text-gray-600"}`}>🎟️ Áp dụng voucher</p>
+                {availableVouchers.map((v: any) => (
+                  <button
+                    key={v.id}
+                    onClick={() => setSelectedVoucherId(selectedVoucherId === v.id ? null : v.id)}
+                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs mb-1 transition-all ${
+                      selectedVoucherId === v.id
+                        ? isDark ? "bg-green-500/20 border border-green-500/40 text-green-300" : "bg-green-50 border border-green-300 text-green-700"
+                        : isDark ? "bg-gray-800 border border-gray-700 text-gray-300 hover:bg-gray-750" : "bg-gray-50 border border-gray-200 text-gray-600 hover:bg-gray-100"
+                    }`}
+                  >
+                    <span className="font-medium">Giảm {Number(v.discount_amount).toLocaleString("vi-VN")}đ</span>
+                    <span className={`text-[10px] ${selectedVoucherId === v.id ? "font-bold" : "opacity-60"}`}>
+                      {selectedVoucherId === v.id ? "✓ Đã chọn" : v.code}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {voucherDiscount > 0 && (
+              <div className={`flex justify-between text-xs ${isDark ? "text-green-400" : "text-green-600"}`}>
+                <span>Voucher giảm:</span><span>-{voucherDiscount.toLocaleString("vi-VN")} VNĐ</span>
+              </div>
+            )}
+            <div className={`flex justify-between text-sm font-bold pt-2 border-t ${isDark ? "text-gray-100 border-gray-800" : "text-gray-900 border-gray-100"}`}>
+              <span>Tổng cộng:</span>
+              <span>{Math.max(0, selectedEvent.ticket_price * quantity - voucherDiscount).toLocaleString("vi-VN")} VNĐ</span>
+            </div>
           </div>
           <Button onClick={() => createRegistration.mutate()} disabled={createRegistration.isPending || !isFormValid}
             className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>

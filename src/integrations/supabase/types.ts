@@ -1549,6 +1549,45 @@ export type Database = {
           },
         ]
       }
+      space_vouchers: {
+        Row: {
+          code: string
+          created_at: string
+          discount_amount: number
+          event_id: string
+          expires_at: string | null
+          id: string
+          is_used: boolean
+          used_at: string | null
+          used_for_registration_id: string | null
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          discount_amount?: number
+          event_id: string
+          expires_at?: string | null
+          id?: string
+          is_used?: boolean
+          used_at?: string | null
+          used_for_registration_id?: string | null
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          discount_amount?: number
+          event_id?: string
+          expires_at?: string | null
+          id?: string
+          is_used?: boolean
+          used_at?: string | null
+          used_for_registration_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       speaker_payments: {
         Row: {
           amount: number
