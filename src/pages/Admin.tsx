@@ -1090,10 +1090,6 @@ const Admin = () => {
             )}
           </DialogContent>
         </Dialog>
-
-
-
-      </main>
     </div>
   );
 };
