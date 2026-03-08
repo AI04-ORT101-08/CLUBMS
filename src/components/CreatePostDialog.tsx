@@ -79,6 +79,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
       setMediaFiles([]);
       setMediaPreviews([]);
       setTaggedFriends([]);
+      setSelectedTags([]);
       setShowTagPicker(false);
       setTagSearch("");
       setCompressionProgress(null);
