@@ -1083,6 +1083,7 @@ const MiraiSpace = () => {
     }
   };
 
+  const toggleComments = async (postId: string) => {
     if (commentPostId === postId) {
       setCommentPostId(null);
     } else {
