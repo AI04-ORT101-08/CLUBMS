@@ -10,7 +10,7 @@ import bgDesktop from "@/assets/bg-desktop.jpg";
 import bgMobile from "@/assets/bg-mobile.jpg";
 
 const CountdownTimer = ({ targetDate }: { targetDate: Date }) => {
-  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0, ms: 0 });
 
   useEffect(() => {
     const calc = () => {
@@ -20,24 +20,33 @@ const CountdownTimer = ({ targetDate }: { targetDate: Date }) => {
         hours: Math.floor((diff % 86400000) / 3600000),
         minutes: Math.floor((diff % 3600000) / 60000),
         seconds: Math.floor((diff % 60000) / 1000),
+        ms: Math.floor((diff % 1000) / 10),
       });
     };
     calc();
-    const id = setInterval(calc, 1000);
+    const id = setInterval(calc, 10);
     return () => clearInterval(id);
   }, [targetDate]);
 
+  const items = [
+    { val: timeLeft.days, label: "Ngày" },
+    { val: timeLeft.hours, label: "Giờ" },
+    { val: timeLeft.minutes, label: "Phút" },
+    { val: timeLeft.seconds, label: "Giây" },
+    { val: timeLeft.ms, label: "Ms" },
+  ];
+
   return (
-    <div className="flex justify-center gap-3 mt-4">
-      {[
-        { val: timeLeft.days, label: "Ngày" },
-        { val: timeLeft.hours, label: "Giờ" },
-        { val: timeLeft.minutes, label: "Phút" },
-        { val: timeLeft.seconds, label: "Giây" },
-      ].map((item) => (
-        <div key={item.label} className="flex flex-col items-center">
-          <span className="text-3xl sm:text-4xl font-bold text-white tabular-nums">{String(item.val).padStart(2, "0")}</span>
-          <span className="text-[10px] sm:text-xs text-white/60 mt-1">{item.label}</span>
+    <div className="flex justify-center items-center gap-1.5 sm:gap-2 mt-4">
+      {items.map((item, i) => (
+        <div key={item.label} className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-col items-center">
+            <span className="text-3xl sm:text-4xl font-bold text-white tabular-nums">{String(item.val).padStart(2, "0")}</span>
+            <span className="text-[10px] sm:text-xs text-white/60 mt-1">{item.label}</span>
+          </div>
+          {i < items.length - 1 && (
+            <span className="text-2xl sm:text-3xl font-bold text-white/50 -mt-4">:</span>
+          )}
         </div>
       ))}
     </div>
