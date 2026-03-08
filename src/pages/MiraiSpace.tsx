@@ -1076,37 +1076,49 @@ const MiraiSpace = () => {
           </div>
         </div>
       )}
-      {/* Header */}
-      <div className={`sticky top-0 z-50 backdrop-blur-md border-b shrink-0 transition-colors duration-300 ${isDark ? "bg-gray-950/80 border-gray-800" : "bg-white/70 border-pink-100"}`}>
+      {/* Header - Facebook style on mobile */}
+      <div className={`sticky top-0 z-50 backdrop-blur-md border-b shrink-0 transition-colors duration-300 ${isDark ? "bg-gray-950/80 border-gray-800" : "bg-white/90 border-gray-200"}`}>
+        {/* Row 1: Logo + action icons */}
         <div className="w-full flex items-center gap-2 px-4 py-2">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/?from=space')} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
+          <Button variant="ghost" size="icon" onClick={() => navigate('/?from=space')} className={`lg:flex hidden ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
             <Home className="h-5 w-5" />
           </Button>
-          <h1 className={`text-xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${isDark ? "from-pink-400 to-rose-400" : "from-pink-500 to-rose-500"}`}>
+          <h1 className={`text-2xl lg:text-xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${isDark ? "from-pink-400 to-rose-400" : "from-pink-500 to-rose-500"}`}>
             MiraiSpace
           </h1>
           <div className="flex-1" />
-          {user && isCurrentUserMod && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setActiveView(activeView === "dashboard" ? "feed" : "dashboard")}
-              className={`${activeView === "dashboard" ? (isDark ? "bg-blue-500/20 text-blue-400" : "bg-blue-100 text-blue-600") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50")}`}
-            >
-              <BarChart3 className="h-5 w-5" />
-            </Button>
-          )}
+          {/* Mobile: compact action icons */}
           {user && (
-            <>
-              <Button variant="ghost" size="icon" onClick={() => setFriendSearchOpen(true)} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
+            <div className="flex items-center gap-0.5 lg:gap-2">
+              {isCurrentUserMod && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setActiveView(activeView === "dashboard" ? "feed" : "dashboard")}
+                  className={`h-9 w-9 rounded-full ${activeView === "dashboard" ? (isDark ? "bg-blue-500/20 text-blue-400" : "bg-blue-100 text-blue-600") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100")}`}
+                >
+                  <BarChart3 className="h-5 w-5" />
+                </Button>
+              )}
+              {/* Desktop: show all header icons */}
+              <Button variant="ghost" size="icon" onClick={() => setFriendSearchOpen(true)} className={`hidden lg:flex h-9 w-9 rounded-full ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}>
                 <Search className="h-5 w-5" />
               </Button>
+              {/* Mobile: Create post button */}
+              <Button variant="ghost" size="icon" onClick={() => setCreatePostOpen(true)} className={`lg:hidden h-9 w-9 rounded-full ${isDark ? "bg-gray-800 text-gray-300" : "bg-gray-100 text-gray-600"}`}>
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </Button>
+              {/* Search - mobile */}
+              <Button variant="ghost" size="icon" onClick={() => setFriendSearchOpen(true)} className={`lg:hidden h-9 w-9 rounded-full ${isDark ? "bg-gray-800 text-gray-300" : "bg-gray-100 text-gray-600"}`}>
+                <Search className="h-5 w-5" />
+              </Button>
+              {/* Messenger */}
               <Popover open={msgDropdownOpen} onOpenChange={(open) => { setMsgDropdownOpen(open); if (open) fetchMsgFriends(); }}>
                 <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon" className={`relative overflow-visible ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
+                  <Button variant="ghost" size="icon" className={`relative overflow-visible h-9 w-9 rounded-full lg:rounded-md ${isDark ? "lg:text-gray-300 lg:hover:bg-gray-800 bg-gray-800 text-gray-300 lg:bg-transparent" : "lg:text-gray-600 lg:hover:bg-gray-100 bg-gray-100 text-gray-600 lg:bg-transparent"}`}>
                     <MessageSquare className="h-5 w-5" />
                     {unreadMessages > 0 && (
-                      <span className="absolute -top-1 -right-1 h-4 min-w-[16px] rounded-full bg-pink-500 text-white text-[10px] font-bold flex items-center justify-center px-1 pointer-events-none">
+                      <span className="absolute -top-1 -right-1 h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center px-1 pointer-events-none">
                         {unreadMessages > 9 ? '9+' : unreadMessages}
                       </span>
                     )}
@@ -1139,7 +1151,7 @@ const MiraiSpace = () => {
                               </AvatarFallback>
                             </Avatar>
                             {(friend.unread_count || 0) > 0 && (
-                              <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-pink-500 text-white text-[9px] font-bold flex items-center justify-center">
+                              <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
                                 {friend.unread_count}
                               </span>
                             )}
@@ -1165,9 +1177,10 @@ const MiraiSpace = () => {
                   </div>
                 </PopoverContent>
               </Popover>
+              {/* Desktop: Notification + User menu */}
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon" className={`relative ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
+                  <Button variant="ghost" size="icon" className={`hidden lg:flex relative ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}>
                     <Bell className="h-5 w-5" />
                     {unreadCount > 0 && (
                       <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] flex items-center justify-center px-1">
@@ -1176,8 +1189,8 @@ const MiraiSpace = () => {
                     )}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent align="end" className={`w-80 p-0 ${isDark ? "bg-gray-900 border-gray-700" : "bg-white border-pink-100"}`}>
-                  <div className={`flex items-center justify-between px-4 py-3 border-b ${isDark ? "border-gray-700" : "border-pink-100"}`}>
+                <PopoverContent align="end" className={`w-80 p-0 ${isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"}`}>
+                  <div className={`flex items-center justify-between px-4 py-3 border-b ${isDark ? "border-gray-700" : "border-gray-100"}`}>
                     <h3 className={`font-semibold text-sm ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h3>
                     {unreadCount > 0 && (
                       <Button variant="ghost" size="sm" onClick={markAllRead} className={`text-xs h-7 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}>
@@ -1195,24 +1208,16 @@ const MiraiSpace = () => {
                           onClick={() => {
                             if (!notif.is_read) markNotificationRead(notif.id);
                             if ((notif.type === "like" || notif.type === "comment") && notif.reference_id) {
-                              // Scroll to post
                               const postEl = document.getElementById(`post-${notif.reference_id}`);
                               if (postEl) {
                                 postEl.scrollIntoView({ behavior: "smooth", block: "center" });
                                 postEl.classList.add("ring-2", "ring-pink-400");
                                 setTimeout(() => postEl.classList.remove("ring-2", "ring-pink-400"), 2000);
                               }
-                              // Open comments if it's a comment notification
-                              if (notif.type === "comment") {
-                                toggleComments(notif.reference_id);
-                              }
+                              if (notif.type === "comment") toggleComments(notif.reference_id);
                             }
                           }}
-                          className={`px-4 py-3 border-b cursor-pointer transition-colors ${
-                            isDark
-                              ? `border-gray-800 ${notif.is_read ? "bg-gray-900" : "bg-gray-800/50"} hover:bg-gray-800`
-                              : `border-pink-50 ${notif.is_read ? "bg-white" : "bg-pink-50/50"} hover:bg-pink-50`
-                          }`}
+                          className={`px-4 py-3 border-b cursor-pointer transition-colors ${isDark ? `border-gray-800 ${notif.is_read ? "bg-gray-900" : "bg-gray-800/50"} hover:bg-gray-800` : `border-gray-100 ${notif.is_read ? "bg-white" : "bg-blue-50/50"} hover:bg-gray-50`}`}
                         >
                           <p className={`text-sm font-medium ${isDark ? "text-gray-200" : "text-gray-800"}`}>{notif.title}</p>
                           <p className={`text-xs mt-0.5 ${isDark ? "text-gray-400" : "text-gray-500"}`}>{notif.content}</p>
@@ -1221,15 +1226,8 @@ const MiraiSpace = () => {
                               {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: vi })}
                             </p>
                             {notif.type === "friend_request" && notif.actor_id && (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className={`h-6 text-[11px] px-2 ${isDark ? "text-pink-400 hover:bg-gray-700" : "text-pink-500 hover:bg-pink-100"}`}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleShowProfile(notif.actor_id);
-                                }}
-                              >
+                              <Button size="sm" variant="ghost" className={`h-6 text-[11px] px-2 ${isDark ? "text-pink-400 hover:bg-gray-700" : "text-pink-500 hover:bg-pink-100"}`}
+                                onClick={(e) => { e.stopPropagation(); handleShowProfile(notif.actor_id); }}>
                                 Xem
                               </Button>
                             )}
@@ -1240,66 +1238,97 @@ const MiraiSpace = () => {
                   </ScrollArea>
                 </PopoverContent>
               </Popover>
-            </>
+              {/* Desktop: User dropdown */}
+              <div className="hidden lg:block">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="flex items-center gap-2 outline-none cursor-pointer">
+                      <Avatar className="h-7 w-7">
+                        <AvatarImage src={userProfile?.avatar_url || ""} />
+                        <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                          {(userProfile?.full_name || user.email || "?")[0]?.toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                        {userProfile?.full_name || user.email?.split("@")[0]}
+                      </span>
+                      {isClubMember && <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>}
+                      {isCurrentUserMod && <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>}
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className={isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200 shadow-lg"}>
+                    <DropdownMenuItem onClick={() => handleShowProfile()} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}>
+                      <User className="h-4 w-4 mr-2" /> Profile
+                    </DropdownMenuItem>
+                    {isClubMember && (
+                      <DropdownMenuItem onClick={() => navigate("/admin")} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}>
+                        <ArrowRightLeft className="h-4 w-4 mr-2" /> Tài khoản nội bộ
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem onClick={handleSignOut} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}>
+                      <LogOut className="h-4 w-4 mr-2" /> Đăng xuất
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+              {/* Desktop: Theme toggle */}
+              <Button variant="ghost" size="icon" onClick={toggleSpaceTheme} className={`hidden lg:flex ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}>
+                {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              </Button>
+            </div>
           )}
-          {user ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2 outline-none cursor-pointer">
-                  <Avatar className="h-7 w-7">
-                    <AvatarImage src={userProfile?.avatar_url || ""} />
-                    <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                      {(userProfile?.full_name || user.email || "?")[0]?.toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  {isClubMember && (
-                    <span className="lg:hidden px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>
-                  )}
-                  {isCurrentUserMod && (
-                    <span className="lg:hidden px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>
-                  )}
-                  <span className={`hidden lg:inline text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
-                    {userProfile?.full_name || user.email?.split("@")[0]}
-                  </span>
-                  {isClubMember && (
-                    <span className="hidden lg:inline-flex px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>
-                  )}
-                  {isCurrentUserMod && (
-                    <span className="hidden lg:inline-flex px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>
-                  )}
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className={isDark ? "bg-gray-900 border-gray-700" : "bg-white border-pink-100 shadow-lg"}>
-                <DropdownMenuItem onClick={() => handleShowProfile()} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}>
-                  <User className="h-4 w-4 mr-2" />
-                  Profile
-                </DropdownMenuItem>
-                {isClubMember && (
-                  <DropdownMenuItem onClick={() => navigate("/admin")} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}>
-                    <ArrowRightLeft className="h-4 w-4 mr-2" />
-                    Tài khoản nội bộ
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onClick={handleSignOut} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}>
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Đăng xuất
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <Button
-              size="sm"
-              onClick={() => navigate("/space/auth")}
-              className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
-            >
-              <LogIn className="h-4 w-4 mr-1.5" />
-              Đăng nhập
+          {!user && (
+            <Button size="sm" onClick={() => navigate("/space/auth")} className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
+              <LogIn className="h-4 w-4 mr-1.5" /> Đăng nhập
             </Button>
           )}
-          <Button variant="ghost" size="icon" onClick={toggleSpaceTheme} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
-            {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-          </Button>
         </div>
+
+        {/* Row 2: Mobile Tab Bar (Facebook-style) */}
+        {user && (
+          <div className={`lg:hidden flex items-center border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+            {[
+              { id: "home" as const, icon: Home, label: "Trang chủ" },
+              { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount },
+              { id: "menu" as const, icon: User, label: "Menu", avatar: true },
+            ].map((tab) => {
+              const isActive = mobileTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    setMobileTab(tab.id);
+                    if (tab.id === "home") setActiveView("feed");
+                  }}
+                  className={`flex-1 flex flex-col items-center justify-center py-2 relative transition-colors ${
+                    isActive
+                      ? (isDark ? "text-pink-400" : "text-pink-500")
+                      : (isDark ? "text-gray-500" : "text-gray-400")
+                  }`}
+                >
+                  {isActive && <div className={`absolute top-0 left-4 right-4 h-[3px] rounded-full ${isDark ? "bg-pink-400" : "bg-pink-500"}`} />}
+                  <div className="relative">
+                    {tab.avatar ? (
+                      <Avatar className={`h-6 w-6 ${isActive ? "ring-2 ring-pink-500" : ""}`}>
+                        <AvatarImage src={userProfile?.avatar_url || ""} />
+                        <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-gray-800 text-gray-400" : "bg-gray-100 text-gray-500"}`}>
+                          {(userProfile?.full_name || "?")[0]?.toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                    ) : (
+                      <tab.icon className="h-6 w-6" />
+                    )}
+                    {tab.badge && tab.badge > 0 && (
+                      <span className="absolute -top-1.5 -right-2 h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center px-1">
+                        {tab.badge > 9 ? "9+" : tab.badge}
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto pb-8">
