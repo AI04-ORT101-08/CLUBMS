@@ -1704,7 +1704,6 @@ const MiraiSpace = () => {
               </div>
             </div>
           </div>
-        )}
       </div>
       )}
 
