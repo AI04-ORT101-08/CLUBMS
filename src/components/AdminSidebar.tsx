@@ -70,7 +70,7 @@ const AdminSidebar = ({
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup defaultOpen>
+        <SidebarGroup>
           <SidebarGroupLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
             {!collapsed ? 'Quản lý' : ''}
           </SidebarGroupLabel>
