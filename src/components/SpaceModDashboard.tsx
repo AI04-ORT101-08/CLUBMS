@@ -80,6 +80,12 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [postActionLoading, setPostActionLoading] = useState<string | null>(null);
   const [warnPostDialog, setWarnPostDialog] = useState<any | null>(null);
   const [warnMessage, setWarnMessage] = useState("");
+  // Tag suggestions
+  const [tagSuggestions, setTagSuggestions] = useState<any[]>([]);
+  const [tagSuggestionsLoading, setTagSuggestionsLoading] = useState(false);
+  const [tagRejectReason, setTagRejectReason] = useState("");
+  const [rejectingTagId, setRejectingTagId] = useState<string | null>(null);
+  const [pendingTagCount, setPendingTagCount] = useState(0);
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
     const map = new Map<string, GroupedReport>();
