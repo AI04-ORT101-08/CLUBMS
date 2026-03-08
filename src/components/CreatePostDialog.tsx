@@ -407,6 +407,8 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
         </div>
       </DialogContent>
     </Dialog>
+    <SuggestTagDialog open={showSuggestTagInCreate} onOpenChange={setShowSuggestTagInCreate} isDark={isDark} userId={userId} />
+    </>
   );
 };
 
