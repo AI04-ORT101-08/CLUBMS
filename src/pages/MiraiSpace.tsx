@@ -830,6 +830,15 @@ const MiraiSpace = () => {
     }
   }, [user]);
 
+  // Fetch user vouchers
+  useEffect(() => {
+    if (!user) { setUserVouchers([]); return; }
+    supabase.from("space_vouchers" as any).select("*").eq("user_id", user.id).eq("is_used", false).then(({ data }) => {
+      const valid = (data || []).filter((v: any) => !v.expires_at || new Date(v.expires_at) > new Date());
+      setUserVouchers(valid);
+    });
+  }, [user]);
+
   // Auto-fetch friends for right sidebar on desktop
   useEffect(() => {
     if (user) fetchMsgFriends();
