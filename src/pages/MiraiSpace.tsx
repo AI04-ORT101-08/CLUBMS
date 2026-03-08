@@ -131,6 +131,7 @@ const MiraiSpace = () => {
   const [filterTag, setFilterTag] = useState<string | null>(null);
   const [revealedSensitive, setRevealedSensitive] = useState<Set<string>>(new Set());
   const [showSuggestTag, setShowSuggestTag] = useState(false);
+  const [userVouchers, setUserVouchers] = useState<any[]>([]);
   const handleReportPost = async () => {
     if (!reportingPostId || !reportReason || !user) return;
     setSubmittingReport(true);
