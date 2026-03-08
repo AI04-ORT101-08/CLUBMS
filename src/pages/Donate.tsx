@@ -177,7 +177,7 @@ const Header = ({ isDark, toggleTheme, onBack, title }: { isDark: boolean; toggl
         <Button variant="ghost" size="icon" onClick={onBack} className={`h-9 w-9 rounded-full ${isDark ? "text-gray-300 hover:bg-gray-700" : "text-gray-600 hover:bg-gray-100"}`}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
-        <h1 className={`text-lg font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>{title}</h1>
+        <Header isDark={isDark} toggleTheme={toggleTheme} onBack={() => navigate("/space")} title="MiraiKohi" />
       </div>
       <Button variant="ghost" size="icon" onClick={toggleTheme} className={isDark ? "text-gray-300 hover:bg-gray-700" : "text-gray-600 hover:bg-gray-100"}>
         {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
