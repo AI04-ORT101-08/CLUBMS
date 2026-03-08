@@ -1102,7 +1102,7 @@ const MiraiSpace = () => {
         )}
 
         {/* CENTER - Feed */}
-        <div className="space-y-4 min-w-0">
+        <div className="space-y-3 min-w-0">
         {/* Create Post */}
         {user && (
           <div className={`rounded-xl p-4 space-y-3 transition-colors duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
