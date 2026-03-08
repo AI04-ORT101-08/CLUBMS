@@ -124,6 +124,10 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
 
   const handlePost = async () => {
     if (!content.trim() && mediaFiles.length === 0) return;
+    if (selectedTags.length === 0) {
+      toast({ title: "Vui lòng chọn ít nhất 1 tag!", variant: "destructive" });
+      return;
+    }
     setPosting(true);
     const uploadedUrls: string[] = [];
 
