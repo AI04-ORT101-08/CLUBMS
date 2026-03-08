@@ -677,12 +677,12 @@ const MiraiSpace = () => {
 
   // Auto-fetch friends for right sidebar on desktop
   useEffect(() => {
-    if (user && !isMobile) fetchMsgFriends();
-  }, [user, isMobile, fetchMsgFriends]);
+    if (user) fetchMsgFriends();
+  }, [user, fetchMsgFriends]);
 
   // Fetch suggested friends (non-friends who share mutual friends)
   const fetchSuggestedFriends = useCallback(async () => {
-    if (!user || isMobile) return;
+    if (!user) return;
     const { data: myFriendships } = await supabase
       .from("friendships")
       .select("requester_id, addressee_id")
@@ -767,7 +767,7 @@ const MiraiSpace = () => {
     });
 
     setSuggestedFriends(suggestions);
-  }, [user, isMobile]);
+  }, [user]);
 
   useEffect(() => {
     fetchSuggestedFriends();
@@ -1251,24 +1251,20 @@ const MiraiSpace = () => {
                       {(userProfile?.full_name || user.email || "?")[0]?.toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  {isMobile && isClubMember && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>
+                  {isClubMember && (
+                    <span className="lg:hidden px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>
                   )}
-                  {isMobile && isCurrentUserMod && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>
+                  {isCurrentUserMod && (
+                    <span className="lg:hidden px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>
                   )}
-                  {!isMobile && (
-                    <>
-                      <span className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
-                        {userProfile?.full_name || user.email?.split("@")[0]}
-                      </span>
-                      {isClubMember && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>
-                      )}
-                      {isCurrentUserMod && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>
-                      )}
-                    </>
+                  <span className={`hidden lg:inline text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                    {userProfile?.full_name || user.email?.split("@")[0]}
+                  </span>
+                  {isClubMember && (
+                    <span className="hidden lg:inline-flex px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>
+                  )}
+                  {isCurrentUserMod && (
+                    <span className="hidden lg:inline-flex px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>
                   )}
                 </button>
               </DropdownMenuTrigger>
@@ -1314,11 +1310,10 @@ const MiraiSpace = () => {
       )}
 
       {activeView === "feed" && (
-      <div className={`mx-auto px-3 py-3 ${isMobile ? "max-w-2xl space-y-3" : "max-w-[1280px] grid grid-cols-[240px_1fr_260px] gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5"}`}>
+      <div className="mx-auto px-3 py-3 max-w-2xl space-y-3 lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5">
         
-        {/* LEFT SIDEBAR - Desktop only */}
-        {!isMobile && (
-          <div className="space-y-2.5 sticky top-3 self-start">
+        {/* LEFT SIDEBAR - Desktop/Tablet landscape */}
+          <div className="hidden lg:block space-y-2.5 sticky top-3 self-start">
             {/* User Profile Card */}
             {user && userProfile && (
               <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
@@ -1427,7 +1422,6 @@ const MiraiSpace = () => {
               MiraiSpace © {new Date().getFullYear()}
             </p>
           </div>
-        )}
 
         {/* CENTER - Feed */}
         <div className="space-y-3 min-w-0">
@@ -1635,9 +1629,8 @@ const MiraiSpace = () => {
 
         </div>{/* End center column */}
 
-        {/* RIGHT SIDEBAR - Desktop only */}
-        {!isMobile && (
-          <div className="space-y-2.5 sticky top-3 self-start">
+        {/* RIGHT SIDEBAR - Desktop/Tablet landscape */}
+          <div className="hidden lg:block space-y-2.5 sticky top-3 self-start">
             {/* Online Friends / Recent Chats */}
             <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
               <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
@@ -1711,7 +1704,6 @@ const MiraiSpace = () => {
               </div>
             </div>
           </div>
-        )}
       </div>
       )}
 
