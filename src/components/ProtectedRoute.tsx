@@ -29,7 +29,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // Block external accounts from accessing internal club pages
   if ((userRole as string) === 'external') {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/?from=space" replace />;
   }
 
   if (requireSuperAdmin && !isSuperAdmin) {

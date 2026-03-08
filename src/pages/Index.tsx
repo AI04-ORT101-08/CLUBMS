@@ -64,9 +64,11 @@ const Index = () => {
 
   useEffect(() => {
     if (user && searchParams.get('from') !== 'space') {
-      navigate('/admin');
+      // External accounts should NOT be redirected to internal pages
+      if ((userRole as string) === 'external') return;
+      if (userRole) navigate('/admin');
     }
-  }, [user, navigate, searchParams]);
+  }, [user, userRole, navigate, searchParams]);
 
   const bgImage = isMobile ? bgMobile : bgDesktop;
 
