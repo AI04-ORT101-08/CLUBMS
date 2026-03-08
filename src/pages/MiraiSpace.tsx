@@ -1202,6 +1202,57 @@ const MiraiSpace = () => {
               </button>
             </div>
 
+            {/* Suggested Friends */}
+            {suggestedFriends.length > 0 && (
+              <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
+                <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                  <UserPlus className="h-3.5 w-3.5 inline mr-1" />Gợi ý kết bạn
+                </h3>
+                <div className="space-y-2">
+                  {suggestedFriends.map((sf) => {
+                    const mutualText = sf.mutualNames.length === 0
+                      ? null
+                      : sf.mutualNames.length <= 2
+                        ? `Bạn chung: ${sf.mutualNames.join(", ")}`
+                        : `Bạn chung: ${sf.mutualNames[0]}, ${sf.mutualNames[1]} và ${sf.mutualNames.length - 2} người khác`;
+                    return (
+                      <div key={sf.id} className="flex items-center gap-2">
+                        <button onClick={() => handleShowProfile(sf.id)} className="shrink-0">
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={sf.avatar_url || ""} />
+                            <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
+                              {(sf.full_name || "?")[0]?.toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                        </button>
+                        <div className="flex-1 min-w-0">
+                          <button onClick={() => handleShowProfile(sf.id)} className="block">
+                            <p className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                              {sf.full_name || "Người dùng"}
+                            </p>
+                          </button>
+                          {mutualText && (
+                            <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                              {mutualText}
+                            </p>
+                          )}
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className={`h-7 w-7 p-0 shrink-0 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+                          onClick={() => sendFriendRequest(sf.id)}
+                          disabled={sf.sending}
+                        >
+                          {sf.sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserPlus className="h-3.5 w-3.5" />}
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Footer */}
             <p className={`text-[10px] text-center ${isDark ? "text-gray-700" : "text-gray-300"}`}>
               MiraiSpace © {new Date().getFullYear()}
