@@ -43,6 +43,8 @@ import TicketView from "./pages/TicketView";
 import CheckTicket from "./pages/CheckTicket";
 import MiraiSpace from "./pages/MiraiSpace";
 import SpaceAuth from "./pages/SpaceAuth";
+import SpaceBuyTicketsPage from "./pages/SpaceBuyTicketsPage";
+import SpaceMyTicketsPage from "./pages/SpaceMyTicketsPage";
 import BugReports from "./pages/BugReports";
 import BugReportDetail from "./pages/BugReportDetail";
 import KioskAdmin from "./pages/KioskAdmin";
