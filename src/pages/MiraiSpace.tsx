@@ -1862,8 +1862,7 @@ const MiraiSpace = () => {
           </div>
       </div>
       )}
-      </>
-      )}
+      </div>{/* End feed/dashboard wrapper */}
 
         {/* Friend Search Dialog */}
         {user && <FriendSearchDialog open={friendSearchOpen} onOpenChange={setFriendSearchOpen} userId={user.id} isDark={isDark} />}
