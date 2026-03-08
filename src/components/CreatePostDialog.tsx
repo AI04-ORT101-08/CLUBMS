@@ -379,7 +379,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
 
           <Button
             onClick={handlePost}
-            disabled={posting || (!content.trim() && mediaFiles.length === 0)}
+            disabled={posting || (!content.trim() && mediaFiles.length === 0) || selectedTags.length === 0}
             className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white disabled:bg-gray-800 disabled:text-gray-600" : "bg-pink-500 hover:bg-pink-600 text-white disabled:bg-gray-200 disabled:text-gray-400"}`}
           >
             {posting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
