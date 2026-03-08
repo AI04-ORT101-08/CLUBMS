@@ -109,7 +109,7 @@ const MiraiSpace = () => {
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [suggestedFriends, setSuggestedFriends] = useState<{ id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]>([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
-  const [activeView, setActiveView] = useState<"feed" | "dashboard">("feed");
+  const [activeView, setActiveView] = useState<"feed" | "dashboard" | "buy-tickets" | "my-tickets">("feed");
   const [mobileTab, setMobileTab] = useState<"home" | "search" | "friends" | "notifications" | "menu" | "buy-tickets" | "my-tickets">("home");
   const [friendsList, setFriendsList] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string }[]>([]);
   const [friendRequests, setFriendRequests] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string; requester_id: string }[]>([]);
@@ -1845,7 +1845,7 @@ const MiraiSpace = () => {
         </div>
       </div>
 
-      {/* Feed / Dashboard content - always visible on desktop, only on home tab on mobile */}
+      {/* Feed / Dashboard / Tickets content - always visible on desktop, only on home tab on mobile */}
       <div className={`${mobileTab !== "home" ? "hidden lg:block" : ""}`}>
       {activeView === "dashboard" && user && (
         <div className="px-3 py-4">
@@ -1853,7 +1853,19 @@ const MiraiSpace = () => {
         </div>
       )}
 
-      {activeView === "feed" && (
+      {activeView === "buy-tickets" && (
+        <div className="max-w-2xl mx-auto">
+          <SpaceBuyTickets isDark={isDark} />
+        </div>
+      )}
+
+      {activeView === "my-tickets" && (
+        <div className="max-w-2xl mx-auto">
+          <SpaceMyTickets isDark={isDark} />
+        </div>
+      )}
+
+      {(activeView === "feed" || activeView === "buy-tickets" || activeView === "my-tickets") && (
       <div className={`mx-auto lg:px-3 py-1 lg:py-3 max-w-2xl space-y-2 lg:space-y-3 lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5`}>
         
         {/* LEFT SIDEBAR - Desktop/Tablet landscape */}
@@ -1890,10 +1902,10 @@ const MiraiSpace = () => {
               <button onClick={() => setFriendSearchOpen(true)} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
                 <Search className="h-4 w-4" /> Tìm bạn bè
               </button>
-              <button onClick={() => navigate("/payment")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
+              <button onClick={() => setActiveView("buy-tickets")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
                 <ShoppingCart className="h-4 w-4" /> Mua vé
               </button>
-              <button onClick={() => navigate("/tickets")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
+              <button onClick={() => setActiveView("my-tickets")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
                 <Ticket className="h-4 w-4" /> Vé của bạn
               </button>
               {isClubMember && (
@@ -2054,8 +2066,14 @@ const MiraiSpace = () => {
             </p>
           </div>
 
-        {/* CENTER - Feed */}
+        {/* CENTER - Content */}
         <div className="space-y-3 min-w-0">
+
+        {/* Buy Tickets / My Tickets views in center column */}
+        {activeView === "buy-tickets" && <SpaceBuyTickets isDark={isDark} />}
+        {activeView === "my-tickets" && <SpaceMyTickets isDark={isDark} />}
+
+        {activeView === "feed" && <>
         {/* Create Post */}
         {user && (
           <>
@@ -2314,6 +2332,8 @@ const MiraiSpace = () => {
             </div>
           ))
         )}
+
+        </>}
 
         </div>{/* End center column */}
 
