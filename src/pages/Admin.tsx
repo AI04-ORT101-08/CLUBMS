@@ -458,6 +458,7 @@ const Admin = () => {
       <Navigation />
       <SidebarProvider>
         <div className="flex w-full min-h-[calc(100vh-64px)]">
+          <main className="flex-1 px-4 sm:px-6 py-4 sm:py-6 space-y-6 overflow-auto">
           <AdminSidebar
             pendingRegistrations={pendingRegistrations}
             pendingBugCount={pendingBugCount}
@@ -465,7 +466,6 @@ const Admin = () => {
             onOpenSpaceMod={() => setShowSpaceModDialog(true)}
             onOpenBgPayments={() => setShowBgPaymentsDialog(true)}
           />
-          <main className="flex-1 px-4 sm:px-6 py-4 sm:py-6 space-y-6 overflow-auto peer-data-[state=expanded]:pr-[calc(var(--sidebar-width)+1rem)] peer-data-[state=collapsed]:pr-[calc(var(--sidebar-width-icon)+1rem)] transition-[padding] duration-200">
             {/* Header */}
             <div className="flex items-center gap-3">
               <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
