@@ -35,6 +35,7 @@ interface Post {
   comments_count: number;
   is_liked: boolean;
   is_member: boolean;
+  is_moderator: boolean;
   tagged_users?: { id: string; full_name: string | null }[];
 }
 
@@ -78,6 +79,9 @@ const MiraiSpace = () => {
   const [msgFriends, setMsgFriends] = useState<ChatFriend[]>([]);
   const [msgFriendsLoading, setMsgFriendsLoading] = useState(false);
   const [isClubMember, setIsClubMember] = useState(false);
+  const [isCurrentUserMod, setIsCurrentUserMod] = useState(false);
+  const [modUserIds, setModUserIds] = useState<Set<string>>(new Set());
+  const [superadminIds, setSuperadminIds] = useState<Set<string>>(new Set());
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showProfile, setShowProfile] = useState(false);
@@ -224,10 +228,32 @@ const MiraiSpace = () => {
 
   // Check if current user is a club member (non-external role)
   useEffect(() => {
-    if (!user) { setIsClubMember(false); return; }
+    if (!user) { setIsClubMember(false); setIsCurrentUserMod(false); return; }
     supabase.from("user_roles").select("role").eq("user_id", user.id).neq("role", "external" as any).limit(1)
       .then(({ data }) => setIsClubMember((data?.length || 0) > 0));
+    // Check if current user is moderator or superadmin
+    supabase.from("space_moderators").select("user_id").eq("user_id", user.id).maybeSingle()
+      .then(({ data }) => {
+        if (data) setIsCurrentUserMod(true);
+        else {
+          supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "superadmin" as any).maybeSingle()
+            .then(({ data: sa }) => setIsCurrentUserMod(!!sa));
+        }
+      });
   }, [user]);
+
+  // Fetch moderators and superadmins list for badge display
+  useEffect(() => {
+    const fetchMods = async () => {
+      const [modsRes, superRes] = await Promise.all([
+        supabase.from("space_moderators").select("user_id"),
+        supabase.from("user_roles").select("user_id").eq("role", "superadmin" as any),
+      ]);
+      setModUserIds(new Set((modsRes.data || []).map((m: any) => m.user_id)));
+      setSuperadminIds(new Set((superRes.data || []).map((s: any) => s.user_id)));
+    };
+    fetchMods();
+  }, []);
 
   // Fetch notifications for current user
   const fetchNotifications = useCallback(async () => {
@@ -455,6 +481,7 @@ const MiraiSpace = () => {
           comments_count: commentsRes.count || 0,
           is_liked: !!userLikeRes.data,
           is_member: (roleData && roleData.length > 0) || false,
+          is_moderator: modUserIds.has(post.user_id) || superadminIds.has(post.user_id),
         } as Post;
       })
     );
@@ -582,6 +609,7 @@ const MiraiSpace = () => {
           comments_count: commentsRes.count || 0,
           is_liked: !!userLikeRes.data,
           is_member: (roleRes.data && roleRes.data.length > 0) || false,
+          is_moderator: modUserIds.has(post.user_id) || superadminIds.has(post.user_id),
           tagged_users,
         };
       })
@@ -1132,6 +1160,9 @@ const MiraiSpace = () => {
                   {isMobile && isClubMember && (
                     <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>
                   )}
+                  {isMobile && isCurrentUserMod && (
+                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>
+                  )}
                   {!isMobile && (
                     <>
                       <span className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
@@ -1139,6 +1170,9 @@ const MiraiSpace = () => {
                       </span>
                       {isClubMember && (
                         <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>
+                      )}
+                      {isCurrentUserMod && (
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>
                       )}
                     </>
                   )}
@@ -1356,7 +1390,8 @@ const MiraiSpace = () => {
                      <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer text-left">
                        <span className="font-semibold text-sm flex items-center gap-1.5">
                          {post.profiles?.full_name || "Người dùng"}
-                         {post.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>}
+                          {post.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>}
+                          {post.is_moderator && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-blue-100 text-blue-600 border border-blue-200"}`}>Moderator</span>}
                        </span>
                      </button>
                      {post.tagged_users && post.tagged_users.length > 0 && (

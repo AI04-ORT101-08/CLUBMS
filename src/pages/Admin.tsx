@@ -1,6 +1,6 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle, Bug } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle, Bug, Sparkles, X, Search, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,11 +16,15 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 
 const Admin = () => {
   const navigate = useNavigate();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isSuperAdmin } = useAuth();
   const [showTransactionsDialog, setShowTransactionsDialog] = useState(false);
   const [showRevenueDialog, setShowRevenueDialog] = useState(false);
   const [showBgPaymentsDialog, setShowBgPaymentsDialog] = useState(false);
   const [showBugReportsDialog, setShowBugReportsDialog] = useState(false); // kept for compat but unused
+  const [showSpaceModDialog, setShowSpaceModDialog] = useState(false);
+  const [modSearchQuery, setModSearchQuery] = useState("");
+  const [addingModId, setAddingModId] = useState<string | null>(null);
+  const [removingModId, setRemovingModId] = useState<string | null>(null);
   const { pendingCount, pendingPayments, manualConfirm } = useBackgroundPayment();
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
@@ -194,6 +198,78 @@ const Admin = () => {
   });
 
   const pendingBugCount = bugReports?.filter((r: any) => r.status === 'pending').length || 0;
+
+  // Query for space moderators
+  const { data: spaceModerators, refetch: refetchMods } = useQuery({
+    queryKey: ['space-moderators'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('space_moderators')
+        .select('id, user_id, created_at')
+        .order('created_at', { ascending: false });
+      if (error) return [];
+      // Fetch profiles for moderators
+      const userIds = (data || []).map((m: any) => m.user_id);
+      if (userIds.length === 0) return [];
+      const { data: profiles } = await supabase.from('profiles').select('id, full_name, email, avatar_url').in('id', userIds);
+      return (data || []).map((m: any) => ({
+        ...m,
+        profile: profiles?.find((p: any) => p.id === m.user_id),
+      }));
+    },
+    enabled: isAdmin,
+  });
+
+  // Query for club members (non-external) for moderator assignment
+  const { data: clubMembers } = useQuery({
+    queryKey: ['club-members-for-mod'],
+    queryFn: async () => {
+      const { data: roles } = await supabase
+        .from('user_roles')
+        .select('user_id, role')
+        .neq('role', 'external' as any);
+      if (!roles || roles.length === 0) return [];
+      const userIds = [...new Set(roles.map((r: any) => r.user_id))];
+      const { data: profiles } = await supabase.from('profiles').select('id, full_name, email, avatar_url').in('id', userIds);
+      return (profiles || []).map((p: any) => ({
+        ...p,
+        roles: roles.filter((r: any) => r.user_id === p.id).map((r: any) => r.role),
+      }));
+    },
+    enabled: isAdmin && showSpaceModDialog,
+  });
+
+  const addModerator = async (userId: string) => {
+    setAddingModId(userId);
+    const { error } = await supabase.from('space_moderators').insert({ user_id: userId, assigned_by: user?.id });
+    if (error) {
+      toast.error(error.message.includes('duplicate') ? 'Người này đã là moderator' : error.message);
+    } else {
+      toast.success('Đã thêm moderator');
+      refetchMods();
+    }
+    setAddingModId(null);
+  };
+
+  const removeModerator = async (modId: string) => {
+    setRemovingModId(modId);
+    const { error } = await supabase.from('space_moderators').delete().eq('id', modId);
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success('Đã xóa moderator');
+      refetchMods();
+    }
+    setRemovingModId(null);
+  };
+
+  const filteredClubMembers = clubMembers?.filter((m: any) => {
+    const modIds = new Set((spaceModerators || []).map((mod: any) => mod.user_id));
+    if (modIds.has(m.id)) return false;
+    if (!modSearchQuery) return true;
+    const q = modSearchQuery.toLowerCase();
+    return (m.full_name?.toLowerCase().includes(q) || m.email?.toLowerCase().includes(q));
+  }) || [];
 
   // Prepare chart data - group by date
   const chartData = completedPayments?.reduce((acc: any[], payment) => {
@@ -532,6 +608,87 @@ const Admin = () => {
             </CardContent>
           </Card>
         </div>
+
+        <Card
+          className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow cursor-pointer mt-4"
+          onClick={() => setShowSpaceModDialog(true)}
+        >
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">MiraiSpace</CardTitle>
+            <Sparkles className="h-4 w-4 text-pink-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-pink-500">{spaceModerators?.length || 0}</div>
+            <p className="text-xs text-muted-foreground">Moderator đang hoạt động</p>
+          </CardContent>
+        </Card>
+
+        <Dialog open={showSpaceModDialog} onOpenChange={setShowSpaceModDialog}>
+          <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto w-[95vw] sm:w-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-pink-500" />
+                Quản lý Moderator MiraiSpace
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-muted-foreground">Moderator hiện tại</h3>
+              {isSuperAdmin && (
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border">
+                  <Shield className="h-4 w-4 text-primary" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium">Superadmin</p>
+                    <p className="text-xs text-muted-foreground">Mặc định có quyền moderator</p>
+                  </div>
+                  <Badge variant="secondary" className="text-xs">Mặc định</Badge>
+                </div>
+              )}
+              {(spaceModerators || []).map((mod: any) => (
+                <div key={mod.id} className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border">
+                  <div className="h-8 w-8 rounded-full bg-pink-500/20 flex items-center justify-center text-pink-500 text-xs font-bold shrink-0">
+                    {mod.profile?.full_name?.charAt(0) || "?"}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate">{mod.profile?.full_name || "Không rõ"}</p>
+                    <p className="text-xs text-muted-foreground truncate">{mod.profile?.email}</p>
+                  </div>
+                  <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={removingModId === mod.id} onClick={() => removeModerator(mod.id)}>
+                    {removingModId === mod.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
+                  </Button>
+                </div>
+              ))}
+              {(!spaceModerators || spaceModerators.length === 0) && !isSuperAdmin && (
+                <p className="text-sm text-muted-foreground text-center py-2">Chưa có moderator nào</p>
+              )}
+            </div>
+            <div className="space-y-3 pt-2 border-t">
+              <h3 className="text-sm font-semibold text-muted-foreground">Thêm moderator</h3>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <input type="text" placeholder="Tìm thành viên CLB..." value={modSearchQuery} onChange={(e) => setModSearchQuery(e.target.value)} className="w-full pl-9 pr-3 py-2 text-sm border rounded-lg bg-background" />
+              </div>
+              <div className="max-h-[200px] overflow-y-auto space-y-2">
+                {filteredClubMembers.slice(0, 20).map((m: any) => (
+                  <div key={m.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50">
+                    <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary shrink-0">
+                      {m.full_name?.charAt(0) || "?"}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{m.full_name || "Không rõ"}</p>
+                      <p className="text-xs text-muted-foreground truncate">{m.email}</p>
+                    </div>
+                    <Button size="sm" variant="outline" disabled={addingModId === m.id} onClick={() => addModerator(m.id)}>
+                      {addingModId === m.id ? <Loader2 className="h-3 w-3 animate-spin" /> : "Thêm"}
+                    </Button>
+                  </div>
+                ))}
+                {filteredClubMembers.length === 0 && (
+                  <p className="text-sm text-muted-foreground text-center py-2">Không tìm thấy thành viên</p>
+                )}
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
 
         {/* Transactions Dialog */}
