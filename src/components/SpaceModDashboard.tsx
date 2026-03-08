@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, Loader2, RefreshCw, Shield, ChevronRight, MessageSquare } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, Loader2, RefreshCw, Shield, ChevronRight, MessageSquare, Gavel } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
@@ -54,16 +55,16 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [stats, setStats] = useState({ totalPosts: 0, totalUsers: 0, totalReports: 0, pendingReports: 0 });
   const [loading, setLoading] = useState(true);
   const [reportFilter, setReportFilter] = useState<"pending" | "resolved" | "all">("pending");
-  const [dismissDialogOpen, setDismissDialogOpen] = useState(false);
   const [dismissReason, setDismissReason] = useState("");
   const [dismissingReport, setDismissingReport] = useState<Report | null>(null);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteReason, setDeleteReason] = useState("");
-  const [deletingGroup, setDeletingGroup] = useState<GroupedReport | null>(null);
   const [modProfile, setModProfile] = useState<{ full_name: string | null }>({ full_name: null });
   const [refreshing, setRefreshing] = useState(false);
   const [detailGroup, setDetailGroup] = useState<GroupedReport | null>(null);
   const [detailTab, setDetailTab] = useState(0);
+  const [actionDialogOpen, setActionDialogOpen] = useState(false);
+  const [actionDialogGroup, setActionDialogGroup] = useState<GroupedReport | null>(null);
+  const [actionTab, setActionTab] = useState<"dismiss" | "delete">("dismiss");
 
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
@@ -158,36 +159,41 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const handleRefresh = async () => { setRefreshing(true); await Promise.all([fetchReports(), fetchStats(), fetchUsers()]); setRefreshing(false); };
 
   // ── actions ────────────────────────────────────────────────
-  const openDeleteDialog = (group: GroupedReport) => { setDeletingGroup(group); setDeleteReason(""); setDeleteDialogOpen(true); };
-  const openDismissDialog = (report: Report) => { setDismissingReport(report); setDismissReason(""); setDismissDialogOpen(true); };
+  const openActionDialog = (group: GroupedReport) => {
+    setActionDialogGroup(group);
+    setDeleteReason("");
+    setDismissReason("");
+    setDismissingReport(null);
+    setActionTab("dismiss");
+    setActionDialogOpen(true);
+  };
 
   const handleConfirmDelete = async () => {
-    if (!deletingGroup || !deletingGroup.post_id || !deleteReason.trim()) return;
+    const group = actionDialogGroup;
+    if (!group || !group.post_id || !deleteReason.trim()) return;
     const now = new Date();
-    const postAuthorId = deletingGroup.post?.user_id;
-    await supabase.from("space_posts").delete().eq("id", deletingGroup.post_id);
-    // Resolve all pending reports for this post
-    const pendingIds = deletingGroup.reports.filter(r => r.status === "pending").map(r => r.id);
+    const postAuthorId = group.post?.user_id;
+    await supabase.from("space_posts").delete().eq("id", group.post_id);
+    const pendingIds = group.reports.filter(r => r.status === "pending").map(r => r.id);
     if (pendingIds.length > 0) {
       await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: now.toISOString() }).in("id", pendingIds);
     }
-    // Notify all reporters
-    const reporterIds = [...new Set(deletingGroup.reports.filter(r => r.status === "pending").map(r => r.reporter_id))];
+    const reporterIds = [...new Set(group.reports.filter(r => r.status === "pending").map(r => r.reporter_id))];
     const notifications: any[] = reporterIds.map(rid => ({
       user_id: rid, actor_id: userId, type: "report_resolved", title: "Báo cáo đã được xử lý",
       content: `Bài viết bạn báo cáo đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" vào ${format(now, "HH:mm dd/MM/yyyy")}. Cảm ơn bạn rất nhiều!`,
-      reference_id: deletingGroup.post_id,
+      reference_id: group.post_id,
     }));
     if (postAuthorId && !reporterIds.includes(postAuthorId)) {
       notifications.push({
         user_id: postAuthorId, actor_id: userId, type: "post_deleted", title: "Bài viết đã bị xoá",
         content: `Bài viết của bạn đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" với lý do: "${deleteReason.trim()}"`,
-        reference_id: deletingGroup.post_id,
+        reference_id: group.post_id,
       });
     }
     if (notifications.length > 0) await supabase.from("space_notifications").insert(notifications);
     toast({ title: "Đã xóa bài viết và thông báo cho các bên liên quan" });
-    setDeleteDialogOpen(false); setDeletingGroup(null); setDeleteReason(""); setDetailGroup(null);
+    setActionDialogOpen(false); setActionDialogGroup(null); setDeleteReason(""); setDetailGroup(null);
     fetchReports(); fetchStats();
   };
 
@@ -201,7 +207,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
       reference_id: dismissingReport.id,
     });
     toast({ title: "Đã bỏ qua báo cáo" });
-    setDismissDialogOpen(false); setDismissingReport(null); setDismissReason("");
+    setActionDialogOpen(false); setActionDialogGroup(null); setDismissingReport(null); setDismissReason("");
     fetchReports(); fetchStats();
     // Refresh detail group if open
     if (detailGroup) {
@@ -553,23 +559,16 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                       </div>
                     </div>
 
-                    {/* Per-report dismiss action */}
-                    {r.status === "pending" && (
-                      <Button size="sm" variant="ghost" onClick={() => openDismissDialog(r)}
-                        className={`w-full h-7 text-[11px] font-medium gap-1.5 rounded-lg ${isDark ? "bg-white/5 text-gray-400 hover:bg-white/10 border border-white/[0.06]" : "bg-gray-100 text-gray-500 hover:bg-gray-200 border border-gray-200"}`}>
-                        <Eye className="h-3 w-3" /> Bỏ qua báo cáo này
-                      </Button>
-                    )}
                   </div>
                 );
               })()}
 
-              {/* Global action: delete post */}
+              {/* Action button: Xử lý */}
               {detailGroup.hasPending && (
-                <Button size="sm" onClick={() => openDeleteDialog(detailGroup)}
-                  className={`w-full h-9 text-xs font-medium gap-1.5 rounded-xl ${isDark ? "bg-red-500/15 text-red-300 hover:bg-red-500/25 border border-red-500/20" : "bg-red-50 text-red-600 hover:bg-red-100 border border-red-200"}`}
+                <Button size="sm" onClick={() => openActionDialog(detailGroup)}
+                  className={`w-full h-9 text-xs font-medium gap-1.5 rounded-xl ${isDark ? "bg-pink-500/15 text-pink-300 hover:bg-pink-500/25 border border-pink-500/20" : "bg-pink-50 text-pink-600 hover:bg-pink-100 border border-pink-200"}`}
                   variant="ghost">
-                  <Trash2 className="h-3.5 w-3.5" /> Xóa bài viết này
+                  <Gavel className="h-3.5 w-3.5" /> Xử lý
                 </Button>
               )}
             </div>
@@ -578,35 +577,77 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
         </DialogContent>
       </Dialog>
 
-      {/* ── Dismiss Dialog ────────────────────────── */}
-      <Dialog open={dismissDialogOpen} onOpenChange={setDismissDialogOpen}>
-        <DialogContent className={isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100 text-gray-900"}>
-          <DialogHeader><DialogTitle className="text-base">Lý do bỏ qua báo cáo</DialogTitle></DialogHeader>
-          <div className="space-y-3">
-            <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Người báo cáo sẽ nhận được thông báo kèm lý do này.</p>
-            <Textarea value={dismissReason} onChange={(e) => setDismissReason(e.target.value)} placeholder="Nhập lý do bỏ qua..."
-              className={`min-h-[80px] rounded-xl text-sm ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`} />
-          </div>
-          <DialogFooter className="gap-2">
-            <Button variant="ghost" onClick={() => setDismissDialogOpen(false)} className="text-xs rounded-xl">Hủy</Button>
-            <Button onClick={handleConfirmDismiss} disabled={!dismissReason.trim()} className="text-xs rounded-xl">Xác nhận</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* ── Action Dialog (Tabbed: Dismiss / Delete) ─────── */}
+      <Dialog open={actionDialogOpen} onOpenChange={(open) => { if (!open) { setActionDialogOpen(false); setActionDialogGroup(null); } }}>
+        <DialogContent className={`max-w-md ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}>
+          <DialogHeader>
+            <DialogTitle className="text-base flex items-center gap-2">
+              <Gavel className={`h-4 w-4 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+              Xử lý báo cáo
+            </DialogTitle>
+          </DialogHeader>
 
-      {/* ── Delete Dialog ─────────────────────────── */}
-      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent className={isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100 text-gray-900"}>
-          <DialogHeader><DialogTitle className="text-base">Lý do xoá bài viết</DialogTitle></DialogHeader>
-          <div className="space-y-3">
-            <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Người đăng bài và tất cả người báo cáo sẽ nhận được thông báo.</p>
-            <Textarea value={deleteReason} onChange={(e) => setDeleteReason(e.target.value)} placeholder="Nhập lý do xoá bài..."
-              className={`min-h-[80px] rounded-xl text-sm ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`} />
-          </div>
-          <DialogFooter className="gap-2">
-            <Button variant="ghost" onClick={() => setDeleteDialogOpen(false)} className="text-xs rounded-xl">Hủy</Button>
-            <Button variant="destructive" onClick={handleConfirmDelete} disabled={!deleteReason.trim()} className="text-xs rounded-xl">Xác nhận xoá</Button>
-          </DialogFooter>
+          {actionDialogGroup && (
+            <Tabs value={actionTab} onValueChange={(v) => setActionTab(v as "dismiss" | "delete")} className="w-full">
+              <TabsList className={`w-full grid grid-cols-2 rounded-xl h-9 ${isDark ? "bg-white/[0.04]" : "bg-gray-100"}`}>
+                <TabsTrigger value="dismiss" className={`text-[11px] font-medium gap-1.5 rounded-lg data-[state=active]:shadow-sm ${isDark ? "data-[state=active]:bg-white/10 data-[state=active]:text-white" : ""}`}>
+                  <Eye className="h-3 w-3" /> Bỏ qua báo cáo
+                </TabsTrigger>
+                <TabsTrigger value="delete" className={`text-[11px] font-medium gap-1.5 rounded-lg data-[state=active]:shadow-sm ${isDark ? "data-[state=active]:bg-white/10 data-[state=active]:text-white" : ""}`}>
+                  <Trash2 className="h-3 w-3" /> Xoá bài viết
+                </TabsTrigger>
+              </TabsList>
+
+              {/* ── Tab: Dismiss individual report ─── */}
+              <TabsContent value="dismiss" className="space-y-3 mt-3">
+                <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                  Chọn báo cáo cần bỏ qua. Người báo cáo sẽ nhận thông báo kèm lý do.
+                </p>
+                {/* Pick which pending report to dismiss */}
+                <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                  {actionDialogGroup.reports.filter(r => r.status === "pending").map(r => (
+                    <button key={r.id} onClick={() => setDismissingReport(r)}
+                      className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all ${
+                        dismissingReport?.id === r.id
+                          ? isDark ? "bg-white/10 text-white ring-1 ring-white/20" : "bg-pink-50 text-pink-700 ring-1 ring-pink-200"
+                          : isDark ? "text-gray-500 hover:text-gray-300 hover:bg-white/5" : "text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+                      }`}>
+                      <Avatar className="h-5 w-5">
+                        <AvatarImage src={r.reporter?.avatar_url || ""} />
+                        <AvatarFallback className={`text-[8px] ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-100 text-pink-500"}`}>
+                          {(r.reporter?.full_name || "?")[0]?.toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      {r.reporter?.full_name?.split(" ").pop() || "Ẩn danh"}
+                    </button>
+                  ))}
+                </div>
+                {dismissingReport && (
+                  <div className={`rounded-lg p-2.5 ${isDark ? "bg-amber-500/5 border border-amber-500/10" : "bg-amber-50/70 border border-amber-100"}`}>
+                    <p className={`text-[11px] font-medium ${isDark ? "text-amber-300" : "text-amber-700"}`}>Lý do: {dismissingReport.reason}</p>
+                    {dismissingReport.details && <p className={`text-[10px] mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>{dismissingReport.details}</p>}
+                  </div>
+                )}
+                <Textarea value={dismissReason} onChange={(e) => setDismissReason(e.target.value)} placeholder="Nhập lý do bỏ qua..."
+                  className={`min-h-[70px] rounded-xl text-sm ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`} />
+                <Button onClick={handleConfirmDismiss} disabled={!dismissingReport || !dismissReason.trim()} className="w-full text-xs rounded-xl">
+                  Xác nhận bỏ qua
+                </Button>
+              </TabsContent>
+
+              {/* ── Tab: Delete post ─── */}
+              <TabsContent value="delete" className="space-y-3 mt-3">
+                <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                  Bài viết sẽ bị xoá vĩnh viễn. Người đăng bài và tất cả người báo cáo sẽ nhận thông báo.
+                </p>
+                <Textarea value={deleteReason} onChange={(e) => setDeleteReason(e.target.value)} placeholder="Nhập lý do xoá bài..."
+                  className={`min-h-[70px] rounded-xl text-sm ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`} />
+                <Button variant="destructive" onClick={handleConfirmDelete} disabled={!deleteReason.trim()} className="w-full text-xs rounded-xl">
+                  Xác nhận xoá bài viết
+                </Button>
+              </TabsContent>
+            </Tabs>
+          )}
         </DialogContent>
       </Dialog>
     </>
