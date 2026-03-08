@@ -1,15 +1,16 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, Loader2, RefreshCw, Shield, TrendingUp, ChevronRight } from "lucide-react";
+import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, Loader2, RefreshCw, Shield, ChevronRight, MessageSquare } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface SpaceModDashboardProps {
   isDark: boolean;
@@ -26,6 +27,14 @@ interface Report {
   created_at: string;
   reporter?: { full_name: string | null; avatar_url: string | null };
   post?: { content: string | null; user_id: string; profiles?: { full_name: string | null } | null };
+}
+
+interface GroupedReport {
+  post_id: string;
+  post: Report["post"];
+  reports: Report[];
+  latestAt: string;
+  hasPending: boolean;
 }
 
 interface SpaceUser {
@@ -50,10 +59,35 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [dismissingReport, setDismissingReport] = useState<Report | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteReason, setDeleteReason] = useState("");
-  const [deletingReport, setDeletingReport] = useState<Report | null>(null);
+  const [deletingGroup, setDeletingGroup] = useState<GroupedReport | null>(null);
   const [modProfile, setModProfile] = useState<{ full_name: string | null }>({ full_name: null });
   const [refreshing, setRefreshing] = useState(false);
+  const [detailGroup, setDetailGroup] = useState<GroupedReport | null>(null);
+  const [detailTab, setDetailTab] = useState(0);
 
+  // ── Group reports by post ──────────────────────────────────
+  const groupedReports = useMemo(() => {
+    const map = new Map<string, GroupedReport>();
+    reports.forEach(r => {
+      const existing = map.get(r.post_id);
+      if (existing) {
+        existing.reports.push(r);
+        if (r.created_at > existing.latestAt) existing.latestAt = r.created_at;
+        if (r.status === "pending") existing.hasPending = true;
+      } else {
+        map.set(r.post_id, {
+          post_id: r.post_id,
+          post: r.post,
+          reports: [r],
+          latestAt: r.created_at,
+          hasPending: r.status === "pending",
+        });
+      }
+    });
+    return [...map.values()].sort((a, b) => new Date(b.latestAt).getTime() - new Date(a.latestAt).getTime());
+  }, [reports]);
+
+  // ── data fetching ──────────────────────────────────────────
   const fetchStats = useCallback(async () => {
     const [postsRes, reportsRes, pendingRes] = await Promise.all([
       supabase.from("space_posts").select("*", { count: "exact", head: true }),
@@ -62,12 +96,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     ]);
     const { data: uniqueUsers } = await supabase.from("space_posts").select("user_id");
     const uniqueUserIds = new Set(uniqueUsers?.map(u => u.user_id) || []);
-    setStats({
-      totalPosts: postsRes.count || 0,
-      totalUsers: uniqueUserIds.size,
-      totalReports: reportsRes.count || 0,
-      pendingReports: pendingRes.count || 0,
-    });
+    setStats({ totalPosts: postsRes.count || 0, totalUsers: uniqueUserIds.size, totalReports: reportsRes.count || 0, pendingReports: pendingRes.count || 0 });
   }, []);
 
   const fetchReports = useCallback(async () => {
@@ -111,49 +140,43 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     setUsers(spaceUsers);
   }, []);
 
-  useEffect(() => {
-    setLoading(true);
-    Promise.all([fetchStats(), fetchReports(), fetchUsers()]).finally(() => setLoading(false));
-  }, [fetchStats, fetchReports, fetchUsers]);
-
+  useEffect(() => { setLoading(true); Promise.all([fetchStats(), fetchReports(), fetchUsers()]).finally(() => setLoading(false)); }, [fetchStats, fetchReports, fetchUsers]);
   useEffect(() => { fetchReports(); }, [reportFilter, fetchReports]);
+  useEffect(() => { supabase.from("profiles").select("full_name").eq("id", userId).single().then(({ data }) => { if (data) setModProfile({ full_name: data.full_name }); }); }, [userId]);
 
-  useEffect(() => {
-    supabase.from("profiles").select("full_name").eq("id", userId).single().then(({ data }) => {
-      if (data) setModProfile({ full_name: data.full_name });
-    });
-  }, [userId]);
+  const handleRefresh = async () => { setRefreshing(true); await Promise.all([fetchReports(), fetchStats(), fetchUsers()]); setRefreshing(false); };
 
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    await Promise.all([fetchReports(), fetchStats(), fetchUsers()]);
-    setRefreshing(false);
-  };
-
-  const openDeleteDialog = (report: Report) => { setDeletingReport(report); setDeleteReason(""); setDeleteDialogOpen(true); };
+  // ── actions ────────────────────────────────────────────────
+  const openDeleteDialog = (group: GroupedReport) => { setDeletingGroup(group); setDeleteReason(""); setDeleteDialogOpen(true); };
   const openDismissDialog = (report: Report) => { setDismissingReport(report); setDismissReason(""); setDismissDialogOpen(true); };
 
   const handleConfirmDelete = async () => {
-    if (!deletingReport || !deletingReport.post_id || !deleteReason.trim()) return;
+    if (!deletingGroup || !deletingGroup.post_id || !deleteReason.trim()) return;
     const now = new Date();
-    const postAuthorId = deletingReport.post?.user_id;
-    await supabase.from("space_posts").delete().eq("id", deletingReport.post_id);
-    await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: now.toISOString() }).eq("id", deletingReport.id);
-    const notifications: any[] = [{
-      user_id: deletingReport.reporter_id, actor_id: userId, type: "report_resolved", title: "Báo cáo đã được xử lý",
+    const postAuthorId = deletingGroup.post?.user_id;
+    await supabase.from("space_posts").delete().eq("id", deletingGroup.post_id);
+    // Resolve all pending reports for this post
+    const pendingIds = deletingGroup.reports.filter(r => r.status === "pending").map(r => r.id);
+    if (pendingIds.length > 0) {
+      await supabase.from("space_reports").update({ status: "resolved", handled_by: userId, handled_at: now.toISOString() }).in("id", pendingIds);
+    }
+    // Notify all reporters
+    const reporterIds = [...new Set(deletingGroup.reports.filter(r => r.status === "pending").map(r => r.reporter_id))];
+    const notifications: any[] = reporterIds.map(rid => ({
+      user_id: rid, actor_id: userId, type: "report_resolved", title: "Báo cáo đã được xử lý",
       content: `Bài viết bạn báo cáo đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" vào ${format(now, "HH:mm dd/MM/yyyy")}. Cảm ơn bạn rất nhiều!`,
-      reference_id: deletingReport.id,
-    }];
-    if (postAuthorId && postAuthorId !== deletingReport.reporter_id) {
+      reference_id: deletingGroup.post_id,
+    }));
+    if (postAuthorId && !reporterIds.includes(postAuthorId)) {
       notifications.push({
         user_id: postAuthorId, actor_id: userId, type: "post_deleted", title: "Bài viết đã bị xoá",
         content: `Bài viết của bạn đã bị xoá bởi moderator "${modProfile.full_name || "Moderator"}" với lý do: "${deleteReason.trim()}"`,
-        reference_id: deletingReport.id,
+        reference_id: deletingGroup.post_id,
       });
     }
-    await supabase.from("space_notifications").insert(notifications);
+    if (notifications.length > 0) await supabase.from("space_notifications").insert(notifications);
     toast({ title: "Đã xóa bài viết và thông báo cho các bên liên quan" });
-    setDeleteDialogOpen(false); setDeletingReport(null); setDeleteReason("");
+    setDeleteDialogOpen(false); setDeletingGroup(null); setDeleteReason(""); setDetailGroup(null);
     fetchReports(); fetchStats();
   };
 
@@ -166,11 +189,17 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
       content: `Yêu cầu xoá bài viết của bạn đã bị từ chối bởi "${modProfile.full_name || "Moderator"}" với lý do: "${dismissReason.trim()}"`,
       reference_id: dismissingReport.id,
     });
-    toast({ title: "Đã bỏ qua báo cáo và thông báo cho người báo cáo" });
+    toast({ title: "Đã bỏ qua báo cáo" });
     setDismissDialogOpen(false); setDismissingReport(null); setDismissReason("");
     fetchReports(); fetchStats();
+    // Refresh detail group if open
+    if (detailGroup) {
+      const updated = detailGroup.reports.map(r => r.id === dismissingReport.id ? { ...r, status: "dismissed" } : r);
+      setDetailGroup({ ...detailGroup, reports: updated });
+    }
   };
 
+  // ── loading ────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-3">
@@ -198,37 +227,23 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   return (
     <>
       <div className="max-w-2xl mx-auto space-y-5 pb-6">
-
-        {/* ── Header ───────────────────────────────── */}
+        {/* ── Header ─────────────────────────────── */}
         <div className="flex items-center justify-between">
           <div>
-            <h2 className={`text-lg font-bold tracking-tight ${isDark ? "text-white" : "text-gray-900"}`}>
-              Mod Dashboard
-            </h2>
-            <p className={`text-xs mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-              Quản lý nội dung MiraiSpace
-            </p>
+            <h2 className={`text-lg font-bold tracking-tight ${isDark ? "text-white" : "text-gray-900"}`}>Mod Dashboard</h2>
+            <p className={`text-xs mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>Quản lý nội dung MiraiSpace</p>
           </div>
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={handleRefresh}
-            className={`h-8 w-8 rounded-lg ${isDark ? "text-gray-400 hover:text-white hover:bg-white/5" : "text-gray-400 hover:text-gray-700 hover:bg-gray-100"}`}
-          >
+          <Button size="icon" variant="ghost" onClick={handleRefresh}
+            className={`h-8 w-8 rounded-lg ${isDark ? "text-gray-400 hover:text-white hover:bg-white/5" : "text-gray-400 hover:text-gray-700 hover:bg-gray-100"}`}>
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
           </Button>
         </div>
 
-        {/* ── Stats ────────────────────────────────── */}
+        {/* ── Stats ──────────────────────────────── */}
         <div className="grid grid-cols-2 gap-2.5">
           {statCards.map((s, i) => (
-            <motion.div
-              key={s.label}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-              className={`relative overflow-hidden rounded-2xl p-3.5 bg-gradient-to-br ${s.gradient} ${isDark ? "border border-white/[0.06]" : "border border-gray-100"}`}
-            >
+            <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
+              className={`relative overflow-hidden rounded-2xl p-3.5 bg-gradient-to-br ${s.gradient} ${isDark ? "border border-white/[0.06]" : "border border-gray-100"}`}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className={`text-[11px] font-medium uppercase tracking-wider ${isDark ? "text-gray-500" : "text-gray-400"}`}>{s.label}</p>
@@ -242,62 +257,46 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
           ))}
         </div>
 
-        {/* ── Section Toggle ───────────────────────── */}
+        {/* ── Section Toggle ─────────────────────── */}
         <div className={`flex rounded-xl p-1 ${isDark ? "bg-white/[0.04] border border-white/[0.06]" : "bg-gray-100 border border-gray-200/50"}`}>
           {([
             { key: "reports" as const, label: "Báo cáo", icon: Flag, count: stats.pendingReports },
             { key: "users" as const, label: "Người dùng", icon: Users, count: 0 },
           ]).map(tab => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveSection(tab.key)}
+            <button key={tab.key} onClick={() => setActiveSection(tab.key)}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium transition-all duration-200 ${
                 activeSection === tab.key
                   ? isDark ? "bg-white/10 text-white shadow-sm" : "bg-white text-gray-900 shadow-sm"
                   : isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"
-              }`}
-            >
+              }`}>
               <tab.icon className="h-3.5 w-3.5" />
               {tab.label}
               {tab.count > 0 && (
-                <span className="ml-0.5 h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center px-1">
-                  {tab.count}
-                </span>
+                <span className="ml-0.5 h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center px-1">{tab.count}</span>
               )}
             </button>
           ))}
         </div>
 
-        {/* ── Reports Section ──────────────────────── */}
+        {/* ── Reports Section (Grouped by Post) ──── */}
         <AnimatePresence mode="wait">
           {activeSection === "reports" && (
-            <motion.div
-              key="reports"
-              initial={{ opacity: 0, x: -12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 12 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-3"
-            >
+            <motion.div key="reports" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }} transition={{ duration: 0.2 }} className="space-y-3">
               {/* Filter pills */}
               <div className="flex gap-1.5">
                 {(["pending", "resolved", "all"] as const).map(f => (
-                  <button
-                    key={f}
-                    onClick={() => setReportFilter(f)}
+                  <button key={f} onClick={() => setReportFilter(f)}
                     className={`px-3 py-1.5 rounded-full text-[11px] font-medium transition-all duration-200 ${
                       reportFilter === f
                         ? isDark ? "bg-pink-500/20 text-pink-300 ring-1 ring-pink-500/30" : "bg-pink-50 text-pink-600 ring-1 ring-pink-200"
                         : isDark ? "text-gray-500 hover:text-gray-300 hover:bg-white/5" : "text-gray-400 hover:text-gray-600 hover:bg-gray-50"
-                    }`}
-                  >
+                    }`}>
                     {filterLabels[f]}
                   </button>
                 ))}
               </div>
 
-              {/* Report list */}
-              {reports.length === 0 ? (
+              {groupedReports.length === 0 ? (
                 <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
                   <div className={`h-16 w-16 rounded-2xl mx-auto mb-3 flex items-center justify-center ${isDark ? "bg-white/[0.03]" : "bg-gray-50"}`}>
                     <Flag className="h-7 w-7" />
@@ -306,81 +305,54 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                   <p className={`text-xs mt-1 ${isDark ? "text-gray-600" : "text-gray-300"}`}>Mọi thứ đều ổn! 🎉</p>
                 </div>
               ) : (
-                <div className="space-y-2">
-                  {reports.map((r, i) => {
-                    const sc = statusConfig[r.status as keyof typeof statusConfig] || statusConfig.pending;
+                <div className="space-y-2.5">
+                  {groupedReports.map((g, i) => {
+                    const pendingCount = g.reports.filter(r => r.status === "pending").length;
                     return (
-                      <motion.div
-                        key={r.id}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.03 }}
-                        className={`rounded-2xl p-4 transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.05]" : "bg-white border border-gray-100 hover:border-gray-200 shadow-sm"}`}
-                      >
-                        {/* Reporter info row */}
-                        <div className="flex items-center gap-2.5 mb-3">
-                          <Avatar className="h-7 w-7 shrink-0">
-                            <AvatarImage src={r.reporter?.avatar_url || ""} />
-                            <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
-                              {(r.reporter?.full_name || "?")[0]?.toUpperCase()}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1 min-w-0">
+                      <motion.div key={g.post_id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
+                        className={`rounded-2xl overflow-hidden transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                        
+                        {/* Post preview */}
+                        <div className="p-4 pb-3">
+                          <div className="flex items-center gap-2 mb-2.5">
+                            <div className={`h-6 w-6 rounded-full flex items-center justify-center ${isDark ? "bg-pink-500/15" : "bg-pink-50"}`}>
+                              <FileText className={`h-3 w-3 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                            </div>
                             <span className={`text-xs font-semibold ${isDark ? "text-gray-200" : "text-gray-800"}`}>
-                              {r.reporter?.full_name || "Người dùng"}
+                              {g.post?.profiles?.full_name || "Người dùng"}
                             </span>
-                            <span className={`text-[10px] ml-2 ${isDark ? "text-gray-600" : "text-gray-400"}`}>
-                              {formatDistanceToNow(new Date(r.created_at), { addSuffix: true, locale: vi })}
+                            <span className={`text-[10px] ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                              {formatDistanceToNow(new Date(g.latestAt), { addSuffix: true, locale: vi })}
                             </span>
                           </div>
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border ${sc.bg}`}>
-                            <span className={`h-1.5 w-1.5 rounded-full ${sc.dot}`} />
-                            {sc.label}
-                          </span>
-                        </div>
-
-                        {/* Reason */}
-                        <div className={`flex items-start gap-2 mb-2 px-2 py-1.5 rounded-lg ${isDark ? "bg-amber-500/5" : "bg-amber-50/70"}`}>
-                          <AlertTriangle className={`h-3 w-3 mt-0.5 shrink-0 ${isDark ? "text-amber-400" : "text-amber-500"}`} />
-                          <p className={`text-xs ${isDark ? "text-amber-200/80" : "text-amber-700"}`}>
-                            {r.reason}
-                            {r.details && <span className={`block mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>{r.details}</span>}
-                          </p>
-                        </div>
-
-                        {/* Reported post preview */}
-                        {r.post && (
-                          <div className={`rounded-xl p-2.5 mb-3 ${isDark ? "bg-white/[0.03] border border-white/[0.04]" : "bg-gray-50 border border-gray-100"}`}>
-                            <p className={`text-[10px] font-medium mb-1 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                              Bài viết của <span className={isDark ? "text-gray-300" : "text-gray-600"}>{r.post.profiles?.full_name || "Người dùng"}</span>
-                            </p>
+                          <div className={`rounded-xl p-2.5 ${isDark ? "bg-white/[0.03] border border-white/[0.04]" : "bg-gray-50 border border-gray-100"}`}>
                             <p className={`text-xs leading-relaxed line-clamp-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                              {r.post.content || "[Bài viết chỉ có media]"}
+                              {g.post?.content || "[Bài viết chỉ có media]"}
                             </p>
                           </div>
-                        )}
+                        </div>
 
-                        {/* Actions */}
-                        {r.status === "pending" && (
-                          <div className="flex gap-2">
-                            <Button
-                              size="sm"
-                              onClick={() => openDeleteDialog(r)}
-                              className={`flex-1 h-8 text-xs font-medium gap-1.5 rounded-xl ${isDark ? "bg-red-500/10 text-red-300 hover:bg-red-500/20 border border-red-500/20" : "bg-red-50 text-red-600 hover:bg-red-100 border border-red-200"}`}
-                              variant="ghost"
-                            >
-                              <Trash2 className="h-3 w-3" /> Xóa bài viết
-                            </Button>
-                            <Button
-                              size="sm"
-                              onClick={() => openDismissDialog(r)}
-                              className={`flex-1 h-8 text-xs font-medium gap-1.5 rounded-xl ${isDark ? "bg-white/5 text-gray-400 hover:bg-white/10 border border-white/[0.06]" : "bg-gray-50 text-gray-500 hover:bg-gray-100 border border-gray-200"}`}
-                              variant="ghost"
-                            >
-                              <Eye className="h-3 w-3" /> Bỏ qua
-                            </Button>
+                        {/* Report count bar + action */}
+                        <div className={`flex items-center justify-between px-4 py-2.5 ${isDark ? "bg-white/[0.02] border-t border-white/[0.04]" : "bg-gray-50/50 border-t border-gray-100"}`}>
+                          <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5">
+                              <Flag className={`h-3.5 w-3.5 ${isDark ? "text-red-400" : "text-red-500"}`} />
+                              <span className={`text-xs font-bold tabular-nums ${isDark ? "text-red-300" : "text-red-600"}`}>{g.reports.length}</span>
+                              <span className={`text-[11px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>báo cáo</span>
+                            </div>
+                            {pendingCount > 0 && (
+                              <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium border ${statusConfig.pending.bg}`}>
+                                <span className={`h-1.5 w-1.5 rounded-full ${statusConfig.pending.dot}`} />
+                                {pendingCount} chờ xử lý
+                              </span>
+                            )}
                           </div>
-                        )}
+                          <Button size="sm" variant="ghost"
+                            onClick={() => { setDetailGroup(g); setDetailTab(0); }}
+                            className={`h-7 text-[11px] font-medium gap-1 rounded-lg ${isDark ? "text-pink-300 hover:bg-pink-500/10" : "text-pink-600 hover:bg-pink-50"}`}>
+                            Xem chi tiết <ChevronRight className="h-3 w-3" />
+                          </Button>
+                        </div>
                       </motion.div>
                     );
                   })}
@@ -391,22 +363,10 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
 
           {/* ── Users Section ────────────────────────── */}
           {activeSection === "users" && (
-            <motion.div
-              key="users"
-              initial={{ opacity: 0, x: 12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -12 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-1.5"
-            >
+            <motion.div key="users" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-1.5">
               {users.map((u, i) => (
-                <motion.div
-                  key={u.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.025 }}
-                  className={`flex items-center gap-3 p-3 rounded-2xl transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.05]" : "bg-white border border-gray-100 hover:border-gray-200 shadow-sm"}`}
-                >
+                <motion.div key={u.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.025 }}
+                  className={`flex items-center gap-3 p-3 rounded-2xl transition-colors ${isDark ? "bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.05]" : "bg-white border border-gray-100 hover:border-gray-200 shadow-sm"}`}>
                   <div className="relative">
                     <Avatar className="h-10 w-10">
                       <AvatarImage src={u.avatar_url || ""} />
@@ -421,11 +381,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-800"}`}>
-                        {u.full_name || u.email.split("@")[0]}
-                      </span>
-                    </div>
+                    <span className={`text-sm font-semibold truncate block ${isDark ? "text-gray-100" : "text-gray-800"}`}>{u.full_name || u.email.split("@")[0]}</span>
                     <p className={`text-[11px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{u.email}</p>
                   </div>
                   <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${isDark ? "bg-white/[0.04]" : "bg-gray-50"}`}>
@@ -445,22 +401,120 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
         </AnimatePresence>
       </div>
 
+      {/* ── Detail Dialog (Reports per Post, tabbed) ─────────── */}
+      <Dialog open={!!detailGroup} onOpenChange={(open) => { if (!open) setDetailGroup(null); }}>
+        <DialogContent className={`max-w-lg ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}>
+          <DialogHeader>
+            <DialogTitle className="text-base flex items-center gap-2">
+              <Flag className={`h-4 w-4 ${isDark ? "text-red-400" : "text-red-500"}`} />
+              Chi tiết báo cáo ({detailGroup?.reports.length || 0})
+            </DialogTitle>
+          </DialogHeader>
+
+          {detailGroup && (
+            <div className="space-y-3">
+              {/* Post preview */}
+              <div className={`rounded-xl p-3 ${isDark ? "bg-white/[0.03] border border-white/[0.05]" : "bg-gray-50 border border-gray-100"}`}>
+                <p className={`text-[10px] font-medium mb-1 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  Bài viết của <span className={isDark ? "text-gray-300" : "text-gray-600"}>{detailGroup.post?.profiles?.full_name || "Người dùng"}</span>
+                </p>
+                <p className={`text-xs leading-relaxed line-clamp-4 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                  {detailGroup.post?.content || "[Bài viết chỉ có media]"}
+                </p>
+              </div>
+
+              {/* Reporter tabs */}
+              <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-none">
+                {detailGroup.reports.map((r, idx) => {
+                  const sc = statusConfig[r.status as keyof typeof statusConfig] || statusConfig.pending;
+                  return (
+                    <button key={r.id} onClick={() => setDetailTab(idx)}
+                      className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all ${
+                        detailTab === idx
+                          ? isDark ? "bg-white/10 text-white" : "bg-pink-50 text-pink-700 ring-1 ring-pink-200"
+                          : isDark ? "text-gray-500 hover:text-gray-300 hover:bg-white/5" : "text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+                      }`}>
+                      <Avatar className="h-5 w-5">
+                        <AvatarImage src={r.reporter?.avatar_url || ""} />
+                        <AvatarFallback className={`text-[8px] ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-100 text-pink-500"}`}>
+                          {(r.reporter?.full_name || "?")[0]?.toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      {r.reporter?.full_name?.split(" ").pop() || "Ẩn danh"}
+                      <span className={`h-1.5 w-1.5 rounded-full ${sc.dot}`} />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Selected report detail */}
+              {detailGroup.reports[detailTab] && (() => {
+                const r = detailGroup.reports[detailTab];
+                const sc = statusConfig[r.status as keyof typeof statusConfig] || statusConfig.pending;
+                return (
+                  <div className={`rounded-xl p-3 space-y-2.5 ${isDark ? "bg-white/[0.02] border border-white/[0.05]" : "bg-gray-50/50 border border-gray-100"}`}>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Avatar className="h-7 w-7">
+                          <AvatarImage src={r.reporter?.avatar_url || ""} />
+                          <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
+                            {(r.reporter?.full_name || "?")[0]?.toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className={`text-xs font-semibold ${isDark ? "text-gray-200" : "text-gray-800"}`}>{r.reporter?.full_name || "Người dùng"}</p>
+                          <p className={`text-[10px] ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                            {formatDistanceToNow(new Date(r.created_at), { addSuffix: true, locale: vi })}
+                          </p>
+                        </div>
+                      </div>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border ${sc.bg}`}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${sc.dot}`} />
+                        {sc.label}
+                      </span>
+                    </div>
+
+                    {/* Reason */}
+                    <div className={`flex items-start gap-2 px-2 py-1.5 rounded-lg ${isDark ? "bg-amber-500/5" : "bg-amber-50/70"}`}>
+                      <AlertTriangle className={`h-3 w-3 mt-0.5 shrink-0 ${isDark ? "text-amber-400" : "text-amber-500"}`} />
+                      <div>
+                        <p className={`text-xs font-medium ${isDark ? "text-amber-200/80" : "text-amber-700"}`}>{r.reason}</p>
+                        {r.details && <p className={`text-[11px] mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>{r.details}</p>}
+                      </div>
+                    </div>
+
+                    {/* Per-report dismiss action */}
+                    {r.status === "pending" && (
+                      <Button size="sm" variant="ghost" onClick={() => openDismissDialog(r)}
+                        className={`w-full h-7 text-[11px] font-medium gap-1.5 rounded-lg ${isDark ? "bg-white/5 text-gray-400 hover:bg-white/10 border border-white/[0.06]" : "bg-gray-100 text-gray-500 hover:bg-gray-200 border border-gray-200"}`}>
+                        <Eye className="h-3 w-3" /> Bỏ qua báo cáo này
+                      </Button>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {/* Global action: delete post */}
+              {detailGroup.hasPending && (
+                <Button size="sm" onClick={() => openDeleteDialog(detailGroup)}
+                  className={`w-full h-9 text-xs font-medium gap-1.5 rounded-xl ${isDark ? "bg-red-500/15 text-red-300 hover:bg-red-500/25 border border-red-500/20" : "bg-red-50 text-red-600 hover:bg-red-100 border border-red-200"}`}
+                  variant="ghost">
+                  <Trash2 className="h-3.5 w-3.5" /> Xóa bài viết này
+                </Button>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
       {/* ── Dismiss Dialog ────────────────────────── */}
       <Dialog open={dismissDialogOpen} onOpenChange={setDismissDialogOpen}>
         <DialogContent className={isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100 text-gray-900"}>
-          <DialogHeader>
-            <DialogTitle className="text-base">Lý do bỏ qua báo cáo</DialogTitle>
-          </DialogHeader>
+          <DialogHeader><DialogTitle className="text-base">Lý do bỏ qua báo cáo</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-              Người báo cáo sẽ nhận được thông báo kèm lý do này.
-            </p>
-            <Textarea
-              value={dismissReason}
-              onChange={(e) => setDismissReason(e.target.value)}
-              placeholder="Nhập lý do bỏ qua..."
-              className={`min-h-[80px] rounded-xl text-sm ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`}
-            />
+            <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Người báo cáo sẽ nhận được thông báo kèm lý do này.</p>
+            <Textarea value={dismissReason} onChange={(e) => setDismissReason(e.target.value)} placeholder="Nhập lý do bỏ qua..."
+              className={`min-h-[80px] rounded-xl text-sm ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`} />
           </div>
           <DialogFooter className="gap-2">
             <Button variant="ghost" onClick={() => setDismissDialogOpen(false)} className="text-xs rounded-xl">Hủy</Button>
@@ -472,25 +526,15 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
       {/* ── Delete Dialog ─────────────────────────── */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent className={isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100 text-gray-900"}>
-          <DialogHeader>
-            <DialogTitle className="text-base">Lý do xoá bài viết</DialogTitle>
-          </DialogHeader>
+          <DialogHeader><DialogTitle className="text-base">Lý do xoá bài viết</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-              Người đăng bài và người báo cáo sẽ nhận được thông báo.
-            </p>
-            <Textarea
-              value={deleteReason}
-              onChange={(e) => setDeleteReason(e.target.value)}
-              placeholder="Nhập lý do xoá bài..."
-              className={`min-h-[80px] rounded-xl text-sm ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`}
-            />
+            <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Người đăng bài và tất cả người báo cáo sẽ nhận được thông báo.</p>
+            <Textarea value={deleteReason} onChange={(e) => setDeleteReason(e.target.value)} placeholder="Nhập lý do xoá bài..."
+              className={`min-h-[80px] rounded-xl text-sm ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`} />
           </div>
           <DialogFooter className="gap-2">
             <Button variant="ghost" onClick={() => setDeleteDialogOpen(false)} className="text-xs rounded-xl">Hủy</Button>
-            <Button variant="destructive" onClick={handleConfirmDelete} disabled={!deleteReason.trim()} className="text-xs rounded-xl">
-              Xác nhận xoá
-            </Button>
+            <Button variant="destructive" onClick={handleConfirmDelete} disabled={!deleteReason.trim()} className="text-xs rounded-xl">Xác nhận xoá</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
