@@ -1842,17 +1842,6 @@ const MiraiSpace = () => {
         </div>
       )}
 
-      {activeView === "buy-tickets" && (
-        <div className="max-w-2xl mx-auto">
-          <SpaceBuyTickets isDark={isDark} />
-        </div>
-      )}
-
-      {activeView === "my-tickets" && (
-        <div className="max-w-2xl mx-auto">
-          <SpaceMyTickets isDark={isDark} />
-        </div>
-      )}
 
       {(activeView === "feed" || activeView === "buy-tickets" || activeView === "my-tickets") && (
       <div className={`mx-auto lg:px-3 py-1 lg:py-3 max-w-2xl space-y-2 lg:space-y-3 lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5`}>
