@@ -114,6 +114,14 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
     );
   };
 
+  const togglePostTag = (tagValue: string) => {
+    setSelectedTags(prev =>
+      prev.includes(tagValue)
+        ? prev.filter(t => t !== tagValue)
+        : [...prev, tagValue]
+    );
+  };
+
   const handlePost = async () => {
     if (!content.trim() && mediaFiles.length === 0) return;
     setPosting(true);
