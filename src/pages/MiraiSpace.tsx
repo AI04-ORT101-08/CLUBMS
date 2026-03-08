@@ -31,6 +31,7 @@ interface Post {
   content: string | null;
   image_url: string | null;
   media_urls: string[] | null;
+  tags?: string[] | null;
   created_at: string;
   profiles?: { full_name: string | null; avatar_url: string | null; email: string } | null;
   likes_count: number;
