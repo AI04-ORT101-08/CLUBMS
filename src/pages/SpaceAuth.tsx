@@ -165,15 +165,19 @@ const SpaceAuth = () => {
             const events = (eventSettings.value as any)?.events || [];
             const earlyEvent = events.find((e: any) => e.id === "dang-ky-nhanh-tay" && e.is_active);
             if (earlyEvent) {
-              const voucherCode = `EARLY-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-              await supabase.from("space_vouchers" as any).insert({
-                user_id: user.id,
-                code: voucherCode,
-                discount_amount: 10000,
-                event_id: "dang-ky-nhanh-tay",
-                expires_at: "2026-03-18T00:00:00+07:00",
-              });
-              toast({ title: "🎉 Bạn nhận được voucher giảm 10k!", description: "Voucher sẽ được áp dụng khi mua vé trong MiraiSpace" });
+              const { data: existingVoucher } = await supabase.from("space_vouchers" as any)
+                .select("id").eq("user_id", user.id).eq("event_id", "dang-ky-nhanh-tay").maybeSingle();
+              if (!existingVoucher) {
+                const voucherCode = `EARLY-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+                await supabase.from("space_vouchers" as any).insert({
+                  user_id: user.id,
+                  code: voucherCode,
+                  discount_amount: 10000,
+                  event_id: "dang-ky-nhanh-tay",
+                  expires_at: "2026-03-18T00:00:00+07:00",
+                });
+                toast({ title: "🎉 Bạn nhận được voucher giảm 10k!", description: "Voucher sẽ được áp dụng khi mua vé trong MiraiSpace" });
+              }
             }
           }
         } catch { /* silently fail voucher grant */ }
