@@ -103,7 +103,7 @@ const AdminSidebar = ({
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup defaultOpen>
+        <SidebarGroup>
           <SidebarGroupLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
             {!collapsed ? 'Hệ thống' : ''}
           </SidebarGroupLabel>
