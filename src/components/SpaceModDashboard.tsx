@@ -26,7 +26,7 @@ interface Report {
   status: string;
   created_at: string;
   reporter?: { full_name: string | null; avatar_url: string | null };
-  post?: { content: string | null; user_id: string; profiles?: { full_name: string | null } | null };
+  post?: { content: string | null; user_id: string; image_url: string | null; media_urls: string[] | null; profiles?: { full_name: string | null; avatar_url: string | null } | null; tagged_users?: { id: string; full_name: string | null }[] };
 }
 
 interface GroupedReport {
