@@ -60,7 +60,7 @@ interface SpaceUser {
 
 const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const { toast } = useToast();
-  const [activeSection, setActiveSection] = useState<"reports" | "users" | "posts" | "tags">("reports");
+  const [activeSection, setActiveSection] = useState<"reports" | "users" | "posts" | "tags" | "events">("reports");
   const [reports, setReports] = useState<Report[]>([]);
   const [users, setUsers] = useState<SpaceUser[]>([]);
   const [stats, setStats] = useState({ totalPosts: 0, totalUsers: 0, totalReports: 0, pendingReports: 0 });
