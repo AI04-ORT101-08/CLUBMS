@@ -1913,6 +1913,21 @@ const MiraiSpace = () => {
                     {tag.label}
                   </button>
                 ))}
+                {user && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={() => setShowSuggestTag(true)}
+                        className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
+                          isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-pink-400" : "bg-gray-100 text-gray-400 hover:bg-gray-200 hover:text-pink-500"
+                        }`}
+                      >
+                        +
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" className="text-xs">Đề xuất tag</TooltipContent>
+                  </Tooltip>
+                )}
               </div>
             </div>
 
