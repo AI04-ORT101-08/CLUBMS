@@ -202,6 +202,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
   });
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={`max-w-lg max-h-[85vh] flex flex-col p-0 gap-0 ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}>
         <DialogHeader className={`px-4 py-3 border-b ${isDark ? "border-gray-800" : "border-gray-100"}`}>
