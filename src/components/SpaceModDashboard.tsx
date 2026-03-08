@@ -209,10 +209,12 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
 
     // Ban user
     if (advancedActions.banUser && postAuthorId) {
-      await supabase.from("space_banned_users" as any).upsert({ user_id: postAuthorId, banned_by: userId, reason: advancedReason.trim() }, { onConflict: "user_id" });
+      const bannedUntil = banDuration ? new Date(Date.now() + banDuration * 24 * 60 * 60 * 1000).toISOString() : null;
+      const durationLabel = banDuration ? `${banDuration} ngày` : "vĩnh viễn";
+      await supabase.from("space_banned_users" as any).upsert({ user_id: postAuthorId, banned_by: userId, reason: advancedReason.trim(), banned_until: bannedUntil }, { onConflict: "user_id" });
       await supabase.from("space_notifications").insert({
         user_id: postAuthorId, actor_id: userId, type: "banned", title: "🚫 Tài khoản đã bị cấm",
-        content: `Tài khoản của bạn đã bị cấm khỏi MiraiSpace bởi moderator "${modName}" với lý do: "${advancedReason.trim()}"`,
+        content: `Tài khoản của bạn đã bị cấm khỏi MiraiSpace (${durationLabel}) bởi moderator "${modName}" với lý do: "${advancedReason.trim()}"`,
         reference_id: group.post_id,
       });
     }
