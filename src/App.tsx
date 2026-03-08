@@ -43,6 +43,7 @@ import TicketView from "./pages/TicketView";
 import CheckTicket from "./pages/CheckTicket";
 import MiraiSpace from "./pages/MiraiSpace";
 import SpaceAuth from "./pages/SpaceAuth";
+import SpaceProfile from "./pages/SpaceProfile";
 import SpaceBuyTicketsPage from "./pages/SpaceBuyTicketsPage";
 import SpaceMyTicketsPage from "./pages/SpaceMyTicketsPage";
 import BugReports from "./pages/BugReports";
@@ -95,6 +96,8 @@ const AnimatedRoutes = () => {
         <Route path="/check-ticket" element={<P><CheckTicket /></P>} />
         <Route path="/space" element={<P><MiraiSpace /></P>} />
         <Route path="/space/auth" element={<P><SpaceAuth /></P>} />
+        <Route path="/space/profile/:userId" element={<P><SpaceProfile /></P>} />
+        <Route path="/space/profile" element={<P><SpaceProfile /></P>} />
         <Route path="/space/buy-tickets" element={<P><SpaceBuyTicketsPage /></P>} />
         <Route path="/space/my-tickets" element={<P><SpaceMyTicketsPage /></P>} />
         <Route path="/bug-reports" element={<ProtectedRoute requireAdmin><P><BugReports /></P></ProtectedRoute>} />
