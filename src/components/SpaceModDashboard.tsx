@@ -423,15 +423,74 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
           </DialogHeader>
 
           {detailGroup && (
-            <div className="space-y-3">
-              {/* Post preview */}
-              <div className={`rounded-xl p-3 ${isDark ? "bg-white/[0.03] border border-white/[0.05]" : "bg-gray-50 border border-gray-100"}`}>
-                <p className={`text-[10px] font-medium mb-1 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                  Bài viết của <span className={isDark ? "text-gray-300" : "text-gray-600"}>{detailGroup.post?.profiles?.full_name || "Người dùng"}</span>
-                </p>
-                <p className={`text-xs leading-relaxed line-clamp-4 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                  {detailGroup.post?.content || "[Bài viết chỉ có media]"}
-                </p>
+            <ScrollArea className="max-h-[70vh]">
+            <div className="space-y-3 pr-2">
+              {/* Full post content */}
+              <div className={`rounded-xl p-3.5 ${isDark ? "bg-white/[0.03] border border-white/[0.05]" : "bg-gray-50 border border-gray-100"}`}>
+                {/* Author header */}
+                <div className="flex items-center gap-2.5 mb-3">
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={detailGroup.post?.profiles?.avatar_url || ""} />
+                    <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-50 text-pink-500"}`}>
+                      {(detailGroup.post?.profiles?.full_name || "?")[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className={`text-xs font-semibold ${isDark ? "text-gray-200" : "text-gray-800"}`}>
+                      {detailGroup.post?.profiles?.full_name || "Người dùng"}
+                    </p>
+                    <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Tác giả bài viết</p>
+                  </div>
+                </div>
+
+                {/* Text content */}
+                {detailGroup.post?.content && (
+                  <p className={`text-sm leading-relaxed whitespace-pre-wrap mb-3 ${isDark ? "text-gray-200" : "text-gray-800"}`}>
+                    {detailGroup.post.content}
+                  </p>
+                )}
+
+                {/* Tagged users */}
+                {detailGroup.post?.tagged_users && detailGroup.post.tagged_users.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mb-3">
+                    {detailGroup.post.tagged_users.map(t => (
+                      <span key={t.id} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${isDark ? "bg-blue-500/10 text-blue-300 border border-blue-500/20" : "bg-blue-50 text-blue-600 border border-blue-200"}`}>
+                        @{t.full_name || "Người dùng"}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* Media grid */}
+                {(() => {
+                  const mediaList = detailGroup.post?.media_urls?.length
+                    ? detailGroup.post.media_urls
+                    : detailGroup.post?.image_url
+                      ? [detailGroup.post.image_url]
+                      : [];
+                  if (mediaList.length === 0) return null;
+                  return (
+                    <div className={`grid gap-1.5 ${mediaList.length === 1 ? "grid-cols-1" : mediaList.length === 2 ? "grid-cols-2" : "grid-cols-2"}`}>
+                      {mediaList.map((url, idx) => {
+                        const isVideo = /\.(mp4|mov|webm|avi)/i.test(url) || url.includes("video");
+                        return (
+                          <div key={idx} className={`relative rounded-lg overflow-hidden ${isDark ? "bg-black/30" : "bg-gray-100"} ${mediaList.length === 1 ? "max-h-[300px]" : mediaList.length === 3 && idx === 0 ? "row-span-2" : ""}`}>
+                            {isVideo ? (
+                              <video src={url} controls className="w-full h-full object-cover max-h-[300px]" preload="metadata" />
+                            ) : (
+                              <img src={url} alt="" className="w-full h-full object-cover max-h-[300px]" loading="lazy" />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
+
+                {/* No content fallback */}
+                {!detailGroup.post?.content && !detailGroup.post?.media_urls?.length && !detailGroup.post?.image_url && (
+                  <p className={`text-xs italic ${isDark ? "text-gray-500" : "text-gray-400"}`}>[Bài viết không có nội dung]</p>
+                )}
               </div>
 
               {/* Reporter tabs */}
