@@ -13,7 +13,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   requireSuperAdmin = false,
   requireAdmin = false 
 }) => {
-  const { user, loading, isSuperAdmin, isAdmin } = useAuth();
+  const { user, loading, isSuperAdmin, isAdmin, userRole } = useAuth();
 
   if (loading) {
     return (
@@ -25,6 +25,11 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   if (!user) {
     return <Navigate to="/auth" replace />;
+  }
+
+  // Block external accounts from accessing internal club pages
+  if ((userRole as string) === 'external') {
+    return <Navigate to="/" replace />;
   }
 
   if (requireSuperAdmin && !isSuperAdmin) {

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
@@ -9,14 +9,27 @@ import { ArrowLeft, Loader2, Eye, EyeOff, Mail, KeyRound, UserPlus } from "lucid
 import { useToast } from "@/hooks/use-toast";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
-type AuthMode = "login" | "signup" | "signup-otp" | "forgot" | "forgot-otp" | "reset-password";
+type AuthMode = "login" | "signup" | "signup-otp" | "signup-confirm" | "forgot" | "forgot-otp" | "forgot-confirm" | "reset-password";
 
 const SpaceAuth = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<AuthMode>("login");
+
+  // Auto-detect recovery mode from URL (when user clicks reset link in email)
+  useEffect(() => {
+    if (searchParams.get("mode") === "reset") {
+      // Check if we have a recovery session
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session) {
+          setMode("reset-password");
+        }
+      });
+    }
+  }, [searchParams]);
 
   // Form fields
   const [email, setEmail] = useState("");
@@ -57,6 +70,36 @@ const SpaceAuth = () => {
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      
+      // Check if user has a role, if not assign external role
+      const { data: { user: loggedUser } } = await supabase.auth.getUser();
+      if (loggedUser) {
+        const { data: existingRole } = await supabase.from("user_roles").select("role").eq("user_id", loggedUser.id).maybeSingle();
+        if (!existingRole) {
+          await supabase.from("user_roles").insert({ user_id: loggedUser.id, role: "external" as any });
+          
+          // Check if early registration event is active and grant voucher
+          try {
+            const { data: eventSettings } = await supabase.from("system_settings").select("value").eq("key", "space_events").single();
+            if (eventSettings) {
+              const events = (eventSettings.value as any)?.events || [];
+              const earlyEvent = events.find((e: any) => e.id === "dang-ky-nhanh-tay" && e.is_active);
+              if (earlyEvent) {
+                const voucherCode = `EARLY-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+                await supabase.from("space_vouchers" as any).insert({
+                  user_id: loggedUser.id,
+                  code: voucherCode,
+                  discount_amount: 10000,
+                  event_id: "dang-ky-nhanh-tay",
+                  expires_at: "2026-03-18T00:00:00+07:00",
+                });
+                toast({ title: "🎉 Bạn nhận được voucher giảm 10k!", description: "Voucher sẽ được áp dụng khi mua vé trong MiraiSpace" });
+              }
+            }
+          } catch { /* silently fail voucher grant */ }
+        }
+      }
+
       toast({ title: "Đăng nhập thành công!" });
       navigate("/space");
     } catch (err: any) {
@@ -83,11 +126,11 @@ const SpaceAuth = () => {
         password,
         options: {
           data: { full_name: fullName },
+          emailRedirectTo: window.location.origin + "/space",
         },
       });
       if (error) throw error;
-      toast({ title: "Đã gửi mã OTP đến email của bạn", description: "Vui lòng kiểm tra hộp thư" });
-      setMode("signup-otp");
+      setMode("signup-confirm");
     } catch (err: any) {
       toast({ title: "Đăng ký thất bại", description: err.message, variant: "destructive" });
     } finally {
@@ -145,12 +188,13 @@ const SpaceAuth = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email);
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + "/space/auth?mode=reset",
+      });
       if (error) throw error;
-      toast({ title: "Đã gửi mã OTP đến email", description: "Vui lòng kiểm tra hộp thư" });
-      setMode("forgot-otp");
+      setMode("forgot-confirm" as AuthMode);
     } catch (err: any) {
-      toast({ title: "Gửi mã thất bại", description: err.message, variant: "destructive" });
+      toast({ title: "Gửi email thất bại", description: err.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -303,7 +347,7 @@ const SpaceAuth = () => {
               <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required placeholder="Nhập lại mật khẩu" className={inputClass} />
             </div>
             <Button type="submit" disabled={loading} className={btnClass}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Gửi mã xác nhận"}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Đăng ký"}
             </Button>
             <div className={`flex items-center gap-3 ${subtextClass}`}>
               <div className={`flex-1 h-px ${isDark ? "bg-gray-700" : "bg-pink-200"}`} />
@@ -323,19 +367,38 @@ const SpaceAuth = () => {
       case "signup-otp":
         return renderOtpInput(handleVerifySignupOtp);
 
+      case "signup-confirm":
+        return (
+          <div className="space-y-6">
+            <div className="text-center space-y-3">
+              <Mail className={`h-12 w-12 mx-auto ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+              <h3 className="text-lg font-semibold">Xác nhận email</h3>
+              <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                Chúng tôi đã gửi một email xác nhận đến <span className="font-medium">{email}</span>
+              </p>
+              <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                Vui lòng nhấp vào liên kết trong email để hoàn tất đăng ký, sau đó quay lại đăng nhập.
+              </p>
+            </div>
+            <Button onClick={() => { setMode("login"); resetForm(); }} className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
+              Quay lại đăng nhập
+            </Button>
+          </div>
+        );
+
       case "forgot":
         return (
           <form onSubmit={handleForgotPassword} className="space-y-4">
             <div className="text-center mb-2">
               <KeyRound className={`h-8 w-8 mx-auto mb-2 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
-              <p className={`text-sm ${subtextClass}`}>Nhập email để nhận mã đặt lại mật khẩu</p>
+              <p className={`text-sm ${subtextClass}`}>Nhập email để nhận liên kết đặt lại mật khẩu</p>
             </div>
             <div className="space-y-2">
               <Label className={labelClass}>Email</Label>
               <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="email@example.com" className={inputClass} />
             </div>
             <Button type="submit" disabled={loading} className={btnClass}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Gửi mã OTP"}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Gửi liên kết"}
             </Button>
             <button type="button" onClick={() => { setMode("login"); resetForm(); }} className={`text-sm ${linkClass} w-full text-center`}>
               Quay lại đăng nhập
@@ -345,6 +408,25 @@ const SpaceAuth = () => {
 
       case "forgot-otp":
         return renderOtpInput(handleVerifyForgotOtp);
+
+      case "forgot-confirm":
+        return (
+          <div className="space-y-6">
+            <div className="text-center space-y-3">
+              <Mail className={`h-12 w-12 mx-auto ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+              <h3 className="text-lg font-semibold">Kiểm tra email</h3>
+              <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                Chúng tôi đã gửi một liên kết đặt lại mật khẩu đến <span className="font-medium">{email}</span>
+              </p>
+              <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                Vui lòng nhấp vào liên kết trong email để đặt lại mật khẩu.
+              </p>
+            </div>
+            <Button onClick={() => { setMode("login"); resetForm(); }} className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
+              Quay lại đăng nhập
+            </Button>
+          </div>
+        );
 
       case "reset-password":
         return (
