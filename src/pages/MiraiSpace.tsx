@@ -2047,10 +2047,6 @@ const MiraiSpace = () => {
         {/* CENTER - Content */}
         <div className="space-y-3 min-w-0">
 
-        {/* Buy Tickets / My Tickets views in center column */}
-        {activeView === "buy-tickets" && <SpaceBuyTickets isDark={isDark} />}
-        {activeView === "my-tickets" && <SpaceMyTickets isDark={isDark} />}
-
         {activeView === "feed" && <>
         {/* Create Post */}
         {user && (
