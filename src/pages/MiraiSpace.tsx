@@ -1035,8 +1035,46 @@ const MiraiSpace = () => {
     await fetchComments(postId);
   };
 
+  const getBanTimeText = () => {
+    if (!banInfo?.banned) return "";
+    if (!banInfo.bannedUntil) return "Vĩnh viễn";
+    const until = new Date(banInfo.bannedUntil);
+    const now = new Date();
+    const diffMs = until.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    const diffHours = Math.ceil(diffMs / (1000 * 60 * 60));
+    if (diffDays > 1) return `${diffDays} ngày (đến ${until.toLocaleDateString("vi-VN")} ${until.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })})`;
+    if (diffHours > 0) return `${diffHours} giờ`;
+    return "Sắp hết hạn";
+  };
+
   return (
     <div className={`fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "bg-gray-950 text-gray-100" : "bg-gradient-to-b from-pink-50 via-white to-pink-50/30 text-gray-900"}`}>
+
+      {/* Banned overlay */}
+      {banInfo?.banned && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm">
+          <div className={`mx-4 max-w-sm w-full rounded-2xl p-6 text-center shadow-2xl ${isDark ? "bg-gray-900 border border-gray-700" : "bg-white border border-gray-200"}`}>
+            <div className="flex items-center justify-center mb-4">
+              <div className={`h-16 w-16 rounded-full flex items-center justify-center ${isDark ? "bg-red-500/15" : "bg-red-50"}`}>
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              </div>
+            </div>
+            <h2 className="text-xl font-bold text-red-500 mb-2">
+              Tài khoản của bạn đã bị cấm
+            </h2>
+            <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+              Thời gian bị cấm: <span className={`font-semibold ${isDark ? "text-gray-200" : "text-gray-800"}`}>{getBanTimeText()}</span>
+            </p>
+            <div className="mt-6">
+              <Button variant="ghost" onClick={() => navigate("/")}
+                className={`w-full rounded-xl text-xs ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
+                Quay về trang chủ
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Header */}
       <div className={`sticky top-0 z-50 backdrop-blur-md border-b shrink-0 transition-colors duration-300 ${isDark ? "bg-gray-950/80 border-gray-800" : "bg-white/70 border-pink-100"}`}>
         <div className="w-full flex items-center gap-2 px-4 py-2">
