@@ -1527,8 +1527,8 @@ const MiraiSpace = () => {
             <div
               className={`absolute top-0 h-[3px] rounded-full transition-all duration-300 ease-in-out ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
               style={{
-                width: "25%",
-                left: `${["home", "friends", "notifications", "menu"].indexOf(mobileTab) * 25}%`,
+                width: `${100 / 6}%`,
+                left: `${["home", "buy-tickets", "my-tickets", "friends", "notifications", "menu"].indexOf(mobileTab) * (100 / 6)}%`,
                 paddingLeft: "1rem",
                 paddingRight: "1rem",
                 backgroundClip: "content-box",
