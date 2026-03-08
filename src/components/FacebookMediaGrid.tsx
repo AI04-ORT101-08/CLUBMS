@@ -38,7 +38,7 @@ const FacebookMediaGrid = ({ urls, isDark }: FacebookMediaGridProps) => {
   const maxVisible = 5;
   const remaining = count - maxVisible;
 
-  const cellClass = "overflow-hidden cursor-pointer";
+  const cellClass = "overflow-hidden cursor-pointer rounded-sm";
   const mediaClass = "w-full h-full object-cover transition-transform hover:scale-[1.02]";
 
   const renderGrid = () => {
