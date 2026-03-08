@@ -258,6 +258,22 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
                   </button>
                 );
               })}
+              <TooltipProvider delayDuration={200}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => setShowSuggestTagInCreate(true)}
+                      className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                        isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-pink-400" : "bg-gray-100 text-gray-400 hover:bg-gray-200 hover:text-pink-500"
+                      }`}
+                    >
+                      +
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="text-xs">Đề xuất tag</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           </div>
 
