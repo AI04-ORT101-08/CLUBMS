@@ -680,6 +680,13 @@ const Admin = () => {
               </Card>
             </div>
           </main>
+          <AdminSidebar
+            pendingRegistrations={pendingRegistrations}
+            pendingBugCount={pendingBugCount}
+            pendingCount={pendingCount}
+            onOpenSpaceMod={() => setShowSpaceModDialog(true)}
+            onOpenBgPayments={() => setShowBgPaymentsDialog(true)}
+          />
         </div>
 
         {/* Dialogs - outside main but inside SidebarProvider wrapper */}
