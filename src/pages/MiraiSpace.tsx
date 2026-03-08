@@ -12,6 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import FriendSearchDialog from "@/components/FriendSearchDialog";
+import CreatePostDialog from "@/components/CreatePostDialog";
 import SpaceChatDialog, { ChatFriend } from "@/components/SpaceChatDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -34,6 +35,7 @@ interface Post {
   comments_count: number;
   is_liked: boolean;
   is_member: boolean;
+  tagged_users?: { id: string; full_name: string | null }[];
 }
 
 interface Comment {
@@ -93,6 +95,7 @@ const MiraiSpace = () => {
   const [postLikers, setPostLikers] = useState<Record<string, string[]>>({});
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [suggestedFriends, setSuggestedFriends] = useState<{ id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]>([]);
+  const [createPostOpen, setCreatePostOpen] = useState(false);
 
   const fetchPostLikers = useCallback(async (postId: string) => {
     if (postLikers[postId]) return;
@@ -550,7 +553,7 @@ const MiraiSpace = () => {
     // Fetch profiles, likes count, comments count for each post
     const enrichedPosts = await Promise.all(
       (postsData || []).map(async (post) => {
-        const [profileRes, likesRes, commentsRes, userLikeRes, roleRes] = await Promise.all([
+        const [profileRes, likesRes, commentsRes, userLikeRes, roleRes, tagsRes] = await Promise.all([
           supabase.from("profiles").select("full_name, avatar_url, email").eq("id", post.user_id).single(),
           supabase.from("space_likes").select("id", { count: "exact", head: true }).eq("post_id", post.id),
           supabase.from("space_comments").select("id", { count: "exact", head: true }).eq("post_id", post.id),
@@ -558,7 +561,19 @@ const MiraiSpace = () => {
             ? supabase.from("space_likes").select("id").eq("post_id", post.id).eq("user_id", user.id).maybeSingle()
             : Promise.resolve({ data: null }),
           supabase.from("user_roles").select("role").eq("user_id", post.user_id).neq("role", "external" as any),
+          supabase.from("space_post_tags").select("tagged_user_id").eq("post_id", post.id),
         ]);
+
+        // Fetch tagged user profiles
+        let tagged_users: { id: string; full_name: string | null }[] = [];
+        if (tagsRes.data && tagsRes.data.length > 0) {
+          const taggedIds = tagsRes.data.map((t: any) => t.tagged_user_id);
+          const { data: taggedProfiles } = await supabase
+            .from("profiles")
+            .select("id, full_name")
+            .in("id", taggedIds);
+          tagged_users = taggedProfiles || [];
+        }
 
         return {
           ...post,
@@ -567,6 +582,7 @@ const MiraiSpace = () => {
           comments_count: commentsRes.count || 0,
           is_liked: !!userLikeRes.data,
           is_member: (roleRes.data && roleRes.data.length > 0) || false,
+          tagged_users,
         };
       })
     );
@@ -1281,69 +1297,35 @@ const MiraiSpace = () => {
         <div className="space-y-3 min-w-0">
         {/* Create Post */}
         {user && (
-          <div className={`rounded-xl p-3 space-y-2 transition-colors duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-            <Textarea
-              placeholder="Bạn đang nghĩ gì?"
-              value={newContent}
-              onChange={(e) => setNewContent(e.target.value)}
-              className={`resize-none border-0 focus-visible:ring-0 text-base min-h-[60px] ${isDark ? "bg-transparent text-gray-100 placeholder:text-gray-500" : "bg-transparent text-gray-900 placeholder:text-gray-400"}`}
-            />
-            {mediaPreviews.length > 0 && (
-              <div className="grid grid-cols-3 gap-2">
-                {mediaPreviews.map((preview, idx) => (
-                  <div key={idx} className="relative rounded-lg overflow-hidden aspect-square">
-                    {preview.type === 'video' ? (
-                      <video src={preview.url} className="w-full h-full object-cover" muted />
-                    ) : (
-                      <img src={preview.url} alt="Preview" className="w-full h-full object-cover" />
-                    )}
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      className="absolute top-1 right-1 h-6 w-6"
-                      onClick={() => removeMedia(idx)}
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                    {preview.type === 'video' && (
-                      <div className="absolute bottom-1 left-1">
-                        <Film className="h-4 w-4 text-white drop-shadow" />
-                      </div>
-                    )}
-                  </div>
-                ))}
+          <>
+            <div
+              onClick={() => setCreatePostOpen(true)}
+              className={`rounded-xl p-2.5 flex items-center gap-2.5 cursor-pointer transition-colors ${isDark ? "bg-gray-900 border border-gray-800 hover:bg-gray-800/70" : "bg-white border border-pink-100 shadow-sm hover:bg-pink-50/30"}`}
+            >
+              <Avatar className="h-9 w-9 shrink-0">
+                <AvatarImage src={userProfile?.avatar_url || ""} />
+                <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                  {(userProfile?.full_name || "?")[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className={`flex-1 rounded-full border px-4 py-2 text-sm ${isDark ? "border-gray-700 text-gray-500" : "border-gray-200 text-gray-400"}`}>
+                {userProfile?.full_name ? `${userProfile.full_name} ơi, bạn đang nghĩ gì?` : "Bạn đang nghĩ gì?"}
               </div>
-            )}
-            {compressionProgress !== null && (
-              <div className="space-y-1">
-                <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Đang nén video... {compressionProgress}%</p>
-                <Progress value={compressionProgress} className="h-1.5" />
+              <div className="flex items-center gap-1 shrink-0">
+                <div className={`p-1.5 rounded ${isDark ? "text-green-400" : "text-green-500"}`}><ImageIcon className="h-5 w-5" /></div>
+                <div className={`p-1.5 rounded ${isDark ? "text-red-400" : "text-red-500"}`}><Video className="h-5 w-5" /></div>
               </div>
-            )}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <label className={`cursor-pointer transition-colors ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}>
-                  <ImageIcon className="h-5 w-5" />
-                  <input type="file" accept="image/*" multiple className="hidden" onChange={handleMediaSelect} />
-                </label>
-                <label className={`cursor-pointer transition-colors ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}>
-                  <Video className="h-5 w-5" />
-                  <input type="file" accept="video/*" multiple className="hidden" onChange={handleMediaSelect} />
-                </label>
-                {mediaFiles.length > 0 && (
-                  <span className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>{mediaFiles.length}/10</span>
-                )}
-              </div>
-              <Button
-                onClick={handlePost}
-                disabled={posting || (!newContent.trim() && mediaFiles.length === 0)}
-                size="sm"
-                className={`${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"}`}
-              >
-                {posting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Đăng"}
-              </Button>
             </div>
-          </div>
+
+            <CreatePostDialog
+              open={createPostOpen}
+              onOpenChange={setCreatePostOpen}
+              userId={user.id}
+              userProfile={userProfile}
+              isDark={isDark}
+              onPostCreated={fetchPosts}
+            />
+          </>
         )}
 
         {/* Posts */}
@@ -1370,12 +1352,36 @@ const MiraiSpace = () => {
                   </Avatar>
                 </button>
                 <div className="flex-1 min-w-0">
-                   <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer text-left">
-                     <p className="font-semibold text-sm truncate flex items-center gap-1.5">
-                       {post.profiles?.full_name || "Người dùng"}
-                       {post.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>}
-                     </p>
-                   </button>
+                   <div className="flex items-center flex-wrap gap-x-1">
+                     <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer text-left">
+                       <span className="font-semibold text-sm flex items-center gap-1.5">
+                         {post.profiles?.full_name || "Người dùng"}
+                         {post.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>}
+                       </span>
+                     </button>
+                     {post.tagged_users && post.tagged_users.length > 0 && (
+                       <span className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                         {" cùng với "}
+                         {post.tagged_users.length <= 2
+                           ? post.tagged_users.map((t, i) => (
+                               <span key={t.id}>
+                                 {i > 0 && " và "}
+                                 <button onClick={() => handleShowProfile(t.id)} className={`font-semibold hover:underline ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                                   {t.full_name || "Người dùng"}
+                                 </button>
+                               </span>
+                             ))
+                           : <>
+                               <button onClick={() => handleShowProfile(post.tagged_users![0].id)} className={`font-semibold hover:underline ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                                 {post.tagged_users[0].full_name || "Người dùng"}
+                               </button>
+                               {" và "}
+                               <span className="font-medium">{post.tagged_users.length - 1} người khác</span>
+                             </>
+                         }
+                       </span>
+                     )}
+                   </div>
                   <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                     {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}
                   </p>
