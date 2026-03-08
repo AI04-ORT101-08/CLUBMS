@@ -2333,6 +2333,8 @@ const MiraiSpace = () => {
           ))
         )}
 
+        </>}
+
         </div>{/* End center column */}
 
         {/* RIGHT SIDEBAR - Desktop/Tablet landscape */}
