@@ -42,7 +42,7 @@ const SpaceEventTab = ({ isDark, userId }: SpaceEventTabProps) => {
         .single();
 
       if (!settings) { setEvent(null); setLoading(false); return; }
-      const val = settings.value as { events: EventConfig[] };
+      const val = settings.value as unknown as { events: EventConfig[] };
       const f2w = val.events?.find((e: EventConfig) => e.id === "first-2-weeks");
       
       if (!f2w || !f2w.is_active) { setEvent(null); setLoading(false); return; }
