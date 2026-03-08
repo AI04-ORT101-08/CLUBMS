@@ -102,7 +102,12 @@ const MiraiSpace = () => {
   const [suggestedFriends, setSuggestedFriends] = useState<{ id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]>([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
   const [activeView, setActiveView] = useState<"feed" | "dashboard">("feed");
-  const [mobileTab, setMobileTab] = useState<"home" | "search" | "notifications" | "menu">("home");
+  const [mobileTab, setMobileTab] = useState<"home" | "search" | "friends" | "notifications" | "menu">("home");
+  const [friendsList, setFriendsList] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string }[]>([]);
+  const [friendRequests, setFriendRequests] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string; requester_id: string }[]>([]);
+  const [friendsLoading, setFriendsLoading] = useState(false);
+  const [friendsSubTab, setFriendsSubTab] = useState<"list" | "requests">("list");
+  const [friendActionLoading, setFriendActionLoading] = useState<string | null>(null);
   const [reportingPostId, setReportingPostId] = useState<string | null>(null);
   const [reportReason, setReportReason] = useState("");
   const [reportDetails, setReportDetails] = useState("");
@@ -302,7 +307,93 @@ const MiraiSpace = () => {
     fetchMods();
   }, []);
 
-  // Fetch notifications for current user
+  // Fetch friends list and friend requests
+  const fetchFriendsData = useCallback(async () => {
+    if (!user) return;
+    setFriendsLoading(true);
+    try {
+      // Fetch accepted friendships
+      const { data: friendships } = await supabase
+        .from("friendships")
+        .select("id, requester_id, addressee_id, status")
+        .or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`);
+
+      if (!friendships) { setFriendsLoading(false); return; }
+
+      const accepted = friendships.filter(f => f.status === "accepted");
+      const pending = friendships.filter(f => f.status === "pending" && f.addressee_id === user.id);
+
+      const friendIds = accepted.map(f => f.requester_id === user.id ? f.addressee_id : f.requester_id);
+      const requestIds = pending.map(f => f.requester_id);
+      const allIds = [...new Set([...friendIds, ...requestIds])];
+
+      if (allIds.length > 0) {
+        const [profilesRes, rolesRes] = await Promise.all([
+          supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", allIds),
+          supabase.from("user_roles").select("user_id, role").in("user_id", allIds).neq("role", "external" as any),
+        ]);
+        const profiles = profilesRes.data || [];
+        const memberIds = new Set((rolesRes.data || []).map(r => r.user_id));
+
+        setFriendsList(accepted.map(f => {
+          const fId = f.requester_id === user.id ? f.addressee_id : f.requester_id;
+          const p = profiles.find(pr => pr.id === fId);
+          return { id: fId, full_name: p?.full_name || null, avatar_url: p?.avatar_url || null, email: p?.email || "", is_member: memberIds.has(fId), friendship_id: f.id };
+        }));
+
+        setFriendRequests(pending.map(f => {
+          const p = profiles.find(pr => pr.id === f.requester_id);
+          return { id: f.requester_id, full_name: p?.full_name || null, avatar_url: p?.avatar_url || null, email: p?.email || "", is_member: memberIds.has(f.requester_id), friendship_id: f.id, requester_id: f.requester_id };
+        }));
+      } else {
+        setFriendsList([]);
+        setFriendRequests([]);
+      }
+    } catch (err) { console.error(err); }
+    setFriendsLoading(false);
+  }, [user]);
+
+  useEffect(() => { fetchFriendsData(); }, [fetchFriendsData]);
+
+  const handleAcceptRequest = async (friendshipId: string, requesterId: string) => {
+    setFriendActionLoading(requesterId);
+    try {
+      const { error } = await supabase.from("friendships").update({ status: "accepted" }).eq("id", friendshipId);
+      if (error) throw error;
+      const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user!.id).single();
+      await supabase.from("space_notifications").insert({
+        title: "Lời mời kết bạn được chấp nhận",
+        content: `${profile?.full_name || "Ai đó"} đã chấp nhận lời mời kết bạn của bạn.`,
+        user_id: requesterId, actor_id: user!.id, type: "friend_accepted",
+      });
+      toast({ title: "Đã chấp nhận lời mời kết bạn!" });
+      fetchFriendsData();
+    } catch (err: any) { toast({ title: "Lỗi", description: err.message, variant: "destructive" }); }
+    setFriendActionLoading(null);
+  };
+
+  const handleDeclineRequest = async (friendshipId: string, requesterId: string) => {
+    setFriendActionLoading(requesterId);
+    try {
+      const { error } = await supabase.from("friendships").delete().eq("id", friendshipId);
+      if (error) throw error;
+      toast({ title: "Đã từ chối lời mời kết bạn" });
+      fetchFriendsData();
+    } catch (err: any) { toast({ title: "Lỗi", description: err.message, variant: "destructive" }); }
+    setFriendActionLoading(null);
+  };
+
+  const handleRemoveFriend = async (friendshipId: string) => {
+    setFriendActionLoading(friendshipId);
+    try {
+      const { error } = await supabase.from("friendships").delete().eq("id", friendshipId);
+      if (error) throw error;
+      toast({ title: "Đã hủy kết bạn" });
+      fetchFriendsData();
+    } catch (err: any) { toast({ title: "Lỗi", description: err.message, variant: "destructive" }); }
+    setFriendActionLoading(null);
+  };
+
   const fetchNotifications = useCallback(async () => {
     if (!user) return;
     const { data } = await supabase
@@ -1289,6 +1380,7 @@ const MiraiSpace = () => {
           <div className={`lg:hidden flex items-center border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
             {[
               { id: "home" as const, icon: Home, label: "Trang chủ" },
+              { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length },
               { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount },
               { id: "menu" as const, icon: User, label: "Menu", avatar: true },
             ].map((tab) => {
@@ -1332,6 +1424,123 @@ const MiraiSpace = () => {
       </div>
 
       <div className="flex-1 overflow-y-auto pb-8">
+
+      {/* Mobile: Friends tab */}
+      <div className={`px-4 py-3 space-y-1 ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Bạn bè</h2>
+          <Button variant="ghost" size="sm" onClick={() => setFriendSearchOpen(true)} className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}>
+            <Search className="h-3.5 w-3.5 mr-1" /> Tìm bạn
+          </Button>
+        </div>
+        {/* Sub-tabs */}
+        <div className={`flex rounded-lg overflow-hidden mb-3 ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+          <button
+            onClick={() => setFriendsSubTab("list")}
+            className={`flex-1 py-2 text-sm font-medium transition-colors ${friendsSubTab === "list" ? (isDark ? "bg-pink-600 text-white" : "bg-pink-500 text-white") : (isDark ? "text-gray-400" : "text-gray-500")}`}
+          >
+            Bạn bè ({friendsList.length})
+          </button>
+          <button
+            onClick={() => setFriendsSubTab("requests")}
+            className={`flex-1 py-2 text-sm font-medium transition-colors relative ${friendsSubTab === "requests" ? (isDark ? "bg-pink-600 text-white" : "bg-pink-500 text-white") : (isDark ? "text-gray-400" : "text-gray-500")}`}
+          >
+            Yêu cầu kết bạn {friendRequests.length > 0 && <span className="ml-1 inline-flex items-center justify-center h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[9px] font-bold px-1">{friendRequests.length}</span>}
+          </button>
+        </div>
+
+        {friendsLoading ? (
+          <div className="flex justify-center py-12"><Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} /></div>
+        ) : friendsSubTab === "list" ? (
+          friendsList.length === 0 ? (
+            <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+              <UserCheck className="h-12 w-12 mx-auto mb-3 opacity-30" />
+              <p className="text-sm">Chưa có bạn bè nào</p>
+              <Button variant="ghost" size="sm" onClick={() => setFriendSearchOpen(true)} className={`mt-2 text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}>
+                <Search className="h-3.5 w-3.5 mr-1" /> Tìm bạn bè
+              </Button>
+            </div>
+          ) : (
+            friendsList.map((friend) => (
+              <div key={friend.id} className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}>
+                <button onClick={() => handleShowProfile(friend.id)} className="shrink-0">
+                  <Avatar className="h-11 w-11">
+                    <AvatarImage src={friend.avatar_url || ""} />
+                    <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                      {(friend.full_name || friend.email || "?")[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </button>
+                <div className="flex-1 min-w-0">
+                  <button onClick={() => handleShowProfile(friend.id)} className="text-left">
+                    <p className={`text-sm font-semibold truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                      {friend.full_name || friend.email.split("@")[0]}
+                      {friend.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
+                    </p>
+                  </button>
+                  <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{friend.email}</p>
+                </div>
+                <div className="flex gap-1.5">
+                  <Button size="sm" variant="ghost" onClick={() => {
+                    const chatFriend: ChatFriend = { id: friend.id, full_name: friend.full_name, avatar_url: friend.avatar_url, email: friend.email };
+                    const exists = openChats.find(c => c.friend.id === friend.id);
+                    if (!exists) setOpenChats(prev => [...prev, { friend: chatFriend, minimized: false }]);
+                    else setOpenChats(prev => prev.map(c => c.friend.id === friend.id ? { ...c, minimized: false } : c));
+                  }} className={`h-8 w-8 p-0 ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-500 hover:text-pink-500"}`}>
+                    <MessageSquare className="h-4 w-4" />
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => handleRemoveFriend(friend.friendship_id)}
+                    disabled={friendActionLoading === friend.friendship_id}
+                    className={`h-8 w-8 p-0 ${isDark ? "text-gray-500 hover:text-red-400" : "text-gray-400 hover:text-red-500"}`}>
+                    {friendActionLoading === friend.friendship_id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </div>
+            ))
+          )
+        ) : (
+          friendRequests.length === 0 ? (
+            <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+              <UserPlus className="h-12 w-12 mx-auto mb-3 opacity-30" />
+              <p className="text-sm">Không có yêu cầu kết bạn nào</p>
+            </div>
+          ) : (
+            friendRequests.map((req) => (
+              <div key={req.id} className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}>
+                <button onClick={() => handleShowProfile(req.id)} className="shrink-0">
+                  <Avatar className="h-11 w-11">
+                    <AvatarImage src={req.avatar_url || ""} />
+                    <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                      {(req.full_name || req.email || "?")[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </button>
+                <div className="flex-1 min-w-0">
+                  <button onClick={() => handleShowProfile(req.id)} className="text-left">
+                    <p className={`text-sm font-semibold truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                      {req.full_name || req.email.split("@")[0]}
+                      {req.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
+                    </p>
+                  </button>
+                  <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{req.email}</p>
+                </div>
+                <div className="flex gap-1.5">
+                  <Button size="sm" onClick={() => handleAcceptRequest(req.friendship_id, req.requester_id)}
+                    disabled={friendActionLoading === req.requester_id}
+                    className={`h-8 text-xs ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"}`}>
+                    {friendActionLoading === req.requester_id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <><Check className="h-3.5 w-3.5 mr-1" /> Chấp nhận</>}
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => handleDeclineRequest(req.friendship_id, req.requester_id)}
+                    disabled={friendActionLoading === req.requester_id}
+                    className={`h-8 text-xs ${isDark ? "border-gray-700 text-gray-400 hover:text-red-400" : "border-gray-200 text-gray-500 hover:text-red-500"}`}>
+                    <X className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
+            ))
+          )
+        )}
+      </div>
 
       {/* Mobile: Notifications tab */}
       <div className={`px-4 py-3 space-y-1 ${mobileTab === "notifications" ? "block lg:hidden" : "hidden"}`}>
