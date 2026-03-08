@@ -688,7 +688,9 @@ const Admin = () => {
             </div>
           </main>
         </div>
-      </SidebarProvider>
+
+        {/* Dialogs - outside main but inside SidebarProvider wrapper */}
+        <Dialog open={showSpaceModDialog} onOpenChange={setShowSpaceModDialog}>
           <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto w-[95vw] sm:w-auto">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
