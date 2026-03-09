@@ -2382,7 +2382,7 @@ const MiraiSpace = () => {
                         <tab.icon className="h-6 w-6 md:h-7 md:w-7" />
                       )}
                       {tab.badge && tab.badge > 0 && (
-                        <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-gray-900" />
+                        <span className={`absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-red-500 ring-2 ${isDark ? "ring-gray-950" : "ring-white"}`} />
                       )}
                     </div>
                   </button>
