@@ -168,17 +168,14 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
           <button
             key={g.slug}
             onClick={() => setSelectedGame(g.slug)}
-            className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+            className={`shrink-0 h-12 w-12 rounded-lg transition-all flex items-center justify-center overflow-hidden ${
               selectedGame === g.slug
-                ? isDark
-                  ? "bg-purple-500/20 text-purple-300 ring-1 ring-purple-500/50"
-                  : "bg-purple-100 text-purple-700 ring-1 ring-purple-300"
-                : isDark
-                  ? "bg-gray-800 text-gray-400 hover:bg-gray-700"
-                  : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                ? "ring-2 ring-purple-500 scale-105"
+                : "opacity-70 hover:opacity-100"
             }`}
+            title={g.name}
           >
-            {g.emoji} {g.name}
+            <img src={g.image} alt={g.name} className="h-full w-full object-cover" />
           </button>
         ))}
       </div>
