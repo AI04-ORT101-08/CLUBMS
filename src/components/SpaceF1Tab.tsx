@@ -98,7 +98,8 @@ interface SpaceF1TabProps {
 const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<TabType>("standings");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [initialLoaded, setInitialLoaded] = useState(false);
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [driverStandings, setDriverStandings] = useState<DriverStanding[]>([]);
   const [teamStandings, setTeamStandings] = useState<TeamStanding[]>([]);
@@ -109,13 +110,10 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   // Helper to find the latest race session key
   const getLatestRaceSessionKey = useCallback(async (): Promise<number | null> => {
     try {
-      // Try 2025 meetings first
       const meetingsRes = await fetch(`${API}/meetings?year=2025`);
       if (!meetingsRes.ok) return null;
       const meetingsData: Meeting[] = await meetingsRes.json();
       if (meetingsData.length === 0) return null;
-      
-      // Get sessions for the latest meeting
       const latestMeeting = meetingsData[meetingsData.length - 1];
       const sessionsRes = await fetch(`${API}/sessions?meeting_key=${latestMeeting.meeting_key}&session_type=Race`);
       if (!sessionsRes.ok) return null;
@@ -127,36 +125,33 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
     }
   }, []);
 
-  const fetchDrivers = useCallback(async () => {
+  const fetchDrivers = useCallback(async (): Promise<Record<number, Driver>> => {
     try {
       let res = await fetch(`${API}/drivers?session_key=latest`);
       if (!res.ok) {
-        // Fallback: get drivers from latest 2025 session
         const sessionKey = await getLatestRaceSessionKey();
         if (sessionKey) {
           res = await fetch(`${API}/drivers?session_key=${sessionKey}`);
         }
       }
-      if (!res.ok) throw new Error("Failed");
+      if (!res.ok) return {};
       const data: Driver[] = await res.json();
       const map: Record<number, Driver> = {};
       data.forEach(d => { map[d.driver_number] = d; });
       setDrivers(Object.values(map));
       setDriverMap(map);
+      return map;
     } catch {
-      // silent
+      return {};
     }
   }, [getLatestRaceSessionKey]);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
+  const fetchTabData = useCallback(async (tab: TabType) => {
     try {
-      if (activeTab === "standings") {
-        // Try latest first, then fallback to specific 2025 session
+      if (tab === "standings") {
         let driversRes = await fetch(`${API}/championship_drivers?session_key=latest`);
         let teamsRes = await fetch(`${API}/championship_teams?session_key=latest`);
         
-        // If latest doesn't work, find the last race session from 2025
         if (!driversRes.ok || !teamsRes.ok) {
           const sessionKey = await getLatestRaceSessionKey();
           if (sessionKey) {
@@ -172,7 +167,6 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
         if (driversRes.ok) {
           const data: DriverStanding[] = await driversRes.json();
           if (Array.isArray(data) && data.length > 0) {
-            // Deduplicate: keep the entry with the highest session_key per driver
             const bestByDriver = new Map<number, DriverStanding>();
             data.forEach(d => {
               const existing = bestByDriver.get(d.driver_number);
@@ -188,7 +182,6 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
         if (teamsRes.ok) {
           const data: TeamStanding[] = await teamsRes.json();
           if (Array.isArray(data) && data.length > 0) {
-            // Deduplicate: keep the entry with the highest session_key per team
             const bestByTeam = new Map<string, TeamStanding>();
             data.forEach(t => {
               const existing = bestByTeam.get(t.team_name);
@@ -201,35 +194,55 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
             );
           }
         }
-      } else if (activeTab === "schedule") {
-        // Try current year first, then fallback
+      } else if (tab === "schedule") {
         const currentYear = new Date().getFullYear();
         let res = await fetch(`${API}/meetings?year=${currentYear}`);
         let data: Meeting[] = [];
-        
         if (res.ok) {
           data = await res.json();
         }
-        
         if (data.length === 0) {
-          // Fallback to 2025
           const res2 = await fetch(`${API}/meetings?year=2025`);
           if (res2.ok) {
             data = await res2.json();
           }
         }
-        
         setMeetings(data);
       }
     } catch (err) {
       console.error("F1 API error:", err);
       toast({ title: "Không thể tải dữ liệu F1", variant: "destructive" });
     }
-    setLoading(false);
-  }, [activeTab, toast, getLatestRaceSessionKey]);
+  }, [toast, getLatestRaceSessionKey]);
 
-  useEffect(() => { fetchDrivers(); }, [fetchDrivers]);
-  useEffect(() => { fetchData(); }, [fetchData]);
+  // Initial load: fetch drivers first, then tab data
+  useEffect(() => {
+    let cancelled = false;
+    const init = async () => {
+      setLoading(true);
+      await fetchDrivers();
+      if (!cancelled) {
+        await fetchTabData("standings");
+        setInitialLoaded(true);
+        setLoading(false);
+      }
+    };
+    init();
+    return () => { cancelled = true; };
+  }, [fetchDrivers, fetchTabData]);
+
+  // When tab changes after initial load, fetch new tab data
+  useEffect(() => {
+    if (!initialLoaded) return;
+    let cancelled = false;
+    const load = async () => {
+      setLoading(true);
+      await fetchTabData(activeTab);
+      if (!cancelled) setLoading(false);
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [activeTab, initialLoaded, fetchTabData]);
 
   const cardClass = isDark
     ? "bg-white/[0.04] backdrop-blur-sm border border-white/[0.08] hover:border-white/[0.15]"
