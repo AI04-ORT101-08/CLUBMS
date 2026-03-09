@@ -2318,12 +2318,12 @@ const MiraiSpace = () => {
             { id: "hoyoverse" as const, icon: null, label: "HoYo", isHoyo: true, gameTab: true },
             { id: "f1" as const, icon: null, label: "F1", isF1: true, gameTab: true },
             { id: "umamusume" as const, icon: null, label: "Uma", isUma: true, gameTab: true },
-            { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length },
-            { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount },
-            { id: "menu" as const, icon: User, label: "Menu", avatar: true },
+            { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length, tabletHidden: true },
+            { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount, tabletHidden: true },
+            { id: "menu" as const, icon: User, label: "Menu", avatar: true, badge: isMobile ? 0 : (friendRequests.length + unreadCount) },
           ];
-          // On tablet (md+), hide game tabs - they go into menu
-          const visibleTabs = isMobile ? allTabs : allTabs.filter(t => !(t as any).gameTab);
+          // On tablet (md+), hide game tabs + friends/notifications - they go into menu
+          const visibleTabs = isMobile ? allTabs : allTabs.filter(t => !(t as any).gameTab && !(t as any).tabletHidden);
           const tabCount = visibleTabs.length;
           const activeIndex = visibleTabs.findIndex(t => t.id === mobileTab);
           // If current tab is a game tab hidden on tablet, don't show indicator
@@ -2739,9 +2739,33 @@ const MiraiSpace = () => {
               </div>
             </button>
           )}
-          {/* Game tabs - only visible on tablet (md+) where they're hidden from tab bar */}
+          {/* Tablet-only tabs: game tabs + friends/notifications */}
           {!isMobile && (
             <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
+              <button
+                onClick={() => setMobileTab("friends")}
+                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100"}`}
+              >
+                <div className={`h-8 w-8 rounded-lg flex items-center justify-center relative ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+                  <UserCheck className="h-4 w-4" />
+                  {friendRequests.length > 0 && (
+                    <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-gray-900" />
+                  )}
+                </div>
+                <span className="text-sm font-medium">Bạn bè</span>
+              </button>
+              <button
+                onClick={() => setMobileTab("notifications")}
+                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100"}`}
+              >
+                <div className={`h-8 w-8 rounded-lg flex items-center justify-center relative ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+                  <Bell className="h-4 w-4" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-gray-900" />
+                  )}
+                </div>
+                <span className="text-sm font-medium">Thông báo</span>
+              </button>
               {[
                 { label: "HoYoverse", img: hoyoverseLogo, tab: "hoyoverse" as const, rounded: true },
                 { label: "Formula 1", img: f1Logo, tab: "f1" as const, rounded: false },

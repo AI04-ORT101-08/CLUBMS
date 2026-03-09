@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef, DragEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Send, Loader2, MessageCircle, X, ArrowLeft, Reply, Smile, ChevronDown, Check, CheckCheck, Heart, PenLine, ImagePlus, Play } from "lucide-react";
+import { Send, Loader2, MessageCircle, X, ArrowLeft, Reply, Smile, ChevronDown, Check, CheckCheck, Heart, PenLine, ImagePlus, Play, User } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -188,7 +189,7 @@ const SpaceChatDialog = ({ userId, isDark, openChats, onOpenChatsChange }: Space
 
 /* ─── Sub-components ─── */
 
-const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiChange, displayName, onOpenNicknameDialog, isOnline }: {
+const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiChange, displayName, onOpenNicknameDialog, isOnline, onViewProfile }: {
   friend: ChatFriend;
   isDark: boolean;
   onBack: () => void;
@@ -198,6 +199,7 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
   displayName: string;
   onOpenNicknameDialog: () => void;
   isOnline: boolean;
+  onViewProfile?: () => void;
 }) => {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
@@ -226,6 +228,15 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="bottom" align="start" className={`min-w-[180px] ${isDark ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"}`}>
+            {onViewProfile && (
+              <DropdownMenuItem
+                onClick={onViewProfile}
+                className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
+              >
+                <User className="h-4 w-4" />
+                Xem trang cá nhân
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               onClick={() => setShowEmojiPicker(true)}
               className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
@@ -276,6 +287,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
   onBack: () => void; onClose: () => void;
   isOnline: boolean;
 }) => {
+  const navigate = useNavigate();
   const [messages, setMessages] = useState<Message[]>([]);
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [input, setInput] = useState("");
@@ -656,6 +668,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
         displayName={displayName}
         onOpenNicknameDialog={() => setNicknameDialogOpen(true)}
         isOnline={isOnline}
+        onViewProfile={() => navigate(`/space/profile/${friend.id}`)}
       />
 
       {/* Nickname Dialog */}
