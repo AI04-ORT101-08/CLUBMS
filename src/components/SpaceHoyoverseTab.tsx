@@ -654,7 +654,16 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
                   <div className={`h-12 w-12 rounded-full mx-auto mb-3 flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
                     <Calendar className={`h-5 w-5 ${isDark ? "text-gray-600" : "text-gray-300"}`} />
                   </div>
-                  <p className={`text-sm font-medium ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có dữ liệu lịch</p>
+                  <p className={`text-sm font-medium ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                    {(selectedGame === "zenless" || selectedGame === "honkai" || selectedGame === "themis") 
+                      ? `Lịch sự kiện ${game.shortName} chưa được hỗ trợ`
+                      : "Chưa có dữ liệu lịch"}
+                  </p>
+                  {(selectedGame === "zenless" || selectedGame === "honkai" || selectedGame === "themis") && (
+                    <p className={`text-xs mt-1 ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                      Hãy kiểm tra trang Tin tức để biết thông tin mới nhất
+                    </p>
+                  )}
                 </div>
               )}
             </div>
