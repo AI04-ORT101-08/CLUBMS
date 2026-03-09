@@ -139,50 +139,78 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
     
     try {
       if (gameSlug === "genshin") {
-        // Use genshin.jmp.blue API
+        // Use genshin.jmp.blue API - fetch list first
         const res = await fetch("https://genshin.jmp.blue/characters");
-        if (!res.ok) throw new Error("Failed");
+        if (!res.ok) throw new Error("Failed to fetch character list");
         const charNames: string[] = await res.json();
         
-        // Fetch details for each character (batch with Promise.allSettled)
-        const detailPromises = charNames.slice(0, 80).map(async (name) => {
-          try {
-            const detailRes = await fetch(`https://genshin.jmp.blue/characters/${name}`);
-            if (!detailRes.ok) return null;
-            const detail = await detailRes.json();
-            return {
-              id: name,
-              name: detail.name || name,
-              rarity: detail.rarity || 4,
-              element: detail.vision || "Unknown",
-              weaponOrPath: detail.weapon || "Unknown",
-              imageUrl: `https://genshin.jmp.blue/characters/${name}/icon-big`,
-            } as GameCharacter;
-          } catch { return null; }
-        });
+        // Fetch details in smaller batches to avoid rate limits
+        const batchSize = 15;
+        const allChars: GameCharacter[] = [];
         
-        const results = await Promise.allSettled(detailPromises);
-        const chars = results
-          .filter((r): r is PromiseFulfilledResult<GameCharacter | null> => r.status === "fulfilled")
-          .map(r => r.value)
-          .filter((c): c is GameCharacter => c !== null);
+        for (let i = 0; i < Math.min(charNames.length, 90); i += batchSize) {
+          const batch = charNames.slice(i, i + batchSize);
+          const results = await Promise.allSettled(
+            batch.map(async (name) => {
+              try {
+                const detailRes = await fetch(`https://genshin.jmp.blue/characters/${name}`);
+                if (!detailRes.ok) return null;
+                const detail = await detailRes.json();
+                return {
+                  id: name,
+                  name: detail.name || name,
+                  rarity: detail.rarity || 4,
+                  element: detail.vision || "Unknown",
+                  weaponOrPath: detail.weapon || "Unknown",
+                  imageUrl: `https://genshin.jmp.blue/characters/${name}/icon-big`,
+                } as GameCharacter;
+              } catch { return null; }
+            })
+          );
+          results.forEach(r => {
+            if (r.status === "fulfilled" && r.value) allChars.push(r.value);
+          });
+        }
         
-        setCharacters(chars);
+        setCharacters(allChars);
         setCharsLoaded(prev => ({ ...prev, genshin: true }));
       } else if (gameSlug === "starrail") {
-        // Use StarRail API
-        const res = await fetch("https://hsr-api.vercel.app/api/v1/characters");
-        if (!res.ok) throw new Error("Failed");
-        const data = await res.json();
+        // Try multiple HSR API sources
+        let chars: GameCharacter[] = [];
         
-        const chars: GameCharacter[] = (Array.isArray(data) ? data : []).map((c: any) => ({
-          id: c.id || c.name,
-          name: (c.name || "").replace(/_/g, " "),
-          rarity: c.rarity || 4,
-          element: c.element || "Unknown",
-          weaponOrPath: c.path || "Unknown",
-          imageUrl: c.img || null,
-        }));
+        // Try StarDB API first
+        try {
+          const res = await fetch("https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/index_min/en/characters.json");
+          if (res.ok) {
+            const data = await res.json();
+            chars = Object.entries(data).map(([id, c]: [string, any]) => ({
+              id,
+              name: c.name || "",
+              rarity: c.rarity || 4,
+              element: c.element || "Unknown",
+              weaponOrPath: c.path || "Unknown",
+              imageUrl: c.icon ? `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${c.icon}` : null,
+            }));
+          }
+        } catch { /* fallback below */ }
+        
+        // Fallback: try another API
+        if (chars.length === 0) {
+          try {
+            const res = await fetch("https://api.hakush.in/hsr/data/en/character.json");
+            if (res.ok) {
+              const data = await res.json();
+              chars = Object.entries(data).map(([id, c]: [string, any]) => ({
+                id,
+                name: c.en || c.name || "",
+                rarity: c.rank || 4,
+                element: c.element || "Unknown",
+                weaponOrPath: c.path || "Unknown",
+                imageUrl: `https://api.hakush.in/hsr/UI/avatarshopicon/${id}.webp`,
+              }));
+            }
+          } catch { /* use empty */ }
+        }
         
         setCharacters(chars);
         setCharsLoaded(prev => ({ ...prev, starrail: true }));
@@ -196,8 +224,8 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
         setCharacters(THEMIS_CHARACTERS);
         setCharsLoaded(prev => ({ ...prev, themis: true }));
       }
-    } catch {
-      // On API failure, set empty
+    } catch (err) {
+      console.error("Character fetch error:", err);
       setCharacters([]);
       toast({ title: "Không thể tải danh sách nhân vật", variant: "destructive" });
     }

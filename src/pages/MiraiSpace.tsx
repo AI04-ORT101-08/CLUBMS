@@ -12,7 +12,9 @@ import SpaceModDashboard from "@/components/SpaceModDashboard";
 import SpaceEventTab from "@/components/SpaceEventTab";
 import SpaceHoyoverseTab from "@/components/SpaceHoyoverseTab";
 import SpaceF1Tab from "@/components/SpaceF1Tab";
+import SpaceUmaMusumeTab from "@/components/SpaceUmaMusumeTab";
 import f1Logo from "@/assets/f1-logo.png";
+import umaLogo from "@/assets/uma-musume-logo.png";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import AvatarWithFrame from "@/components/AvatarWithFrame";
 import { Progress } from "@/components/ui/progress";
@@ -128,8 +130,8 @@ const MiraiSpace = () => {
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [suggestedFriends, setSuggestedFriends] = useState<{ id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]>([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
-  const [activeView, setActiveView] = useState<"feed" | "dashboard" | "hoyoverse" | "f1">("feed");
-  const [mobileTab, setMobileTab] = useState<"home" | "search" | "friends" | "notifications" | "menu" | "event" | "hoyoverse" | "f1">("home");
+  const [activeView, setActiveView] = useState<"feed" | "dashboard" | "hoyoverse" | "f1" | "umamusume">("feed");
+  const [mobileTab, setMobileTab] = useState<"home" | "search" | "friends" | "notifications" | "menu" | "event" | "hoyoverse" | "f1" | "umamusume">("home");
   const [friendsList, setFriendsList] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string }[]>([]);
   const [friendRequests, setFriendRequests] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string; requester_id: string }[]>([]);
   const [friendsLoading, setFriendsLoading] = useState(false);
@@ -1870,8 +1872,8 @@ const MiraiSpace = () => {
             <div
               className={`absolute top-0 h-[3px] rounded-full transition-all duration-300 ease-in-out ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
               style={{
-                width: `${100 / 7}%`,
-                left: `${["home", "event", "hoyoverse", "f1", "friends", "notifications", "menu"].indexOf(mobileTab) * (100 / 7)}%`,
+                width: `${100 / 8}%`,
+                left: `${["home", "event", "hoyoverse", "f1", "umamusume", "friends", "notifications", "menu"].indexOf(mobileTab) * (100 / 8)}%`,
                 paddingLeft: "0.5rem",
                 paddingRight: "0.5rem",
                 backgroundClip: "content-box",
@@ -1882,6 +1884,7 @@ const MiraiSpace = () => {
               { id: "event" as const, icon: Calendar, label: "Event" },
               { id: "hoyoverse" as const, icon: null, label: "HoYo", isHoyo: true },
               { id: "f1" as const, icon: null, label: "F1", isF1: true },
+              { id: "umamusume" as const, icon: null, label: "Uma", isUma: true },
               { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length },
               { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount },
               { id: "menu" as const, icon: User, label: "Menu", avatar: true },
@@ -1912,6 +1915,8 @@ const MiraiSpace = () => {
                       <img src={hoyoverseLogo} alt="HoYo" className="h-6 w-6 rounded-full object-cover" />
                     ) : (tab as any).isF1 ? (
                       <img src={f1Logo} alt="F1" className="h-5 w-5 object-contain" />
+                    ) : (tab as any).isUma ? (
+                      <img src={umaLogo} alt="Uma" className="h-5 w-auto object-contain" />
                     ) : (
                       <tab.icon className="h-6 w-6" />
                     )}
@@ -1941,6 +1946,11 @@ const MiraiSpace = () => {
       {/* Mobile: HoYoverse tab */}
       <div className={`${mobileTab === "hoyoverse" ? "block lg:hidden" : "hidden"}`}>
         <SpaceHoyoverseTab isDark={isDark} />
+      </div>
+
+      {/* Mobile: Uma Musume tab */}
+      <div className={`${mobileTab === "umamusume" ? "block lg:hidden" : "hidden"}`}>
+        <SpaceUmaMusumeTab isDark={isDark} />
       </div>
 
       {/* Mobile: F1 tab */}
@@ -2211,7 +2221,7 @@ const MiraiSpace = () => {
       )}
 
 
-      {(activeView === "feed" || activeView === "hoyoverse" || activeView === "f1") && (
+      {(activeView === "feed" || activeView === "hoyoverse" || activeView === "f1" || activeView === "umamusume") && (
       <div className={`mx-auto lg:px-3 py-1 lg:py-3 max-w-2xl space-y-2 lg:space-y-3 lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5`}>
         
         {/* LEFT SIDEBAR - Desktop/Tablet landscape */}
@@ -2262,6 +2272,9 @@ const MiraiSpace = () => {
               </button>
               <button onClick={() => setActiveView(activeView === "f1" ? "feed" : "f1")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "f1" ? (isDark ? "bg-red-500/20 text-red-300" : "bg-red-100 text-red-700") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50")}`}>
                 <img src={f1Logo} alt="F1" className="h-4 w-4 object-contain" /> Formula 1
+              </button>
+              <button onClick={() => setActiveView(activeView === "umamusume" ? "feed" : "umamusume")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "umamusume" ? (isDark ? "bg-orange-500/20 text-orange-300" : "bg-orange-100 text-orange-700") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50")}`}>
+                <img src={umaLogo} alt="Uma Musume" className="h-4 w-auto object-contain" /> Uma Musume
               </button>
               {isClubMember && (
                 <button onClick={() => navigate("/admin")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
@@ -2717,6 +2730,12 @@ const MiraiSpace = () => {
         {activeView === "f1" && (
           <div className="hidden lg:block">
             <SpaceF1Tab isDark={isDark} />
+          </div>
+        )}
+
+        {activeView === "umamusume" && (
+          <div className="hidden lg:block">
+            <SpaceUmaMusumeTab isDark={isDark} />
           </div>
         )}
 
