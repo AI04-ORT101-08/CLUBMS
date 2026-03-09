@@ -134,7 +134,7 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
 
   const game = GAMES.find(g => g.slug === selectedGame)!;
 
-  const fetchCharacters = useCallback(async (gameSlug: string) => {
+const fetchCharacters = useCallback(async (gameSlug: string) => {
     if (charsLoaded[gameSlug]) return;
     
     try {
@@ -215,10 +215,50 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
         setCharacters(chars);
         setCharsLoaded(prev => ({ ...prev, starrail: true }));
       } else if (gameSlug === "zenless") {
-        setCharacters(ZZZ_CHARACTERS);
+        // Try Hakushin API for ZZZ
+        try {
+          const res = await fetch("https://api.hakush.in/zzz/data/en/character.json");
+          if (res.ok) {
+            const data = await res.json();
+            const chars = Object.entries(data).map(([id, c]: [string, any]) => ({
+              id,
+              name: c.en || c.name || c.CharacterName || "",
+              rarity: c.Rarity === "S" ? 5 : 4,
+              element: c.ElementType || c.element || "Unknown",
+              weaponOrPath: c.CharacterSpeciality || c.type || "Unknown",
+              imageUrl: `https://api.hakush.in/zzz/UI/avatar/${id}.webp`,
+            }));
+            setCharacters(chars);
+          } else {
+            throw new Error("API failed");
+          }
+        } catch {
+          // Fallback to static data
+          setCharacters(ZZZ_CHARACTERS);
+        }
         setCharsLoaded(prev => ({ ...prev, zenless: true }));
       } else if (gameSlug === "honkai") {
-        setCharacters(HI3_CHARACTERS);
+        // Try Hakushin API for HI3
+        try {
+          const res = await fetch("https://api.hakush.in/hi3/data/en/character.json");
+          if (res.ok) {
+            const data = await res.json();
+            const chars = Object.entries(data).map(([id, c]: [string, any]) => ({
+              id,
+              name: c.en || c.name || "",
+              rarity: c.rank === "S" ? 5 : 4,
+              element: c.element || "Physical",
+              weaponOrPath: c.type || "Unknown",
+              imageUrl: `https://api.hakush.in/hi3/UI/avatar/${id}.webp`,
+            }));
+            setCharacters(chars);
+          } else {
+            throw new Error("API failed");
+          }
+        } catch {
+          // Fallback to static data
+          setCharacters(HI3_CHARACTERS);
+        }
         setCharsLoaded(prev => ({ ...prev, honkai: true }));
       } else if (gameSlug === "themis") {
         setCharacters(THEMIS_CHARACTERS);
