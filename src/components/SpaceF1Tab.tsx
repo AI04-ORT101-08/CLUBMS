@@ -275,7 +275,7 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
                             {/* Points bar */}
                             <div className={`mt-1.5 h-1 rounded-full overflow-hidden ${isDark ? "bg-white/[0.04]" : "bg-gray-100"}`}>
                               <div className="h-full rounded-full transition-all duration-700" style={{
-                                width: `${barW}%`,
+                                width: `${Math.min(barW, 100)}%`,
                                 backgroundColor: teamColor,
                                 opacity: 0.7,
                               }} />
