@@ -1939,7 +1939,7 @@ const MiraiSpace = () => {
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto pb-8">
+      <div className="flex-1 overflow-y-auto pb-8 md:pb-10">
 
 
       {/* Mobile: Event tab */}
