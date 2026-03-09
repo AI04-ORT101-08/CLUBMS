@@ -2,22 +2,27 @@ import { useState, useEffect, useCallback } from "react";
 import { Loader2, Gift, Calendar, Newspaper, Copy, Check, ExternalLink, Gamepad2, ChevronDown, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import genshinImg from "@/assets/genshin-impact.png";
+import starRailImg from "@/assets/honkai-star-rail.png";
+import zenlessImg from "@/assets/zenless-zone-zero.png";
+import honkaiImg from "@/assets/honkai-impact-3rd.png";
+import themisImg from "@/assets/tears-of-themis.png";
 
 const API_BASE = "https://api.ennead.cc/mihoyo";
 
 interface Game {
   slug: string;
   name: string;
-  emoji: string;
+  image: string;
   hasCalendar: boolean;
 }
 
 const GAMES: Game[] = [
-  { slug: "genshin", name: "Genshin Impact", emoji: "🌟", hasCalendar: true },
-  { slug: "starrail", name: "Honkai: Star Rail", emoji: "🚂", hasCalendar: true },
-  { slug: "zenless", name: "Zenless Zone Zero", emoji: "⚡", hasCalendar: false },
-  { slug: "honkai", name: "Honkai Impact 3rd", emoji: "🔥", hasCalendar: false },
-  { slug: "themis", name: "Tears of Themis", emoji: "⚖️", hasCalendar: false },
+  { slug: "genshin", name: "Genshin Impact", image: genshinImg, hasCalendar: true },
+  { slug: "starrail", name: "Honkai: Star Rail", image: starRailImg, hasCalendar: true },
+  { slug: "zenless", name: "Zenless Zone Zero", image: zenlessImg, hasCalendar: false },
+  { slug: "honkai", name: "Honkai Impact 3rd", image: honkaiImg, hasCalendar: false },
+  { slug: "themis", name: "Tears of Themis", image: themisImg, hasCalendar: false },
 ];
 
 type TabType = "codes" | "calendar" | "news";
