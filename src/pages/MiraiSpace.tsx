@@ -242,6 +242,11 @@ const MiraiSpace = () => {
     return localStorage.getItem("music_player_visible") === "true";
   });
   const [userVouchers, setUserVouchers] = useState<any[]>([]);
+
+  // Persist music player visibility
+  useEffect(() => {
+    localStorage.setItem("music_player_visible", String(musicPlayerVisible));
+  }, [musicPlayerVisible]);
   const handleReportPost = async () => {
     if (!reportingPostId || !reportReason || !user) return;
     setSubmittingReport(true);
