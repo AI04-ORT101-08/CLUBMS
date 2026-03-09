@@ -280,7 +280,15 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
         setCodesData(await res.json());
       } else if (activeTab === "calendar") {
         const res = await fetch(`${API_BASE}/${selectedGame}/calendar`);
-        if (!res.ok) throw new Error("Failed");
+        if (!res.ok) {
+          // For games without calendar API, set empty data
+          if (selectedGame === "zenless" || selectedGame === "honkai" || selectedGame === "themis") {
+            setCalendarData({ events: [], banners: [] });
+            setLoading(false);
+            return;
+          }
+          throw new Error("Failed");
+        }
         setCalendarData(await res.json());
       } else if (activeTab === "characters") {
         await fetchCharacters(selectedGame);
@@ -292,6 +300,9 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
     } catch {
       if (activeTab === "characters") {
         // Already handled in fetchCharacters
+      } else if (activeTab === "calendar" && (selectedGame === "zenless" || selectedGame === "honkai" || selectedGame === "themis")) {
+        // Silently set empty data for games without calendar support
+        setCalendarData({ events: [], banners: [] });
       } else {
         toast({ title: "Không thể tải dữ liệu", variant: "destructive" });
       }
