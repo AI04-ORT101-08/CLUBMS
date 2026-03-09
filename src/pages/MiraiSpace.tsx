@@ -1911,7 +1911,7 @@ const MiraiSpace = () => {
                 >
                   <div className="relative">
                     {tab.avatar ? (
-                      <Avatar className={`h-8 w-8 transition-all duration-200 ${isActive ? "ring-2 ring-pink-500" : ""}`}>
+                      <Avatar className={`h-8 w-8 md:h-9 md:w-9 transition-all duration-200 ${isActive ? "ring-2 ring-pink-500" : ""}`}>
                         <AvatarImage src={userProfile?.avatar_url || ""} />
                         <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-gray-800 text-gray-400" : "bg-gray-100 text-gray-500"}`}>
                           {(userProfile?.full_name || "?")[0]?.toUpperCase()}
