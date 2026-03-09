@@ -1759,6 +1759,11 @@ const MiraiSpace = () => {
         </div>
       )}
 
+      {/* Mobile: HoYoverse tab */}
+      <div className={`${mobileTab === "hoyoverse" ? "block lg:hidden" : "hidden"}`}>
+        <SpaceHoyoverseTab isDark={isDark} />
+      </div>
+
       {/* Mobile: Friends tab */}
       <div className={`px-4 py-3 space-y-1 ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}>
         <div className="flex items-center justify-between mb-3">
