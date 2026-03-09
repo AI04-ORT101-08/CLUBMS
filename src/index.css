@@ -317,25 +317,26 @@ Primary/accent colors remain theme-specific.
   --destructive-foreground: 0 0% 100%;
 }
 
-/* MiraiSpace light mode - ensure hover states have dark text */
+/* MiraiSpace light mode - darker hover text for interactive elements */
 .space-light button:hover,
-.space-light a:hover,
-.space-light [role="menuitem"]:hover,
-.space-light [class*="hover:"]:hover {
+.space-light [role="menuitem"]:hover {
+  --tw-text-opacity: 1;
+}
+
+.space-light .hover\:bg-gray-50:hover,
+.space-light .hover\:bg-gray-100:hover,
+.space-light .hover\:bg-gray-200:hover,
+.space-light .hover\:bg-pink-50:hover {
   color: hsl(0 0% 9%);
 }
-/* Preserve colored hover states (pink, red, blue accents) */
-.space-light .text-pink-500:hover,
-.space-light .text-pink-600:hover,
-.space-light .text-red-500:hover,
-.space-light .text-red-400:hover,
-.space-light .text-blue-500:hover,
-.space-light .text-blue-600:hover,
-.space-light [class*="hover:text-pink"]:hover,
-.space-light [class*="hover:text-red"]:hover,
-.space-light [class*="hover:text-blue"]:hover {
-  color: revert;
-}
+
+/* Preserve explicit colored hover text */
+.space-light .hover\:text-pink-500:hover { color: rgb(236 72 153) !important; }
+.space-light .hover\:text-pink-600:hover { color: rgb(219 39 119) !important; }
+.space-light .hover\:text-red-500:hover { color: rgb(239 68 68) !important; }
+.space-light .hover\:text-red-400:hover { color: rgb(248 113 113) !important; }
+.space-light .hover\:text-gray-600:hover { color: rgb(75 85 99) !important; }
+.space-light .hover\:text-gray-300:hover { color: rgb(209 213 219) !important; }
 
 /* View Transition for theme toggle ripple */
 ::view-transition-old(root),
