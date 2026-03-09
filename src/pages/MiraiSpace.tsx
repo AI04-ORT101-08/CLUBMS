@@ -766,7 +766,7 @@ const MiraiSpace = () => {
 
     // Batch all queries in parallel
     const [profilesRes, likesRes, commentsRes, userLikesRes, rolesRes, tagsRes, repostsCountRes] = await Promise.all([
-      supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", userIds),
+      supabase.from("profiles").select("id, full_name, avatar_url, email, avatar_frame").in("id", userIds),
       supabase.from("space_likes").select("post_id").in("post_id", postIds),
       supabase.from("space_comments").select("post_id").in("post_id", postIds),
       user
