@@ -2228,7 +2228,7 @@ const MiraiSpace = () => {
 
       {/* Music Player Bar - sticky below header */}
       {user && (
-        <div className="fixed top-[85px] md:top-[89px] lg:top-[53px] left-0 right-0 z-50">
+        <div className="fixed top-[85px] md:top-[105px] lg:top-[53px] left-0 right-0 z-50">
           <MusicPlayer userId={user.id} isDark={isDark} visible={musicPlayerVisible} onToggle={() => setMusicPlayerVisible(v => !v)} />
         </div>
       )}
