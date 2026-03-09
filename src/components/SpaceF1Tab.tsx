@@ -276,7 +276,7 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
       </div>
 
       {/* ═══ CONTENT ═══ */}
-      {loading ? (
+      {loading && (activeTab === "standings" || activeTab === "schedule") ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4">
           <div className="relative">
             <div className="h-14 w-14 rounded-2xl bg-[#e8102d]/10 flex items-center justify-center">
