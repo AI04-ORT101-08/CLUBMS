@@ -2443,7 +2443,7 @@ const MiraiSpace = () => {
           posts.filter(p => !filterTag || (p.tags && p.tags.includes(filterTag))).map((post) => (
             <div key={post.id} id={`post-${post.id}`} className={`lg:rounded-xl overflow-hidden transition-all duration-300 ${isDark ? "bg-gray-900 border-y lg:border border-gray-800" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm"}`}>
               {/* Post Header */}
-              <div className="flex items-center gap-2.5 px-3 pt-3 pb-1.5">
+              <div className="flex items-center gap-2.5 md:gap-3 px-3 md:px-4 pt-3 pb-1.5">
                 <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer shrink-0">
                   <AvatarWithFrame
                     src={post.profiles?.avatar_url}
