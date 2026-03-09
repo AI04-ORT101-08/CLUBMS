@@ -317,6 +317,26 @@ Primary/accent colors remain theme-specific.
   --destructive-foreground: 0 0% 100%;
 }
 
+/* MiraiSpace light mode - ensure hover states have dark text */
+.space-light button:hover,
+.space-light a:hover,
+.space-light [role="menuitem"]:hover,
+.space-light [class*="hover:"]:hover {
+  color: hsl(0 0% 9%);
+}
+/* Preserve colored hover states (pink, red, blue accents) */
+.space-light .text-pink-500:hover,
+.space-light .text-pink-600:hover,
+.space-light .text-red-500:hover,
+.space-light .text-red-400:hover,
+.space-light .text-blue-500:hover,
+.space-light .text-blue-600:hover,
+.space-light [class*="hover:text-pink"]:hover,
+.space-light [class*="hover:text-red"]:hover,
+.space-light [class*="hover:text-blue"]:hover {
+  color: revert;
+}
+
 /* View Transition for theme toggle ripple */
 ::view-transition-old(root),
 ::view-transition-new(root) {
