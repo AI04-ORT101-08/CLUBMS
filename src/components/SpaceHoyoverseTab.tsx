@@ -10,8 +10,6 @@ import themisImg from "@/assets/tears-of-themis.png";
 import hoyoLogo from "@/assets/hoyoverse-logo.png";
 
 const API_BASE = "https://api.ennead.cc/mihoyo";
-const GENSHIN_CHAR_API = "https://genshinlist.com/api";
-const HSR_CHAR_API = "https://hsr-api.vercel.app/api/v1";
 
 interface Game {
   slug: string;
@@ -27,9 +25,9 @@ interface Game {
 const GAMES: Game[] = [
   { slug: "genshin", name: "Genshin Impact", shortName: "Genshin", image: genshinImg, hasCalendar: true, hasCharacters: true, color: "from-amber-500/20 to-orange-500/20", accentColor: "amber" },
   { slug: "starrail", name: "Honkai: Star Rail", shortName: "Star Rail", image: starRailImg, hasCalendar: true, hasCharacters: true, color: "from-blue-500/20 to-indigo-500/20", accentColor: "blue" },
-  { slug: "zenless", name: "Zenless Zone Zero", shortName: "ZZZ", image: zenlessImg, hasCalendar: false, hasCharacters: false, color: "from-cyan-500/20 to-teal-500/20", accentColor: "cyan" },
-  { slug: "honkai", name: "Honkai Impact 3rd", shortName: "HI3rd", image: honkaiImg, hasCalendar: false, hasCharacters: false, color: "from-purple-500/20 to-pink-500/20", accentColor: "purple" },
-  { slug: "themis", name: "Tears of Themis", shortName: "Themis", image: themisImg, hasCalendar: false, hasCharacters: false, color: "from-rose-500/20 to-pink-500/20", accentColor: "rose" },
+  { slug: "zenless", name: "Zenless Zone Zero", shortName: "ZZZ", image: zenlessImg, hasCalendar: true, hasCharacters: true, color: "from-cyan-500/20 to-teal-500/20", accentColor: "cyan" },
+  { slug: "honkai", name: "Honkai Impact 3rd", shortName: "HI3rd", image: honkaiImg, hasCalendar: true, hasCharacters: true, color: "from-purple-500/20 to-pink-500/20", accentColor: "purple" },
+  { slug: "themis", name: "Tears of Themis", shortName: "Themis", image: themisImg, hasCalendar: true, hasCharacters: true, color: "from-rose-500/20 to-pink-500/20", accentColor: "rose" },
 ];
 
 type TabType = "codes" | "calendar" | "news" | "characters";
@@ -51,15 +49,13 @@ interface CalendarBanner {
 interface CalendarData { events: CalendarEvent[]; banners: CalendarBanner[]; challenges?: CalendarEvent[]; }
 interface NewsItem { id: string; title: string; description?: string; created_at: number; banner?: string; url?: string; type: string; }
 
-interface GenshinCharacter {
-  id: number; name: string; slug: string; description: string;
-  gender: string; birthday: string; rarity: number;
-  vision: string; weapon: string; obtain: string;
-}
-
-interface HSRCharacter {
-  id: number; name: string; rarity: number; path: string;
-  element: string; release: string; introduction: string; img: string;
+interface GameCharacter {
+  id: string | number;
+  name: string;
+  rarity: number;
+  element: string;
+  weaponOrPath: string;
+  imageUrl: string | null;
 }
 
 interface SpaceHoyoverseTabProps { isDark: boolean; }
@@ -69,9 +65,56 @@ const ELEMENT_COLORS: Record<string, string> = {
   anemo: "#74C2A8", geo: "#F0B232", dendro: "#A0C951",
   fire: "#EF7938", ice: "#9FD6E3", lightning: "#C17DC8", wind: "#74C2A8",
   physical: "#C4C4C4", quantum: "#6A6DCA", imaginary: "#F3D659",
+  ether: "#FFD700", electric: "#9B59B6", frost: "#5DADE2",
 };
 
-const getElementColor = (element: string) => ELEMENT_COLORS[element.toLowerCase()] || "#888";
+const getElementColor = (element: string) => ELEMENT_COLORS[element?.toLowerCase()] || "#888";
+
+// Static character data for games without public APIs
+const ZZZ_CHARACTERS: GameCharacter[] = [
+  { id: "ellen", name: "Ellen Joe", rarity: 5, element: "Ice", weaponOrPath: "Attack", imageUrl: null },
+  { id: "zhu-yuan", name: "Zhu Yuan", rarity: 5, element: "Ether", weaponOrPath: "Attack", imageUrl: null },
+  { id: "miyabi", name: "Miyabi", rarity: 5, element: "Ice", weaponOrPath: "Anomaly", imageUrl: null },
+  { id: "jane-doe", name: "Jane Doe", rarity: 5, element: "Physical", weaponOrPath: "Anomaly", imageUrl: null },
+  { id: "lighter", name: "Lighter", rarity: 5, element: "Fire", weaponOrPath: "Stun", imageUrl: null },
+  { id: "burnice", name: "Burnice", rarity: 5, element: "Fire", weaponOrPath: "Anomaly", imageUrl: null },
+  { id: "caesar", name: "Caesar", rarity: 5, element: "Physical", weaponOrPath: "Defense", imageUrl: null },
+  { id: "yanagi", name: "Yanagi", rarity: 5, element: "Electric", weaponOrPath: "Anomaly", imageUrl: null },
+  { id: "astra-yao", name: "Astra Yao", rarity: 5, element: "Ether", weaponOrPath: "Support", imageUrl: null },
+  { id: "evelyn", name: "Evelyn", rarity: 5, element: "Fire", weaponOrPath: "Attack", imageUrl: null },
+  { id: "harumasa", name: "Harumasa", rarity: 5, element: "Electric", weaponOrPath: "Attack", imageUrl: null },
+  { id: "anby", name: "Anby Demara", rarity: 4, element: "Electric", weaponOrPath: "Stun", imageUrl: null },
+  { id: "nicole", name: "Nicole Demara", rarity: 4, element: "Ether", weaponOrPath: "Support", imageUrl: null },
+  { id: "billy", name: "Billy Kid", rarity: 4, element: "Physical", weaponOrPath: "Attack", imageUrl: null },
+  { id: "soukaku", name: "Soukaku", rarity: 4, element: "Ice", weaponOrPath: "Support", imageUrl: null },
+  { id: "lucy", name: "Lucy", rarity: 4, element: "Fire", weaponOrPath: "Support", imageUrl: null },
+  { id: "piper", name: "Piper", rarity: 4, element: "Physical", weaponOrPath: "Anomaly", imageUrl: null },
+  { id: "koleda", name: "Koleda", rarity: 5, element: "Fire", weaponOrPath: "Stun", imageUrl: null },
+  { id: "rina", name: "Rina", rarity: 5, element: "Electric", weaponOrPath: "Support", imageUrl: null },
+  { id: "grace", name: "Grace Howard", rarity: 5, element: "Electric", weaponOrPath: "Anomaly", imageUrl: null },
+];
+
+const HI3_CHARACTERS: GameCharacter[] = [
+  { id: "kiana", name: "Kiana Kaslana", rarity: 5, element: "Physical", weaponOrPath: "Herrscher", imageUrl: null },
+  { id: "mei", name: "Raiden Mei", rarity: 5, element: "Lightning", weaponOrPath: "Herrscher", imageUrl: null },
+  { id: "bronya", name: "Bronya Zaychik", rarity: 5, element: "Ice", weaponOrPath: "Herrscher", imageUrl: null },
+  { id: "seele", name: "Seele Vollerei", rarity: 5, element: "Quantum", weaponOrPath: "S-Rank", imageUrl: null },
+  { id: "fu-hua", name: "Fu Hua", rarity: 5, element: "Fire", weaponOrPath: "Herrscher", imageUrl: null },
+  { id: "elysia", name: "Elysia", rarity: 5, element: "Ice", weaponOrPath: "Herrscher", imageUrl: null },
+  { id: "aponia", name: "Aponia", rarity: 5, element: "Lightning", weaponOrPath: "S-Rank", imageUrl: null },
+  { id: "durandal", name: "Durandal", rarity: 5, element: "Physical", weaponOrPath: "S-Rank", imageUrl: null },
+  { id: "rita", name: "Rita Rossweisse", rarity: 5, element: "Ice", weaponOrPath: "S-Rank", imageUrl: null },
+  { id: "sakura", name: "Yae Sakura", rarity: 5, element: "Fire", weaponOrPath: "S-Rank", imageUrl: null },
+  { id: "theresa", name: "Theresa Apocalypse", rarity: 4, element: "Physical", weaponOrPath: "A-Rank", imageUrl: null },
+  { id: "himeko", name: "Murata Himeko", rarity: 5, element: "Fire", weaponOrPath: "S-Rank", imageUrl: null },
+];
+
+const THEMIS_CHARACTERS: GameCharacter[] = [
+  { id: "luke", name: "Luke Pearce", rarity: 5, element: "♥", weaponOrPath: "Childhood Friend", imageUrl: null },
+  { id: "artem", name: "Artem Wing", rarity: 5, element: "♦", weaponOrPath: "Senior Partner", imageUrl: null },
+  { id: "vyn", name: "Vyn Richter", rarity: 5, element: "♣", weaponOrPath: "Psychiatrist", imageUrl: null },
+  { id: "marius", name: "Marius von Hagen", rarity: 5, element: "♠", weaponOrPath: "CEO", imageUrl: null },
+];
 
 const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
   const { toast } = useToast();
@@ -84,12 +127,81 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
   const [newsType, setNewsType] = useState<"events" | "notices" | "info">("events");
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [showInactive, setShowInactive] = useState(false);
-  const [genshinChars, setGenshinChars] = useState<GenshinCharacter[]>([]);
-  const [hsrChars, setHsrChars] = useState<HSRCharacter[]>([]);
+  const [characters, setCharacters] = useState<GameCharacter[]>([]);
   const [charSearch, setCharSearch] = useState("");
   const [charFilter, setCharFilter] = useState<"all" | "5" | "4">("all");
+  const [charsLoaded, setCharsLoaded] = useState<Record<string, boolean>>({});
 
   const game = GAMES.find(g => g.slug === selectedGame)!;
+
+  const fetchCharacters = useCallback(async (gameSlug: string) => {
+    if (charsLoaded[gameSlug]) return;
+    
+    try {
+      if (gameSlug === "genshin") {
+        // Use genshin.jmp.blue API
+        const res = await fetch("https://genshin.jmp.blue/characters");
+        if (!res.ok) throw new Error("Failed");
+        const charNames: string[] = await res.json();
+        
+        // Fetch details for each character (batch with Promise.allSettled)
+        const detailPromises = charNames.slice(0, 80).map(async (name) => {
+          try {
+            const detailRes = await fetch(`https://genshin.jmp.blue/characters/${name}`);
+            if (!detailRes.ok) return null;
+            const detail = await detailRes.json();
+            return {
+              id: name,
+              name: detail.name || name,
+              rarity: detail.rarity || 4,
+              element: detail.vision || "Unknown",
+              weaponOrPath: detail.weapon || "Unknown",
+              imageUrl: `https://genshin.jmp.blue/characters/${name}/icon-big`,
+            } as GameCharacter;
+          } catch { return null; }
+        });
+        
+        const results = await Promise.allSettled(detailPromises);
+        const chars = results
+          .filter((r): r is PromiseFulfilledResult<GameCharacter | null> => r.status === "fulfilled")
+          .map(r => r.value)
+          .filter((c): c is GameCharacter => c !== null);
+        
+        setCharacters(chars);
+        setCharsLoaded(prev => ({ ...prev, genshin: true }));
+      } else if (gameSlug === "starrail") {
+        // Use StarRail API
+        const res = await fetch("https://hsr-api.vercel.app/api/v1/characters");
+        if (!res.ok) throw new Error("Failed");
+        const data = await res.json();
+        
+        const chars: GameCharacter[] = (Array.isArray(data) ? data : []).map((c: any) => ({
+          id: c.id || c.name,
+          name: (c.name || "").replace(/_/g, " "),
+          rarity: c.rarity || 4,
+          element: c.element || "Unknown",
+          weaponOrPath: c.path || "Unknown",
+          imageUrl: c.img || null,
+        }));
+        
+        setCharacters(chars);
+        setCharsLoaded(prev => ({ ...prev, starrail: true }));
+      } else if (gameSlug === "zenless") {
+        setCharacters(ZZZ_CHARACTERS);
+        setCharsLoaded(prev => ({ ...prev, zenless: true }));
+      } else if (gameSlug === "honkai") {
+        setCharacters(HI3_CHARACTERS);
+        setCharsLoaded(prev => ({ ...prev, honkai: true }));
+      } else if (gameSlug === "themis") {
+        setCharacters(THEMIS_CHARACTERS);
+        setCharsLoaded(prev => ({ ...prev, themis: true }));
+      }
+    } catch {
+      // On API failure, set empty
+      setCharacters([]);
+      toast({ title: "Không thể tải danh sách nhân vật", variant: "destructive" });
+    }
+  }, [charsLoaded, toast]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -103,29 +215,23 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
         if (!res.ok) throw new Error("Failed");
         setCalendarData(await res.json());
       } else if (activeTab === "characters") {
-        if (selectedGame === "genshin" && genshinChars.length === 0) {
-          const res = await fetch(`${GENSHIN_CHAR_API}/characters`);
-          if (res.ok) setGenshinChars(await res.json());
-        } else if (selectedGame === "starrail" && hsrChars.length === 0) {
-          const res = await fetch(`${HSR_CHAR_API}/characters`);
-          if (res.ok) setHsrChars(await res.json());
-        }
+        await fetchCharacters(selectedGame);
       } else {
         const res = await fetch(`${API_BASE}/${selectedGame}/news/${newsType}?lang=vi`);
         if (!res.ok) throw new Error("Failed");
         setNewsData(await res.json());
       }
     } catch {
-      toast({ title: "Không thể tải dữ liệu", variant: "destructive" });
+      if (activeTab === "characters") {
+        // Already handled in fetchCharacters
+      } else {
+        toast({ title: "Không thể tải dữ liệu", variant: "destructive" });
+      }
     }
     setLoading(false);
-  }, [selectedGame, activeTab, newsType, toast, genshinChars.length, hsrChars.length]);
+  }, [selectedGame, activeTab, newsType, toast, fetchCharacters]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
-  useEffect(() => {
-    if (activeTab === "calendar" && !game.hasCalendar) setActiveTab("codes");
-    if (activeTab === "characters" && !game.hasCharacters) setActiveTab("codes");
-  }, [selectedGame, activeTab, game.hasCalendar, game.hasCharacters]);
 
   const copyCode = (code: string) => {
     navigator.clipboard.writeText(code);
@@ -148,34 +254,26 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
     return `${hours}h`;
   };
 
+  const getFilteredChars = () => {
+    let chars = [...characters];
+    if (charFilter !== "all") chars = chars.filter(c => c.rarity === Number(charFilter));
+    if (charSearch) {
+      const q = charSearch.toLowerCase();
+      chars = chars.filter(c => c.name.toLowerCase().includes(q));
+    }
+    return chars.sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name));
+  };
+
   const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
     { id: "codes", label: "Codes", icon: <Gift className="h-3.5 w-3.5" /> },
-    ...(game.hasCalendar ? [{ id: "calendar" as TabType, label: "Lịch", icon: <Calendar className="h-3.5 w-3.5" /> }] : []),
-    ...(game.hasCharacters ? [{ id: "characters" as TabType, label: "Nhân vật", icon: <Users className="h-3.5 w-3.5" /> }] : []),
+    { id: "calendar", label: "Lịch", icon: <Calendar className="h-3.5 w-3.5" /> },
+    { id: "characters", label: "Nhân vật", icon: <Users className="h-3.5 w-3.5" /> },
     { id: "news", label: "Tin tức", icon: <Newspaper className="h-3.5 w-3.5" /> },
   ];
 
   const cardClass = isDark
     ? "bg-white/[0.04] backdrop-blur-sm border border-white/[0.08] hover:border-white/[0.15]"
     : "bg-white/70 backdrop-blur-sm border border-pink-100/60 shadow-sm hover:shadow-md";
-
-  // Filter characters
-  const getFilteredGenshinChars = () => {
-    let chars = [...genshinChars];
-    if (charFilter !== "all") chars = chars.filter(c => c.rarity === Number(charFilter));
-    if (charSearch) chars = chars.filter(c => c.name.toLowerCase().includes(charSearch.toLowerCase()));
-    return chars.sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name));
-  };
-
-  const getFilteredHSRChars = () => {
-    let chars = [...hsrChars];
-    if (charFilter !== "all") chars = chars.filter(c => c.rarity === Number(charFilter));
-    if (charSearch) {
-      const q = charSearch.toLowerCase();
-      chars = chars.filter(c => c.name.replace(/_/g, " ").toLowerCase().includes(q));
-    }
-    return chars.sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name));
-  };
 
   return (
     <div className="px-3 py-4 space-y-4 max-w-2xl mx-auto">
@@ -188,7 +286,7 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
         </div>
       </div>
 
-      {/* Game Selector - Grid aligned evenly */}
+      {/* Game Selector */}
       <div className="grid grid-cols-5 gap-1.5">
         {GAMES.map(g => {
           const sel = selectedGame === g.slug;
@@ -219,7 +317,7 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
         })}
       </div>
 
-      {/* Tab Selector - Pill style */}
+      {/* Tab Selector */}
       <div className={`flex gap-1 p-1 rounded-xl ${isDark ? "bg-white/[0.04]" : "bg-gray-100/80"}`}>
         {tabs.map(tab => (
           <button
@@ -339,7 +437,6 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
           {/* ── CALENDAR TAB ── */}
           {activeTab === "calendar" && calendarData && (
             <div className="space-y-4">
-              {/* Banners */}
               {calendarData.banners && calendarData.banners.length > 0 && (
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
@@ -401,7 +498,6 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
                 </div>
               )}
 
-              {/* Events */}
               {calendarData.events && calendarData.events.length > 0 && (
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
@@ -451,7 +547,6 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
                 </div>
               )}
 
-              {/* Challenges */}
               {calendarData.challenges && calendarData.challenges.length > 0 && (
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
@@ -469,6 +564,18 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
                       </div>
                     </div>
                   ))}
+                </div>
+              )}
+
+              {/* Empty calendar state */}
+              {(!calendarData.banners || calendarData.banners.length === 0) && 
+               (!calendarData.events || calendarData.events.length === 0) && 
+               (!calendarData.challenges || calendarData.challenges.length === 0) && (
+                <div className={`text-center py-12 rounded-2xl ${isDark ? "bg-white/[0.02]" : "bg-gray-50/50"}`}>
+                  <div className={`h-12 w-12 rounded-full mx-auto mb-3 flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+                    <Calendar className={`h-5 w-5 ${isDark ? "text-gray-600" : "text-gray-300"}`} />
+                  </div>
+                  <p className={`text-sm font-medium ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có dữ liệu lịch</p>
                 </div>
               )}
             </div>
@@ -510,64 +617,21 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
                 </div>
               </div>
 
-              {/* Genshin Characters */}
-              {selectedGame === "genshin" && (
-                <div className="space-y-2">
-                  <p className={`text-[11px] font-medium ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                    {getFilteredGenshinChars().length} nhân vật
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {getFilteredGenshinChars().map(char => (
-                      <div
-                        key={char.id}
-                        className={`rounded-xl p-3 transition-all ${cardClass}`}
-                      >
-                        <div className="flex items-start gap-2.5">
-                          <div
-                            className="h-10 w-10 rounded-lg flex items-center justify-center shrink-0 text-white font-black text-sm"
-                            style={{ backgroundColor: getElementColor(char.vision) + "30", borderLeft: `3px solid ${getElementColor(char.vision)}` }}
-                          >
-                            {char.name.charAt(0)}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className={`text-xs font-bold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-                              {char.name}
-                            </p>
-                            <div className="flex items-center gap-1 mt-0.5">
-                              <div className="flex">
-                                {Array.from({ length: char.rarity }).map((_, i) => (
-                                  <Star key={i} className={`h-2.5 w-2.5 fill-current ${char.rarity === 5 ? "text-yellow-400" : "text-purple-400"}`} />
-                                ))}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                              <span
-                                className="text-[9px] px-1.5 py-0.5 rounded font-semibold"
-                                style={{ backgroundColor: getElementColor(char.vision) + "20", color: getElementColor(char.vision) }}
-                              >
-                                {char.vision}
-                              </span>
-                              <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium flex items-center gap-0.5 ${isDark ? "bg-white/[0.06] text-gray-400" : "bg-gray-100 text-gray-500"}`}>
-                                <Swords className="h-2.5 w-2.5" />
-                                {char.weapon}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+              {/* Characters Grid */}
+              <div className="space-y-2">
+                <p className={`text-[11px] font-medium ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  {getFilteredChars().length} nhân vật
+                </p>
+                {getFilteredChars().length === 0 ? (
+                  <div className={`text-center py-12 rounded-2xl ${isDark ? "bg-white/[0.02]" : "bg-gray-50/50"}`}>
+                    <div className={`h-12 w-12 rounded-full mx-auto mb-3 flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+                      <Users className={`h-5 w-5 ${isDark ? "text-gray-600" : "text-gray-300"}`} />
+                    </div>
+                    <p className={`text-sm font-medium ${isDark ? "text-gray-500" : "text-gray-400"}`}>Không tìm thấy nhân vật</p>
                   </div>
-                </div>
-              )}
-
-              {/* Star Rail Characters */}
-              {selectedGame === "starrail" && (
-                <div className="space-y-2">
-                  <p className={`text-[11px] font-medium ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                    {getFilteredHSRChars().length} nhân vật
-                  </p>
+                ) : (
                   <div className="grid grid-cols-2 gap-2">
-                    {getFilteredHSRChars().map(char => (
+                    {getFilteredChars().map(char => (
                       <div
                         key={char.id}
                         className={`rounded-xl p-3 transition-all ${cardClass}`}
@@ -577,15 +641,26 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
                             className="h-10 w-10 rounded-lg flex items-center justify-center shrink-0 text-white font-black text-sm overflow-hidden"
                             style={{ backgroundColor: getElementColor(char.element) + "30", borderLeft: `3px solid ${getElementColor(char.element)}` }}
                           >
-                            {char.img ? (
-                              <img src={char.img} alt="" className="h-full w-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                            {char.imageUrl ? (
+                              <img 
+                                src={char.imageUrl} 
+                                alt={char.name} 
+                                className="h-full w-full object-cover" 
+                                onError={(e) => { 
+                                  const target = e.target as HTMLImageElement;
+                                  target.style.display = 'none';
+                                  if (target.parentElement) {
+                                    target.parentElement.textContent = char.name.charAt(0);
+                                  }
+                                }} 
+                              />
                             ) : (
                               char.name.charAt(0)
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className={`text-xs font-bold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-                              {char.name.replace(/_/g, " ")}
+                              {char.name}
                             </p>
                             <div className="flex items-center gap-1 mt-0.5">
                               <div className="flex">
@@ -602,8 +677,8 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
                                 {char.element}
                               </span>
                               <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium flex items-center gap-0.5 ${isDark ? "bg-white/[0.06] text-gray-400" : "bg-gray-100 text-gray-500"}`}>
-                                <Shield className="h-2.5 w-2.5" />
-                                {char.path}
+                                {selectedGame === "genshin" ? <Swords className="h-2.5 w-2.5" /> : <Shield className="h-2.5 w-2.5" />}
+                                {char.weaponOrPath}
                               </span>
                             </div>
                           </div>
@@ -611,8 +686,8 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
                       </div>
                     ))}
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           )}
 
