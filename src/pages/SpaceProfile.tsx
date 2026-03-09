@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
+import LinkPreviewCard from "@/components/LinkPreviewCard";
 import AvatarWithFrame from "@/components/AvatarWithFrame";
 import AvatarFrameSelector from "@/components/AvatarFrameSelector";
 import { formatDistanceToNow, format } from "date-fns";
@@ -658,6 +659,7 @@ const SpaceProfile = () => {
                       )}
                     </div>
                   )}
+                  {post.content && <LinkPreviewCard content={post.content} isDark={isDark} />}
                   {post.is_ai_content && (
                     <p className={`text-xs italic mb-1.5 ${isDark ? "text-purple-400" : "text-purple-500"}`}>
                       (bài viết có nội dung tạo bởi AI)

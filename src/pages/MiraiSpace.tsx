@@ -66,6 +66,7 @@ import FriendSearchDialog from "@/components/FriendSearchDialog";
 import CreatePostDialog from "@/components/CreatePostDialog";
 import SpaceChatDialog, { ChatFriend } from "@/components/SpaceChatDialog";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
+import LinkPreviewCard from "@/components/LinkPreviewCard";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import SuggestTagDialog from "@/components/SuggestTagDialog";
 import MusicPlayer from "@/components/MusicPlayer";
@@ -3418,6 +3419,8 @@ const MiraiSpace = () => {
                                       </div>
                                     );
                                   })()}
+                                {/* Link previews */}
+                                {post.content && <LinkPreviewCard content={post.content} isDark={isDark} />}
                                 {/* AI content notice */}
                                 {post.is_ai_content && (
                                   <div

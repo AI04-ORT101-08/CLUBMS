@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { POST_TAGS, type PostTag } from "@/lib/postTags";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import SuggestTagDialog from "@/components/SuggestTagDialog";
+import LinkPreviewCard from "@/components/LinkPreviewCard";
 
 interface TaggableFriend {
   id: string;
@@ -308,6 +309,9 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
             onChange={(e) => setContent(e.target.value)}
             className={`resize-none border-0 focus-visible:ring-0 text-base min-h-[120px] p-0 ${isDark ? "bg-transparent text-gray-100 placeholder:text-gray-500" : "bg-transparent text-gray-900 placeholder:text-gray-400"}`}
           />
+
+          {/* Link previews */}
+          {content.trim() && <LinkPreviewCard content={content} isDark={isDark} />}
 
           {/* Media previews */}
           {mediaPreviews.length > 0 && (
