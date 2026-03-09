@@ -1948,6 +1948,7 @@ const MiraiSpace = () => {
           <div className="max-w-2xl mx-auto">
             <SpaceEventTab isDark={isDark} userId={user.id} />
           </div>
+        </div>
       )}
 
       {/* Mobile: HoYoverse tab */}
@@ -1955,18 +1956,21 @@ const MiraiSpace = () => {
         <div className="max-w-2xl mx-auto">
           <SpaceHoyoverseTab isDark={isDark} />
         </div>
+      </div>
 
       {/* Mobile: Uma Musume tab */}
       <div className={`${mobileTab === "umamusume" ? "block lg:hidden" : "hidden"}`}>
         <div className="max-w-2xl mx-auto">
           <SpaceUmaMusumeTab isDark={isDark} />
         </div>
+      </div>
 
       {/* Mobile: F1 tab */}
       <div className={`${mobileTab === "f1" ? "block lg:hidden" : "hidden"}`}>
         <div className="max-w-2xl mx-auto">
           <SpaceF1Tab isDark={isDark} />
         </div>
+      </div>
 
       {/* Mobile: Friends tab */}
       <div className={`px-4 md:px-6 py-3 space-y-1 ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}>
