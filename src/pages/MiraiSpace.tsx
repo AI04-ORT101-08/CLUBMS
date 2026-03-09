@@ -12,6 +12,7 @@ import SpaceModDashboard from "@/components/SpaceModDashboard";
 import SpaceEventTab from "@/components/SpaceEventTab";
 import SpaceHoyoverseTab from "@/components/SpaceHoyoverseTab";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
+import AvatarWithFrame from "@/components/AvatarWithFrame";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
