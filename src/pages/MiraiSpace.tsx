@@ -2073,6 +2073,9 @@ const MiraiSpace = () => {
               <button onClick={() => navigate("/donate")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}>
                 <Heart className="h-4 w-4" /> Donate
               </button>
+              <button onClick={() => setActiveView(activeView === "hoyoverse" ? "feed" : "hoyoverse")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "hoyoverse" ? (isDark ? "bg-purple-500/20 text-purple-300" : "bg-purple-100 text-purple-700") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50")}`}>
+                <Gamepad2 className="h-4 w-4" /> HoYoverse
+              </button>
               {isClubMember && (
                 <button onClick={() => navigate("/admin")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
                   <ArrowRightLeft className="h-4 w-4" /> Tài khoản nội bộ
