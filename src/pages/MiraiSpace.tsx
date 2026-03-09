@@ -1973,7 +1973,7 @@ const MiraiSpace = () => {
       </div>
 
       {/* Mobile: Friends tab */}
-      <div className={`px-4 md:px-6 py-3 space-y-1 ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}>
+      <div className={`px-4 md:px-6 py-3 space-y-1 max-w-2xl mx-auto ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}>
         <div className="flex items-center justify-between mb-3">
           <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Bạn bè</h2>
           <Button variant="ghost" size="sm" onClick={() => setFriendSearchOpen(true)} className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}>
