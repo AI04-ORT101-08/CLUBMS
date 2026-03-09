@@ -310,6 +310,9 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
             className={`resize-none border-0 focus-visible:ring-0 text-base min-h-[120px] p-0 ${isDark ? "bg-transparent text-gray-100 placeholder:text-gray-500" : "bg-transparent text-gray-900 placeholder:text-gray-400"}`}
           />
 
+          {/* Link previews */}
+          {content.trim() && <LinkPreviewCard content={content} isDark={isDark} />}
+
           {/* Media previews */}
           {mediaPreviews.length > 0 && (
             <div className="grid grid-cols-3 gap-2">
