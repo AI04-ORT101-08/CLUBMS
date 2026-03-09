@@ -133,7 +133,7 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [standingsView, setStandingsView] = useState<"drivers" | "teams">("drivers");
   const [driverMap, setDriverMap] = useState<Record<number, Driver>>({});
-
+  const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
   const getLatestRaceSessionKey = useCallback(async (): Promise<number | null> => {
     try {
       const r = await fetch(`${API}/meetings?year=2025`);
