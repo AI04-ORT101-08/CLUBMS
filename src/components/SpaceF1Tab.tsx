@@ -206,7 +206,16 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   useEffect(() => {
     if (!initialLoaded) return;
     let c = false;
-    (async () => { setLoading(true); await fetchTabData(activeTab); if (!c) setLoading(false); })();
+    (async () => {
+      const shouldFetch = activeTab === "standings" || activeTab === "schedule";
+      if (!shouldFetch) {
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      await fetchTabData(activeTab);
+      if (!c) setLoading(false);
+    })();
     return () => { c = true; };
   }, [activeTab, initialLoaded, fetchTabData]);
 
