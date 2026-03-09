@@ -128,6 +128,7 @@ const SpaceProfile = () => {
       id: profileId,
       full_name: profileData?.full_name || null,
       avatar_url: profileData?.avatar_url || null,
+      avatar_frame: (profileData as any)?.avatar_frame || null,
       email: profileData?.email || "",
       is_member: (roleData && roleData.length > 0) || false,
       date_of_birth: (profileData as any)?.date_of_birth || null,
