@@ -97,8 +97,8 @@ const MiraiSpace = () => {
   const [commentLoading, setCommentLoading] = useState<Record<string, boolean>>({});
   const [replyingTo, setReplyingTo] = useState<{ commentId: string; name: string } | null>(null);
   const [editingComment, setEditingComment] = useState<{ id: string; content: string } | null>(null);
-  const [reportingComment, setReportingComment] = useState<string | null>(null);
-  const [reportReason, setReportReason] = useState("");
+  const [reportingCommentId, setReportingCommentId] = useState<string | null>(null);
+  const [commentReportReason, setCommentReportReason] = useState("");
   const [userProfile, setUserProfile] = useState<{ full_name: string | null; avatar_url: string | null } | null>(null);
   const [friendSearchOpen, setFriendSearchOpen] = useState(false);
   const [openChats, setOpenChats] = useState<{ friend: ChatFriend; minimized: boolean }[]>([]);
