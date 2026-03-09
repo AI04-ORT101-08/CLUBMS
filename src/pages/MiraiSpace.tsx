@@ -1662,7 +1662,7 @@ const MiraiSpace = () => {
       {/* Header - Facebook style on mobile */}
       <div className={`sticky top-0 z-50 backdrop-blur-md border-b shrink-0 transition-colors duration-300 ${isDark ? "bg-gray-950/80 border-gray-800" : "bg-white/90 border-gray-200"}`}>
         {/* Row 1: Logo + action icons */}
-        <div className="w-full flex items-center gap-2 px-4 py-2">
+        <div className="w-full flex items-center gap-2 px-4 md:px-6 py-2">
           <Button variant="ghost" size="icon" onClick={() => navigate('/?from=space')} className={`lg:flex hidden ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
             <Home className="h-5 w-5" />
           </Button>
@@ -1873,7 +1873,7 @@ const MiraiSpace = () => {
 
         {/* Row 2: Mobile Tab Bar (Facebook-style) */}
         {user && (
-          <div className={`lg:hidden flex items-center border-t relative ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+          <div className={`lg:hidden flex items-center border-t relative ${isDark ? "border-gray-800" : "border-gray-100"}`} style={{ maxWidth: "100%" }}>
             {/* Sliding indicator */}
             <div
               className={`absolute top-0 h-[3px] rounded-full transition-all duration-300 ease-in-out ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
@@ -1903,7 +1903,7 @@ const MiraiSpace = () => {
                     setMobileTab(tab.id);
                     if (tab.id === "home") setActiveView("feed");
                   }}
-                  className={`flex-1 flex flex-col items-center justify-center py-2 relative transition-colors duration-200 ${
+                  className={`flex-1 flex flex-col items-center justify-center py-2 md:py-2.5 relative transition-colors duration-200 ${
                     isActive
                       ? (isDark ? "text-pink-400" : "text-pink-500")
                       : (isDark ? "text-gray-500" : "text-gray-400")
@@ -1911,20 +1911,20 @@ const MiraiSpace = () => {
                 >
                   <div className="relative">
                     {tab.avatar ? (
-                      <Avatar className={`h-8 w-8 transition-all duration-200 ${isActive ? "ring-2 ring-pink-500" : ""}`}>
+                      <Avatar className={`h-8 w-8 md:h-9 md:w-9 transition-all duration-200 ${isActive ? "ring-2 ring-pink-500" : ""}`}>
                         <AvatarImage src={userProfile?.avatar_url || ""} />
                         <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-gray-800 text-gray-400" : "bg-gray-100 text-gray-500"}`}>
                           {(userProfile?.full_name || "?")[0]?.toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                     ) : (tab as any).isHoyo ? (
-                      <img src={hoyoverseLogo} alt="HoYo" className="h-6 w-6 rounded-full object-cover" />
+                      <img src={hoyoverseLogo} alt="HoYo" className="h-6 w-6 md:h-7 md:w-7 rounded-full object-cover" />
                     ) : (tab as any).isF1 ? (
-                      <img src={f1Logo} alt="F1" className="h-5 w-5 object-contain" />
+                      <img src={f1Logo} alt="F1" className="h-5 w-5 md:h-6 md:w-6 object-contain" />
                     ) : (tab as any).isUma ? (
-                      <img src={umaLogo} alt="Uma" className="h-5 w-auto object-contain" />
+                      <img src={umaLogo} alt="Uma" className="h-5 w-auto md:h-6 object-contain" />
                     ) : (
-                      <tab.icon className="h-6 w-6" />
+                      <tab.icon className="h-6 w-6 md:h-7 md:w-7" />
                     )}
                     {tab.badge && tab.badge > 0 && (
                       <span className="absolute -top-1.5 -right-2 h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center px-1">
@@ -1939,33 +1939,41 @@ const MiraiSpace = () => {
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto pb-8">
+      <div className="flex-1 overflow-y-auto pb-8 md:pb-10">
 
 
       {/* Mobile: Event tab */}
       {user && (
         <div className={`${mobileTab === "event" ? "block lg:hidden" : "hidden"}`}>
-          <SpaceEventTab isDark={isDark} userId={user.id} />
+          <div className="max-w-2xl mx-auto">
+            <SpaceEventTab isDark={isDark} userId={user.id} />
+          </div>
         </div>
       )}
 
       {/* Mobile: HoYoverse tab */}
       <div className={`${mobileTab === "hoyoverse" ? "block lg:hidden" : "hidden"}`}>
-        <SpaceHoyoverseTab isDark={isDark} />
+        <div className="max-w-2xl mx-auto">
+          <SpaceHoyoverseTab isDark={isDark} />
+        </div>
       </div>
 
       {/* Mobile: Uma Musume tab */}
       <div className={`${mobileTab === "umamusume" ? "block lg:hidden" : "hidden"}`}>
-        <SpaceUmaMusumeTab isDark={isDark} />
+        <div className="max-w-2xl mx-auto">
+          <SpaceUmaMusumeTab isDark={isDark} />
+        </div>
       </div>
 
       {/* Mobile: F1 tab */}
       <div className={`${mobileTab === "f1" ? "block lg:hidden" : "hidden"}`}>
-        <SpaceF1Tab isDark={isDark} />
+        <div className="max-w-2xl mx-auto">
+          <SpaceF1Tab isDark={isDark} />
+        </div>
       </div>
 
       {/* Mobile: Friends tab */}
-      <div className={`px-4 py-3 space-y-1 ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}>
+      <div className={`px-4 md:px-6 py-3 space-y-1 max-w-2xl mx-auto ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}>
         <div className="flex items-center justify-between mb-3">
           <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Bạn bè</h2>
           <Button variant="ghost" size="sm" onClick={() => setFriendSearchOpen(true)} className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}>
@@ -2092,7 +2100,7 @@ const MiraiSpace = () => {
       </div>
 
       {/* Mobile: Notifications tab */}
-      <div className={`px-4 py-3 space-y-1 overflow-y-auto ${mobileTab === "notifications" ? "block lg:hidden" : "hidden"}`} style={{ maxHeight: "calc(100vh - 140px)" }}>
+      <div className={`px-4 md:px-6 py-3 space-y-1 overflow-y-auto max-w-2xl mx-auto ${mobileTab === "notifications" ? "block lg:hidden" : "hidden"}`} style={{ maxHeight: "calc(100vh - 140px)" }}>
         <div className="flex items-center justify-between mb-3">
           <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h2>
           {unreadCount > 0 && (
@@ -2150,7 +2158,7 @@ const MiraiSpace = () => {
       </div>
 
       {/* Mobile: Menu tab */}
-      <div className={`px-4 py-3 space-y-3 ${mobileTab === "menu" ? "block lg:hidden" : "hidden"}`}>
+      <div className={`px-4 md:px-6 py-3 space-y-3 max-w-2xl mx-auto ${mobileTab === "menu" ? "block lg:hidden" : "hidden"}`}>
         {user && userProfile && (
           <button
             onClick={() => handleShowProfile()}
@@ -2220,7 +2228,7 @@ const MiraiSpace = () => {
 
       {/* Music Player Bar - sticky below header */}
       {user && (
-        <div className="sticky top-[49px] lg:top-[53px] z-40">
+        <div className="sticky top-[85px] md:top-[89px] lg:top-[53px] z-40">
           <MusicPlayer userId={user.id} isDark={isDark} visible={musicPlayerVisible} onToggle={() => setMusicPlayerVisible(v => !v)} />
         </div>
       )}
@@ -2235,7 +2243,7 @@ const MiraiSpace = () => {
 
 
       {(activeView === "feed" || activeView === "hoyoverse" || activeView === "f1" || activeView === "umamusume") && (
-      <div className={`mx-auto lg:px-3 py-1 lg:py-3 max-w-2xl space-y-2 lg:space-y-3 lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5`}>
+      <div className={`mx-auto px-0 md:px-4 lg:px-3 py-1 md:py-2 lg:py-3 max-w-2xl lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5`}>
         
         {/* LEFT SIDEBAR - Desktop/Tablet landscape */}
           <div className="hidden lg:block space-y-2.5 sticky top-3 self-start max-h-[calc(100vh-1.5rem)] overflow-y-auto scrollbar-thin">
@@ -2385,7 +2393,7 @@ const MiraiSpace = () => {
           </div>
 
         {/* CENTER - Content */}
-        <div className="space-y-3 min-w-0">
+        <div className="space-y-2.5 md:space-y-3 min-w-0">
 
         {activeView === "feed" && <>
         {/* Create Post */}
@@ -2393,9 +2401,9 @@ const MiraiSpace = () => {
           <>
             <div
               onClick={() => setCreatePostOpen(true)}
-              className={`lg:rounded-xl p-2.5 flex items-center gap-2.5 cursor-pointer transition-colors ${isDark ? "bg-gray-900 border-y lg:border border-gray-800 hover:bg-gray-800/70" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm hover:bg-gray-50"}`}
+              className={`lg:rounded-xl p-2.5 md:p-3 flex items-center gap-2.5 md:gap-3 cursor-pointer transition-colors ${isDark ? "bg-gray-900 border-y lg:border border-gray-800 hover:bg-gray-800/70" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm hover:bg-gray-50"}`}
             >
-              <Avatar className="h-9 w-9 shrink-0">
+              <Avatar className="h-9 w-9 md:h-10 md:w-10 shrink-0">
                 <AvatarImage src={userProfile?.avatar_url || ""} />
                 <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
                   {(userProfile?.full_name || "?")[0]?.toUpperCase()}
@@ -2435,7 +2443,7 @@ const MiraiSpace = () => {
           posts.filter(p => !filterTag || (p.tags && p.tags.includes(filterTag))).map((post) => (
             <div key={post.id} id={`post-${post.id}`} className={`lg:rounded-xl overflow-hidden transition-all duration-300 ${isDark ? "bg-gray-900 border-y lg:border border-gray-800" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm"}`}>
               {/* Post Header */}
-              <div className="flex items-center gap-2.5 px-3 pt-3 pb-1.5">
+              <div className="flex items-center gap-2.5 md:gap-3 px-3 md:px-4 pt-3 pb-1.5">
                 <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer shrink-0">
                   <AvatarWithFrame
                     src={post.profiles?.avatar_url}
