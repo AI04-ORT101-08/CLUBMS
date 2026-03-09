@@ -1662,7 +1662,7 @@ const MiraiSpace = () => {
       {/* Header - Facebook style on mobile */}
       <div className={`sticky top-0 z-50 backdrop-blur-md border-b shrink-0 transition-colors duration-300 ${isDark ? "bg-gray-950/80 border-gray-800" : "bg-white/90 border-gray-200"}`}>
         {/* Row 1: Logo + action icons */}
-        <div className="w-full flex items-center gap-2 px-4 py-2">
+        <div className="w-full flex items-center gap-2 px-4 md:px-6 py-2">
           <Button variant="ghost" size="icon" onClick={() => navigate('/?from=space')} className={`lg:flex hidden ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
             <Home className="h-5 w-5" />
           </Button>
