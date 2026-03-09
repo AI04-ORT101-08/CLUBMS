@@ -1204,6 +1204,38 @@ const MiraiSpace = () => {
     }
   };
 
+  const openEditPost = (post: Post) => {
+    setEditingPost(post);
+    setEditContent(post.content || "");
+    setEditTags(post.tags || []);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingPost || !user) return;
+    if (editTags.length === 0) {
+      toast({ title: "Vui lòng chọn ít nhất 1 tag", variant: "destructive" });
+      return;
+    }
+    setSavingEdit(true);
+    const { error } = await supabase
+      .from("space_posts")
+      .update({
+        content: editContent.trim() || null,
+        tags: editTags,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", editingPost.id)
+      .eq("user_id", user.id);
+    setSavingEdit(false);
+    if (error) {
+      toast({ title: "Lỗi khi chỉnh sửa bài viết", variant: "destructive" });
+    } else {
+      toast({ title: "Đã cập nhật bài viết!" });
+      setPosts(prev => prev.map(p => p.id === editingPost.id ? { ...p, content: editContent.trim() || null, tags: editTags } : p));
+      setEditingPost(null);
+    }
+  };
+
   const handleRepost = async () => {
     if (!user || !repostingPost) return;
     setSubmittingRepost(true);
