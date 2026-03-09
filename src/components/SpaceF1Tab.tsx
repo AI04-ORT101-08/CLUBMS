@@ -648,6 +648,11 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
             </div>
           )}
 
+          {/* ── RESULTS ── */}
+          {activeTab === "results" && (
+            <F1RaceResults isDark={isDark} />
+          )}
+
           {/* ── DRIVERS ── */}
           {activeTab === "drivers" && (
             <div className="space-y-2">
