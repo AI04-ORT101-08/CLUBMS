@@ -1903,7 +1903,7 @@ const MiraiSpace = () => {
                     setMobileTab(tab.id);
                     if (tab.id === "home") setActiveView("feed");
                   }}
-                  className={`flex-1 flex flex-col items-center justify-center py-2 relative transition-colors duration-200 ${
+                  className={`flex-1 flex flex-col items-center justify-center py-2 md:py-2.5 relative transition-colors duration-200 ${
                     isActive
                       ? (isDark ? "text-pink-400" : "text-pink-500")
                       : (isDark ? "text-gray-500" : "text-gray-400")
