@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart, EyeOff, Eye, Calendar, Gamepad2 } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart, EyeOff, Eye, Calendar } from "lucide-react";
+import hoyoverseLogo from "@/assets/hoyoverse-logo.png";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
 import SpaceEventTab from "@/components/SpaceEventTab";
 import SpaceHoyoverseTab from "@/components/SpaceHoyoverseTab";
@@ -1706,7 +1707,7 @@ const MiraiSpace = () => {
             {[
               { id: "home" as const, icon: Home, label: "Trang chủ" },
               { id: "event" as const, icon: Calendar, label: "Event" },
-              { id: "hoyoverse" as const, icon: Gamepad2, label: "HoYo" },
+              { id: "hoyoverse" as const, icon: null, label: "HoYo", isHoyo: true },
               { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length },
               { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount },
               { id: "menu" as const, icon: User, label: "Menu", avatar: true },
@@ -1733,6 +1734,8 @@ const MiraiSpace = () => {
                           {(userProfile?.full_name || "?")[0]?.toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
+                    ) : (tab as any).isHoyo ? (
+                      <img src={hoyoverseLogo} alt="HoYo" className="h-6 w-6 rounded-full object-cover" />
                     ) : (
                       <tab.icon className="h-6 w-6" />
                     )}
@@ -2074,7 +2077,7 @@ const MiraiSpace = () => {
                 <Heart className="h-4 w-4" /> Donate
               </button>
               <button onClick={() => setActiveView(activeView === "hoyoverse" ? "feed" : "hoyoverse")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "hoyoverse" ? (isDark ? "bg-purple-500/20 text-purple-300" : "bg-purple-100 text-purple-700") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50")}`}>
-                <Gamepad2 className="h-4 w-4" /> HoYoverse
+                <img src={hoyoverseLogo} alt="HoYoverse" className="h-4 w-4 rounded-full object-cover" /> HoYoverse
               </button>
               {isClubMember && (
                 <button onClick={() => navigate("/admin")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
