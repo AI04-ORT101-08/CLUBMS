@@ -354,17 +354,26 @@ const SpaceProfile = () => {
         {/* Profile Header */}
         <div className="flex flex-col items-center gap-3 pb-4">
           <div className="relative">
-            <Avatar className="h-24 w-24">
-              <AvatarImage src={profileUser.avatar_url || ""} />
-              <AvatarFallback className={`text-3xl font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                {(profileUser.full_name || profileUser.email || "?")[0]?.toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <AvatarWithFrame
+              src={profileUser.avatar_url}
+              fallback={(profileUser.full_name || profileUser.email || "?")[0]?.toUpperCase()}
+              frame={profileUser.avatar_frame}
+              size={96}
+              isDark={isDark}
+            />
             {isOwnProfile && showSettings && (
-              <label className={`absolute bottom-0 right-0 h-8 w-8 rounded-full flex items-center justify-center cursor-pointer transition-colors ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
-                {uploadingAvatar ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
-                <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={uploadingAvatar} />
-              </label>
+              <div className="absolute -bottom-1 right-0 flex gap-1 z-30">
+                <label className={`h-7 w-7 rounded-full flex items-center justify-center cursor-pointer transition-colors ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
+                  {uploadingAvatar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
+                  <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={uploadingAvatar} />
+                </label>
+                <button
+                  onClick={() => setShowFrameSelector(true)}
+                  className={`h-7 w-7 rounded-full flex items-center justify-center transition-colors ${isDark ? "bg-purple-600 hover:bg-purple-700" : "bg-purple-500 hover:bg-purple-600"} text-white`}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                </button>
+              </div>
             )}
           </div>
 
