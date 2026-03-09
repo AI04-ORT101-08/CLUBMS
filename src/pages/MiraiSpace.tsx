@@ -2218,8 +2218,12 @@ const MiraiSpace = () => {
         </div>
       </div>
 
-      {/* Music Player Bar - below header, before content */}
-      {user && <MusicPlayer userId={user.id} isDark={isDark} visible={musicPlayerVisible} onToggle={() => setMusicPlayerVisible(v => !v)} />}
+      {/* Music Player Bar - sticky below header */}
+      {user && (
+        <div className="sticky top-[49px] lg:top-[53px] z-40">
+          <MusicPlayer userId={user.id} isDark={isDark} visible={musicPlayerVisible} onToggle={() => setMusicPlayerVisible(v => !v)} />
+        </div>
+      )}
 
       {/* Feed / Dashboard / Tickets content - always visible on desktop, only on home tab on mobile */}
       <div className={`${mobileTab !== "home" ? "hidden lg:block" : ""}`}>

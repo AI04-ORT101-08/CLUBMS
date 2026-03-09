@@ -204,7 +204,7 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
               const data = await res.json();
               chars = Object.entries(data).map(([id, c]: [string, any]) => ({
                 id,
-                name: c.en || c.name || "",
+                name: (c.en || c.name || "") === "{NICKNAME}" ? "Caelus/Stelle" : (c.en || c.name || ""),
                 rarity: c.rank || 4,
                 element: c.element || "Unknown",
                 weaponOrPath: c.path || "Unknown",
