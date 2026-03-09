@@ -114,7 +114,7 @@ const SpaceProfile = () => {
 
     const { data: profileData } = await supabase
       .from("profiles")
-      .select("full_name, avatar_url, email, date_of_birth, gender, relationship_status, workplace, education, bio, hometown")
+      .select("full_name, avatar_url, email, date_of_birth, gender, relationship_status, workplace, education, bio, hometown, avatar_frame")
       .eq("id", profileId)
       .single();
 
