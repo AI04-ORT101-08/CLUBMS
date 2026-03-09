@@ -405,24 +405,30 @@ export type Database = {
       }
       game_chat_messages: {
         Row: {
+          audio_url: string | null
           created_at: string
           id: string
+          is_pinned: boolean
           message: string
           room_id: string | null
           user_id: string
           user_name: string
         }
         Insert: {
+          audio_url?: string | null
           created_at?: string
           id?: string
+          is_pinned?: boolean
           message: string
           room_id?: string | null
           user_id: string
           user_name: string
         }
         Update: {
+          audio_url?: string | null
           created_at?: string
           id?: string
+          is_pinned?: boolean
           message?: string
           room_id?: string | null
           user_id?: string
