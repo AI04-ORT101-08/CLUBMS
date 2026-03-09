@@ -10,12 +10,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
+import AvatarWithFrame from "@/components/AvatarWithFrame";
+import AvatarFrameSelector from "@/components/AvatarFrameSelector";
 import { formatDistanceToNow, format } from "date-fns";
 import { vi } from "date-fns/locale";
 import {
   ArrowLeft, Heart, MessageCircle, UserPlus, UserCheck, Clock, X,
   Settings, Camera, Pencil, Check, Loader2, EyeOff, Eye,
-  Cake, MapPin, GraduationCap, Briefcase, HeartHandshake, User2
+  Cake, MapPin, GraduationCap, Briefcase, HeartHandshake, User2, Sparkles
 } from "lucide-react";
 
 interface ProfilePost {
@@ -37,6 +39,7 @@ interface ProfileInfo {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
+  avatar_frame: string | null;
   email: string;
   is_member: boolean;
   date_of_birth: string | null;
@@ -88,6 +91,7 @@ const SpaceProfile = () => {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [revealedSensitive, setRevealedSensitive] = useState<Set<string>>(new Set());
   const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
+  const [showFrameSelector, setShowFrameSelector] = useState(false);
 
   // Personal info editing
   const [editingInfo, setEditingInfo] = useState(false);
@@ -110,7 +114,7 @@ const SpaceProfile = () => {
 
     const { data: profileData } = await supabase
       .from("profiles")
-      .select("full_name, avatar_url, email, date_of_birth, gender, relationship_status, workplace, education, bio, hometown")
+      .select("full_name, avatar_url, email, date_of_birth, gender, relationship_status, workplace, education, bio, hometown, avatar_frame")
       .eq("id", profileId)
       .single();
 
@@ -124,6 +128,7 @@ const SpaceProfile = () => {
       id: profileId,
       full_name: profileData?.full_name || null,
       avatar_url: profileData?.avatar_url || null,
+      avatar_frame: (profileData as any)?.avatar_frame || null,
       email: profileData?.email || "",
       is_member: (roleData && roleData.length > 0) || false,
       date_of_birth: (profileData as any)?.date_of_birth || null,
@@ -349,17 +354,26 @@ const SpaceProfile = () => {
         {/* Profile Header */}
         <div className="flex flex-col items-center gap-3 pb-4">
           <div className="relative">
-            <Avatar className="h-24 w-24">
-              <AvatarImage src={profileUser.avatar_url || ""} />
-              <AvatarFallback className={`text-3xl font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                {(profileUser.full_name || profileUser.email || "?")[0]?.toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <AvatarWithFrame
+              src={profileUser.avatar_url}
+              fallback={(profileUser.full_name || profileUser.email || "?")[0]?.toUpperCase()}
+              frame={profileUser.avatar_frame}
+              size={96}
+              isDark={isDark}
+            />
             {isOwnProfile && showSettings && (
-              <label className={`absolute bottom-0 right-0 h-8 w-8 rounded-full flex items-center justify-center cursor-pointer transition-colors ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
-                {uploadingAvatar ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
-                <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={uploadingAvatar} />
-              </label>
+              <div className="absolute -bottom-1 right-0 flex gap-1 z-30">
+                <label className={`h-7 w-7 rounded-full flex items-center justify-center cursor-pointer transition-colors ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
+                  {uploadingAvatar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
+                  <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={uploadingAvatar} />
+                </label>
+                <button
+                  onClick={() => setShowFrameSelector(true)}
+                  className={`h-7 w-7 rounded-full flex items-center justify-center transition-colors ${isDark ? "bg-purple-600 hover:bg-purple-700" : "bg-purple-500 hover:bg-purple-600"} text-white`}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                </button>
+              </div>
             )}
           </div>
 
@@ -688,6 +702,20 @@ const SpaceProfile = () => {
           )}
         </div>
       </div>
+
+      {/* Avatar Frame Selector */}
+      {isOwnProfile && (
+        <AvatarFrameSelector
+          open={showFrameSelector}
+          onOpenChange={setShowFrameSelector}
+          userId={user!.id}
+          currentFrame={profileUser.avatar_frame}
+          avatarUrl={profileUser.avatar_url}
+          avatarFallback={(profileUser.full_name || profileUser.email || "?")[0]?.toUpperCase()}
+          isDark={isDark}
+          onFrameChanged={(frame) => setProfileUser(prev => prev ? { ...prev, avatar_frame: frame } : prev)}
+        />
+      )}
     </div>
   );
 };

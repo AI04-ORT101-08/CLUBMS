@@ -12,6 +12,7 @@ import SpaceModDashboard from "@/components/SpaceModDashboard";
 import SpaceEventTab from "@/components/SpaceEventTab";
 import SpaceHoyoverseTab from "@/components/SpaceHoyoverseTab";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
+import AvatarWithFrame from "@/components/AvatarWithFrame";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,7 +41,7 @@ interface Post {
   is_ai_content?: boolean;
   is_sensitive?: boolean;
   created_at: string;
-  profiles?: { full_name: string | null; avatar_url: string | null; email: string } | null;
+  profiles?: { full_name: string | null; avatar_url: string | null; email: string; avatar_frame?: string | null } | null;
   likes_count: number;
   comments_count: number;
   is_liked: boolean;
@@ -766,7 +767,7 @@ const MiraiSpace = () => {
 
     // Batch all queries in parallel
     const [profilesRes, likesRes, commentsRes, userLikesRes, rolesRes, tagsRes, repostsCountRes] = await Promise.all([
-      supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", userIds),
+      supabase.from("profiles").select("id, full_name, avatar_url, email, avatar_frame").in("id", userIds),
       supabase.from("space_likes").select("post_id").in("post_id", postIds),
       supabase.from("space_comments").select("post_id").in("post_id", postIds),
       user
@@ -2226,13 +2227,14 @@ const MiraiSpace = () => {
             <div key={post.id} id={`post-${post.id}`} className={`lg:rounded-xl overflow-hidden transition-all duration-300 ${isDark ? "bg-gray-900 border-y lg:border border-gray-800" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm"}`}>
               {/* Post Header */}
               <div className="flex items-center gap-2.5 px-3 pt-3 pb-1.5">
-                <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer">
-                  <Avatar className="h-10 w-10">
-                    <AvatarImage src={post.profiles?.avatar_url || ""} />
-                    <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                      {(post.profiles?.full_name || "?")[0]?.toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
+                <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer shrink-0">
+                  <AvatarWithFrame
+                    src={post.profiles?.avatar_url}
+                    fallback={(post.profiles?.full_name || "?")[0]?.toUpperCase()}
+                    frame={(post.profiles as any)?.avatar_frame}
+                    size={40}
+                    isDark={isDark}
+                  />
                 </button>
                 <div className="flex-1 min-w-0">
                    <div className="flex items-center flex-wrap gap-x-1">
