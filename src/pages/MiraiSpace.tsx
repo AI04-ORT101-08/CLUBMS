@@ -3118,7 +3118,40 @@ const MiraiSpace = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Repost Dialog */}
+      {/* Comment Report Dialog */}
+      <Dialog open={!!reportingCommentId} onOpenChange={(open) => { if (!open) { setReportingCommentId(null); setCommentReportReason(""); } }}>
+        <DialogContent className={`max-w-md ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100"}`}>
+          <DialogHeader>
+            <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Báo cáo bình luận</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label className={`text-xs ${isDark ? "text-gray-300" : "text-gray-700"}`}>Lý do *</Label>
+              <select
+                value={commentReportReason}
+                onChange={(e) => setCommentReportReason(e.target.value)}
+                className={`w-full mt-1 rounded-lg border p-2 text-sm ${isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}
+              >
+                <option value="">Chọn lý do</option>
+                <option value="Spam">Spam</option>
+                <option value="Nội dung không phù hợp">Nội dung không phù hợp</option>
+                <option value="Quấy rối">Quấy rối</option>
+                <option value="Ngôn từ thù ghét">Ngôn từ thù ghét</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+            <Button
+              onClick={handleReportComment}
+              disabled={!commentReportReason}
+              className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
+            >
+              <Flag className="h-4 w-4 mr-2" />
+              Gửi báo cáo
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={repostDialogOpen} onOpenChange={(open) => { setRepostDialogOpen(open); if (!open) { setRepostingPost(null); setRepostCaption(""); } }}>
         <DialogContent className={`max-w-md ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}>
           <DialogHeader>
