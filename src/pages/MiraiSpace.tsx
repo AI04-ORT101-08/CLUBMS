@@ -6,7 +6,49 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart, EyeOff, Eye, Calendar, Music } from "lucide-react";
+import {
+  ArrowLeft,
+  Heart,
+  MessageCircle,
+  Send,
+  Image as ImageIcon,
+  X,
+  Loader2,
+  Trash2,
+  Sun,
+  Moon,
+  LogIn,
+  Reply,
+  Search,
+  MessageSquare,
+  Bell,
+  User,
+  LogOut,
+  UserPlus,
+  UserCheck,
+  Clock,
+  Home,
+  ArrowRightLeft,
+  Settings,
+  Camera,
+  Pencil,
+  Check,
+  Video,
+  Film,
+  Flag,
+  BarChart3,
+  MoreHorizontal,
+  Repeat2,
+  Share2,
+  Link2,
+  Copy,
+  Ticket,
+  ShoppingCart,
+  EyeOff,
+  Eye,
+  Calendar,
+  Music,
+} from "lucide-react";
 import hoyoverseLogo from "@/assets/hoyoverse-logo.png";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
 import SpaceEventTab from "@/components/SpaceEventTab";
@@ -28,7 +70,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import SuggestTagDialog from "@/components/SuggestTagDialog";
 import MusicPlayer from "@/components/MusicPlayer";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -46,7 +93,12 @@ interface Post {
   is_ai_content?: boolean;
   is_sensitive?: boolean;
   created_at: string;
-  profiles?: { full_name: string | null; avatar_url: string | null; email: string; avatar_frame?: string | null } | null;
+  profiles?: {
+    full_name: string | null;
+    avatar_url: string | null;
+    email: string;
+    avatar_frame?: string | null;
+  } | null;
   likes_count: number;
   comments_count: number;
   is_liked: boolean;
@@ -91,7 +143,7 @@ const MiraiSpace = () => {
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [newContent, setNewContent] = useState("");
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
-  const [mediaPreviews, setMediaPreviews] = useState<{ url: string; type: 'image' | 'video' }[]>([]);
+  const [mediaPreviews, setMediaPreviews] = useState<{ url: string; type: "image" | "video" }[]>([]);
   const [posting, setPosting] = useState(false);
   const [compressionProgress, setCompressionProgress] = useState<number | null>(null);
   const [commentPostId, setCommentPostId] = useState<string | null>(null);
@@ -117,8 +169,16 @@ const MiraiSpace = () => {
   const [unreadCount, setUnreadCount] = useState(0);
   const [showProfile, setShowProfile] = useState(false);
   const [profilePosts, setProfilePosts] = useState<Post[]>([]);
-  const [viewProfileUser, setViewProfileUser] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean } | null>(null);
-  const [viewProfileFriendship, setViewProfileFriendship] = useState<{ status: string; direction: string } | null>(null);
+  const [viewProfileUser, setViewProfileUser] = useState<{
+    id: string;
+    full_name: string | null;
+    avatar_url: string | null;
+    email: string;
+    is_member: boolean;
+  } | null>(null);
+  const [viewProfileFriendship, setViewProfileFriendship] = useState<{ status: string; direction: string } | null>(
+    null,
+  );
   const [spaceTheme, setSpaceTheme] = useState<"light" | "dark">(() => {
     return (localStorage.getItem("space-theme") as "light" | "dark") || "light";
   });
@@ -129,12 +189,35 @@ const MiraiSpace = () => {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [postLikers, setPostLikers] = useState<Record<string, string[]>>({});
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
-  const [suggestedFriends, setSuggestedFriends] = useState<{ id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]>([]);
+  const [suggestedFriends, setSuggestedFriends] = useState<
+    { id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]
+  >([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
   const [activeView, setActiveView] = useState<"feed" | "dashboard" | "hoyoverse" | "f1" | "umamusume">("feed");
-  const [mobileTab, setMobileTab] = useState<"home" | "search" | "friends" | "notifications" | "menu" | "event" | "hoyoverse" | "f1" | "umamusume">("home");
-  const [friendsList, setFriendsList] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string }[]>([]);
-  const [friendRequests, setFriendRequests] = useState<{ id: string; full_name: string | null; avatar_url: string | null; email: string; is_member: boolean; friendship_id: string; requester_id: string }[]>([]);
+  const [mobileTab, setMobileTab] = useState<
+    "home" | "search" | "friends" | "notifications" | "menu" | "event" | "hoyoverse" | "f1" | "umamusume"
+  >("home");
+  const [friendsList, setFriendsList] = useState<
+    {
+      id: string;
+      full_name: string | null;
+      avatar_url: string | null;
+      email: string;
+      is_member: boolean;
+      friendship_id: string;
+    }[]
+  >([]);
+  const [friendRequests, setFriendRequests] = useState<
+    {
+      id: string;
+      full_name: string | null;
+      avatar_url: string | null;
+      email: string;
+      is_member: boolean;
+      friendship_id: string;
+      requester_id: string;
+    }[]
+  >([]);
   const [friendsLoading, setFriendsLoading] = useState(false);
   const [friendsSubTab, setFriendsSubTab] = useState<"list" | "requests">("list");
   const [friendActionLoading, setFriendActionLoading] = useState<string | null>(null);
@@ -176,28 +259,28 @@ const MiraiSpace = () => {
     setReportDetails("");
   };
 
-  const fetchPostLikers = useCallback(async (postId: string) => {
-    if (postLikers[postId]) return;
-    const { data } = await supabase
-      .from("space_likes")
-      .select("user_id")
-      .eq("post_id", postId)
-      .order("created_at", { ascending: false });
-    if (!data || data.length === 0) {
-      setPostLikers(prev => ({ ...prev, [postId]: [] }));
-      return;
-    }
-    const userIds = data.map(d => d.user_id);
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("id, full_name")
-      .in("id", userIds);
-    const names = userIds.map(uid => {
-      const p = profiles?.find(pr => pr.id === uid);
-      return p?.full_name || "Người dùng";
-    });
-    setPostLikers(prev => ({ ...prev, [postId]: names }));
-  }, [postLikers]);
+  const fetchPostLikers = useCallback(
+    async (postId: string) => {
+      if (postLikers[postId]) return;
+      const { data } = await supabase
+        .from("space_likes")
+        .select("user_id")
+        .eq("post_id", postId)
+        .order("created_at", { ascending: false });
+      if (!data || data.length === 0) {
+        setPostLikers((prev) => ({ ...prev, [postId]: [] }));
+        return;
+      }
+      const userIds = data.map((d) => d.user_id);
+      const { data: profiles } = await supabase.from("profiles").select("id, full_name").in("id", userIds);
+      const names = userIds.map((uid) => {
+        const p = profiles?.find((pr) => pr.id === uid);
+        return p?.full_name || "Người dùng";
+      });
+      setPostLikers((prev) => ({ ...prev, [postId]: names }));
+    },
+    [postLikers],
+  );
 
   const getLikersText = (postId: string): string | null => {
     const names = postLikers[postId];
@@ -207,7 +290,7 @@ const MiraiSpace = () => {
   };
 
   const toggleExpandedReplies = (commentId: string) => {
-    setExpandedReplies(prev => {
+    setExpandedReplies((prev) => {
       const next = new Set(prev);
       if (next.has(commentId)) next.delete(commentId);
       else next.add(commentId);
@@ -221,9 +304,8 @@ const MiraiSpace = () => {
     const avatarSize = depth === 0 ? "h-7 w-7" : "h-6 w-6";
     const fontSize = depth === 0 ? "text-xs" : "text-[11px]";
     const contentSize = depth === 0 ? "text-sm" : "text-xs";
-    const bgClass = depth === 0
-      ? (isDark ? "bg-gray-800" : "bg-pink-50/80")
-      : (isDark ? "bg-gray-800/60" : "bg-pink-50/50");
+    const bgClass =
+      depth === 0 ? (isDark ? "bg-gray-800" : "bg-pink-50/80") : isDark ? "bg-gray-800/60" : "bg-pink-50/50";
     const replies = c.replies || [];
     const isExpanded = expandedReplies.has(c.id);
     const visibleReplies = isExpanded ? replies : replies.slice(0, MAX_VISIBLE_REPLIES);
@@ -244,8 +326,10 @@ const MiraiSpace = () => {
                 </p>
               </div>
               {replies.length > 0 && (
-                <div className={`mt-1.5 space-y-1.5 ${depth < 4 ? "pl-2 border-l-2" : "pl-1 border-l"} ${isDark ? "border-gray-700/50" : "border-pink-200/30"}`}>
-                  {visibleReplies.map(r => renderComment(r, depth + 1))}
+                <div
+                  className={`mt-1.5 space-y-1.5 ${depth < 4 ? "pl-2 border-l-2" : "pl-1 border-l"} ${isDark ? "border-gray-700/50" : "border-pink-200/30"}`}
+                >
+                  {visibleReplies.map((r) => renderComment(r, depth + 1))}
                   {hiddenCount > 0 && !isExpanded && (
                     <button
                       onClick={() => toggleExpandedReplies(c.id)}
@@ -275,7 +359,9 @@ const MiraiSpace = () => {
         <div className="flex gap-2">
           <Avatar className={`${avatarSize} shrink-0`}>
             <AvatarImage src={c.profiles?.avatar_url || ""} />
-            <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
+            <AvatarFallback
+              className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}
+            >
               {(c.profiles?.full_name || "?")[0]?.toUpperCase()}
             </AvatarFallback>
           </Avatar>
@@ -284,18 +370,33 @@ const MiraiSpace = () => {
               <div className="flex items-center justify-between">
                 <p className={`${fontSize} font-semibold flex items-center gap-1 ${isDark ? "" : "text-gray-900"}`}>
                   {c.profiles?.full_name || "Người dùng"}
-                  {c.is_member && <span className={`inline-flex px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
-                  {c.is_edited && <span className={`text-[9px] font-normal ${isDark ? "text-gray-600" : "text-gray-400"}`}>(đã chỉnh sửa)</span>}
+                  {c.is_member && (
+                    <span
+                      className={`inline-flex px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}
+                    >
+                      MiraiJC
+                    </span>
+                  )}
+                  {c.is_edited && (
+                    <span className={`text-[9px] font-normal ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                      (đã chỉnh sửa)
+                    </span>
+                  )}
                 </p>
                 {/* Action menu */}
                 {user && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button className={`opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded ${isDark ? "hover:bg-gray-700" : "hover:bg-gray-200"}`}>
+                      <button
+                        className={`opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded ${isDark ? "hover:bg-gray-700" : "hover:bg-gray-200"}`}
+                      >
                         <MoreHorizontal className={`h-3.5 w-3.5 ${isDark ? "text-gray-500" : "text-gray-400"}`} />
                       </button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className={`min-w-[140px] ${isDark ? "bg-gray-900 border-gray-700" : ""}`}>
+                    <DropdownMenuContent
+                      align="end"
+                      className={`min-w-[140px] ${isDark ? "bg-gray-900 border-gray-700" : ""}`}
+                    >
                       {isOwner && (
                         <>
                           <DropdownMenuItem
@@ -314,7 +415,10 @@ const MiraiSpace = () => {
                       )}
                       {!isOwner && (
                         <DropdownMenuItem
-                          onClick={() => { setReportingCommentId(c.id); setCommentReportReason(""); }}
+                          onClick={() => {
+                            setReportingCommentId(c.id);
+                            setCommentReportReason("");
+                          }}
                           className={`text-xs ${isDark ? "text-gray-300 focus:bg-gray-800" : ""}`}
                         >
                           <Flag className="h-3.5 w-3.5 mr-2" /> Báo cáo
@@ -333,7 +437,12 @@ const MiraiSpace = () => {
                     rows={2}
                   />
                   <div className="flex gap-1.5 justify-end">
-                    <Button size="sm" variant="ghost" onClick={() => setEditingComment(null)} className="h-6 text-[10px] px-2">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setEditingComment(null)}
+                      className="h-6 text-[10px] px-2"
+                    >
                       Hủy
                     </Button>
                     <Button
@@ -369,8 +478,10 @@ const MiraiSpace = () => {
             </div>
 
             {replies.length > 0 && (
-              <div className={`mt-1.5 space-y-1.5 ${depth < 4 ? "pl-2 border-l-2" : "pl-1 border-l"} ${isDark ? "border-gray-700/50" : "border-pink-200/30"}`}>
-                {visibleReplies.map(r => renderComment(r, depth + 1))}
+              <div
+                className={`mt-1.5 space-y-1.5 ${depth < 4 ? "pl-2 border-l-2" : "pl-1 border-l"} ${isDark ? "border-gray-700/50" : "border-pink-200/30"}`}
+              >
+                {visibleReplies.map((r) => renderComment(r, depth + 1))}
                 {hiddenCount > 0 && !isExpanded && (
                   <button
                     onClick={() => toggleExpandedReplies(c.id)}
@@ -408,27 +519,39 @@ const MiraiSpace = () => {
   // Check if current user is a club member (non-external role)
   // Also assign external role + voucher for new users (e.g. Google OAuth) who have no role yet
   useEffect(() => {
-    if (!user) { setIsClubMember(false); setIsCurrentUserMod(false); return; }
-    
+    if (!user) {
+      setIsClubMember(false);
+      setIsCurrentUserMod(false);
+      return;
+    }
+
     const checkAndAssignRole = async () => {
       // Check for any role
       const { data: allRoles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
-      
+
       if (!allRoles || allRoles.length === 0) {
         // New user with no role - assign external role
         await supabase.from("user_roles").insert({ user_id: user.id, role: "external" as any });
         setIsClubMember(false);
-        
+
         // Grant voucher for early registration event
         try {
-          const { data: eventSettings } = await supabase.from("system_settings").select("value").eq("key", "space_events").single();
+          const { data: eventSettings } = await supabase
+            .from("system_settings")
+            .select("value")
+            .eq("key", "space_events")
+            .single();
           if (eventSettings) {
             const events = (eventSettings.value as any)?.events || [];
             const earlyEvent = events.find((e: any) => e.id === "dang-ky-nhanh-tay" && e.is_active);
             if (earlyEvent) {
               // Check if user already has a voucher for this event
-              const { data: existingVoucher } = await supabase.from("space_vouchers" as any)
-                .select("id").eq("user_id", user.id).eq("event_id", "dang-ky-nhanh-tay").maybeSingle();
+              const { data: existingVoucher } = await supabase
+                .from("space_vouchers" as any)
+                .select("id")
+                .eq("user_id", user.id)
+                .eq("event_id", "dang-ky-nhanh-tay")
+                .maybeSingle();
               if (!existingVoucher) {
                 const voucherCode = `EARLY-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
                 await supabase.from("space_vouchers" as any).insert({
@@ -438,26 +561,40 @@ const MiraiSpace = () => {
                   event_id: "dang-ky-nhanh-tay",
                   expires_at: "2026-03-18T00:00:00+07:00",
                 });
-                toast({ title: "🎉 Bạn nhận được voucher giảm 10k!", description: "Voucher sẽ được áp dụng khi mua vé trong MiraiSpace" });
+                toast({
+                  title: "🎉 Bạn nhận được voucher giảm 10k!",
+                  description: "Voucher sẽ được áp dụng khi mua vé trong MiraiSpace",
+                });
               }
             }
           }
-        } catch { /* silently fail */ }
+        } catch {
+          /* silently fail */
+        }
       } else {
         // Check if has non-external role (club member)
-        const hasClubRole = allRoles.some(r => (r.role as string) !== "external");
+        const hasClubRole = allRoles.some((r) => (r.role as string) !== "external");
         setIsClubMember(hasClubRole);
       }
     };
-    
+
     checkAndAssignRole();
-    
+
     // Check if current user is moderator or superadmin
-    supabase.from("space_moderators").select("user_id").eq("user_id", user.id).maybeSingle()
+    supabase
+      .from("space_moderators")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle()
       .then(({ data }) => {
         if (data) setIsCurrentUserMod(true);
         else {
-          supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "superadmin" as any).maybeSingle()
+          supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", user.id)
+            .eq("role", "superadmin" as any)
+            .maybeSingle()
             .then(({ data: sa }) => setIsCurrentUserMod(!!sa));
         }
       });
@@ -465,13 +602,23 @@ const MiraiSpace = () => {
 
   // Check if current user is banned
   useEffect(() => {
-    if (!user) { setBanInfo(null); return; }
+    if (!user) {
+      setBanInfo(null);
+      return;
+    }
     const checkBan = async () => {
-      const { data } = await supabase.from("space_banned_users" as any).select("banned_until").eq("user_id", user.id).maybeSingle();
+      const { data } = await supabase
+        .from("space_banned_users" as any)
+        .select("banned_until")
+        .eq("user_id", user.id)
+        .maybeSingle();
       if (data) {
         const bannedUntil = (data as any).banned_until;
         if (bannedUntil && new Date(bannedUntil) < new Date()) {
-          await supabase.from("space_banned_users" as any).delete().eq("user_id", user.id);
+          await supabase
+            .from("space_banned_users" as any)
+            .delete()
+            .eq("user_id", user.id);
           setBanInfo(null);
         } else {
           setBanInfo({ banned: true, bannedUntil: bannedUntil || null });
@@ -488,7 +635,10 @@ const MiraiSpace = () => {
     const fetchMods = async () => {
       const [modsRes, superRes] = await Promise.all([
         supabase.from("space_moderators").select("user_id"),
-        supabase.from("user_roles").select("user_id").eq("role", "superadmin" as any),
+        supabase
+          .from("user_roles")
+          .select("user_id")
+          .eq("role", "superadmin" as any),
       ]);
       setModUserIds(new Set((modsRes.data || []).map((m: any) => m.user_id)));
       setSuperadminIds(new Set((superRes.data || []).map((s: any) => s.user_id)));
@@ -507,42 +657,72 @@ const MiraiSpace = () => {
         .select("id, requester_id, addressee_id, status")
         .or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`);
 
-      if (!friendships) { setFriendsLoading(false); return; }
+      if (!friendships) {
+        setFriendsLoading(false);
+        return;
+      }
 
-      const accepted = friendships.filter(f => f.status === "accepted");
-      const pending = friendships.filter(f => f.status === "pending" && f.addressee_id === user.id);
+      const accepted = friendships.filter((f) => f.status === "accepted");
+      const pending = friendships.filter((f) => f.status === "pending" && f.addressee_id === user.id);
 
-      const friendIds = accepted.map(f => f.requester_id === user.id ? f.addressee_id : f.requester_id);
-      const requestIds = pending.map(f => f.requester_id);
+      const friendIds = accepted.map((f) => (f.requester_id === user.id ? f.addressee_id : f.requester_id));
+      const requestIds = pending.map((f) => f.requester_id);
       const allIds = [...new Set([...friendIds, ...requestIds])];
 
       if (allIds.length > 0) {
         const [profilesRes, rolesRes] = await Promise.all([
           supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", allIds),
-          supabase.from("user_roles").select("user_id, role").in("user_id", allIds).neq("role", "external" as any),
+          supabase
+            .from("user_roles")
+            .select("user_id, role")
+            .in("user_id", allIds)
+            .neq("role", "external" as any),
         ]);
         const profiles = profilesRes.data || [];
-        const memberIds = new Set((rolesRes.data || []).map(r => r.user_id));
+        const memberIds = new Set((rolesRes.data || []).map((r) => r.user_id));
 
-        setFriendsList(accepted.map(f => {
-          const fId = f.requester_id === user.id ? f.addressee_id : f.requester_id;
-          const p = profiles.find(pr => pr.id === fId);
-          return { id: fId, full_name: p?.full_name || null, avatar_url: p?.avatar_url || null, email: p?.email || "", is_member: memberIds.has(fId), friendship_id: f.id };
-        }));
+        setFriendsList(
+          accepted.map((f) => {
+            const fId = f.requester_id === user.id ? f.addressee_id : f.requester_id;
+            const p = profiles.find((pr) => pr.id === fId);
+            return {
+              id: fId,
+              full_name: p?.full_name || null,
+              avatar_url: p?.avatar_url || null,
+              email: p?.email || "",
+              is_member: memberIds.has(fId),
+              friendship_id: f.id,
+            };
+          }),
+        );
 
-        setFriendRequests(pending.map(f => {
-          const p = profiles.find(pr => pr.id === f.requester_id);
-          return { id: f.requester_id, full_name: p?.full_name || null, avatar_url: p?.avatar_url || null, email: p?.email || "", is_member: memberIds.has(f.requester_id), friendship_id: f.id, requester_id: f.requester_id };
-        }));
+        setFriendRequests(
+          pending.map((f) => {
+            const p = profiles.find((pr) => pr.id === f.requester_id);
+            return {
+              id: f.requester_id,
+              full_name: p?.full_name || null,
+              avatar_url: p?.avatar_url || null,
+              email: p?.email || "",
+              is_member: memberIds.has(f.requester_id),
+              friendship_id: f.id,
+              requester_id: f.requester_id,
+            };
+          }),
+        );
       } else {
         setFriendsList([]);
         setFriendRequests([]);
       }
-    } catch (err) { console.error(err); }
+    } catch (err) {
+      console.error(err);
+    }
     setFriendsLoading(false);
   }, [user]);
 
-  useEffect(() => { fetchFriendsData(); }, [fetchFriendsData]);
+  useEffect(() => {
+    fetchFriendsData();
+  }, [fetchFriendsData]);
 
   const handleAcceptRequest = async (friendshipId: string, requesterId: string) => {
     setFriendActionLoading(requesterId);
@@ -553,11 +733,15 @@ const MiraiSpace = () => {
       await supabase.from("space_notifications").insert({
         title: "Lời mời kết bạn được chấp nhận",
         content: `${profile?.full_name || "Ai đó"} đã chấp nhận lời mời kết bạn của bạn.`,
-        user_id: requesterId, actor_id: user!.id, type: "friend_accepted",
+        user_id: requesterId,
+        actor_id: user!.id,
+        type: "friend_accepted",
       });
       toast({ title: "Đã chấp nhận lời mời kết bạn!" });
       fetchFriendsData();
-    } catch (err: any) { toast({ title: "Lỗi", description: err.message, variant: "destructive" }); }
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+    }
     setFriendActionLoading(null);
   };
 
@@ -568,7 +752,9 @@ const MiraiSpace = () => {
       if (error) throw error;
       toast({ title: "Đã từ chối lời mời kết bạn" });
       fetchFriendsData();
-    } catch (err: any) { toast({ title: "Lỗi", description: err.message, variant: "destructive" }); }
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+    }
     setFriendActionLoading(null);
   };
 
@@ -579,7 +765,9 @@ const MiraiSpace = () => {
       if (error) throw error;
       toast({ title: "Đã hủy kết bạn" });
       fetchFriendsData();
-    } catch (err: any) { toast({ title: "Lỗi", description: err.message, variant: "destructive" }); }
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+    }
     setFriendActionLoading(null);
   };
 
@@ -606,18 +794,24 @@ const MiraiSpace = () => {
     if (!user) return;
     const channel = supabase
       .channel(`space-notif-${user.id}`)
-      .on("postgres_changes", {
-        event: "INSERT",
-        schema: "public",
-        table: "space_notifications",
-        filter: `user_id=eq.${user.id}`,
-      }, (payload) => {
-        const newNotif = payload.new as any;
-        setNotifications(prev => [newNotif, ...prev].slice(0, 20));
-        setUnreadCount(prev => prev + 1);
-      })
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "space_notifications",
+          filter: `user_id=eq.${user.id}`,
+        },
+        (payload) => {
+          const newNotif = payload.new as any;
+          setNotifications((prev) => [newNotif, ...prev].slice(0, 20));
+          setUnreadCount((prev) => prev + 1);
+        },
+      )
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [user]);
 
   // Fetch unread messages count + realtime
@@ -635,26 +829,36 @@ const MiraiSpace = () => {
 
     const channel = supabase
       .channel(`space-msg-unread-${user.id}`)
-      .on("postgres_changes", {
-        event: "INSERT",
-        schema: "public",
-        table: "space_messages",
-        filter: `receiver_id=eq.${user.id}`,
-      }, () => {
-        setUnreadMessages(prev => prev + 1);
-      })
-      .on("postgres_changes", {
-        event: "UPDATE",
-        schema: "public",
-        table: "space_messages",
-        filter: `receiver_id=eq.${user.id}`,
-      }, (payload) => {
-        if ((payload.new as any).is_read) {
-          setUnreadMessages(prev => Math.max(0, prev - 1));
-        }
-      })
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "space_messages",
+          filter: `receiver_id=eq.${user.id}`,
+        },
+        () => {
+          setUnreadMessages((prev) => prev + 1);
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "space_messages",
+          filter: `receiver_id=eq.${user.id}`,
+        },
+        (payload) => {
+          if ((payload.new as any).is_read) {
+            setUnreadMessages((prev) => Math.max(0, prev - 1));
+          }
+        },
+      )
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [user]);
 
   // Fetch friends for message dropdown
@@ -673,9 +877,7 @@ const MiraiSpace = () => {
       return;
     }
 
-    const friendIds = friendships.map(f =>
-      f.requester_id === user.id ? f.addressee_id : f.requester_id
-    );
+    const friendIds = friendships.map((f) => (f.requester_id === user.id ? f.addressee_id : f.requester_id));
 
     const { data: profiles } = await supabase
       .from("profiles")
@@ -711,7 +913,7 @@ const MiraiSpace = () => {
           last_message_at: lastMsg?.created_at,
           unread_count: unread || 0,
         };
-      })
+      }),
     );
 
     enriched.sort((a, b) => {
@@ -728,28 +930,28 @@ const MiraiSpace = () => {
   const openChatFromDropdown = (friend: ChatFriend) => {
     setMsgDropdownOpen(false);
     setUnreadMessages(0);
-    setOpenChats(prev => {
-      const existing = prev.find(c => c.friend.id === friend.id);
+    setOpenChats((prev) => {
+      const existing = prev.find((c) => c.friend.id === friend.id);
       if (existing) {
-        return prev.map(c => ({ ...c, minimized: c.friend.id !== friend.id }));
+        return prev.map((c) => ({ ...c, minimized: c.friend.id !== friend.id }));
       }
-      const updated = prev.map(c => ({ ...c, minimized: true }));
+      const updated = prev.map((c) => ({ ...c, minimized: true }));
       return [...updated, { friend, minimized: false }];
     });
   };
 
   const markNotificationRead = async (id: string) => {
     await supabase.from("space_notifications").update({ is_read: true }).eq("id", id);
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
-    setUnreadCount(prev => Math.max(0, prev - 1));
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
+    setUnreadCount((prev) => Math.max(0, prev - 1));
   };
 
   const markAllRead = async () => {
     if (!user) return;
-    const unreadIds = notifications.filter(n => !n.is_read).map(n => n.id);
+    const unreadIds = notifications.filter((n) => !n.is_read).map((n) => n.id);
     if (unreadIds.length === 0) return;
     await supabase.from("space_notifications").update({ is_read: true }).in("id", unreadIds);
-    setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
     setUnreadCount(0);
   };
 
@@ -762,11 +964,19 @@ const MiraiSpace = () => {
   // Popup version - only for friend request notifications
   const handleShowProfilePopup = async (targetUserId: string) => {
     const profileUserId = targetUserId;
-    
+
     // Fetch profile info
-    const { data: profileData } = await supabase.from("profiles").select("full_name, avatar_url, email").eq("id", profileUserId).single();
-    const { data: roleData } = await supabase.from("user_roles").select("role").eq("user_id", profileUserId).neq("role", "external" as any);
-    
+    const { data: profileData } = await supabase
+      .from("profiles")
+      .select("full_name, avatar_url, email")
+      .eq("id", profileUserId)
+      .single();
+    const { data: roleData } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", profileUserId)
+      .neq("role", "external" as any);
+
     setViewProfileUser({
       id: profileUserId,
       full_name: profileData?.full_name || null,
@@ -780,7 +990,9 @@ const MiraiSpace = () => {
       const { data: friendData } = await supabase
         .from("friendships")
         .select("*")
-        .or(`and(requester_id.eq.${user.id},addressee_id.eq.${profileUserId}),and(requester_id.eq.${profileUserId},addressee_id.eq.${user.id})`)
+        .or(
+          `and(requester_id.eq.${user.id},addressee_id.eq.${profileUserId}),and(requester_id.eq.${profileUserId},addressee_id.eq.${user.id})`,
+        )
         .maybeSingle();
       if (friendData) {
         setViewProfileFriendship({
@@ -807,12 +1019,20 @@ const MiraiSpace = () => {
       toast({ title: "Đã gửi lời mời kết bạn" });
     } else if (viewProfileFriendship.status === "pending" && viewProfileFriendship.direction === "received") {
       // Accept
-      await supabase.from("friendships").update({ status: "accepted" }).or(`and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`);
+      await supabase
+        .from("friendships")
+        .update({ status: "accepted" })
+        .or(`and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`);
       setViewProfileFriendship({ status: "accepted", direction: "received" });
       toast({ title: "Đã chấp nhận lời mời kết bạn" });
     } else if (viewProfileFriendship.status === "accepted") {
       // Unfriend
-      await supabase.from("friendships").delete().or(`and(requester_id.eq.${user.id},addressee_id.eq.${viewProfileUser.id}),and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`);
+      await supabase
+        .from("friendships")
+        .delete()
+        .or(
+          `and(requester_id.eq.${user.id},addressee_id.eq.${viewProfileUser.id}),and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`,
+        );
       setViewProfileFriendship(null);
       toast({ title: "Đã hủy kết bạn" });
     }
@@ -829,9 +1049,9 @@ const MiraiSpace = () => {
     try {
       const { error } = await supabase.from("profiles").update({ full_name: newName.trim() }).eq("id", user.id);
       if (error) throw error;
-      setUserProfile((prev) => prev ? { ...prev, full_name: newName.trim() } : prev);
+      setUserProfile((prev) => (prev ? { ...prev, full_name: newName.trim() } : prev));
       if (viewProfileUser && viewProfileUser.id === user.id) {
-        setViewProfileUser((prev) => prev ? { ...prev, full_name: newName.trim() } : prev);
+        setViewProfileUser((prev) => (prev ? { ...prev, full_name: newName.trim() } : prev));
       }
       setEditingName(false);
       toast({ title: "Đã cập nhật tên" });
@@ -857,14 +1077,21 @@ const MiraiSpace = () => {
     try {
       const fileExt = file.name.split(".").pop();
       const fileName = `${user.id}/${Date.now()}.${fileExt}`;
-      const { error: uploadError } = await supabase.storage.from("avatars").upload(fileName, file, { upsert: true, contentType: file.type });
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(fileName, file, { upsert: true, contentType: file.type });
       if (uploadError) throw uploadError;
-      const { data: { publicUrl } } = supabase.storage.from("avatars").getPublicUrl(fileName);
-      const { error: updateError } = await supabase.from("profiles").update({ avatar_url: publicUrl }).eq("id", user.id);
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("avatars").getPublicUrl(fileName);
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: publicUrl })
+        .eq("id", user.id);
       if (updateError) throw updateError;
-      setUserProfile((prev) => prev ? { ...prev, avatar_url: publicUrl } : prev);
+      setUserProfile((prev) => (prev ? { ...prev, avatar_url: publicUrl } : prev));
       if (viewProfileUser && viewProfileUser.id === user.id) {
-        setViewProfileUser((prev) => prev ? { ...prev, avatar_url: publicUrl } : prev);
+        setViewProfileUser((prev) => (prev ? { ...prev, avatar_url: publicUrl } : prev));
       }
       toast({ title: "Đã cập nhật ảnh đại diện" });
     } catch {
@@ -874,175 +1101,204 @@ const MiraiSpace = () => {
     }
   };
 
-  const enrichPostsBatch = useCallback(async (postsData: any[]): Promise<Post[]> => {
-    if (postsData.length === 0) return [];
-    
-    const postIds = postsData.map(p => p.id);
-    const userIds = [...new Set(postsData.map(p => p.user_id))];
+  const enrichPostsBatch = useCallback(
+    async (postsData: any[]): Promise<Post[]> => {
+      if (postsData.length === 0) return [];
 
-    // Batch all queries in parallel
-    const [profilesRes, likesRes, commentsRes, userLikesRes, rolesRes, tagsRes, repostsCountRes] = await Promise.all([
-      supabase.from("profiles").select("id, full_name, avatar_url, email, avatar_frame").in("id", userIds),
-      supabase.from("space_likes").select("post_id").in("post_id", postIds),
-      supabase.from("space_comments").select("post_id").in("post_id", postIds),
-      user
-        ? supabase.from("space_likes").select("post_id").in("post_id", postIds).eq("user_id", user.id)
-        : Promise.resolve({ data: [] }),
-      supabase.from("user_roles").select("user_id, role").in("user_id", userIds).neq("role", "external" as any),
-      supabase.from("space_post_tags").select("post_id, tagged_user_id").in("post_id", postIds),
-      supabase.from("space_reposts" as any).select("original_post_id").in("original_post_id", postIds),
-    ]);
+      const postIds = postsData.map((p) => p.id);
+      const userIds = [...new Set(postsData.map((p) => p.user_id))];
 
-    // Build lookup maps
-    const profileMap = new Map((profilesRes.data || []).map(p => [p.id, p]));
-    
-    const likesCountMap = new Map<string, number>();
-    (likesRes.data || []).forEach((l: any) => likesCountMap.set(l.post_id, (likesCountMap.get(l.post_id) || 0) + 1));
-    
-    const commentsCountMap = new Map<string, number>();
-    (commentsRes.data || []).forEach((c: any) => commentsCountMap.set(c.post_id, (commentsCountMap.get(c.post_id) || 0) + 1));
-    
-    const userLikedSet = new Set((userLikesRes.data || []).map((l: any) => l.post_id));
-    const memberSet = new Set((rolesRes.data || []).map((r: any) => r.user_id));
-    
-    const repostsCountMap = new Map<string, number>();
-    (repostsCountRes.data || []).forEach((r: any) => repostsCountMap.set(r.original_post_id, (repostsCountMap.get(r.original_post_id) || 0) + 1));
-
-    // Fetch tagged user profiles
-    const allTaggedIds = [...new Set((tagsRes.data || []).map((t: any) => t.tagged_user_id))];
-    let taggedProfileMap = new Map<string, { id: string; full_name: string | null }>();
-    if (allTaggedIds.length > 0) {
-      const { data: taggedProfiles } = await supabase.from("profiles").select("id, full_name").in("id", allTaggedIds);
-      taggedProfileMap = new Map((taggedProfiles || []).map(p => [p.id, p]));
-    }
-
-    const tagsByPost = new Map<string, { id: string; full_name: string | null }[]>();
-    (tagsRes.data || []).forEach((t: any) => {
-      if (!tagsByPost.has(t.post_id)) tagsByPost.set(t.post_id, []);
-      const profile = taggedProfileMap.get(t.tagged_user_id);
-      if (profile) tagsByPost.get(t.post_id)!.push(profile);
-    });
-
-    return postsData.map(post => ({
-      ...post,
-      profiles: profileMap.get(post.user_id) || null,
-      likes_count: likesCountMap.get(post.id) || 0,
-      comments_count: commentsCountMap.get(post.id) || 0,
-      is_liked: userLikedSet.has(post.id),
-      is_member: memberSet.has(post.user_id),
-      is_moderator: modUserIds.has(post.user_id) || superadminIds.has(post.user_id),
-      tagged_users: tagsByPost.get(post.id) || [],
-      reposts_count: repostsCountMap.get(post.id) || 0,
-    }));
-  }, [user, modUserIds, superadminIds]);
-
-  const fetchPosts = useCallback(async (page = 0, append = false) => {
-    if (!append) setLoading(true);
-    else setLoadingMore(true);
-
-    const from = page * POSTS_PER_PAGE;
-    const to = from + POSTS_PER_PAGE - 1;
-
-    const { data: postsData, error } = await supabase
-      .from("space_posts")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .range(from, to);
-
-    if (error) {
-      console.error("Error fetching posts:", error);
-      if (!append) setLoading(false);
-      else setLoadingMore(false);
-      return;
-    }
-
-    // Also fetch reposts for this page range
-    const { data: repostsData } = await supabase
-      .from("space_reposts" as any)
-      .select("*")
-      .order("created_at", { ascending: false })
-      .range(from, to);
-
-    const enrichedPosts = await enrichPostsBatch(postsData || []);
-
-    // Build repost feed items (batch)
-    let repostItems: Post[] = [];
-    if (repostsData && repostsData.length > 0) {
-      const originalPostIds = [...new Set((repostsData as any[]).map((r: any) => r.original_post_id))];
-      const reposterIds = [...new Set((repostsData as any[]).map((r: any) => r.user_id))];
-      
-      // Fetch missing original posts
-      const existingIds = new Set(enrichedPosts.map(p => p.id));
-      const missingIds = originalPostIds.filter(id => !existingIds.has(id));
-      
-      let missingPosts: Post[] = [];
-      if (missingIds.length > 0) {
-        const { data: missingData } = await supabase.from("space_posts").select("*").in("id", missingIds);
-        missingPosts = await enrichPostsBatch(missingData || []);
-      }
-      
-      const allOriginals = [...enrichedPosts, ...missingPosts];
-      const originalMap = new Map(allOriginals.map(p => [p.id, p]));
-
-      // Fetch reposter profiles
-      const [repProfilesRes, repRolesRes] = await Promise.all([
-        supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", reposterIds),
-        supabase.from("user_roles").select("user_id, role").in("user_id", reposterIds).neq("role", "external" as any),
+      // Batch all queries in parallel
+      const [profilesRes, likesRes, commentsRes, userLikesRes, rolesRes, tagsRes, repostsCountRes] = await Promise.all([
+        supabase.from("profiles").select("id, full_name, avatar_url, email, avatar_frame").in("id", userIds),
+        supabase.from("space_likes").select("post_id").in("post_id", postIds),
+        supabase.from("space_comments").select("post_id").in("post_id", postIds),
+        user
+          ? supabase.from("space_likes").select("post_id").in("post_id", postIds).eq("user_id", user.id)
+          : Promise.resolve({ data: [] }),
+        supabase
+          .from("user_roles")
+          .select("user_id, role")
+          .in("user_id", userIds)
+          .neq("role", "external" as any),
+        supabase.from("space_post_tags").select("post_id, tagged_user_id").in("post_id", postIds),
+        supabase
+          .from("space_reposts" as any)
+          .select("original_post_id")
+          .in("original_post_id", postIds),
       ]);
-      const repProfileMap = new Map((repProfilesRes.data || []).map(p => [p.id, p]));
-      const repMemberSet = new Set((repRolesRes.data || []).map((r: any) => r.user_id));
 
-      repostItems = (repostsData as any[]).map((repost: any) => {
-        const originalPost = originalMap.get(repost.original_post_id);
-        if (!originalPost) return null;
-        return {
-          id: `repost-${repost.id}`,
-          user_id: repost.user_id,
-          content: null,
-          image_url: null,
-          media_urls: null,
-          created_at: repost.created_at,
-          profiles: repProfileMap.get(repost.user_id) || null,
-          likes_count: originalPost.likes_count,
-          comments_count: originalPost.comments_count,
-          is_liked: originalPost.is_liked,
-          is_member: repMemberSet.has(repost.user_id),
-          is_moderator: modUserIds.has(repost.user_id) || superadminIds.has(repost.user_id),
-          tagged_users: [],
-          repost_of: originalPost,
-          repost_caption: repost.caption,
-          repost_user_id: repost.user_id,
-          reposts_count: 0,
-        } as Post;
-      }).filter(Boolean) as Post[];
-    }
+      // Build lookup maps
+      const profileMap = new Map((profilesRes.data || []).map((p) => [p.id, p]));
 
-    const allNewPosts = [...enrichedPosts, ...repostItems]
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      const likesCountMap = new Map<string, number>();
+      (likesRes.data || []).forEach((l: any) => likesCountMap.set(l.post_id, (likesCountMap.get(l.post_id) || 0) + 1));
 
-    const receivedCount = (postsData?.length || 0) + (repostsData?.length || 0);
-    setHasMore(receivedCount >= POSTS_PER_PAGE);
+      const commentsCountMap = new Map<string, number>();
+      (commentsRes.data || []).forEach((c: any) =>
+        commentsCountMap.set(c.post_id, (commentsCountMap.get(c.post_id) || 0) + 1),
+      );
 
-    if (append) {
-      setPosts(prev => {
-        const existingIds = new Set(prev.map(p => p.id));
-        const unique = allNewPosts.filter(p => !existingIds.has(p.id));
-        return [...prev, ...unique];
+      const userLikedSet = new Set((userLikesRes.data || []).map((l: any) => l.post_id));
+      const memberSet = new Set((rolesRes.data || []).map((r: any) => r.user_id));
+
+      const repostsCountMap = new Map<string, number>();
+      (repostsCountRes.data || []).forEach((r: any) =>
+        repostsCountMap.set(r.original_post_id, (repostsCountMap.get(r.original_post_id) || 0) + 1),
+      );
+
+      // Fetch tagged user profiles
+      const allTaggedIds = [...new Set((tagsRes.data || []).map((t: any) => t.tagged_user_id))];
+      let taggedProfileMap = new Map<string, { id: string; full_name: string | null }>();
+      if (allTaggedIds.length > 0) {
+        const { data: taggedProfiles } = await supabase.from("profiles").select("id, full_name").in("id", allTaggedIds);
+        taggedProfileMap = new Map((taggedProfiles || []).map((p) => [p.id, p]));
+      }
+
+      const tagsByPost = new Map<string, { id: string; full_name: string | null }[]>();
+      (tagsRes.data || []).forEach((t: any) => {
+        if (!tagsByPost.has(t.post_id)) tagsByPost.set(t.post_id, []);
+        const profile = taggedProfileMap.get(t.tagged_user_id);
+        if (profile) tagsByPost.get(t.post_id)!.push(profile);
       });
-    } else {
-      setPosts(allNewPosts);
-    }
-    
-    setCurrentPage(page);
-    setLoading(false);
-    setLoadingMore(false);
-  }, [user, enrichPostsBatch, modUserIds, superadminIds]);
+
+      return postsData.map((post) => ({
+        ...post,
+        profiles: profileMap.get(post.user_id) || null,
+        likes_count: likesCountMap.get(post.id) || 0,
+        comments_count: commentsCountMap.get(post.id) || 0,
+        is_liked: userLikedSet.has(post.id),
+        is_member: memberSet.has(post.user_id),
+        is_moderator: modUserIds.has(post.user_id) || superadminIds.has(post.user_id),
+        tagged_users: tagsByPost.get(post.id) || [],
+        reposts_count: repostsCountMap.get(post.id) || 0,
+      }));
+    },
+    [user, modUserIds, superadminIds],
+  );
+
+  const fetchPosts = useCallback(
+    async (page = 0, append = false) => {
+      if (!append) setLoading(true);
+      else setLoadingMore(true);
+
+      const from = page * POSTS_PER_PAGE;
+      const to = from + POSTS_PER_PAGE - 1;
+
+      const { data: postsData, error } = await supabase
+        .from("space_posts")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .range(from, to);
+
+      if (error) {
+        console.error("Error fetching posts:", error);
+        if (!append) setLoading(false);
+        else setLoadingMore(false);
+        return;
+      }
+
+      // Also fetch reposts for this page range
+      const { data: repostsData } = await supabase
+        .from("space_reposts" as any)
+        .select("*")
+        .order("created_at", { ascending: false })
+        .range(from, to);
+
+      const enrichedPosts = await enrichPostsBatch(postsData || []);
+
+      // Build repost feed items (batch)
+      let repostItems: Post[] = [];
+      if (repostsData && repostsData.length > 0) {
+        const originalPostIds = [...new Set((repostsData as any[]).map((r: any) => r.original_post_id))];
+        const reposterIds = [...new Set((repostsData as any[]).map((r: any) => r.user_id))];
+
+        // Fetch missing original posts
+        const existingIds = new Set(enrichedPosts.map((p) => p.id));
+        const missingIds = originalPostIds.filter((id) => !existingIds.has(id));
+
+        let missingPosts: Post[] = [];
+        if (missingIds.length > 0) {
+          const { data: missingData } = await supabase.from("space_posts").select("*").in("id", missingIds);
+          missingPosts = await enrichPostsBatch(missingData || []);
+        }
+
+        const allOriginals = [...enrichedPosts, ...missingPosts];
+        const originalMap = new Map(allOriginals.map((p) => [p.id, p]));
+
+        // Fetch reposter profiles
+        const [repProfilesRes, repRolesRes] = await Promise.all([
+          supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", reposterIds),
+          supabase
+            .from("user_roles")
+            .select("user_id, role")
+            .in("user_id", reposterIds)
+            .neq("role", "external" as any),
+        ]);
+        const repProfileMap = new Map((repProfilesRes.data || []).map((p) => [p.id, p]));
+        const repMemberSet = new Set((repRolesRes.data || []).map((r: any) => r.user_id));
+
+        repostItems = (repostsData as any[])
+          .map((repost: any) => {
+            const originalPost = originalMap.get(repost.original_post_id);
+            if (!originalPost) return null;
+            return {
+              id: `repost-${repost.id}`,
+              user_id: repost.user_id,
+              content: null,
+              image_url: null,
+              media_urls: null,
+              created_at: repost.created_at,
+              profiles: repProfileMap.get(repost.user_id) || null,
+              likes_count: originalPost.likes_count,
+              comments_count: originalPost.comments_count,
+              is_liked: originalPost.is_liked,
+              is_member: repMemberSet.has(repost.user_id),
+              is_moderator: modUserIds.has(repost.user_id) || superadminIds.has(repost.user_id),
+              tagged_users: [],
+              repost_of: originalPost,
+              repost_caption: repost.caption,
+              repost_user_id: repost.user_id,
+              reposts_count: 0,
+            } as Post;
+          })
+          .filter(Boolean) as Post[];
+      }
+
+      const allNewPosts = [...enrichedPosts, ...repostItems].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      );
+
+      const receivedCount = (postsData?.length || 0) + (repostsData?.length || 0);
+      setHasMore(receivedCount >= POSTS_PER_PAGE);
+
+      if (append) {
+        setPosts((prev) => {
+          const existingIds = new Set(prev.map((p) => p.id));
+          const unique = allNewPosts.filter((p) => !existingIds.has(p.id));
+          return [...prev, ...unique];
+        });
+      } else {
+        setPosts(allNewPosts);
+      }
+
+      setCurrentPage(page);
+      setLoading(false);
+      setLoadingMore(false);
+    },
+    [user, enrichPostsBatch, modUserIds, superadminIds],
+  );
 
   useEffect(() => {
     if (user) {
-      supabase.from("profiles").select("full_name, avatar_url").eq("id", user.id).single().then(({ data }) => {
-        if (data) setUserProfile(data);
-      });
+      supabase
+        .from("profiles")
+        .select("full_name, avatar_url")
+        .eq("id", user.id)
+        .single()
+        .then(({ data }) => {
+          if (data) setUserProfile(data);
+        });
     } else {
       setUserProfile(null);
     }
@@ -1050,11 +1306,19 @@ const MiraiSpace = () => {
 
   // Fetch user vouchers
   useEffect(() => {
-    if (!user) { setUserVouchers([]); return; }
-    supabase.from("space_vouchers" as any).select("*").eq("user_id", user.id).eq("is_used", false).then(({ data }) => {
-      const valid = (data || []).filter((v: any) => !v.expires_at || new Date(v.expires_at) > new Date());
-      setUserVouchers(valid);
-    });
+    if (!user) {
+      setUserVouchers([]);
+      return;
+    }
+    supabase
+      .from("space_vouchers" as any)
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("is_used", false)
+      .then(({ data }) => {
+        const valid = (data || []).filter((v: any) => !v.expires_at || new Date(v.expires_at) > new Date());
+        setUserVouchers(valid);
+      });
   }, [user]);
 
   // Auto-fetch friends for right sidebar on desktop
@@ -1071,8 +1335,8 @@ const MiraiSpace = () => {
       .or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`)
       .eq("status", "accepted");
 
-    const myFriendIds = (myFriendships || []).map(f =>
-      f.requester_id === user.id ? f.addressee_id : f.requester_id
+    const myFriendIds = (myFriendships || []).map((f) =>
+      f.requester_id === user.id ? f.addressee_id : f.requester_id,
     );
 
     const { data: pendingReqs } = await supabase
@@ -1080,7 +1344,7 @@ const MiraiSpace = () => {
       .select("addressee_id")
       .eq("requester_id", user.id)
       .eq("status", "pending");
-    const pendingSentIds = new Set((pendingReqs || []).map(r => r.addressee_id));
+    const pendingSentIds = new Set((pendingReqs || []).map((r) => r.addressee_id));
 
     if (myFriendIds.length === 0) {
       const { data: randomProfiles } = await supabase
@@ -1088,7 +1352,12 @@ const MiraiSpace = () => {
         .select("id, full_name, avatar_url")
         .neq("id", user.id)
         .limit(5);
-      setSuggestedFriends((randomProfiles || []).filter(p => !pendingSentIds.has(p.id)).slice(0, 5).map(p => ({ ...p, mutualNames: [] })));
+      setSuggestedFriends(
+        (randomProfiles || [])
+          .filter((p) => !pendingSentIds.has(p.id))
+          .slice(0, 5)
+          .map((p) => ({ ...p, mutualNames: [] })),
+      );
       return;
     }
 
@@ -1096,12 +1365,12 @@ const MiraiSpace = () => {
       .from("friendships")
       .select("requester_id, addressee_id")
       .eq("status", "accepted")
-      .or(myFriendIds.map(id => `requester_id.eq.${id},addressee_id.eq.${id}`).join(","));
+      .or(myFriendIds.map((id) => `requester_id.eq.${id},addressee_id.eq.${id}`).join(","));
 
     const mutualMap = new Map<string, Set<string>>();
     const excludeIds = new Set([user.id, ...myFriendIds]);
 
-    (fofFriendships || []).forEach(f => {
+    (fofFriendships || []).forEach((f) => {
       const friendId = myFriendIds.includes(f.requester_id) ? f.requester_id : f.addressee_id;
       const candidateId = f.requester_id === friendId ? f.addressee_id : f.requester_id;
       if (excludeIds.has(candidateId) || pendingSentIds.has(candidateId)) return;
@@ -1121,25 +1390,22 @@ const MiraiSpace = () => {
         .neq("id", user.id)
         .not("id", "in", `(${[...excludeIds, ...Array.from(pendingSentIds)].join(",")})`)
         .limit(5);
-      setSuggestedFriends((randomProfiles || []).slice(0, 5).map(p => ({ ...p, mutualNames: [] })));
+      setSuggestedFriends((randomProfiles || []).slice(0, 5).map((p) => ({ ...p, mutualNames: [] })));
       return;
     }
 
     const candidateIds = sorted.map(([id]) => id);
     const allMutualIds = new Set<string>();
-    sorted.forEach(([, mSet]) => mSet.forEach(id => allMutualIds.add(id)));
+    sorted.forEach(([, mSet]) => mSet.forEach((id) => allMutualIds.add(id)));
 
     const allIds = [...candidateIds, ...Array.from(allMutualIds)];
-    const { data: allProfiles } = await supabase
-      .from("profiles")
-      .select("id, full_name, avatar_url")
-      .in("id", allIds);
+    const { data: allProfiles } = await supabase.from("profiles").select("id, full_name, avatar_url").in("id", allIds);
 
-    const profileMap = new Map((allProfiles || []).map(p => [p.id, p]));
+    const profileMap = new Map((allProfiles || []).map((p) => [p.id, p]));
 
     const suggestions = sorted.map(([candidateId, mutualSet]) => {
       const profile = profileMap.get(candidateId);
-      const mutualNames = Array.from(mutualSet).map(mid => profileMap.get(mid)?.full_name || "Người dùng");
+      const mutualNames = Array.from(mutualSet).map((mid) => profileMap.get(mid)?.full_name || "Người dùng");
       return {
         id: candidateId,
         full_name: profile?.full_name || null,
@@ -1157,11 +1423,11 @@ const MiraiSpace = () => {
 
   const sendFriendRequest = async (targetId: string) => {
     if (!user) return;
-    setSuggestedFriends(prev => prev.map(f => f.id === targetId ? { ...f, sending: true } : f));
+    setSuggestedFriends((prev) => prev.map((f) => (f.id === targetId ? { ...f, sending: true } : f)));
     const { error } = await supabase.from("friendships").insert({ requester_id: user.id, addressee_id: targetId });
     if (error) {
       toast({ title: "Lỗi", description: error.message, variant: "destructive" });
-      setSuggestedFriends(prev => prev.map(f => f.id === targetId ? { ...f, sending: false } : f));
+      setSuggestedFriends((prev) => prev.map((f) => (f.id === targetId ? { ...f, sending: false } : f)));
     } else {
       const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
       await supabase.from("space_notifications").insert({
@@ -1171,7 +1437,7 @@ const MiraiSpace = () => {
         title: "Lời mời kết bạn",
         content: `${senderName} đã gửi lời mời kết bạn`,
       });
-      setSuggestedFriends(prev => prev.filter(f => f.id !== targetId));
+      setSuggestedFriends((prev) => prev.filter((f) => f.id !== targetId));
       toast({ title: "Đã gửi lời mời kết bạn" });
     }
   };
@@ -1185,7 +1451,9 @@ const MiraiSpace = () => {
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "space_posts" }, () => fetchPosts(0, false))
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [fetchPosts]);
 
   // Infinite scroll observer
@@ -1197,7 +1465,7 @@ const MiraiSpace = () => {
           fetchPosts(currentPage + 1, true);
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
     observer.observe(loadMoreRef.current);
     return () => observer.disconnect();
@@ -1209,21 +1477,21 @@ const MiraiSpace = () => {
     const maxTotal = 10;
     const remaining = maxTotal - mediaFiles.length;
     const toAdd = files.slice(0, remaining);
-    
-    const newPreviews = toAdd.map(f => ({
+
+    const newPreviews = toAdd.map((f) => ({
       url: URL.createObjectURL(f),
-      type: getMediaType(f) as 'image' | 'video',
+      type: getMediaType(f) as "image" | "video",
     }));
-    
-    setMediaFiles(prev => [...prev, ...toAdd]);
-    setMediaPreviews(prev => [...prev, ...newPreviews]);
-    e.target.value = '';
+
+    setMediaFiles((prev) => [...prev, ...toAdd]);
+    setMediaPreviews((prev) => [...prev, ...newPreviews]);
+    e.target.value = "";
   };
 
   const removeMedia = (index: number) => {
     URL.revokeObjectURL(mediaPreviews[index].url);
-    setMediaFiles(prev => prev.filter((_, i) => i !== index));
-    setMediaPreviews(prev => prev.filter((_, i) => i !== index));
+    setMediaFiles((prev) => prev.filter((_, i) => i !== index));
+    setMediaPreviews((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handlePost = async () => {
@@ -1241,12 +1509,12 @@ const MiraiSpace = () => {
       for (let i = 0; i < mediaFiles.length; i++) {
         const file = mediaFiles[i];
         setCompressionProgress(null);
-        
+
         const result = await processMediaFile(file, (p) => {
           setCompressionProgress(Math.round(p * 100));
         });
 
-        const ext = result.file.name.split(".").pop() || 'bin';
+        const ext = result.file.name.split(".").pop() || "bin";
         const path = `${user.id}/${Date.now()}_${i}.${ext}`;
         const { error: uploadError } = await supabase.storage.from("space-images").upload(path, result.file);
         if (uploadError) throw uploadError;
@@ -1290,7 +1558,7 @@ const MiraiSpace = () => {
     } else {
       await supabase.from("space_likes").insert({ post_id: postId, user_id: user.id });
       // Send notification to post owner
-      const post = posts.find(p => p.id === postId);
+      const post = posts.find((p) => p.id === postId);
       if (post && post.user_id !== user.id) {
         const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
         await supabase.from("space_notifications").insert({
@@ -1304,14 +1572,18 @@ const MiraiSpace = () => {
       }
     }
     // Clear likers cache for this post
-    setPostLikers(prev => { const n = { ...prev }; delete n[postId]; return n; });
+    setPostLikers((prev) => {
+      const n = { ...prev };
+      delete n[postId];
+      return n;
+    });
     // Optimistic update
     setPosts((prev) =>
       prev.map((p) =>
         p.id === postId
           ? { ...p, is_liked: !isLiked, likes_count: isLiked ? p.likes_count - 1 : p.likes_count + 1 }
-          : p
-      )
+          : p,
+      ),
     );
   };
 
@@ -1349,7 +1621,9 @@ const MiraiSpace = () => {
       toast({ title: "Lỗi khi chỉnh sửa bài viết", variant: "destructive" });
     } else {
       toast({ title: "Đã cập nhật bài viết!" });
-      setPosts(prev => prev.map(p => p.id === editingPost.id ? { ...p, content: editContent.trim() || null, tags: editTags } : p));
+      setPosts((prev) =>
+        prev.map((p) => (p.id === editingPost.id ? { ...p, content: editContent.trim() || null, tags: editTags } : p)),
+      );
       setEditingPost(null);
     }
   };
@@ -1450,9 +1724,18 @@ const MiraiSpace = () => {
             supabase.from("profiles").select("full_name, avatar_url").eq("id", c.user_id).single(),
             supabase.from("space_comment_likes").select("id", { count: "exact", head: true }).eq("comment_id", c.id),
             user
-              ? supabase.from("space_comment_likes").select("id").eq("comment_id", c.id).eq("user_id", user.id).maybeSingle()
+              ? supabase
+                  .from("space_comment_likes")
+                  .select("id")
+                  .eq("comment_id", c.id)
+                  .eq("user_id", user.id)
+                  .maybeSingle()
               : Promise.resolve({ data: null }),
-            supabase.from("user_roles").select("role").eq("user_id", c.user_id).neq("role", "external" as any),
+            supabase
+              .from("user_roles")
+              .select("role")
+              .eq("user_id", c.user_id)
+              .neq("role", "external" as any),
           ]);
           return {
             ...c,
@@ -1462,14 +1745,17 @@ const MiraiSpace = () => {
             is_member: (roleRes.data && roleRes.data.length > 0) || false,
             replies: [],
           };
-        })
+        }),
       );
 
       // Build recursive tree
       const commentMap = new Map<string, Comment>();
-      enriched.forEach(c => { c.replies = []; commentMap.set(c.id, c); });
+      enriched.forEach((c) => {
+        c.replies = [];
+        commentMap.set(c.id, c);
+      });
       const rootComments: Comment[] = [];
-      enriched.forEach(c => {
+      enriched.forEach((c) => {
         if (c.parent_id && commentMap.has(c.parent_id)) {
           commentMap.get(c.parent_id)!.replies!.push(c);
         } else {
@@ -1503,12 +1789,11 @@ const MiraiSpace = () => {
       await fetchComments(postId);
       setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, comments_count: p.comments_count + 1 } : p)));
       // Send notification to post owner
-      const post = posts.find(p => p.id === postId);
+      const post = posts.find((p) => p.id === postId);
       if (post && post.user_id !== user.id) {
         const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
-        const truncated = content.split(/\s+/).length > 8
-          ? content.split(/\s+/).slice(0, 8).join(" ") + "..."
-          : content;
+        const truncated =
+          content.split(/\s+/).length > 8 ? content.split(/\s+/).slice(0, 8).join(" ") + "..." : content;
         await supabase.from("space_notifications").insert({
           user_id: post.user_id,
           actor_id: user.id,
@@ -1569,14 +1854,12 @@ const MiraiSpace = () => {
         .eq("user_id", user.id);
     } else {
       // Hard delete
-      await supabase
-        .from("space_comments")
-        .delete()
-        .eq("id", commentId)
-        .eq("user_id", user.id);
+      await supabase.from("space_comments").delete().eq("id", commentId).eq("user_id", user.id);
     }
     await fetchComments(postId);
-    setPosts(prev => prev.map(p => p.id === postId ? { ...p, comments_count: Math.max(0, p.comments_count - 1) } : p));
+    setPosts((prev) =>
+      prev.map((p) => (p.id === postId ? { ...p, comments_count: Math.max(0, p.comments_count - 1) } : p)),
+    );
     toast({ title: "Đã xóa bình luận" });
   };
 
@@ -1604,7 +1887,8 @@ const MiraiSpace = () => {
     const diffMs = until.getTime() - now.getTime();
     const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
     const diffHours = Math.ceil(diffMs / (1000 * 60 * 60));
-    if (diffDays > 1) return `${diffDays} ngày (đến ${until.toLocaleDateString("vi-VN")} ${until.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })})`;
+    if (diffDays > 1)
+      return `${diffDays} ngày (đến ${until.toLocaleDateString("vi-VN")} ${until.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })})`;
     if (diffHours > 0) return `${diffHours} giờ`;
     return "Sắp hết hạn";
   };
@@ -1612,19 +1896,26 @@ const MiraiSpace = () => {
   // Launch date gate for non-club members
   const MIRAISPACE_LAUNCH = new Date("2026-03-18T00:00:00+07:00");
   const isBeforeLaunch = Date.now() < MIRAISPACE_LAUNCH.getTime();
-  
+
   if (user && !isClubMember && isBeforeLaunch && !loading) {
     return (
-      <div className={`fixed inset-0 flex items-center justify-center ${isDark ? "bg-black text-gray-100" : "bg-gray-100 text-gray-900"}`}>
+      <div
+        className={`fixed inset-0 flex items-center justify-center ${isDark ? "bg-black text-gray-100" : "bg-gray-100 text-gray-900"}`}
+      >
         <div className="text-center max-w-sm mx-4">
-          <div className={`h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4 ${isDark ? "bg-pink-500/15" : "bg-pink-50"}`}>
+          <div
+            className={`h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4 ${isDark ? "bg-pink-500/15" : "bg-pink-50"}`}
+          >
             <Clock className="h-8 w-8 text-pink-500" />
           </div>
           <h2 className="text-xl font-bold mb-2">MiraiSpace chưa ra mắt</h2>
           <p className={`text-sm mb-4 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
             MiraiSpace sẽ chính thức ra mắt vào ngày 18/03/2026. Vui lòng quay lại sau!
           </p>
-          <Button onClick={() => navigate("/")} className={`rounded-xl ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
+          <Button
+            onClick={() => navigate("/")}
+            className={`rounded-xl ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
+          >
             Quay về trang chủ
           </Button>
         </div>
@@ -1633,26 +1924,45 @@ const MiraiSpace = () => {
   }
 
   return (
-    <div className={`fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "bg-black text-gray-100" : "space-light bg-gray-100 lg:bg-gradient-to-b lg:from-pink-50 lg:via-white lg:to-pink-50/30 text-gray-900"}`}>
-
+    <div
+      className={`fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "bg-black text-gray-100" : "space-light bg-gray-100 lg:bg-gradient-to-b lg:from-pink-50 lg:via-white lg:to-pink-50/30 text-gray-900"}`}
+    >
       {/* Banned overlay */}
       {banInfo?.banned && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm">
-          <div className={`mx-4 max-w-sm w-full rounded-2xl p-6 text-center shadow-2xl ${isDark ? "bg-gray-900 border border-gray-700" : "bg-white border border-gray-200"}`}>
+          <div
+            className={`mx-4 max-w-sm w-full rounded-2xl p-6 text-center shadow-2xl ${isDark ? "bg-gray-900 border border-gray-700" : "bg-white border border-gray-200"}`}
+          >
             <div className="flex items-center justify-center mb-4">
-              <div className={`h-16 w-16 rounded-full flex items-center justify-center ${isDark ? "bg-red-500/15" : "bg-red-50"}`}>
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              <div
+                className={`h-16 w-16 rounded-full flex items-center justify-center ${isDark ? "bg-red-500/15" : "bg-red-50"}`}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-8 w-8 text-red-500"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                </svg>
               </div>
             </div>
-            <h2 className="text-xl font-bold text-red-500 mb-2">
-              Tài khoản của bạn đã bị cấm
-            </h2>
+            <h2 className="text-xl font-bold text-red-500 mb-2">Tài khoản của bạn đã bị cấm</h2>
             <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-              Thời gian bị cấm: <span className={`font-semibold ${isDark ? "text-gray-200" : "text-gray-800"}`}>{getBanTimeText()}</span>
+              Thời gian bị cấm:{" "}
+              <span className={`font-semibold ${isDark ? "text-gray-200" : "text-gray-800"}`}>{getBanTimeText()}</span>
             </p>
             <div className="mt-6">
-              <Button variant="ghost" onClick={() => navigate("/")}
-                className={`w-full rounded-xl text-xs ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}>
+              <Button
+                variant="ghost"
+                onClick={() => navigate("/")}
+                className={`w-full rounded-xl text-xs ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}
+              >
                 Quay về trang chủ
               </Button>
             </div>
@@ -1660,13 +1970,27 @@ const MiraiSpace = () => {
         </div>
       )}
       {/* Header - Facebook style on mobile */}
-      <div className={`sticky top-0 z-50 backdrop-blur-md border-b shrink-0 transition-colors duration-300 ${isDark ? "bg-gray-950/80 border-gray-800" : "bg-white/90 border-gray-200"}`}>
+      <div
+        className={`sticky top-0 z-50 backdrop-blur-md border-b shrink-0 transition-colors duration-300 ${isDark ? "bg-gray-950/80 border-gray-800" : "bg-white/90 border-gray-200"}`}
+      >
         {/* Row 1: Logo + action icons */}
         <div className="w-full flex items-center gap-2 px-4 md:px-6 py-2">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/?from=space')} className={`lg:flex hidden ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate("/?from=space")}
+            className={`lg:flex hidden ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}
+          >
             <Home className="h-5 w-5" />
           </Button>
-          <h1 onClick={() => { setActiveView("feed"); setMobileTab("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={`text-2xl lg:text-xl font-bold bg-gradient-to-r bg-clip-text text-transparent cursor-pointer ${isDark ? "from-pink-400 to-rose-400" : "from-pink-500 to-rose-500"}`}>
+          <h1
+            onClick={() => {
+              setActiveView("feed");
+              setMobileTab("home");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className={`text-2xl lg:text-xl font-bold bg-gradient-to-r bg-clip-text text-transparent cursor-pointer ${isDark ? "from-pink-400 to-rose-400" : "from-pink-500 to-rose-500"}`}
+          >
             MiraiSpace
           </h1>
           <div className="flex-1" />
@@ -1678,41 +2002,90 @@ const MiraiSpace = () => {
                   variant="ghost"
                   size="icon"
                   onClick={() => setActiveView(activeView === "dashboard" ? "feed" : "dashboard")}
-                  className={`h-9 w-9 rounded-full ${activeView === "dashboard" ? (isDark ? "bg-blue-500/20 text-blue-400" : "bg-blue-100 text-blue-600") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100")}`}
+                  className={`h-9 w-9 rounded-full ${activeView === "dashboard" ? (isDark ? "bg-blue-500/20 text-blue-400" : "bg-blue-100 text-blue-600") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}
                 >
                   <BarChart3 className="h-5 w-5" />
                 </Button>
               )}
               {/* Desktop: show all header icons */}
-              <Button variant="ghost" size="icon" onClick={() => setFriendSearchOpen(true)} className={`hidden lg:flex h-9 w-9 rounded-full ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setFriendSearchOpen(true)}
+                className={`hidden lg:flex h-9 w-9 rounded-full ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}
+              >
                 <Search className="h-5 w-5" />
               </Button>
               {/* Mobile: Create post button */}
-              <Button variant="ghost" size="icon" onClick={() => setCreatePostOpen(true)} className={`lg:hidden h-9 w-9 rounded-full ${isDark ? "bg-gray-800 text-gray-300" : "bg-gray-100 text-gray-600"}`}>
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setCreatePostOpen(true)}
+                className={`lg:hidden h-9 w-9 rounded-full ${isDark ? "bg-gray-800 text-gray-300" : "bg-gray-100 text-gray-600"}`}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
               </Button>
               {/* Search - mobile */}
-              <Button variant="ghost" size="icon" onClick={() => setFriendSearchOpen(true)} className={`lg:hidden h-9 w-9 rounded-full ${isDark ? "bg-gray-800 text-gray-300" : "bg-gray-100 text-gray-600"}`}>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setFriendSearchOpen(true)}
+                className={`lg:hidden h-9 w-9 rounded-full ${isDark ? "bg-gray-800 text-gray-300" : "bg-gray-100 text-gray-600"}`}
+              >
                 <Search className="h-5 w-5" />
               </Button>
               {/* Music Player toggle */}
-              <Button variant="ghost" size="icon" onClick={() => setMusicPlayerVisible(v => !v)} className={`h-9 w-9 rounded-full ${musicPlayerVisible ? (isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600") : (isDark ? "lg:text-gray-300 lg:hover:bg-gray-800 bg-gray-800 text-gray-300 lg:bg-transparent" : "lg:text-gray-600 lg:hover:bg-gray-100 bg-gray-100 text-gray-600 lg:bg-transparent")}`}>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setMusicPlayerVisible((v) => !v)}
+                className={`h-9 w-9 rounded-full ${musicPlayerVisible ? (isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600") : isDark ? "lg:text-gray-300 lg:hover:bg-gray-800 bg-gray-800 text-gray-300 lg:bg-transparent" : "lg:text-gray-600 lg:hover:bg-gray-100 bg-gray-100 text-gray-600 lg:bg-transparent"}`}
+              >
                 <Music className="h-5 w-5" />
               </Button>
               {/* Messenger */}
-              <Popover open={msgDropdownOpen} onOpenChange={(open) => { setMsgDropdownOpen(open); if (open) fetchMsgFriends(); }}>
+              <Popover
+                open={msgDropdownOpen}
+                onOpenChange={(open) => {
+                  setMsgDropdownOpen(open);
+                  if (open) fetchMsgFriends();
+                }}
+              >
                 <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon" className={`relative overflow-visible h-9 w-9 rounded-full lg:rounded-md ${isDark ? "lg:text-gray-300 lg:hover:bg-gray-800 bg-gray-800 text-gray-300 lg:bg-transparent" : "lg:text-gray-600 lg:hover:bg-gray-100 bg-gray-100 text-gray-600 lg:bg-transparent"}`}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className={`relative overflow-visible h-9 w-9 rounded-full lg:rounded-md ${isDark ? "lg:text-gray-300 lg:hover:bg-gray-800 bg-gray-800 text-gray-300 lg:bg-transparent" : "lg:text-gray-600 lg:hover:bg-gray-100 bg-gray-100 text-gray-600 lg:bg-transparent"}`}
+                  >
                     <MessageSquare className="h-5 w-5" />
                     {unreadMessages > 0 && (
                       <span className="absolute -top-1 -right-1 h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center px-1 pointer-events-none">
-                        {unreadMessages > 9 ? '9+' : unreadMessages}
+                        {unreadMessages > 9 ? "9+" : unreadMessages}
                       </span>
                     )}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent align="end" className={`w-80 p-0 max-h-[400px] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200"}`}>
-                  <div className={`px-4 py-2.5 border-b font-bold text-sm ${isDark ? "border-gray-800" : "border-gray-100"}`}>Tin nhắn</div>
+                <PopoverContent
+                  align="end"
+                  className={`w-80 p-0 max-h-[400px] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200"}`}
+                >
+                  <div
+                    className={`px-4 py-2.5 border-b font-bold text-sm ${isDark ? "border-gray-800" : "border-gray-100"}`}
+                  >
+                    Tin nhắn
+                  </div>
                   <div className="flex-1 overflow-y-auto">
                     {msgFriendsLoading ? (
                       <div className="flex justify-center py-8">
@@ -1733,7 +2106,9 @@ const MiraiSpace = () => {
                           <div className="relative">
                             <Avatar className="h-10 w-10">
                               <AvatarImage src={friend.avatar_url || ""} />
-                              <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                              <AvatarFallback
+                                className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                              >
                                 {(friend.full_name || friend.email || "?")[0]?.toUpperCase()}
                               </AvatarFallback>
                             </Avatar>
@@ -1744,11 +2119,15 @@ const MiraiSpace = () => {
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                            <p
+                              className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}
+                            >
                               {friend.full_name || friend.email.split("@")[0]}
                             </p>
                             {friend.last_message && (
-                              <p className={`text-xs truncate mt-0.5 ${(friend.unread_count || 0) > 0 ? (isDark ? "text-gray-200 font-medium" : "text-gray-700 font-medium") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
+                              <p
+                                className={`text-xs truncate mt-0.5 ${(friend.unread_count || 0) > 0 ? (isDark ? "text-gray-200 font-medium" : "text-gray-700 font-medium") : isDark ? "text-gray-500" : "text-gray-400"}`}
+                              >
                                 {friend.last_message}
                               </p>
                             )}
@@ -1767,7 +2146,11 @@ const MiraiSpace = () => {
               {/* Desktop: Notification + User menu */}
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon" className={`hidden lg:flex relative ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className={`hidden lg:flex relative ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}
+                  >
                     <Bell className="h-5 w-5" />
                     {unreadCount > 0 && (
                       <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] flex items-center justify-center px-1">
@@ -1776,18 +2159,30 @@ const MiraiSpace = () => {
                     )}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent align="end" className={`w-80 p-0 max-h-[400px] flex flex-col ${isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"}`}>
-                  <div className={`flex items-center justify-between px-4 py-3 border-b shrink-0 ${isDark ? "border-gray-700" : "border-gray-100"}`}>
+                <PopoverContent
+                  align="end"
+                  className={`w-80 p-0 max-h-[400px] flex flex-col ${isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"}`}
+                >
+                  <div
+                    className={`flex items-center justify-between px-4 py-3 border-b shrink-0 ${isDark ? "border-gray-700" : "border-gray-100"}`}
+                  >
                     <h3 className={`font-semibold text-sm ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h3>
                     {unreadCount > 0 && (
-                      <Button variant="ghost" size="sm" onClick={markAllRead} className={`text-xs h-7 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={markAllRead}
+                        className={`text-xs h-7 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+                      >
                         Đọc tất cả
                       </Button>
                     )}
                   </div>
                   <ScrollArea className="flex-1 overflow-y-auto">
                     {notifications.length === 0 ? (
-                      <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có thông báo</p>
+                      <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                        Chưa có thông báo
+                      </p>
                     ) : (
                       notifications.map((notif) => (
                         <div
@@ -1806,15 +2201,26 @@ const MiraiSpace = () => {
                           }}
                           className={`px-4 py-3 border-b cursor-pointer transition-colors ${isDark ? `border-gray-800 ${notif.is_read ? "bg-gray-900" : "bg-gray-800/50"} hover:bg-gray-800` : `border-gray-100 ${notif.is_read ? "bg-white" : "bg-blue-50/50"} hover:bg-gray-50`}`}
                         >
-                          <p className={`text-sm font-medium ${isDark ? "text-gray-200" : "text-gray-800"}`}>{notif.title}</p>
-                          <p className={`text-xs mt-0.5 ${isDark ? "text-gray-400" : "text-gray-500"}`}>{notif.content}</p>
+                          <p className={`text-sm font-medium ${isDark ? "text-gray-200" : "text-gray-800"}`}>
+                            {notif.title}
+                          </p>
+                          <p className={`text-xs mt-0.5 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                            {notif.content}
+                          </p>
                           <div className="flex items-center justify-between mt-1">
                             <p className={`text-[10px] ${isDark ? "text-gray-600" : "text-gray-400"}`}>
                               {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: vi })}
                             </p>
                             {notif.type === "friend_request" && notif.actor_id && (
-                              <Button size="sm" variant="ghost" className={`h-6 text-[11px] px-2 ${isDark ? "text-pink-400 hover:bg-gray-700" : "text-pink-500 hover:bg-pink-100"}`}
-                                onClick={(e) => { e.stopPropagation(); handleShowProfilePopup(notif.actor_id); }}>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className={`h-6 text-[11px] px-2 ${isDark ? "text-pink-400 hover:bg-gray-700" : "text-pink-500 hover:bg-pink-100"}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleShowProfilePopup(notif.actor_id);
+                                }}
+                              >
                                 Xem
                               </Button>
                             )}
@@ -1832,40 +2238,73 @@ const MiraiSpace = () => {
                     <button className="flex items-center gap-2 outline-none cursor-pointer">
                       <Avatar className="h-7 w-7">
                         <AvatarImage src={userProfile?.avatar_url || ""} />
-                        <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                        <AvatarFallback
+                          className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                        >
                           {(userProfile?.full_name || user.email || "?")[0]?.toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-                      <span className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                      <span
+                        className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}
+                      >
                         {userProfile?.full_name || user.email?.split("@")[0]}
                       </span>
-                      {isClubMember && <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>}
-                      {isCurrentUserMod && <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Moderator</span>}
+                      {isClubMember && (
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">
+                          MiraiJC
+                        </span>
+                      )}
+                      {isCurrentUserMod && (
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">
+                          Moderator
+                        </span>
+                      )}
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className={isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200 shadow-lg"}>
-                    <DropdownMenuItem onClick={() => handleShowProfile()} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}>
+                  <DropdownMenuContent
+                    align="end"
+                    className={isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200 shadow-lg"}
+                  >
+                    <DropdownMenuItem
+                      onClick={() => handleShowProfile()}
+                      className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}
+                    >
                       <User className="h-4 w-4 mr-2" /> Profile
                     </DropdownMenuItem>
                     {isClubMember && (
-                      <DropdownMenuItem onClick={() => navigate("/admin")} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}>
+                      <DropdownMenuItem
+                        onClick={() => navigate("/admin")}
+                        className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}
+                      >
                         <ArrowRightLeft className="h-4 w-4 mr-2" /> Tài khoản nội bộ
                       </DropdownMenuItem>
                     )}
-                    <DropdownMenuItem onClick={handleSignOut} className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}>
+                    <DropdownMenuItem
+                      onClick={handleSignOut}
+                      className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}
+                    >
                       <LogOut className="h-4 w-4 mr-2" /> Đăng xuất
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
               {/* Desktop: Theme toggle */}
-              <Button variant="ghost" size="icon" onClick={toggleSpaceTheme} className={`hidden lg:flex ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleSpaceTheme}
+                className={`hidden lg:flex ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}
+              >
                 {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </Button>
             </div>
           )}
           {!user && (
-            <Button size="sm" onClick={() => navigate("/space/auth")} className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
+            <Button
+              size="sm"
+              onClick={() => navigate("/space/auth")}
+              className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
+            >
               <LogIn className="h-4 w-4 mr-1.5" /> Đăng nhập
             </Button>
           )}
@@ -1873,7 +2312,10 @@ const MiraiSpace = () => {
 
         {/* Row 2: Mobile Tab Bar (Facebook-style) */}
         {user && (
-          <div className={`lg:hidden flex items-center border-t relative ${isDark ? "border-gray-800" : "border-gray-100"}`} style={{ maxWidth: "100%" }}>
+          <div
+            className={`lg:hidden flex items-center border-t relative ${isDark ? "border-gray-800" : "border-gray-100"}`}
+            style={{ maxWidth: "100%" }}
+          >
             {/* Sliding indicator */}
             <div
               className={`absolute top-0 h-[3px] rounded-full transition-all duration-300 ease-in-out ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
@@ -1904,16 +2346,18 @@ const MiraiSpace = () => {
                     if (tab.id === "home") setActiveView("feed");
                   }}
                   className={`flex-1 flex flex-col items-center justify-center py-2 md:py-2.5 relative transition-colors duration-200 ${
-                    isActive
-                      ? (isDark ? "text-pink-400" : "text-pink-500")
-                      : (isDark ? "text-gray-500" : "text-gray-400")
+                    isActive ? (isDark ? "text-pink-400" : "text-pink-500") : isDark ? "text-gray-500" : "text-gray-400"
                   }`}
                 >
                   <div className="relative">
                     {tab.avatar ? (
-                      <Avatar className={`h-8 w-8 md:h-9 md:w-9 transition-all duration-200 ${isActive ? "ring-2 ring-pink-500" : ""}`}>
+                      <Avatar
+                        className={`h-8 w-8 md:h-9 md:w-9 transition-all duration-200 ${isActive ? "ring-2 ring-pink-500" : ""}`}
+                      >
                         <AvatarImage src={userProfile?.avatar_url || ""} />
-                        <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-gray-800 text-gray-400" : "bg-gray-100 text-gray-500"}`}>
+                        <AvatarFallback
+                          className={`text-[10px] font-semibold ${isDark ? "bg-gray-800 text-gray-400" : "bg-gray-100 text-gray-500"}`}
+                        >
                           {(userProfile?.full_name || "?")[0]?.toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
@@ -1940,1067 +2384,1502 @@ const MiraiSpace = () => {
       </div>
 
       <div className="flex-1 overflow-y-auto pb-8 md:pb-10">
-
-
-      {/* Mobile: Event tab */}
-      {user && (
-        <div className={`${mobileTab === "event" ? "block lg:hidden" : "hidden"}`}>
-          <div className="max-w-2xl mx-auto">
-            <SpaceEventTab isDark={isDark} userId={user.id} />
-          </div>
-        </div>
-      )}
-
-      {/* Mobile: HoYoverse tab */}
-      <div className={`${mobileTab === "hoyoverse" ? "block lg:hidden" : "hidden"}`}>
-        <div className="max-w-2xl mx-auto">
-          <SpaceHoyoverseTab isDark={isDark} />
-        </div>
-      </div>
-
-      {/* Mobile: Uma Musume tab */}
-      <div className={`${mobileTab === "umamusume" ? "block lg:hidden" : "hidden"}`}>
-        <div className="max-w-2xl mx-auto">
-          <SpaceUmaMusumeTab isDark={isDark} />
-        </div>
-      </div>
-
-      {/* Mobile: F1 tab */}
-      <div className={`${mobileTab === "f1" ? "block lg:hidden" : "hidden"}`}>
-        <div className="max-w-2xl mx-auto">
-          <SpaceF1Tab isDark={isDark} />
-        </div>
-      </div>
-
-      {/* Mobile: Friends tab */}
-      <div className={`px-4 md:px-6 py-3 space-y-1 max-w-2xl mx-auto ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Bạn bè</h2>
-          <Button variant="ghost" size="sm" onClick={() => setFriendSearchOpen(true)} className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}>
-            <Search className="h-3.5 w-3.5 mr-1" /> Tìm bạn
-          </Button>
-        </div>
-        {/* Sub-tabs with sliding indicator */}
-        <div className={`flex rounded-lg overflow-hidden mb-3 relative ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
-          {/* Sliding background */}
-          <div
-            className={`absolute top-0 bottom-0 w-1/2 rounded-lg transition-transform duration-300 ease-in-out ${isDark ? "bg-pink-600" : "bg-pink-500"}`}
-            style={{ transform: friendsSubTab === "requests" ? "translateX(100%)" : "translateX(0)" }}
-          />
-          <button
-            onClick={() => setFriendsSubTab("list")}
-            className={`flex-1 py-2 text-sm font-medium transition-colors duration-200 relative z-10 ${friendsSubTab === "list" ? "text-white" : (isDark ? "text-gray-400" : "text-gray-500")}`}
-          >
-            Bạn bè ({friendsList.length})
-          </button>
-          <button
-            onClick={() => setFriendsSubTab("requests")}
-            className={`flex-1 py-2 text-sm font-medium transition-colors duration-200 relative z-10 ${friendsSubTab === "requests" ? "text-white" : (isDark ? "text-gray-400" : "text-gray-500")}`}
-          >
-            Yêu cầu kết bạn {friendRequests.length > 0 && <span className="ml-1 inline-flex items-center justify-center h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[9px] font-bold px-1">{friendRequests.length}</span>}
-          </button>
-        </div>
-
-        {/* Content with slide-up animation */}
-        <div key={friendsSubTab} className="animate-[slideUp_0.3s_ease-out]">
-        {friendsLoading ? (
-          <div className="flex justify-center py-12"><Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} /></div>
-        ) : friendsSubTab === "list" ? (
-          friendsList.length === 0 ? (
-            <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-              <UserCheck className="h-12 w-12 mx-auto mb-3 opacity-30" />
-              <p className="text-sm">Chưa có bạn bè nào</p>
-              <Button variant="ghost" size="sm" onClick={() => setFriendSearchOpen(true)} className={`mt-2 text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}>
-                <Search className="h-3.5 w-3.5 mr-1" /> Tìm bạn bè
-              </Button>
-            </div>
-          ) : (
-            friendsList.map((friend, idx) => (
-              <div key={friend.id} className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}
-                style={{ animation: `slideUp 0.3s ease-out ${idx * 0.04}s both` }}>
-                <button onClick={() => handleShowProfile(friend.id)} className="shrink-0">
-                  <Avatar className="h-11 w-11">
-                    <AvatarImage src={friend.avatar_url || ""} />
-                    <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                      {(friend.full_name || friend.email || "?")[0]?.toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                </button>
-                <div className="flex-1 min-w-0">
-                  <button onClick={() => handleShowProfile(friend.id)} className="text-left">
-                    <p className={`text-sm font-semibold truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-                      {friend.full_name || friend.email.split("@")[0]}
-                      {friend.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
-                    </p>
-                  </button>
-                  <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{friend.email}</p>
-                </div>
-                <div className="flex gap-1.5">
-                  <Button size="sm" variant="ghost" onClick={() => {
-                    const chatFriend: ChatFriend = { id: friend.id, full_name: friend.full_name, avatar_url: friend.avatar_url, email: friend.email };
-                    const exists = openChats.find(c => c.friend.id === friend.id);
-                    if (!exists) setOpenChats(prev => [...prev, { friend: chatFriend, minimized: false }]);
-                    else setOpenChats(prev => prev.map(c => c.friend.id === friend.id ? { ...c, minimized: false } : c));
-                  }} className={`h-8 w-8 p-0 ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-500 hover:text-pink-500"}`}>
-                    <MessageSquare className="h-4 w-4" />
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => handleRemoveFriend(friend.friendship_id)}
-                    disabled={friendActionLoading === friend.friendship_id}
-                    className={`h-8 w-8 p-0 ${isDark ? "text-gray-500 hover:text-red-400" : "text-gray-400 hover:text-red-500"}`}>
-                    {friendActionLoading === friend.friendship_id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-4 w-4" />}
-                  </Button>
-                </div>
-              </div>
-            ))
-          )
-        ) : (
-          friendRequests.length === 0 ? (
-            <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-              <UserPlus className="h-12 w-12 mx-auto mb-3 opacity-30" />
-              <p className="text-sm">Không có yêu cầu kết bạn nào</p>
-            </div>
-          ) : (
-            friendRequests.map((req, idx) => (
-              <div key={req.id} className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}
-                style={{ animation: `slideUp 0.3s ease-out ${idx * 0.04}s both` }}>
-                <button onClick={() => handleShowProfile(req.id)} className="shrink-0">
-                  <Avatar className="h-11 w-11">
-                    <AvatarImage src={req.avatar_url || ""} />
-                    <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                      {(req.full_name || req.email || "?")[0]?.toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                </button>
-                <div className="flex-1 min-w-0">
-                  <button onClick={() => handleShowProfile(req.id)} className="text-left">
-                    <p className={`text-sm font-semibold truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-                      {req.full_name || req.email.split("@")[0]}
-                      {req.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
-                    </p>
-                  </button>
-                  <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{req.email}</p>
-                </div>
-                <div className="flex gap-1.5">
-                  <Button size="sm" onClick={() => handleAcceptRequest(req.friendship_id, req.requester_id)}
-                    disabled={friendActionLoading === req.requester_id}
-                    className={`h-8 text-xs ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"}`}>
-                    {friendActionLoading === req.requester_id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <><Check className="h-3.5 w-3.5 mr-1" /> Chấp nhận</>}
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => handleDeclineRequest(req.friendship_id, req.requester_id)}
-                    disabled={friendActionLoading === req.requester_id}
-                    className={`h-8 text-xs ${isDark ? "border-gray-700 text-gray-400 hover:text-red-400" : "border-gray-200 text-gray-500 hover:text-red-500"}`}>
-                    <X className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-            ))
-          )
-        )}
-        </div>
-      </div>
-
-      {/* Mobile: Notifications tab */}
-      <div className={`px-4 md:px-6 py-3 space-y-1 overflow-y-auto max-w-2xl mx-auto ${mobileTab === "notifications" ? "block lg:hidden" : "hidden"}`} style={{ maxHeight: "calc(100vh - 140px)" }}>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h2>
-          {unreadCount > 0 && (
-            <Button variant="ghost" size="sm" onClick={markAllRead} className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}>
-              Đọc tất cả
-            </Button>
-          )}
-        </div>
-        {notifications.length === 0 ? (
-          <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-            <Bell className="h-12 w-12 mx-auto mb-3 opacity-30" />
-            <p className="text-sm">Chưa có thông báo</p>
-          </div>
-        ) : (
-          notifications.map((notif) => (
-            <div
-              key={notif.id}
-              onClick={() => {
-                if (!notif.is_read) markNotificationRead(notif.id);
-                if ((notif.type === "like" || notif.type === "comment") && notif.reference_id) {
-                  setMobileTab("home");
-                  setTimeout(() => {
-                    const postEl = document.getElementById(`post-${notif.reference_id}`);
-                    if (postEl) {
-                      postEl.scrollIntoView({ behavior: "smooth", block: "center" });
-                      postEl.classList.add("ring-2", "ring-pink-400");
-                      setTimeout(() => postEl.classList.remove("ring-2", "ring-pink-400"), 2000);
-                    }
-                    if (notif.type === "comment") toggleComments(notif.reference_id);
-                  }, 100);
-                }
-              }}
-              className={`flex items-start gap-3 px-3 py-3 rounded-xl cursor-pointer transition-colors ${
-                isDark
-                  ? `${notif.is_read ? "" : "bg-gray-800/50"} hover:bg-gray-800/70`
-                  : `${notif.is_read ? "" : "bg-blue-50/60"} hover:bg-gray-50`
-              }`}
-            >
-              <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
-                {notif.type === "like" && <Heart className="h-5 w-5 text-pink-500" />}
-                {notif.type === "comment" && <MessageCircle className="h-5 w-5 text-blue-500" />}
-                {notif.type === "friend_request" && <UserPlus className="h-5 w-5 text-green-500" />}
-                {!["like", "comment", "friend_request"].includes(notif.type) && <Bell className="h-5 w-5 text-gray-400" />}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className={`text-sm ${notif.is_read ? "" : "font-semibold"} ${isDark ? "text-gray-200" : "text-gray-800"}`}>{notif.content}</p>
-                <p className={`text-xs mt-1 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                  {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: vi })}
-                </p>
-              </div>
-              {!notif.is_read && <div className="h-3 w-3 rounded-full bg-pink-500 shrink-0 mt-1.5" />}
-            </div>
-          ))
-        )}
-      </div>
-
-      {/* Mobile: Menu tab */}
-      <div className={`px-4 md:px-6 py-3 space-y-3 max-w-2xl mx-auto ${mobileTab === "menu" ? "block lg:hidden" : "hidden"}`}>
-        {user && userProfile && (
-          <button
-            onClick={() => handleShowProfile()}
-            className={`w-full flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "bg-gray-900 hover:bg-gray-800" : "bg-white shadow-sm hover:bg-gray-50"}`}
-          >
-            <Avatar className="h-12 w-12">
-              <AvatarImage src={userProfile.avatar_url || ""} />
-              <AvatarFallback className={`text-lg font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                {(userProfile.full_name || "?")[0]?.toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <div className="text-left flex-1 min-w-0">
-              <p className={`font-bold text-base truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-                {userProfile.full_name || user.email?.split("@")[0]}
-              </p>
-              <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Xem trang cá nhân</p>
-            </div>
-            <div className="flex items-center gap-1.5">
-              {isClubMember && <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">MiraiJC</span>}
-              {isCurrentUserMod && <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">Mod</span>}
-            </div>
-          </button>
-        )}
-        <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
-          {[
-            { icon: User, label: "Profile", onClick: () => handleShowProfile() },
-            { icon: Search, label: "Tìm bạn bè", onClick: () => setFriendSearchOpen(true) },
-            { icon: ShoppingCart, label: "Mua vé", onClick: () => navigate("/space/buy-tickets") },
-            { icon: Ticket, label: "Vé của bạn", onClick: () => navigate("/space/my-tickets") },
-            { icon: Heart, label: "Donate", onClick: () => navigate("/donate") },
-            ...(isClubMember ? [{ icon: ArrowRightLeft, label: "Tài khoản nội bộ", onClick: () => navigate("/admin") }] : []),
-            { icon: Home, label: "Trang chủ", onClick: () => navigate("/?from=space") },
-          ].map((item, i) => (
-            <button
-              key={i}
-              onClick={item.onClick}
-              className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800 last:border-0" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100 last:border-0"}`}
-            >
-              <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
-                <item.icon className="h-4 w-4" />
-              </div>
-              <span className="text-sm font-medium">{item.label}</span>
-            </button>
-          ))}
-        </div>
-        <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
-          <button
-            onClick={toggleSpaceTheme}
-            className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100"}`}
-          >
-            <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
-              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </div>
-            <span className="text-sm font-medium">{isDark ? "Chế độ sáng" : "Chế độ tối"}</span>
-          </button>
-          <button
-            onClick={handleSignOut}
-            className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-red-400 hover:bg-gray-800" : "text-red-500 hover:bg-red-50"}`}
-          >
-            <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-red-500/10" : "bg-red-50"}`}>
-              <LogOut className="h-4 w-4" />
-            </div>
-            <span className="text-sm font-medium">Đăng xuất</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Music Player Bar - sticky below header */}
-      {user && (
-        <div className="fixed top-[85px] md:top-[105px] lg:top-[53px] left-0 right-0 z-50">
-          <MusicPlayer userId={user.id} isDark={isDark} visible={musicPlayerVisible} onToggle={() => setMusicPlayerVisible(v => !v)} />
-        </div>
-      )}
-
-      {/* Feed / Dashboard / Tickets content - always visible on desktop, only on home tab on mobile */}
-      <div className={`${mobileTab !== "home" ? "hidden lg:block" : ""}`}>
-      {activeView === "dashboard" && user && (
-        <div className="px-3 py-4">
-          <SpaceModDashboard isDark={isDark} userId={user.id} />
-        </div>
-      )}
-
-
-      {(activeView === "feed" || activeView === "hoyoverse" || activeView === "f1" || activeView === "umamusume") && (
-      <div className={`mx-auto px-0 md:px-4 lg:px-3 py-1 md:py-2 lg:py-3 max-w-2xl lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5`}>
-        
-        {/* LEFT SIDEBAR - Desktop/Tablet landscape */}
-          <div className="hidden lg:block space-y-2.5 sticky top-3 self-start max-h-[calc(100vh-1.5rem)] overflow-y-auto scrollbar-thin">
-            {/* User Profile Card */}
-            {user && userProfile && (
-              <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-                <div className="flex items-center gap-3">
-                  <button onClick={() => handleShowProfile()} className="cursor-pointer">
-                    <Avatar className="h-12 w-12">
-                      <AvatarImage src={userProfile.avatar_url || ""} />
-                      <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                        {(userProfile.full_name || user.email || "?")[0]?.toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                  </button>
-                  <div className="min-w-0 flex-1">
-                    <p className={`font-semibold text-sm truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-                      {userProfile.full_name || user.email?.split("@")[0]}
-                    </p>
-                    {isClubMember && (
-                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none mt-0.5 ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Quick Nav */}
-            <div className={`rounded-xl p-2 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-              <button onClick={() => handleShowProfile()} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
-                <User className="h-4 w-4" /> Profile
-              </button>
-              <button onClick={() => setFriendSearchOpen(true)} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
-                <Search className="h-4 w-4" /> Tìm bạn bè
-              </button>
-              <button onClick={() => navigate("/space/buy-tickets")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
-                <ShoppingCart className="h-4 w-4" /> Mua vé
-              </button>
-              <button onClick={() => navigate("/space/my-tickets")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
-                <Ticket className="h-4 w-4" /> Vé của bạn
-              </button>
-              <button onClick={() => navigate("/donate")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}>
-                <Heart className="h-4 w-4" /> Donate
-              </button>
-              <button onClick={() => setActiveView(activeView === "hoyoverse" ? "feed" : "hoyoverse")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "hoyoverse" ? (isDark ? "bg-purple-500/20 text-purple-300" : "bg-purple-100 text-purple-700") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50")}`}>
-                <img src={hoyoverseLogo} alt="HoYoverse" className="h-4 w-4 rounded-full object-cover" /> HoYoverse
-              </button>
-              <button onClick={() => setActiveView(activeView === "f1" ? "feed" : "f1")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "f1" ? (isDark ? "bg-red-500/20 text-red-300" : "bg-red-100 text-red-700") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50")}`}>
-                <img src={f1Logo} alt="F1" className="h-4 w-4 object-contain" /> Formula 1
-              </button>
-              <button onClick={() => setActiveView(activeView === "umamusume" ? "feed" : "umamusume")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "umamusume" ? (isDark ? "bg-orange-500/20 text-orange-300" : "bg-orange-100 text-orange-700") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50")}`}>
-                <img src={umaLogo} alt="Uma Musume" className="h-4 w-auto object-contain" /> Uma Musume
-              </button>
-              {isClubMember && (
-                <button onClick={() => navigate("/admin")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
-                  <ArrowRightLeft className="h-4 w-4" /> Tài khoản nội bộ
-                </button>
-              )}
-              <button onClick={handleSignOut} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800 text-red-400" : "text-red-500 hover:bg-red-50"}`}>
-                <LogOut className="h-4 w-4" /> Đăng xuất
-              </button>
-            </div>
-
-            {/* Tag Filter */}
-            <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-              <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                🏷️ Lọc theo tag
-              </h3>
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  onClick={() => setFilterTag(null)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
-                    filterTag === null
-                      ? isDark ? "bg-pink-900/40 text-pink-300 ring-1 ring-pink-500/50" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
-                      : isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
-                  }`}
-                >
-                  Tất cả
-                </button>
-                {POST_TAGS.map(tag => (
-                  <button
-                    key={tag.value}
-                    onClick={() => setFilterTag(filterTag === tag.value ? null : tag.value)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
-                      filterTag === tag.value
-                        ? `${isDark ? tag.darkColor : tag.color} ${isDark ? tag.darkTextColor : tag.textColor} ring-1 ring-current`
-                        : `${isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`
-                    }`}
-                  >
-                    {tag.label}
-                  </button>
-                ))}
-                {user && (
-                  <TooltipProvider delayDuration={200}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <button
-                          onClick={() => setShowSuggestTag(true)}
-                          className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
-                            isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-pink-400" : "bg-gray-100 text-gray-400 hover:bg-gray-200 hover:text-pink-500"
-                          }`}
-                        >
-                          +
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" className="text-xs">Đề xuất tag</TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                )}
-              </div>
-            </div>
-
-            {/* Vouchers */}
-            {user && (
-              <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-                <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                  🎟️ Voucher của bạn
-                </h3>
-                {userVouchers.length > 0 ? (
-                  <div className="space-y-1.5">
-                    {userVouchers.map((v: any) => (
-                      <div key={v.id} className={`px-3 py-2 rounded-lg text-xs ${isDark ? "bg-green-500/10 border border-green-500/20" : "bg-green-50 border border-green-200"}`}>
-                        <div className="flex items-center justify-between">
-                          <span className={`font-bold ${isDark ? "text-green-400" : "text-green-700"}`}>
-                            Giảm {Number(v.discount_amount).toLocaleString("vi-VN")}đ
-                          </span>
-                          <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-600"}`}>Mua vé</span>
-                        </div>
-                        <p className={`text-[10px] mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                          Mã: {v.code} • HSD: {v.expires_at ? new Date(v.expires_at).toLocaleDateString("vi-VN") : "Không giới hạn"}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className={`text-[10px] text-center py-2 ${isDark ? "text-gray-600" : "text-gray-400"}`}>
-                    Chưa có voucher nào
-                  </p>
-                )}
-              </div>
-            )}
-
-            {/* Footer */}
-            <p className={`text-[10px] text-center ${isDark ? "text-gray-700" : "text-gray-300"}`}>
-              MiraiSpace © {new Date().getFullYear()}
-            </p>
-          </div>
-
-        {/* CENTER - Content */}
-        <div className="space-y-2.5 md:space-y-3 min-w-0">
-
-        {activeView === "feed" && <>
-        {/* Create Post */}
+        {/* Mobile: Event tab */}
         {user && (
-          <>
-            <div
-              onClick={() => setCreatePostOpen(true)}
-              className={`lg:rounded-xl p-2.5 md:p-3 flex items-center gap-2.5 md:gap-3 cursor-pointer transition-colors ${isDark ? "bg-gray-900 border-y lg:border border-gray-800 hover:bg-gray-800/70" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm hover:bg-gray-50"}`}
-            >
-              <Avatar className="h-9 w-9 md:h-10 md:w-10 shrink-0">
-                <AvatarImage src={userProfile?.avatar_url || ""} />
-                <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                  {(userProfile?.full_name || "?")[0]?.toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div className={`flex-1 rounded-full border px-4 py-2 text-sm ${isDark ? "border-gray-700 text-gray-500" : "border-gray-200 text-gray-400"}`}>
-                {userProfile?.full_name ? `${userProfile.full_name} ơi, bạn đang nghĩ gì?` : "Bạn đang nghĩ gì?"}
-              </div>
-              <div className="flex items-center gap-1 shrink-0">
-                <div className={`p-1.5 rounded ${isDark ? "text-green-400" : "text-green-500"}`}><ImageIcon className="h-5 w-5" /></div>
-                <div className={`p-1.5 rounded ${isDark ? "text-red-400" : "text-red-500"}`}><Video className="h-5 w-5" /></div>
-              </div>
+          <div className={`${mobileTab === "event" ? "block lg:hidden" : "hidden"}`}>
+            <div className="max-w-2xl mx-auto">
+              <SpaceEventTab isDark={isDark} userId={user.id} />
             </div>
-
-            <CreatePostDialog
-              open={createPostOpen}
-              onOpenChange={setCreatePostOpen}
-              userId={user.id}
-              userProfile={userProfile}
-              isDark={isDark}
-              onPostCreated={() => fetchPosts(0, false)}
-            />
-          </>
+          </div>
         )}
 
-        {/* Posts */}
-        {loading ? (
-          <div className="flex justify-center py-12">
-            <Loader2 className={`h-8 w-8 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+        {/* Mobile: HoYoverse tab */}
+        <div className={`${mobileTab === "hoyoverse" ? "block lg:hidden" : "hidden"}`}>
+          <div className="max-w-2xl mx-auto">
+            <SpaceHoyoverseTab isDark={isDark} />
           </div>
-        ) : posts.length === 0 ? (
-          <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-            <p className="text-lg font-medium">Chưa có bài viết nào</p>
-            <p className="text-sm">Hãy là người đầu tiên chia sẻ!</p>
+        </div>
+
+        {/* Mobile: Uma Musume tab */}
+        <div className={`${mobileTab === "umamusume" ? "block lg:hidden" : "hidden"}`}>
+          <div className="max-w-2xl mx-auto">
+            <SpaceUmaMusumeTab isDark={isDark} />
           </div>
-        ) : (
-          posts.filter(p => !filterTag || (p.tags && p.tags.includes(filterTag))).map((post) => (
-            <div key={post.id} id={`post-${post.id}`} className={`lg:rounded-xl overflow-hidden transition-all duration-300 ${isDark ? "bg-gray-900 border-y lg:border border-gray-800" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm"}`}>
-              {/* Post Header */}
-              <div className="flex items-center gap-2.5 md:gap-3 px-3 md:px-4 pt-3 pb-1.5">
-                <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer shrink-0">
-                  <AvatarWithFrame
-                    src={post.profiles?.avatar_url}
-                    fallback={(post.profiles?.full_name || "?")[0]?.toUpperCase()}
-                    frame={(post.profiles as any)?.avatar_frame}
-                    size={40}
-                    isDark={isDark}
-                  />
-                </button>
-                <div className="flex-1 min-w-0">
-                   <div className="flex items-center flex-wrap gap-x-1">
-                     <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer text-left">
-                       <span className="font-semibold text-sm flex items-center gap-1.5">
-                         {post.profiles?.full_name || "Người dùng"}
-                          {post.is_member && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>}
-                           {post.is_moderator && <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-blue-100 text-blue-600 border border-blue-200"}`}>Moderator</span>}
-                           
-                       </span>
-                     </button>
-                     {post.tagged_users && post.tagged_users.length > 0 && (
-                       <span className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                         {" cùng với "}
-                         {post.tagged_users.length <= 2
-                           ? post.tagged_users.map((t, i) => (
-                               <span key={t.id}>
-                                 {i > 0 && " và "}
-                                 <button onClick={() => handleShowProfile(t.id)} className={`font-semibold hover:underline ${isDark ? "text-gray-200" : "text-gray-700"}`}>
-                                   {t.full_name || "Người dùng"}
-                                 </button>
-                               </span>
-                             ))
-                           : <>
-                               <button onClick={() => handleShowProfile(post.tagged_users![0].id)} className={`font-semibold hover:underline ${isDark ? "text-gray-200" : "text-gray-700"}`}>
-                                 {post.tagged_users[0].full_name || "Người dùng"}
-                               </button>
-                               {" và "}
-                               <span className="font-medium">{post.tagged_users.length - 1} người khác</span>
-                             </>
-                         }
-                       </span>
-                     )}
-                   </div>
-                  <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                    {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}
-                  </p>
-                </div>
-                {user && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className={`h-8 w-8 ${isDark ? "text-gray-500 hover:bg-gray-800" : "text-gray-400 hover:bg-pink-50"}`}>
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className={isDark ? "bg-gray-900 border-gray-700" : "bg-white border-pink-100 shadow-lg"}>
-                      {user.id !== post.user_id && (
-                        <DropdownMenuItem onClick={() => setReportingPostId(post.id)} className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}>
-                          <Flag className="h-3.5 w-3.5 text-orange-400" />
-                          Báo cáo bài viết
-                        </DropdownMenuItem>
-                      )}
-                      {user.id === post.user_id && !post.repost_of && (
-                        <DropdownMenuItem onClick={() => openEditPost(post)} className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}>
-                          <Pencil className="h-3.5 w-3.5 text-blue-400" />
-                          Chỉnh sửa bài viết
-                        </DropdownMenuItem>
-                      )}
-                      {(user.id === post.user_id || isCurrentUserMod) && (
-                        <DropdownMenuItem onClick={() => handleDeletePost(post.id)} className={`cursor-pointer gap-2 text-red-400 ${isDark ? "focus:bg-gray-800" : "focus:bg-pink-50"}`}>
-                          <Trash2 className="h-3.5 w-3.5" />
-                          Xóa bài viết
-                        </DropdownMenuItem>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
+        </div>
+
+        {/* Mobile: F1 tab */}
+        <div className={`${mobileTab === "f1" ? "block lg:hidden" : "hidden"}`}>
+          <div className="max-w-2xl mx-auto">
+            <SpaceF1Tab isDark={isDark} />
+          </div>
+        </div>
+
+        {/* Mobile: Friends tab */}
+        <div
+          className={`px-4 md:px-6 py-3 space-y-1 max-w-2xl mx-auto ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}
+        >
+          <div className="flex items-center justify-between mb-3">
+            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Bạn bè</h2>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setFriendSearchOpen(true)}
+              className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}
+            >
+              <Search className="h-3.5 w-3.5 mr-1" /> Tìm bạn
+            </Button>
+          </div>
+          {/* Sub-tabs with sliding indicator */}
+          <div className={`flex rounded-lg overflow-hidden mb-3 relative ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+            {/* Sliding background */}
+            <div
+              className={`absolute top-0 bottom-0 w-1/2 rounded-lg transition-transform duration-300 ease-in-out ${isDark ? "bg-pink-600" : "bg-pink-500"}`}
+              style={{ transform: friendsSubTab === "requests" ? "translateX(100%)" : "translateX(0)" }}
+            />
+            <button
+              onClick={() => setFriendsSubTab("list")}
+              className={`flex-1 py-2 text-sm font-medium transition-colors duration-200 relative z-10 ${friendsSubTab === "list" ? "text-white" : isDark ? "text-gray-400" : "text-gray-500"}`}
+            >
+              Bạn bè ({friendsList.length})
+            </button>
+            <button
+              onClick={() => setFriendsSubTab("requests")}
+              className={`flex-1 py-2 text-sm font-medium transition-colors duration-200 relative z-10 ${friendsSubTab === "requests" ? "text-white" : isDark ? "text-gray-400" : "text-gray-500"}`}
+            >
+              Yêu cầu kết bạn{" "}
+              {friendRequests.length > 0 && (
+                <span className="ml-1 inline-flex items-center justify-center h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[9px] font-bold px-1">
+                  {friendRequests.length}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {/* Content with slide-up animation */}
+          <div key={friendsSubTab} className="animate-[slideUp_0.3s_ease-out]">
+            {friendsLoading ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
               </div>
-
-              {/* Repost indicator */}
-              {post.repost_of && (
-                <div className={`px-3 pb-1 text-xs flex items-center gap-1 ${isDark ? "text-green-400" : "text-green-600"}`}>
-                  <Repeat2 className="h-3 w-3" /> Đã repost
+            ) : friendsSubTab === "list" ? (
+              friendsList.length === 0 ? (
+                <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  <UserCheck className="h-12 w-12 mx-auto mb-3 opacity-30" />
+                  <p className="text-sm">Chưa có bạn bè nào</p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setFriendSearchOpen(true)}
+                    className={`mt-2 text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}
+                  >
+                    <Search className="h-3.5 w-3.5 mr-1" /> Tìm bạn bè
+                  </Button>
                 </div>
-              )}
-
-              {/* Caption for repost */}
-              {post.repost_of && post.repost_caption && (
-                <div className="px-3 pb-2">
-                  <p className="text-sm whitespace-pre-wrap">{post.repost_caption}</p>
-                </div>
-              )}
-
-              {/* Embedded original post (for reposts) */}
-              {post.repost_of ? (
-                <div className={`mx-3 mb-2 rounded-xl border overflow-hidden ${isDark ? "border-gray-700 bg-gray-800/50" : "border-gray-200 bg-gray-50"}`}>
-                  {/* Original post header */}
-                  <div className="flex items-center gap-2 p-2.5">
-                    <button onClick={() => handleShowProfile(post.repost_of!.user_id)} className="shrink-0">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={post.repost_of.profiles?.avatar_url || ""} />
-                        <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                          {(post.repost_of.profiles?.full_name || "?")[0]?.toUpperCase()}
+              ) : (
+                friendsList.map((friend, idx) => (
+                  <div
+                    key={friend.id}
+                    className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}
+                    style={{ animation: `slideUp 0.3s ease-out ${idx * 0.04}s both` }}
+                  >
+                    <button onClick={() => handleShowProfile(friend.id)} className="shrink-0">
+                      <Avatar className="h-11 w-11">
+                        <AvatarImage src={friend.avatar_url || ""} />
+                        <AvatarFallback
+                          className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                        >
+                          {(friend.full_name || friend.email || "?")[0]?.toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                     </button>
                     <div className="flex-1 min-w-0">
-                      <button onClick={() => handleShowProfile(post.repost_of!.user_id)} className="text-left">
-                        <span className="font-semibold text-xs flex items-center gap-1">
-                          {post.repost_of.profiles?.full_name || "Người dùng"}
-                          {post.repost_of.is_member && <span className={`inline-flex items-center px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
-                        </span>
+                      <button onClick={() => handleShowProfile(friend.id)} className="text-left">
+                        <p
+                          className={`text-sm font-semibold truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}
+                        >
+                          {friend.full_name || friend.email.split("@")[0]}
+                          {friend.is_member && (
+                            <span
+                              className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}
+                            >
+                              MiraiJC
+                            </span>
+                          )}
+                        </p>
                       </button>
-                      <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                        {formatDistanceToNow(new Date(post.repost_of.created_at), { addSuffix: true, locale: vi })}
-                      </p>
+                      <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{friend.email}</p>
+                    </div>
+                    <div className="flex gap-1.5">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          const chatFriend: ChatFriend = {
+                            id: friend.id,
+                            full_name: friend.full_name,
+                            avatar_url: friend.avatar_url,
+                            email: friend.email,
+                          };
+                          const exists = openChats.find((c) => c.friend.id === friend.id);
+                          if (!exists) setOpenChats((prev) => [...prev, { friend: chatFriend, minimized: false }]);
+                          else
+                            setOpenChats((prev) =>
+                              prev.map((c) => (c.friend.id === friend.id ? { ...c, minimized: false } : c)),
+                            );
+                        }}
+                        className={`h-8 w-8 p-0 ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-500 hover:text-pink-500"}`}
+                      >
+                        <MessageSquare className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleRemoveFriend(friend.friendship_id)}
+                        disabled={friendActionLoading === friend.friendship_id}
+                        className={`h-8 w-8 p-0 ${isDark ? "text-gray-500 hover:text-red-400" : "text-gray-400 hover:text-red-500"}`}
+                      >
+                        {friendActionLoading === friend.friendship_id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <X className="h-4 w-4" />
+                        )}
+                      </Button>
                     </div>
                   </div>
-                  {/* Original post content */}
-                  {post.repost_of.content && (
-                    <div className="px-2.5 pb-1.5">
-                      <p className="text-sm whitespace-pre-wrap">{post.repost_of.content.length > 200 ? post.repost_of.content.slice(0, 200) + "..." : post.repost_of.content}</p>
-                    </div>
-                  )}
-                  {post.repost_of.is_sensitive && !revealedSensitive.has(post.repost_of.id) ? (
-                    <div className={`mx-2.5 mb-2 rounded-lg flex flex-col items-center justify-center gap-2 py-8 ${isDark ? "bg-gray-800/80" : "bg-gray-100"}`}>
-                      <EyeOff className={`h-6 w-6 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
-                      <p className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>Nội dung nhạy cảm</p>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.add(post.repost_of!.id); return n; })}
-                        className={`text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}
+                ))
+              )
+            ) : friendRequests.length === 0 ? (
+              <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                <UserPlus className="h-12 w-12 mx-auto mb-3 opacity-30" />
+                <p className="text-sm">Không có yêu cầu kết bạn nào</p>
+              </div>
+            ) : (
+              friendRequests.map((req, idx) => (
+                <div
+                  key={req.id}
+                  className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}
+                  style={{ animation: `slideUp 0.3s ease-out ${idx * 0.04}s both` }}
+                >
+                  <button onClick={() => handleShowProfile(req.id)} className="shrink-0">
+                    <Avatar className="h-11 w-11">
+                      <AvatarImage src={req.avatar_url || ""} />
+                      <AvatarFallback
+                        className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
                       >
-                        <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="relative">
-                      <FacebookMediaGrid
-                        urls={post.repost_of.media_urls && post.repost_of.media_urls.length > 0 ? post.repost_of.media_urls : (post.repost_of.image_url ? [post.repost_of.image_url] : [])}
-                        isDark={isDark}
-                      />
-                      {post.repost_of.is_sensitive && revealedSensitive.has(post.repost_of.id) && (
-                        <button
-                          onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.delete(post.repost_of!.id); return n; })}
-                          className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-gray-600 hover:bg-white"}`}
-                        >
-                          <EyeOff className="h-3 w-3 inline mr-1" />Làm mờ
-                        </button>
+                        {(req.full_name || req.email || "?")[0]?.toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  </button>
+                  <div className="flex-1 min-w-0">
+                    <button onClick={() => handleShowProfile(req.id)} className="text-left">
+                      <p
+                        className={`text-sm font-semibold truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}
+                      >
+                        {req.full_name || req.email.split("@")[0]}
+                        {req.is_member && (
+                          <span
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}
+                          >
+                            MiraiJC
+                          </span>
+                        )}
+                      </p>
+                    </button>
+                    <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{req.email}</p>
+                  </div>
+                  <div className="flex gap-1.5">
+                    <Button
+                      size="sm"
+                      onClick={() => handleAcceptRequest(req.friendship_id, req.requester_id)}
+                      disabled={friendActionLoading === req.requester_id}
+                      className={`h-8 text-xs ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"}`}
+                    >
+                      {friendActionLoading === req.requester_id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <>
+                          <Check className="h-3.5 w-3.5 mr-1" /> Chấp nhận
+                        </>
                       )}
-                    </div>
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDeclineRequest(req.friendship_id, req.requester_id)}
+                      disabled={friendActionLoading === req.requester_id}
+                      className={`h-8 text-xs ${isDark ? "border-gray-700 text-gray-400 hover:text-red-400" : "border-gray-200 text-gray-500 hover:text-red-500"}`}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Mobile: Notifications tab */}
+        <div
+          className={`px-4 md:px-6 py-3 space-y-1 overflow-y-auto max-w-2xl mx-auto ${mobileTab === "notifications" ? "block lg:hidden" : "hidden"}`}
+          style={{ maxHeight: "calc(100vh - 140px)" }}
+        >
+          <div className="flex items-center justify-between mb-3">
+            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h2>
+            {unreadCount > 0 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={markAllRead}
+                className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}
+              >
+                Đọc tất cả
+              </Button>
+            )}
+          </div>
+          {notifications.length === 0 ? (
+            <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+              <Bell className="h-12 w-12 mx-auto mb-3 opacity-30" />
+              <p className="text-sm">Chưa có thông báo</p>
+            </div>
+          ) : (
+            notifications.map((notif) => (
+              <div
+                key={notif.id}
+                onClick={() => {
+                  if (!notif.is_read) markNotificationRead(notif.id);
+                  if ((notif.type === "like" || notif.type === "comment") && notif.reference_id) {
+                    setMobileTab("home");
+                    setTimeout(() => {
+                      const postEl = document.getElementById(`post-${notif.reference_id}`);
+                      if (postEl) {
+                        postEl.scrollIntoView({ behavior: "smooth", block: "center" });
+                        postEl.classList.add("ring-2", "ring-pink-400");
+                        setTimeout(() => postEl.classList.remove("ring-2", "ring-pink-400"), 2000);
+                      }
+                      if (notif.type === "comment") toggleComments(notif.reference_id);
+                    }, 100);
+                  }
+                }}
+                className={`flex items-start gap-3 px-3 py-3 rounded-xl cursor-pointer transition-colors ${
+                  isDark
+                    ? `${notif.is_read ? "" : "bg-gray-800/50"} hover:bg-gray-800/70`
+                    : `${notif.is_read ? "" : "bg-blue-50/60"} hover:bg-gray-50`
+                }`}
+              >
+                <div
+                  className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${isDark ? "bg-gray-800" : "bg-gray-100"}`}
+                >
+                  {notif.type === "like" && <Heart className="h-5 w-5 text-pink-500" />}
+                  {notif.type === "comment" && <MessageCircle className="h-5 w-5 text-blue-500" />}
+                  {notif.type === "friend_request" && <UserPlus className="h-5 w-5 text-green-500" />}
+                  {!["like", "comment", "friend_request"].includes(notif.type) && (
+                    <Bell className="h-5 w-5 text-gray-400" />
                   )}
                 </div>
-              ) : (
-                <>
-                  {/* Post Content */}
-                  {post.content && (() => {
-                    const MAX_LENGTH = 300;
-                    const isLong = post.content.length > MAX_LENGTH;
-                    const isExpanded = expandedPosts.has(post.id);
-                    const toggleExpand = () => {
-                      setExpandedPosts(prev => {
-                        const next = new Set(prev);
-                        if (next.has(post.id)) next.delete(post.id);
-                        else next.add(post.id);
-                        return next;
-                      });
-                    };
-                    return (
-                      <div className="px-3 pb-1.5">
-                        <p className="text-sm whitespace-pre-wrap">
-                          {isLong && !isExpanded ? post.content.slice(0, MAX_LENGTH) + "..." : post.content}
-                        </p>
-                        {isLong && (
-                          <button
-                            onClick={toggleExpand}
-                            className={`text-sm font-medium mt-1 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
-                          >
-                            {isExpanded ? "Thu gọn" : "Xem thêm"}
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })()}
-                  {/* AI content notice */}
-                  {post.is_ai_content && (
-                    <div className={`px-3 pb-1.5 text-xs italic ${isDark ? "text-purple-400" : "text-purple-500"}`}>
-                      (bài viết có nội dung tạo bởi AI)
-                    </div>
-                  )}
-                  {/* Post Tags */}
-                  {post.tags && post.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 px-3 pb-1.5">
-                      {post.tags.map(tagValue => {
-                        const tag = getTagByValue(tagValue);
-                        if (!tag) return null;
-                        return (
-                          <span
-                            key={tagValue}
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${isDark ? `${tag.darkColor} ${tag.darkTextColor}` : `${tag.color} ${tag.textColor}`}`}
-                          >
-                            #{tag.label}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  )}
-                  {/* Sensitive overlay or normal media */}
-                  {post.is_sensitive && !revealedSensitive.has(post.id) ? (
-                    <div className={`relative flex flex-col items-center justify-center gap-2 py-12 ${isDark ? "bg-gray-800/80" : "bg-gray-100"}`}>
-                      <EyeOff className={`h-8 w-8 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
-                      <p className={`text-sm font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>Nội dung nhạy cảm</p>
-                      <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Cân nhắc trước khi xem</p>
-                      <Button size="sm" variant="outline" onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.add(post.id); return n; })}
-                        className={`mt-1 text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}>
-                        <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="relative">
-                      <FacebookMediaGrid urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])} isDark={isDark} />
-                      {post.is_sensitive && revealedSensitive.has(post.id) && (
-                        <button onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.delete(post.id); return n; })}
-                          className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-gray-600 hover:bg-white"}`}>
-                          <EyeOff className="h-3 w-3 inline mr-1" />Làm mờ
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
-
-              {/* Actions */}
-              <div className={`flex items-center gap-1 px-3 py-1.5 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
-                <TooltipProvider delayDuration={300}>
-                  <Tooltip onOpenChange={(open) => { if (open && post.likes_count > 0) fetchPostLikers(post.id); }}>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className={`gap-1.5 ${post.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
-                        onClick={() => handleLike(post.id, post.is_liked)}
-                      >
-                        <Heart className={`h-4 w-4 ${post.is_liked ? "fill-pink-500" : ""}`} />
-                        <span className="text-xs">{post.likes_count || ""}</span>
-                      </Button>
-                    </TooltipTrigger>
-                    {post.likes_count > 0 && (
-                      <TooltipContent side="top" className={`text-xs max-w-[200px] ${isDark ? "bg-gray-800 text-gray-200 border-gray-700" : ""}`}>
-                        {getLikersText(post.id) || "Đang tải..."}
-                      </TooltipContent>
-                    )}
-                  </Tooltip>
-                </TooltipProvider>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}
-                  onClick={() => toggleComments(post.repost_of ? post.repost_of.id : post.id)}
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  <span className="text-xs">{post.comments_count || ""}</span>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-green-400" : "text-gray-400 hover:text-green-600"}`}
-                  onClick={() => { setRepostingPost(post); setRepostCaption(""); setRepostDialogOpen(true); }}
-                >
-                  <Repeat2 className="h-4 w-4" />
-                  <span className="text-xs">{post.reposts_count || ""}</span>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-blue-400" : "text-gray-400 hover:text-blue-600"}`}
-                  onClick={() => handleShare(post.repost_of || post)}
-                >
-                  <Share2 className="h-4 w-4" />
-                </Button>
+                <div className="flex-1 min-w-0">
+                  <p
+                    className={`text-sm ${notif.is_read ? "" : "font-semibold"} ${isDark ? "text-gray-200" : "text-gray-800"}`}
+                  >
+                    {notif.content}
+                  </p>
+                  <p className={`text-xs mt-1 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                    {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: vi })}
+                  </p>
+                </div>
+                {!notif.is_read && <div className="h-3 w-3 rounded-full bg-pink-500 shrink-0 mt-1.5" />}
               </div>
-
-            </div>
-          ))
-        )}
-
-        {/* Infinite scroll trigger */}
-        <div ref={loadMoreRef} className="py-4 flex justify-center">
-          {loadingMore && (
-            <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
-          )}
-          {!hasMore && posts.length > 0 && (
-            <p className={`text-xs ${isDark ? "text-gray-600" : "text-gray-400"}`}>Đã hiển thị tất cả bài viết</p>
+            ))
           )}
         </div>
 
-        </>}
-
-        {/* Desktop: HoYoverse in center column */}
-        {activeView === "hoyoverse" && (
-          <div className="hidden lg:block">
-            <SpaceHoyoverseTab isDark={isDark} />
-          </div>
-        )}
-
-        {activeView === "f1" && (
-          <div className="hidden lg:block">
-            <SpaceF1Tab isDark={isDark} />
-          </div>
-        )}
-
-        {activeView === "umamusume" && (
-          <div className="hidden lg:block">
-            <SpaceUmaMusumeTab isDark={isDark} />
-          </div>
-        )}
-
-        </div>{/* End center column */}
-
-        {/* RIGHT SIDEBAR - Desktop/Tablet landscape */}
-          <div className="hidden lg:block space-y-2.5 sticky top-3 self-start max-h-[calc(100vh-1.5rem)] overflow-y-auto scrollbar-thin">
-
-            {/* Online Friends / Recent Chats */}
-            <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-              <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                <MessageSquare className="h-3.5 w-3.5 inline mr-1" />Liên hệ
-              </h3>
-              {msgFriends.length === 0 ? (
-                <div>
-                  <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có tin nhắn</p>
+        {/* Mobile: Menu tab */}
+        <div
+          className={`px-4 md:px-6 py-3 space-y-3 max-w-2xl mx-auto ${mobileTab === "menu" ? "block lg:hidden" : "hidden"}`}
+        >
+          {user && userProfile && (
+            <button
+              onClick={() => handleShowProfile()}
+              className={`w-full flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "bg-gray-900 hover:bg-gray-800" : "bg-white shadow-sm hover:bg-gray-50"}`}
+            >
+              <Avatar className="h-12 w-12">
+                <AvatarImage src={userProfile.avatar_url || ""} />
+                <AvatarFallback
+                  className={`text-lg font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                >
+                  {(userProfile.full_name || "?")[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="text-left flex-1 min-w-0">
+                <p className={`font-bold text-base truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                  {userProfile.full_name || user.email?.split("@")[0]}
+                </p>
+                <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Xem trang cá nhân</p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {isClubMember && (
+                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">
+                    MiraiJC
+                  </span>
+                )}
+                {isCurrentUserMod && (
+                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">
+                    Mod
+                  </span>
+                )}
+              </div>
+            </button>
+          )}
+          <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
+            {[
+              { icon: User, label: "Profile", onClick: () => handleShowProfile() },
+              { icon: Search, label: "Tìm bạn bè", onClick: () => setFriendSearchOpen(true) },
+              { icon: ShoppingCart, label: "Mua vé", onClick: () => navigate("/space/buy-tickets") },
+              { icon: Ticket, label: "Vé của bạn", onClick: () => navigate("/space/my-tickets") },
+              { icon: Heart, label: "Donate", onClick: () => navigate("/donate") },
+              ...(isClubMember
+                ? [{ icon: ArrowRightLeft, label: "Tài khoản nội bộ", onClick: () => navigate("/admin") }]
+                : []),
+              { icon: Home, label: "Trang chủ", onClick: () => navigate("/?from=space") },
+            ].map((item, i) => (
+              <button
+                key={i}
+                onClick={item.onClick}
+                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800 last:border-0" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100 last:border-0"}`}
+              >
+                <div
+                  className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}
+                >
+                  <item.icon className="h-4 w-4" />
                 </div>
-              ) : (
-                <div className="space-y-1">
-                  {msgFriends.slice(0, 8).map((friend) => (
-                    <button
-                      key={friend.id}
-                      onClick={() => openChatFromDropdown(friend)}
-                      className={`w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800" : "hover:bg-pink-50"}`}
-                    >
-                      <Avatar className="h-8 w-8 shrink-0">
-                        <AvatarImage src={friend.avatar_url || ""} />
-                        <AvatarFallback className={`text-xs ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
-                          {(friend.full_name || "?")[0]?.toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 min-w-0 text-left">
-                        <p className={`text-xs font-medium truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
-                          {friend.full_name || friend.email.split("@")[0]}
-                        </p>
-                        {friend.last_message && (
-                          <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                            {friend.last_message}
-                          </p>
-                        )}
-                      </div>
-                      {(friend.unread_count || 0) > 0 && (
-                        <span className="h-4 min-w-[16px] rounded-full bg-pink-500 text-white text-[10px] font-bold flex items-center justify-center px-1">
-                          {friend.unread_count}
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              )}
+                <span className="text-sm font-medium">{item.label}</span>
+              </button>
+            ))}
+          </div>
+          <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
+            <button
+              onClick={toggleSpaceTheme}
+              className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100"}`}
+            >
+              <div
+                className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}
+              >
+                {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </div>
+              <span className="text-sm font-medium">{isDark ? "Chế độ sáng" : "Chế độ tối"}</span>
+            </button>
+            <button
+              onClick={handleSignOut}
+              className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-red-400 hover:bg-gray-800" : "text-red-500 hover:bg-red-50"}`}
+            >
+              <div
+                className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-red-500/10" : "bg-red-50"}`}
+              >
+                <LogOut className="h-4 w-4" />
+              </div>
+              <span className="text-sm font-medium">Đăng xuất</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Music Player Bar - sticky below header */}
+        {user && (
+          <div className="fixed top-[85px] md:top-[110px] lg:top-[53px] left-0 right-0 z-50">
+            <MusicPlayer
+              userId={user.id}
+              isDark={isDark}
+              visible={musicPlayerVisible}
+              onToggle={() => setMusicPlayerVisible((v) => !v)}
+            />
+          </div>
+        )}
+
+        {/* Feed / Dashboard / Tickets content - always visible on desktop, only on home tab on mobile */}
+        <div className={`${mobileTab !== "home" ? "hidden lg:block" : ""}`}>
+          {activeView === "dashboard" && user && (
+            <div className="px-3 py-4">
+              <SpaceModDashboard isDark={isDark} userId={user.id} />
             </div>
+          )}
 
-            {/* Friends & Requests */}
-            <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-              <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                <UserCheck className="h-3.5 w-3.5 inline mr-1" />Bạn bè ({friendsList.length})
-              </h3>
-
-              {/* Friend Requests sub-section */}
-              {friendRequests.length > 0 && (
-                <div className={`mb-2 pb-2 ${isDark ? "border-b border-gray-800" : "border-b border-gray-100"}`}>
-                  <p className={`text-[10px] font-semibold uppercase tracking-wide mb-1.5 ${isDark ? "text-yellow-400" : "text-orange-500"}`}>
-                    <UserPlus className="h-3 w-3 inline mr-0.5" />Yêu cầu ({friendRequests.length})
-                  </p>
-                  <div className="space-y-2">
-                    {friendRequests.slice(0, 5).map((req) => (
-                      <div key={req.id} className="flex items-center gap-2">
-                        <button onClick={() => handleShowProfile(req.id)} className="shrink-0">
-                          <Avatar className="h-8 w-8">
-                            <AvatarImage src={req.avatar_url || ""} />
-                            <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
-                              {(req.full_name || "?")[0]?.toUpperCase()}
-                            </AvatarFallback>
-                          </Avatar>
-                        </button>
-                        <div className="flex-1 min-w-0">
-                          <p className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}>
-                            {req.full_name || req.email.split("@")[0]}
-                          </p>
-                        </div>
-                        <div className="flex gap-1">
-                          <Button size="sm" variant="ghost" onClick={() => handleAcceptRequest(req.friendship_id, req.requester_id)}
-                            disabled={friendActionLoading === req.requester_id}
-                            className={`h-6 w-6 p-0 ${isDark ? "text-green-400 hover:bg-gray-800" : "text-green-500 hover:bg-green-50"}`}>
-                            {friendActionLoading === req.requester_id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                          </Button>
-                          <Button size="sm" variant="ghost" onClick={() => handleDeclineRequest(req.friendship_id, req.requester_id)}
-                            disabled={friendActionLoading === req.requester_id}
-                            className={`h-6 w-6 p-0 ${isDark ? "text-gray-500 hover:text-red-400 hover:bg-gray-800" : "text-gray-400 hover:text-red-500 hover:bg-red-50"}`}>
-                            <X className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Friends list */}
-              {friendsList.length === 0 ? (
-                <p className={`text-xs text-center py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có bạn bè</p>
-              ) : (
-                <div className="space-y-1">
-                  {friendsList.slice(0, 8).map((friend) => (
-                    <div key={friend.id} className="flex items-center gap-2">
-                      <button onClick={() => handleShowProfile(friend.id)} className="shrink-0">
-                        <Avatar className="h-8 w-8">
-                          <AvatarImage src={friend.avatar_url || ""} />
-                          <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
-                            {(friend.full_name || "?")[0]?.toUpperCase()}
+          {(activeView === "feed" ||
+            activeView === "hoyoverse" ||
+            activeView === "f1" ||
+            activeView === "umamusume") && (
+            <div
+              className={`mx-auto px-0 md:px-4 lg:px-3 py-1 md:py-2 lg:py-3 max-w-2xl lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5`}
+            >
+              {/* LEFT SIDEBAR - Desktop/Tablet landscape */}
+              <div className="hidden lg:block space-y-2.5 sticky top-3 self-start max-h-[calc(100vh-1.5rem)] overflow-y-auto scrollbar-thin">
+                {/* User Profile Card */}
+                {user && userProfile && (
+                  <div
+                    className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <button onClick={() => handleShowProfile()} className="cursor-pointer">
+                        <Avatar className="h-12 w-12">
+                          <AvatarImage src={userProfile.avatar_url || ""} />
+                          <AvatarFallback
+                            className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                          >
+                            {(userProfile.full_name || user.email || "?")[0]?.toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
                       </button>
-                      <div className="flex-1 min-w-0">
-                        <button onClick={() => handleShowProfile(friend.id)} className="block">
-                          <p className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}>
-                            {friend.full_name || friend.email.split("@")[0]}
-                          </p>
-                        </button>
+                      <div className="min-w-0 flex-1">
+                        <p className={`font-semibold text-sm truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                          {userProfile.full_name || user.email?.split("@")[0]}
+                        </p>
+                        {isClubMember && (
+                          <span
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none mt-0.5 ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}
+                          >
+                            MiraiJC
+                          </span>
+                        )}
                       </div>
-                      <Button size="sm" variant="ghost" onClick={() => {
-                        const chatFriend: ChatFriend = { id: friend.id, full_name: friend.full_name, avatar_url: friend.avatar_url, email: friend.email };
-                        const exists = openChats.find(c => c.friend.id === friend.id);
-                        if (!exists) setOpenChats(prev => [...prev, { friend: chatFriend, minimized: false }]);
-                        else setOpenChats(prev => prev.map(c => c.friend.id === friend.id ? { ...c, minimized: false } : c));
-                      }} className={`h-6 w-6 p-0 shrink-0 ${isDark ? "text-gray-400 hover:text-pink-400 hover:bg-gray-800" : "text-gray-400 hover:text-pink-500 hover:bg-pink-50"}`}>
-                        <MessageSquare className="h-3.5 w-3.5" />
-                      </Button>
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                  </div>
+                )}
 
-            {/* Suggested Friends */}
-            {suggestedFriends.length > 0 && (
-              <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-                <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                  <UserPlus className="h-3.5 w-3.5 inline mr-1" />Gợi ý kết bạn
-                </h3>
-                <div className="space-y-2">
-                  {suggestedFriends.map((sf) => {
-                    const mutualText = sf.mutualNames.length === 0
-                      ? null
-                      : sf.mutualNames.length <= 2
-                        ? `Bạn chung: ${sf.mutualNames.join(", ")}`
-                        : `Bạn chung: ${sf.mutualNames[0]}, ${sf.mutualNames[1]} và ${sf.mutualNames.length - 2} người khác`;
-                    return (
-                      <div key={sf.id} className="flex items-center gap-2">
-                        <button onClick={() => handleShowProfile(sf.id)} className="shrink-0">
-                          <Avatar className="h-8 w-8">
-                            <AvatarImage src={sf.avatar_url || ""} />
-                            <AvatarFallback className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}>
-                              {(sf.full_name || "?")[0]?.toUpperCase()}
-                            </AvatarFallback>
-                          </Avatar>
-                        </button>
-                        <div className="flex-1 min-w-0">
-                          <button onClick={() => handleShowProfile(sf.id)} className="block">
-                            <p className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}>
-                              {sf.full_name || "Người dùng"}
-                            </p>
-                          </button>
-                          {mutualText && (
-                            <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                              {mutualText}
-                            </p>
-                          )}
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className={`h-7 w-7 p-0 shrink-0 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
-                          onClick={() => sendFriendRequest(sf.id)}
-                          disabled={sf.sending}
-                        >
-                          {sf.sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserPlus className="h-3.5 w-3.5" />}
-                        </Button>
-                      </div>
-                    );
-                  })}
+                {/* Quick Nav */}
+                <div
+                  className={`rounded-xl p-2 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                >
+                  <button
+                    onClick={() => handleShowProfile()}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                  >
+                    <User className="h-4 w-4" /> Profile
+                  </button>
+                  <button
+                    onClick={() => setFriendSearchOpen(true)}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                  >
+                    <Search className="h-4 w-4" /> Tìm bạn bè
+                  </button>
+                  <button
+                    onClick={() => navigate("/space/buy-tickets")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                  >
+                    <ShoppingCart className="h-4 w-4" /> Mua vé
+                  </button>
+                  <button
+                    onClick={() => navigate("/space/my-tickets")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                  >
+                    <Ticket className="h-4 w-4" /> Vé của bạn
+                  </button>
+                  <button
+                    onClick={() => navigate("/donate")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+                  >
+                    <Heart className="h-4 w-4" /> Donate
+                  </button>
+                  <button
+                    onClick={() => setActiveView(activeView === "hoyoverse" ? "feed" : "hoyoverse")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "hoyoverse" ? (isDark ? "bg-purple-500/20 text-purple-300" : "bg-purple-100 text-purple-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                  >
+                    <img src={hoyoverseLogo} alt="HoYoverse" className="h-4 w-4 rounded-full object-cover" /> HoYoverse
+                  </button>
+                  <button
+                    onClick={() => setActiveView(activeView === "f1" ? "feed" : "f1")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "f1" ? (isDark ? "bg-red-500/20 text-red-300" : "bg-red-100 text-red-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                  >
+                    <img src={f1Logo} alt="F1" className="h-4 w-4 object-contain" /> Formula 1
+                  </button>
+                  <button
+                    onClick={() => setActiveView(activeView === "umamusume" ? "feed" : "umamusume")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "umamusume" ? (isDark ? "bg-orange-500/20 text-orange-300" : "bg-orange-100 text-orange-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                  >
+                    <img src={umaLogo} alt="Uma Musume" className="h-4 w-auto object-contain" /> Uma Musume
+                  </button>
+                  {isClubMember && (
+                    <button
+                      onClick={() => navigate("/admin")}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                    >
+                      <ArrowRightLeft className="h-4 w-4" /> Tài khoản nội bộ
+                    </button>
+                  )}
+                  <button
+                    onClick={handleSignOut}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800 text-red-400" : "text-red-500 hover:bg-red-50"}`}
+                  >
+                    <LogOut className="h-4 w-4" /> Đăng xuất
+                  </button>
                 </div>
-              </div>
-            )}
-            {suggestedFriends.length === 0 && (
-              <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-                <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                  <UserPlus className="h-3.5 w-3.5 inline mr-1" />Gợi ý kết bạn
-                </h3>
-                <p className={`text-[10px] text-center py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                  Không có gợi ý nào
+
+                {/* Tag Filter */}
+                <div
+                  className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                >
+                  <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                    🏷️ Lọc theo tag
+                  </h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      onClick={() => setFilterTag(null)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
+                        filterTag === null
+                          ? isDark
+                            ? "bg-pink-900/40 text-pink-300 ring-1 ring-pink-500/50"
+                            : "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
+                          : isDark
+                            ? "bg-gray-800 text-gray-400 hover:bg-gray-700"
+                            : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                      }`}
+                    >
+                      Tất cả
+                    </button>
+                    {POST_TAGS.map((tag) => (
+                      <button
+                        key={tag.value}
+                        onClick={() => setFilterTag(filterTag === tag.value ? null : tag.value)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
+                          filterTag === tag.value
+                            ? `${isDark ? tag.darkColor : tag.color} ${isDark ? tag.darkTextColor : tag.textColor} ring-1 ring-current`
+                            : `${isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`
+                        }`}
+                      >
+                        {tag.label}
+                      </button>
+                    ))}
+                    {user && (
+                      <TooltipProvider delayDuration={200}>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              onClick={() => setShowSuggestTag(true)}
+                              className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
+                                isDark
+                                  ? "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-pink-400"
+                                  : "bg-gray-100 text-gray-400 hover:bg-gray-200 hover:text-pink-500"
+                              }`}
+                            >
+                              +
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent side="bottom" className="text-xs">
+                            Đề xuất tag
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    )}
+                  </div>
+                </div>
+
+                {/* Vouchers */}
+                {user && (
+                  <div
+                    className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                  >
+                    <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                      🎟️ Voucher của bạn
+                    </h3>
+                    {userVouchers.length > 0 ? (
+                      <div className="space-y-1.5">
+                        {userVouchers.map((v: any) => (
+                          <div
+                            key={v.id}
+                            className={`px-3 py-2 rounded-lg text-xs ${isDark ? "bg-green-500/10 border border-green-500/20" : "bg-green-50 border border-green-200"}`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className={`font-bold ${isDark ? "text-green-400" : "text-green-700"}`}>
+                                Giảm {Number(v.discount_amount).toLocaleString("vi-VN")}đ
+                              </span>
+                              <span
+                                className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-600"}`}
+                              >
+                                Mua vé
+                              </span>
+                            </div>
+                            <p className={`text-[10px] mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                              Mã: {v.code} • HSD:{" "}
+                              {v.expires_at ? new Date(v.expires_at).toLocaleDateString("vi-VN") : "Không giới hạn"}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className={`text-[10px] text-center py-2 ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                        Chưa có voucher nào
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* Footer */}
+                <p className={`text-[10px] text-center ${isDark ? "text-gray-700" : "text-gray-300"}`}>
+                  MiraiSpace © {new Date().getFullYear()}
                 </p>
               </div>
-            )}
 
-            <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-              <h3 className={`text-xs font-semibold mb-1.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                📊 Thống kê
-              </h3>
-              <div className="space-y-2">
-                <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                  <span>Bài viết hôm nay</span>
-                  <span className="font-semibold">{posts.filter(p => {
-                    const today = new Date();
-                    const postDate = new Date(p.created_at);
-                    return postDate.toDateString() === today.toDateString();
-                  }).length}</span>
+              {/* CENTER - Content */}
+              <div className="space-y-2.5 md:space-y-3 min-w-0">
+                {activeView === "feed" && (
+                  <>
+                    {/* Create Post */}
+                    {user && (
+                      <>
+                        <div
+                          onClick={() => setCreatePostOpen(true)}
+                          className={`lg:rounded-xl p-2.5 md:p-3 flex items-center gap-2.5 md:gap-3 cursor-pointer transition-colors ${isDark ? "bg-gray-900 border-y lg:border border-gray-800 hover:bg-gray-800/70" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm hover:bg-gray-50"}`}
+                        >
+                          <Avatar className="h-9 w-9 md:h-10 md:w-10 shrink-0">
+                            <AvatarImage src={userProfile?.avatar_url || ""} />
+                            <AvatarFallback
+                              className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                            >
+                              {(userProfile?.full_name || "?")[0]?.toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div
+                            className={`flex-1 rounded-full border px-4 py-2 text-sm ${isDark ? "border-gray-700 text-gray-500" : "border-gray-200 text-gray-400"}`}
+                          >
+                            {userProfile?.full_name
+                              ? `${userProfile.full_name} ơi, bạn đang nghĩ gì?`
+                              : "Bạn đang nghĩ gì?"}
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <div className={`p-1.5 rounded ${isDark ? "text-green-400" : "text-green-500"}`}>
+                              <ImageIcon className="h-5 w-5" />
+                            </div>
+                            <div className={`p-1.5 rounded ${isDark ? "text-red-400" : "text-red-500"}`}>
+                              <Video className="h-5 w-5" />
+                            </div>
+                          </div>
+                        </div>
+
+                        <CreatePostDialog
+                          open={createPostOpen}
+                          onOpenChange={setCreatePostOpen}
+                          userId={user.id}
+                          userProfile={userProfile}
+                          isDark={isDark}
+                          onPostCreated={() => fetchPosts(0, false)}
+                        />
+                      </>
+                    )}
+
+                    {/* Posts */}
+                    {loading ? (
+                      <div className="flex justify-center py-12">
+                        <Loader2 className={`h-8 w-8 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                      </div>
+                    ) : posts.length === 0 ? (
+                      <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                        <p className="text-lg font-medium">Chưa có bài viết nào</p>
+                        <p className="text-sm">Hãy là người đầu tiên chia sẻ!</p>
+                      </div>
+                    ) : (
+                      posts
+                        .filter((p) => !filterTag || (p.tags && p.tags.includes(filterTag)))
+                        .map((post) => (
+                          <div
+                            key={post.id}
+                            id={`post-${post.id}`}
+                            className={`lg:rounded-xl overflow-hidden transition-all duration-300 ${isDark ? "bg-gray-900 border-y lg:border border-gray-800" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm"}`}
+                          >
+                            {/* Post Header */}
+                            <div className="flex items-center gap-2.5 md:gap-3 px-3 md:px-4 pt-3 pb-1.5">
+                              <button
+                                onClick={() => handleShowProfile(post.user_id)}
+                                className="cursor-pointer shrink-0"
+                              >
+                                <AvatarWithFrame
+                                  src={post.profiles?.avatar_url}
+                                  fallback={(post.profiles?.full_name || "?")[0]?.toUpperCase()}
+                                  frame={(post.profiles as any)?.avatar_frame}
+                                  size={40}
+                                  isDark={isDark}
+                                />
+                              </button>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center flex-wrap gap-x-1">
+                                  <button
+                                    onClick={() => handleShowProfile(post.user_id)}
+                                    className="cursor-pointer text-left"
+                                  >
+                                    <span className="font-semibold text-sm flex items-center gap-1.5">
+                                      {post.profiles?.full_name || "Người dùng"}
+                                      {post.is_member && (
+                                        <span
+                                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}
+                                        >
+                                          MiraiJC
+                                        </span>
+                                      )}
+                                      {post.is_moderator && (
+                                        <span
+                                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-blue-100 text-blue-600 border border-blue-200"}`}
+                                        >
+                                          Moderator
+                                        </span>
+                                      )}
+                                    </span>
+                                  </button>
+                                  {post.tagged_users && post.tagged_users.length > 0 && (
+                                    <span className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                                      {" cùng với "}
+                                      {post.tagged_users.length <= 2 ? (
+                                        post.tagged_users.map((t, i) => (
+                                          <span key={t.id}>
+                                            {i > 0 && " và "}
+                                            <button
+                                              onClick={() => handleShowProfile(t.id)}
+                                              className={`font-semibold hover:underline ${isDark ? "text-gray-200" : "text-gray-700"}`}
+                                            >
+                                              {t.full_name || "Người dùng"}
+                                            </button>
+                                          </span>
+                                        ))
+                                      ) : (
+                                        <>
+                                          <button
+                                            onClick={() => handleShowProfile(post.tagged_users![0].id)}
+                                            className={`font-semibold hover:underline ${isDark ? "text-gray-200" : "text-gray-700"}`}
+                                          >
+                                            {post.tagged_users[0].full_name || "Người dùng"}
+                                          </button>
+                                          {" và "}
+                                          <span className="font-medium">{post.tagged_users.length - 1} người khác</span>
+                                        </>
+                                      )}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                  {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}
+                                </p>
+                              </div>
+                              {user && (
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className={`h-8 w-8 ${isDark ? "text-gray-500 hover:bg-gray-800" : "text-gray-400 hover:bg-pink-50"}`}
+                                    >
+                                      <MoreHorizontal className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent
+                                    align="end"
+                                    className={
+                                      isDark ? "bg-gray-900 border-gray-700" : "bg-white border-pink-100 shadow-lg"
+                                    }
+                                  >
+                                    {user.id !== post.user_id && (
+                                      <DropdownMenuItem
+                                        onClick={() => setReportingPostId(post.id)}
+                                        className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}
+                                      >
+                                        <Flag className="h-3.5 w-3.5 text-orange-400" />
+                                        Báo cáo bài viết
+                                      </DropdownMenuItem>
+                                    )}
+                                    {user.id === post.user_id && !post.repost_of && (
+                                      <DropdownMenuItem
+                                        onClick={() => openEditPost(post)}
+                                        className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}
+                                      >
+                                        <Pencil className="h-3.5 w-3.5 text-blue-400" />
+                                        Chỉnh sửa bài viết
+                                      </DropdownMenuItem>
+                                    )}
+                                    {(user.id === post.user_id || isCurrentUserMod) && (
+                                      <DropdownMenuItem
+                                        onClick={() => handleDeletePost(post.id)}
+                                        className={`cursor-pointer gap-2 text-red-400 ${isDark ? "focus:bg-gray-800" : "focus:bg-pink-50"}`}
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                        Xóa bài viết
+                                      </DropdownMenuItem>
+                                    )}
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              )}
+                            </div>
+
+                            {/* Repost indicator */}
+                            {post.repost_of && (
+                              <div
+                                className={`px-3 pb-1 text-xs flex items-center gap-1 ${isDark ? "text-green-400" : "text-green-600"}`}
+                              >
+                                <Repeat2 className="h-3 w-3" /> Đã repost
+                              </div>
+                            )}
+
+                            {/* Caption for repost */}
+                            {post.repost_of && post.repost_caption && (
+                              <div className="px-3 pb-2">
+                                <p className="text-sm whitespace-pre-wrap">{post.repost_caption}</p>
+                              </div>
+                            )}
+
+                            {/* Embedded original post (for reposts) */}
+                            {post.repost_of ? (
+                              <div
+                                className={`mx-3 mb-2 rounded-xl border overflow-hidden ${isDark ? "border-gray-700 bg-gray-800/50" : "border-gray-200 bg-gray-50"}`}
+                              >
+                                {/* Original post header */}
+                                <div className="flex items-center gap-2 p-2.5">
+                                  <button
+                                    onClick={() => handleShowProfile(post.repost_of!.user_id)}
+                                    className="shrink-0"
+                                  >
+                                    <Avatar className="h-8 w-8">
+                                      <AvatarImage src={post.repost_of.profiles?.avatar_url || ""} />
+                                      <AvatarFallback
+                                        className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                                      >
+                                        {(post.repost_of.profiles?.full_name || "?")[0]?.toUpperCase()}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                  </button>
+                                  <div className="flex-1 min-w-0">
+                                    <button
+                                      onClick={() => handleShowProfile(post.repost_of!.user_id)}
+                                      className="text-left"
+                                    >
+                                      <span className="font-semibold text-xs flex items-center gap-1">
+                                        {post.repost_of.profiles?.full_name || "Người dùng"}
+                                        {post.repost_of.is_member && (
+                                          <span
+                                            className={`inline-flex items-center px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}
+                                          >
+                                            MiraiJC
+                                          </span>
+                                        )}
+                                      </span>
+                                    </button>
+                                    <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                      {formatDistanceToNow(new Date(post.repost_of.created_at), {
+                                        addSuffix: true,
+                                        locale: vi,
+                                      })}
+                                    </p>
+                                  </div>
+                                </div>
+                                {/* Original post content */}
+                                {post.repost_of.content && (
+                                  <div className="px-2.5 pb-1.5">
+                                    <p className="text-sm whitespace-pre-wrap">
+                                      {post.repost_of.content.length > 200
+                                        ? post.repost_of.content.slice(0, 200) + "..."
+                                        : post.repost_of.content}
+                                    </p>
+                                  </div>
+                                )}
+                                {post.repost_of.is_sensitive && !revealedSensitive.has(post.repost_of.id) ? (
+                                  <div
+                                    className={`mx-2.5 mb-2 rounded-lg flex flex-col items-center justify-center gap-2 py-8 ${isDark ? "bg-gray-800/80" : "bg-gray-100"}`}
+                                  >
+                                    <EyeOff className={`h-6 w-6 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
+                                    <p
+                                      className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}
+                                    >
+                                      Nội dung nhạy cảm
+                                    </p>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() =>
+                                        setRevealedSensitive((prev) => {
+                                          const n = new Set(prev);
+                                          n.add(post.repost_of!.id);
+                                          return n;
+                                        })
+                                      }
+                                      className={`text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}
+                                    >
+                                      <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
+                                    </Button>
+                                  </div>
+                                ) : (
+                                  <div className="relative">
+                                    <FacebookMediaGrid
+                                      urls={
+                                        post.repost_of.media_urls && post.repost_of.media_urls.length > 0
+                                          ? post.repost_of.media_urls
+                                          : post.repost_of.image_url
+                                            ? [post.repost_of.image_url]
+                                            : []
+                                      }
+                                      isDark={isDark}
+                                    />
+                                    {post.repost_of.is_sensitive && revealedSensitive.has(post.repost_of.id) && (
+                                      <button
+                                        onClick={() =>
+                                          setRevealedSensitive((prev) => {
+                                            const n = new Set(prev);
+                                            n.delete(post.repost_of!.id);
+                                            return n;
+                                          })
+                                        }
+                                        className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-gray-600 hover:bg-white"}`}
+                                      >
+                                        <EyeOff className="h-3 w-3 inline mr-1" />
+                                        Làm mờ
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <>
+                                {/* Post Content */}
+                                {post.content &&
+                                  (() => {
+                                    const MAX_LENGTH = 300;
+                                    const isLong = post.content.length > MAX_LENGTH;
+                                    const isExpanded = expandedPosts.has(post.id);
+                                    const toggleExpand = () => {
+                                      setExpandedPosts((prev) => {
+                                        const next = new Set(prev);
+                                        if (next.has(post.id)) next.delete(post.id);
+                                        else next.add(post.id);
+                                        return next;
+                                      });
+                                    };
+                                    return (
+                                      <div className="px-3 pb-1.5">
+                                        <p className="text-sm whitespace-pre-wrap">
+                                          {isLong && !isExpanded
+                                            ? post.content.slice(0, MAX_LENGTH) + "..."
+                                            : post.content}
+                                        </p>
+                                        {isLong && (
+                                          <button
+                                            onClick={toggleExpand}
+                                            className={`text-sm font-medium mt-1 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
+                                          >
+                                            {isExpanded ? "Thu gọn" : "Xem thêm"}
+                                          </button>
+                                        )}
+                                      </div>
+                                    );
+                                  })()}
+                                {/* AI content notice */}
+                                {post.is_ai_content && (
+                                  <div
+                                    className={`px-3 pb-1.5 text-xs italic ${isDark ? "text-purple-400" : "text-purple-500"}`}
+                                  >
+                                    (bài viết có nội dung tạo bởi AI)
+                                  </div>
+                                )}
+                                {/* Post Tags */}
+                                {post.tags && post.tags.length > 0 && (
+                                  <div className="flex flex-wrap gap-1 px-3 pb-1.5">
+                                    {post.tags.map((tagValue) => {
+                                      const tag = getTagByValue(tagValue);
+                                      if (!tag) return null;
+                                      return (
+                                        <span
+                                          key={tagValue}
+                                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${isDark ? `${tag.darkColor} ${tag.darkTextColor}` : `${tag.color} ${tag.textColor}`}`}
+                                        >
+                                          #{tag.label}
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                                {/* Sensitive overlay or normal media */}
+                                {post.is_sensitive && !revealedSensitive.has(post.id) ? (
+                                  <div
+                                    className={`relative flex flex-col items-center justify-center gap-2 py-12 ${isDark ? "bg-gray-800/80" : "bg-gray-100"}`}
+                                  >
+                                    <EyeOff className={`h-8 w-8 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
+                                    <p
+                                      className={`text-sm font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}
+                                    >
+                                      Nội dung nhạy cảm
+                                    </p>
+                                    <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                      Cân nhắc trước khi xem
+                                    </p>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() =>
+                                        setRevealedSensitive((prev) => {
+                                          const n = new Set(prev);
+                                          n.add(post.id);
+                                          return n;
+                                        })
+                                      }
+                                      className={`mt-1 text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}
+                                    >
+                                      <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
+                                    </Button>
+                                  </div>
+                                ) : (
+                                  <div className="relative">
+                                    <FacebookMediaGrid
+                                      urls={
+                                        post.media_urls && post.media_urls.length > 0
+                                          ? post.media_urls
+                                          : post.image_url
+                                            ? [post.image_url]
+                                            : []
+                                      }
+                                      isDark={isDark}
+                                    />
+                                    {post.is_sensitive && revealedSensitive.has(post.id) && (
+                                      <button
+                                        onClick={() =>
+                                          setRevealedSensitive((prev) => {
+                                            const n = new Set(prev);
+                                            n.delete(post.id);
+                                            return n;
+                                          })
+                                        }
+                                        className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-gray-600 hover:bg-white"}`}
+                                      >
+                                        <EyeOff className="h-3 w-3 inline mr-1" />
+                                        Làm mờ
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </>
+                            )}
+
+                            {/* Actions */}
+                            <div
+                              className={`flex items-center gap-1 px-3 py-1.5 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}
+                            >
+                              <TooltipProvider delayDuration={300}>
+                                <Tooltip
+                                  onOpenChange={(open) => {
+                                    if (open && post.likes_count > 0) fetchPostLikers(post.id);
+                                  }}
+                                >
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      className={`gap-1.5 ${post.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
+                                      onClick={() => handleLike(post.id, post.is_liked)}
+                                    >
+                                      <Heart className={`h-4 w-4 ${post.is_liked ? "fill-pink-500" : ""}`} />
+                                      <span className="text-xs">{post.likes_count || ""}</span>
+                                    </Button>
+                                  </TooltipTrigger>
+                                  {post.likes_count > 0 && (
+                                    <TooltipContent
+                                      side="top"
+                                      className={`text-xs max-w-[200px] ${isDark ? "bg-gray-800 text-gray-200 border-gray-700" : ""}`}
+                                    >
+                                      {getLikersText(post.id) || "Đang tải..."}
+                                    </TooltipContent>
+                                  )}
+                                </Tooltip>
+                              </TooltipProvider>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}
+                                onClick={() => toggleComments(post.repost_of ? post.repost_of.id : post.id)}
+                              >
+                                <MessageCircle className="h-4 w-4" />
+                                <span className="text-xs">{post.comments_count || ""}</span>
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-green-400" : "text-gray-400 hover:text-green-600"}`}
+                                onClick={() => {
+                                  setRepostingPost(post);
+                                  setRepostCaption("");
+                                  setRepostDialogOpen(true);
+                                }}
+                              >
+                                <Repeat2 className="h-4 w-4" />
+                                <span className="text-xs">{post.reposts_count || ""}</span>
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-blue-400" : "text-gray-400 hover:text-blue-600"}`}
+                                onClick={() => handleShare(post.repost_of || post)}
+                              >
+                                <Share2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        ))
+                    )}
+
+                    {/* Infinite scroll trigger */}
+                    <div ref={loadMoreRef} className="py-4 flex justify-center">
+                      {loadingMore && (
+                        <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                      )}
+                      {!hasMore && posts.length > 0 && (
+                        <p className={`text-xs ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                          Đã hiển thị tất cả bài viết
+                        </p>
+                      )}
+                    </div>
+                  </>
+                )}
+
+                {/* Desktop: HoYoverse in center column */}
+                {activeView === "hoyoverse" && (
+                  <div className="hidden lg:block">
+                    <SpaceHoyoverseTab isDark={isDark} />
+                  </div>
+                )}
+
+                {activeView === "f1" && (
+                  <div className="hidden lg:block">
+                    <SpaceF1Tab isDark={isDark} />
+                  </div>
+                )}
+
+                {activeView === "umamusume" && (
+                  <div className="hidden lg:block">
+                    <SpaceUmaMusumeTab isDark={isDark} />
+                  </div>
+                )}
+              </div>
+              {/* End center column */}
+
+              {/* RIGHT SIDEBAR - Desktop/Tablet landscape */}
+              <div className="hidden lg:block space-y-2.5 sticky top-3 self-start max-h-[calc(100vh-1.5rem)] overflow-y-auto scrollbar-thin">
+                {/* Online Friends / Recent Chats */}
+                <div
+                  className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                >
+                  <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                    <MessageSquare className="h-3.5 w-3.5 inline mr-1" />
+                    Liên hệ
+                  </h3>
+                  {msgFriends.length === 0 ? (
+                    <div>
+                      <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có tin nhắn</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      {msgFriends.slice(0, 8).map((friend) => (
+                        <button
+                          key={friend.id}
+                          onClick={() => openChatFromDropdown(friend)}
+                          className={`w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800" : "hover:bg-pink-50"}`}
+                        >
+                          <Avatar className="h-8 w-8 shrink-0">
+                            <AvatarImage src={friend.avatar_url || ""} />
+                            <AvatarFallback
+                              className={`text-xs ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}
+                            >
+                              {(friend.full_name || "?")[0]?.toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0 text-left">
+                            <p className={`text-xs font-medium truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                              {friend.full_name || friend.email.split("@")[0]}
+                            </p>
+                            {friend.last_message && (
+                              <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                {friend.last_message}
+                              </p>
+                            )}
+                          </div>
+                          {(friend.unread_count || 0) > 0 && (
+                            <span className="h-4 min-w-[16px] rounded-full bg-pink-500 text-white text-[10px] font-bold flex items-center justify-center px-1">
+                              {friend.unread_count}
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                  <span>Tổng bài viết</span>
-                  <span className="font-semibold">{posts.length}</span>
+
+                {/* Friends & Requests */}
+                <div
+                  className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                >
+                  <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                    <UserCheck className="h-3.5 w-3.5 inline mr-1" />
+                    Bạn bè ({friendsList.length})
+                  </h3>
+
+                  {/* Friend Requests sub-section */}
+                  {friendRequests.length > 0 && (
+                    <div className={`mb-2 pb-2 ${isDark ? "border-b border-gray-800" : "border-b border-gray-100"}`}>
+                      <p
+                        className={`text-[10px] font-semibold uppercase tracking-wide mb-1.5 ${isDark ? "text-yellow-400" : "text-orange-500"}`}
+                      >
+                        <UserPlus className="h-3 w-3 inline mr-0.5" />
+                        Yêu cầu ({friendRequests.length})
+                      </p>
+                      <div className="space-y-2">
+                        {friendRequests.slice(0, 5).map((req) => (
+                          <div key={req.id} className="flex items-center gap-2">
+                            <button onClick={() => handleShowProfile(req.id)} className="shrink-0">
+                              <Avatar className="h-8 w-8">
+                                <AvatarImage src={req.avatar_url || ""} />
+                                <AvatarFallback
+                                  className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}
+                                >
+                                  {(req.full_name || "?")[0]?.toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                            </button>
+                            <div className="flex-1 min-w-0">
+                              <p
+                                className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}
+                              >
+                                {req.full_name || req.email.split("@")[0]}
+                              </p>
+                            </div>
+                            <div className="flex gap-1">
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => handleAcceptRequest(req.friendship_id, req.requester_id)}
+                                disabled={friendActionLoading === req.requester_id}
+                                className={`h-6 w-6 p-0 ${isDark ? "text-green-400 hover:bg-gray-800" : "text-green-500 hover:bg-green-50"}`}
+                              >
+                                {friendActionLoading === req.requester_id ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                ) : (
+                                  <Check className="h-3.5 w-3.5" />
+                                )}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => handleDeclineRequest(req.friendship_id, req.requester_id)}
+                                disabled={friendActionLoading === req.requester_id}
+                                className={`h-6 w-6 p-0 ${isDark ? "text-gray-500 hover:text-red-400 hover:bg-gray-800" : "text-gray-400 hover:text-red-500 hover:bg-red-50"}`}
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Friends list */}
+                  {friendsList.length === 0 ? (
+                    <p className={`text-xs text-center py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                      Chưa có bạn bè
+                    </p>
+                  ) : (
+                    <div className="space-y-1">
+                      {friendsList.slice(0, 8).map((friend) => (
+                        <div key={friend.id} className="flex items-center gap-2">
+                          <button onClick={() => handleShowProfile(friend.id)} className="shrink-0">
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={friend.avatar_url || ""} />
+                              <AvatarFallback
+                                className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}
+                              >
+                                {(friend.full_name || "?")[0]?.toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                          </button>
+                          <div className="flex-1 min-w-0">
+                            <button onClick={() => handleShowProfile(friend.id)} className="block">
+                              <p
+                                className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}
+                              >
+                                {friend.full_name || friend.email.split("@")[0]}
+                              </p>
+                            </button>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              const chatFriend: ChatFriend = {
+                                id: friend.id,
+                                full_name: friend.full_name,
+                                avatar_url: friend.avatar_url,
+                                email: friend.email,
+                              };
+                              const exists = openChats.find((c) => c.friend.id === friend.id);
+                              if (!exists) setOpenChats((prev) => [...prev, { friend: chatFriend, minimized: false }]);
+                              else
+                                setOpenChats((prev) =>
+                                  prev.map((c) => (c.friend.id === friend.id ? { ...c, minimized: false } : c)),
+                                );
+                            }}
+                            className={`h-6 w-6 p-0 shrink-0 ${isDark ? "text-gray-400 hover:text-pink-400 hover:bg-gray-800" : "text-gray-400 hover:text-pink-500 hover:bg-pink-50"}`}
+                          >
+                            <MessageSquare className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Suggested Friends */}
+                {suggestedFriends.length > 0 && (
+                  <div
+                    className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                  >
+                    <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                      <UserPlus className="h-3.5 w-3.5 inline mr-1" />
+                      Gợi ý kết bạn
+                    </h3>
+                    <div className="space-y-2">
+                      {suggestedFriends.map((sf) => {
+                        const mutualText =
+                          sf.mutualNames.length === 0
+                            ? null
+                            : sf.mutualNames.length <= 2
+                              ? `Bạn chung: ${sf.mutualNames.join(", ")}`
+                              : `Bạn chung: ${sf.mutualNames[0]}, ${sf.mutualNames[1]} và ${sf.mutualNames.length - 2} người khác`;
+                        return (
+                          <div key={sf.id} className="flex items-center gap-2">
+                            <button onClick={() => handleShowProfile(sf.id)} className="shrink-0">
+                              <Avatar className="h-8 w-8">
+                                <AvatarImage src={sf.avatar_url || ""} />
+                                <AvatarFallback
+                                  className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}
+                                >
+                                  {(sf.full_name || "?")[0]?.toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                            </button>
+                            <div className="flex-1 min-w-0">
+                              <button onClick={() => handleShowProfile(sf.id)} className="block">
+                                <p
+                                  className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}
+                                >
+                                  {sf.full_name || "Người dùng"}
+                                </p>
+                              </button>
+                              {mutualText && (
+                                <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                  {mutualText}
+                                </p>
+                              )}
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className={`h-7 w-7 p-0 shrink-0 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+                              onClick={() => sendFriendRequest(sf.id)}
+                              disabled={sf.sending}
+                            >
+                              {sf.sending ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <UserPlus className="h-3.5 w-3.5" />
+                              )}
+                            </Button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+                {suggestedFriends.length === 0 && (
+                  <div
+                    className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                  >
+                    <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                      <UserPlus className="h-3.5 w-3.5 inline mr-1" />
+                      Gợi ý kết bạn
+                    </h3>
+                    <p className={`text-[10px] text-center py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                      Không có gợi ý nào
+                    </p>
+                  </div>
+                )}
+
+                <div
+                  className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                >
+                  <h3 className={`text-xs font-semibold mb-1.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                    📊 Thống kê
+                  </h3>
+                  <div className="space-y-2">
+                    <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                      <span>Bài viết hôm nay</span>
+                      <span className="font-semibold">
+                        {
+                          posts.filter((p) => {
+                            const today = new Date();
+                            const postDate = new Date(p.created_at);
+                            return postDate.toDateString() === today.toDateString();
+                          }).length
+                        }
+                      </span>
+                    </div>
+                    <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                      <span>Tổng bài viết</span>
+                      <span className="font-semibold">{posts.length}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-      </div>
-      )}
-      </div>{/* End feed/dashboard wrapper */}
+          )}
+        </div>
+        {/* End feed/dashboard wrapper */}
 
         {/* Friend Search Dialog */}
-        {user && <FriendSearchDialog open={friendSearchOpen} onOpenChange={setFriendSearchOpen} userId={user.id} isDark={isDark} />}
-        {user && <SpaceChatDialog userId={user.id} isDark={isDark} openChats={openChats} onOpenChatsChange={setOpenChats} />}
+        {user && (
+          <FriendSearchDialog
+            open={friendSearchOpen}
+            onOpenChange={setFriendSearchOpen}
+            userId={user.id}
+            isDark={isDark}
+          />
+        )}
+        {user && (
+          <SpaceChatDialog userId={user.id} isDark={isDark} openChats={openChats} onOpenChatsChange={setOpenChats} />
+        )}
 
         {/* Comments Dialog */}
-        <Dialog open={!!commentPostId} onOpenChange={(open) => { if (!open) { setCommentPostId(null); setReplyingTo(null); } }}>
-          <DialogContent className={`max-w-md max-h-[70vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}>
+        <Dialog
+          open={!!commentPostId}
+          onOpenChange={(open) => {
+            if (!open) {
+              setCommentPostId(null);
+              setReplyingTo(null);
+            }
+          }}
+        >
+          <DialogContent
+            className={`max-w-md max-h-[70vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}
+          >
             <DialogHeader>
               <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Bình luận</DialogTitle>
             </DialogHeader>
             <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-              {commentPostId && (comments[commentPostId] || []).map((c) => (
-                <div key={c.id} className="space-y-1">
-                  {renderComment(c, 0)}
-                </div>
-              ))}
+              {commentPostId &&
+                (comments[commentPostId] || []).map((c) => (
+                  <div key={c.id} className="space-y-1">
+                    {renderComment(c, 0)}
+                  </div>
+                ))}
               {commentPostId && (comments[commentPostId] || []).length === 0 && (
-                <p className={`text-sm text-center py-4 ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có bình luận nào</p>
+                <p className={`text-sm text-center py-4 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  Chưa có bình luận nào
+                </p>
               )}
             </div>
             {user && commentPostId && (
               <div className={`pt-3 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
                 {replyingTo && (
-                  <div className={`flex items-center justify-between mb-2 px-1 text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                    <span>Đang trả lời <strong>{replyingTo.name}</strong></span>
+                  <div
+                    className={`flex items-center justify-between mb-2 px-1 text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}
+                  >
+                    <span>
+                      Đang trả lời <strong>{replyingTo.name}</strong>
+                    </span>
                     <button onClick={() => setReplyingTo(null)} className="hover:text-pink-500">
                       <X className="h-3 w-3" />
                     </button>
@@ -3030,7 +3909,12 @@ const MiraiSpace = () => {
         </Dialog>
       </div>
       {/* Friend Request Profile Popup */}
-      <Dialog open={showProfile} onOpenChange={(open) => { setShowProfile(open); }}>
+      <Dialog
+        open={showProfile}
+        onOpenChange={(open) => {
+          setShowProfile(open);
+        }}
+      >
         <DialogContent className={`max-w-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
           <DialogHeader>
             <DialogTitle className={isDark ? "text-gray-100" : ""}>Yêu cầu kết bạn</DialogTitle>
@@ -3039,7 +3923,9 @@ const MiraiSpace = () => {
             <div className="flex flex-col items-center gap-3 pb-2">
               <Avatar className="h-20 w-20">
                 <AvatarImage src={viewProfileUser.avatar_url || ""} />
-                <AvatarFallback className={`text-2xl font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                <AvatarFallback
+                  className={`text-2xl font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                >
                   {(viewProfileUser.full_name || viewProfileUser.email || "?")[0]?.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
@@ -3048,7 +3934,11 @@ const MiraiSpace = () => {
                   {viewProfileUser.full_name || viewProfileUser.email.split("@")[0]}
                 </h2>
                 {viewProfileUser.is_member && (
-                  <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>MiraiJC</span>
+                  <span
+                    className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}
+                  >
+                    MiraiJC
+                  </span>
                 )}
               </div>
               <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>{viewProfileUser.email}</p>
@@ -3063,19 +3953,24 @@ const MiraiSpace = () => {
                         onClick={handleProfileFriendAction}
                         className={`${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`}
                       >
-                        <UserCheck className="h-4 w-4 mr-1.5" />Chấp nhận
+                        <UserCheck className="h-4 w-4 mr-1.5" />
+                        Chấp nhận
                       </Button>
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={async () => {
-                          await supabase.from("friendships").delete().or(`and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`);
+                          await supabase
+                            .from("friendships")
+                            .delete()
+                            .or(`and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`);
                           setViewProfileFriendship(null);
                           toast({ title: "Đã từ chối lời mời kết bạn" });
                         }}
                         className={isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}
                       >
-                        <X className="h-4 w-4 mr-1.5" />Từ chối
+                        <X className="h-4 w-4 mr-1.5" />
+                        Từ chối
                       </Button>
                     </>
                   ) : (
@@ -3087,14 +3982,31 @@ const MiraiSpace = () => {
                         !viewProfileFriendship
                           ? `${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`
                           : viewProfileFriendship.status === "pending" && viewProfileFriendship.direction === "sent"
-                          ? `${isDark ? "bg-gray-700 text-gray-400" : "bg-gray-200 text-gray-500"} cursor-default`
-                          : `${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`
+                            ? `${isDark ? "bg-gray-700 text-gray-400" : "bg-gray-200 text-gray-500"} cursor-default`
+                            : `${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`
                       }
-                      disabled={viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent"}
+                      disabled={
+                        viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent"
+                      }
                     >
-                      {!viewProfileFriendship && <><UserPlus className="h-4 w-4 mr-1.5" />Kết bạn</>}
-                      {viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent" && <><Clock className="h-4 w-4 mr-1.5" />Đã gửi</>}
-                      {viewProfileFriendship?.status === "accepted" && <><UserCheck className="h-4 w-4 mr-1.5" />Bạn bè</>}
+                      {!viewProfileFriendship && (
+                        <>
+                          <UserPlus className="h-4 w-4 mr-1.5" />
+                          Kết bạn
+                        </>
+                      )}
+                      {viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent" && (
+                        <>
+                          <Clock className="h-4 w-4 mr-1.5" />
+                          Đã gửi
+                        </>
+                      )}
+                      {viewProfileFriendship?.status === "accepted" && (
+                        <>
+                          <UserCheck className="h-4 w-4 mr-1.5" />
+                          Bạn bè
+                        </>
+                      )}
                     </Button>
                   )}
                 </div>
@@ -3104,7 +4016,10 @@ const MiraiSpace = () => {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => { setShowProfile(false); navigate(`/space/profile/${viewProfileUser.id}`); }}
+                onClick={() => {
+                  setShowProfile(false);
+                  navigate(`/space/profile/${viewProfileUser.id}`);
+                }}
                 className={`mt-2 text-xs ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
               >
                 Xem trang cá nhân đầy đủ →
@@ -3115,8 +4030,19 @@ const MiraiSpace = () => {
       </Dialog>
 
       {/* Report Dialog */}
-      <Dialog open={!!reportingPostId} onOpenChange={(open) => { if (!open) { setReportingPostId(null); setReportReason(""); setReportDetails(""); } }}>
-        <DialogContent className={`max-w-md ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100"}`}>
+      <Dialog
+        open={!!reportingPostId}
+        onOpenChange={(open) => {
+          if (!open) {
+            setReportingPostId(null);
+            setReportReason("");
+            setReportDetails("");
+          }
+        }}
+      >
+        <DialogContent
+          className={`max-w-md ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100"}`}
+        >
           <DialogHeader>
             <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Báo cáo bài viết</DialogTitle>
           </DialogHeader>
@@ -3159,8 +4085,18 @@ const MiraiSpace = () => {
       </Dialog>
 
       {/* Comment Report Dialog */}
-      <Dialog open={!!reportingCommentId} onOpenChange={(open) => { if (!open) { setReportingCommentId(null); setCommentReportReason(""); } }}>
-        <DialogContent className={`max-w-md ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100"}`}>
+      <Dialog
+        open={!!reportingCommentId}
+        onOpenChange={(open) => {
+          if (!open) {
+            setReportingCommentId(null);
+            setCommentReportReason("");
+          }
+        }}
+      >
+        <DialogContent
+          className={`max-w-md ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100"}`}
+        >
           <DialogHeader>
             <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Báo cáo bình luận</DialogTitle>
           </DialogHeader>
@@ -3192,8 +4128,19 @@ const MiraiSpace = () => {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={repostDialogOpen} onOpenChange={(open) => { setRepostDialogOpen(open); if (!open) { setRepostingPost(null); setRepostCaption(""); } }}>
-        <DialogContent className={`max-w-md ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}>
+      <Dialog
+        open={repostDialogOpen}
+        onOpenChange={(open) => {
+          setRepostDialogOpen(open);
+          if (!open) {
+            setRepostingPost(null);
+            setRepostCaption("");
+          }
+        }}
+      >
+        <DialogContent
+          className={`max-w-md ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}
+        >
           <DialogHeader>
             <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>
               <div className="flex items-center gap-2">
@@ -3212,23 +4159,34 @@ const MiraiSpace = () => {
             />
             {/* Preview of original post */}
             {repostingPost && (
-              <div className={`rounded-xl border overflow-hidden ${isDark ? "border-gray-700 bg-gray-800/50" : "border-gray-200 bg-gray-50"}`}>
+              <div
+                className={`rounded-xl border overflow-hidden ${isDark ? "border-gray-700 bg-gray-800/50" : "border-gray-200 bg-gray-50"}`}
+              >
                 <div className="flex items-center gap-2 p-2.5">
                   <Avatar className="h-7 w-7">
                     <AvatarImage src={(repostingPost.repost_of || repostingPost).profiles?.avatar_url || ""} />
-                    <AvatarFallback className={`text-[10px] font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                    <AvatarFallback
+                      className={`text-[10px] font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                    >
                       {((repostingPost.repost_of || repostingPost).profiles?.full_name || "?")[0]?.toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="text-xs font-semibold">{(repostingPost.repost_of || repostingPost).profiles?.full_name || "Người dùng"}</p>
+                    <p className="text-xs font-semibold">
+                      {(repostingPost.repost_of || repostingPost).profiles?.full_name || "Người dùng"}
+                    </p>
                     <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                      {formatDistanceToNow(new Date((repostingPost.repost_of || repostingPost).created_at), { addSuffix: true, locale: vi })}
+                      {formatDistanceToNow(new Date((repostingPost.repost_of || repostingPost).created_at), {
+                        addSuffix: true,
+                        locale: vi,
+                      })}
                     </p>
                   </div>
                 </div>
                 {(repostingPost.repost_of || repostingPost).content && (
-                  <p className="px-2.5 pb-2 text-xs text-muted-foreground line-clamp-3">{(repostingPost.repost_of || repostingPost).content}</p>
+                  <p className="px-2.5 pb-2 text-xs text-muted-foreground line-clamp-3">
+                    {(repostingPost.repost_of || repostingPost).content}
+                  </p>
                 )}
               </div>
             )}
@@ -3237,15 +4195,26 @@ const MiraiSpace = () => {
               disabled={submittingRepost}
               className={`w-full ${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`}
             >
-              {submittingRepost ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Repeat2 className="h-4 w-4 mr-2" />}
+              {submittingRepost ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : (
+                <Repeat2 className="h-4 w-4 mr-2" />
+              )}
               Repost
             </Button>
           </div>
         </DialogContent>
       </Dialog>
       {/* Edit Post Dialog */}
-      <Dialog open={!!editingPost} onOpenChange={(open) => { if (!open) setEditingPost(null); }}>
-        <DialogContent className={`max-w-lg ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100"}`}>
+      <Dialog
+        open={!!editingPost}
+        onOpenChange={(open) => {
+          if (!open) setEditingPost(null);
+        }}
+      >
+        <DialogContent
+          className={`max-w-lg ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100"}`}
+        >
           <DialogHeader>
             <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>
               <div className="flex items-center gap-2">
@@ -3268,15 +4237,15 @@ const MiraiSpace = () => {
             <div>
               <Label className={`text-xs ${isDark ? "text-gray-300" : "text-gray-700"}`}>Tags *</Label>
               <div className="flex flex-wrap gap-1.5 mt-1.5">
-                {POST_TAGS.map(tag => {
+                {POST_TAGS.map((tag) => {
                   const isSelected = editTags.includes(tag.value);
                   return (
                     <button
                       key={tag.value}
                       type="button"
                       onClick={() => {
-                        setEditTags(prev =>
-                          isSelected ? prev.filter(t => t !== tag.value) : [...prev, tag.value]
+                        setEditTags((prev) =>
+                          isSelected ? prev.filter((t) => t !== tag.value) : [...prev, tag.value],
                         );
                       }}
                       className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
@@ -3309,7 +4278,9 @@ const MiraiSpace = () => {
           </div>
         </DialogContent>
       </Dialog>
-      {user && <SuggestTagDialog open={showSuggestTag} onOpenChange={setShowSuggestTag} isDark={isDark} userId={user.id} />}
+      {user && (
+        <SuggestTagDialog open={showSuggestTag} onOpenChange={setShowSuggestTag} isDark={isDark} userId={user.id} />
+      )}
     </div>
   );
 };
