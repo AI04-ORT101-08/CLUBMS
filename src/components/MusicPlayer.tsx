@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Music, Search, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Shuffle, Repeat, Repeat1, X, Plus, Trash2, Loader2, ListMusic, ChevronUp, ChevronDown } from "lucide-react";
+import { Music, Search, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Repeat, Repeat1, X, Plus, Trash2, Loader2, ListMusic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -44,14 +44,12 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(80);
   const [isMuted, setIsMuted] = useState(false);
-  const [shuffleOn, setShuffle] = useState(false);
   const [loopMode, setLoopMode] = useState<"off" | "all" | "one">("off");
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const [ytReady, setYtReady] = useState(false);
-  const [expanded, setExpanded] = useState(false);
   const playerRef = useRef<any>(null);
   const progressInterval = useRef<any>(null);
-  const playerDivRef = useRef<HTMLDivElement>(null);
+  const handleTrackEndRef = useRef<() => void>(() => {});
 
   // Load YouTube IFrame API
   useEffect(() => {
@@ -98,28 +96,62 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     if (userId) loadPlaylist();
   }, [userId]);
 
-  // Create YT player when ready and we have a track
   const currentTrack = currentIndex >= 0 && currentIndex < playlist.length ? playlist[currentIndex] : null;
 
-  const createPlayer = useCallback((videoId: string) => {
-    if (!ytReady) return;
-    
+  const startProgressTracking = useCallback(() => {
+    if (progressInterval.current) clearInterval(progressInterval.current);
+    progressInterval.current = setInterval(() => {
+      if (playerRef.current?.getCurrentTime) {
+        setProgress(playerRef.current.getCurrentTime());
+      }
+    }, 500);
+  }, []);
+
+  const stopProgressTracking = useCallback(() => {
+    if (progressInterval.current) {
+      clearInterval(progressInterval.current);
+      progressInterval.current = null;
+    }
+  }, []);
+
+  // Keep handleTrackEnd ref updated
+  useEffect(() => {
+    handleTrackEndRef.current = () => {
+      if (loopMode === "one") {
+        playerRef.current?.seekTo(0);
+        playerRef.current?.playVideo();
+        return;
+      }
+      const nextIndex = currentIndex + 1;
+      if (nextIndex >= playlist.length) {
+        if (loopMode === "all") {
+          setCurrentIndex(0);
+        } else {
+          setIsPlaying(false);
+          setCurrentIndex(-1);
+          stopProgressTracking();
+          playerRef.current?.stopVideo();
+        }
+      } else {
+        setCurrentIndex(nextIndex);
+      }
+    };
+  }, [loopMode, currentIndex, playlist.length, stopProgressTracking]);
+
+  // Create/load YT player
+  useEffect(() => {
+    if (!currentTrack || !ytReady) return;
+
     if (playerRef.current) {
-      playerRef.current.loadVideoById(videoId);
+      playerRef.current.loadVideoById(currentTrack.videoId);
       return;
     }
 
     playerRef.current = new window.YT.Player("yt-player-hidden", {
       height: "0",
       width: "0",
-      videoId,
-      playerVars: {
-        autoplay: 1,
-        controls: 0,
-        disablekb: 1,
-        fs: 0,
-        modestbranding: 1,
-      },
+      videoId: currentTrack.videoId,
+      playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, modestbranding: 1 },
       events: {
         onReady: (event: any) => {
           event.target.setVolume(volume);
@@ -134,73 +166,21 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
             setIsPlaying(false);
             stopProgressTracking();
           } else if (event.data === window.YT.PlayerState.ENDED) {
-            handleTrackEnd();
+            handleTrackEndRef.current();
           }
         },
       },
     });
-  }, [ytReady, volume]);
-
-  useEffect(() => {
-    if (currentTrack && ytReady) {
-      createPlayer(currentTrack.videoId);
-    }
   }, [currentTrack?.videoId, ytReady]);
 
-  const startProgressTracking = () => {
-    stopProgressTracking();
-    progressInterval.current = setInterval(() => {
-      if (playerRef.current?.getCurrentTime) {
-        setProgress(playerRef.current.getCurrentTime());
-      }
-    }, 500);
-  };
-
-  const stopProgressTracking = () => {
-    if (progressInterval.current) {
-      clearInterval(progressInterval.current);
-      progressInterval.current = null;
-    }
-  };
-
-  const handleTrackEnd = useCallback(() => {
-    if (loopMode === "one") {
-      playerRef.current?.seekTo(0);
-      playerRef.current?.playVideo();
-      return;
-    }
-
-    let nextIndex = currentIndex + 1;
-    if (shuffleOn) {
-      nextIndex = Math.floor(Math.random() * playlist.length);
-    }
-
-    if (nextIndex >= playlist.length) {
-      if (loopMode === "all") {
-        setCurrentIndex(0);
-      } else {
-        setIsPlaying(false);
-        setCurrentIndex(-1);
-        stopProgressTracking();
-        playerRef.current?.stopVideo();
-      }
-    } else {
-      setCurrentIndex(nextIndex);
-    }
-  }, [currentIndex, playlist.length, loopMode, shuffleOn]);
-
-  // Update handleTrackEnd in player events
   useEffect(() => {
     return () => stopProgressTracking();
-  }, []);
+  }, [stopProgressTracking]);
 
   const togglePlay = () => {
     if (!playerRef.current) return;
-    if (isPlaying) {
-      playerRef.current.pauseVideo();
-    } else {
-      playerRef.current.playVideo();
-    }
+    if (isPlaying) playerRef.current.pauseVideo();
+    else playerRef.current.playVideo();
   };
 
   const seekTo = (value: number[]) => {
@@ -229,27 +209,19 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
 
   const playPrev = () => {
     if (playlist.length === 0) return;
-    if (progress > 3) {
-      playerRef.current?.seekTo(0, true);
-      setProgress(0);
-      return;
-    }
+    if (progress > 3) { playerRef.current?.seekTo(0, true); setProgress(0); return; }
     const prev = currentIndex - 1;
     setCurrentIndex(prev < 0 ? playlist.length - 1 : prev);
   };
 
   const playNext = () => {
     if (playlist.length === 0) return;
-    if (shuffleOn) {
-      setCurrentIndex(Math.floor(Math.random() * playlist.length));
-    } else {
-      const next = currentIndex + 1;
-      setCurrentIndex(next >= playlist.length ? 0 : next);
-    }
+    const next = currentIndex + 1;
+    setCurrentIndex(next >= playlist.length ? 0 : next);
   };
 
   const cycleLoop = () => {
-    setLoopMode(prev => prev === "off" ? "all" : prev === "all" ? "one" : "off");
+    setLoopMode(prev => prev === "off" ? "one" : prev === "one" ? "all" : "off");
   };
 
   const searchYouTube = async () => {
@@ -268,98 +240,64 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     }
   };
 
-  const addToPlaylist = async (track: Track) => {
-    if (playlist.find(t => t.videoId === track.videoId)) {
-      toast({ title: "Bài này đã có trong playlist" });
-      return;
-    }
-
-    // Ensure default playlist exists
-    let playlistId: string;
+  const ensureDefaultPlaylist = async (): Promise<string | null> => {
     const { data: existing } = await supabase
-      .from("user_playlists")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("name", "Mặc định")
-      .limit(1);
+      .from("user_playlists").select("id").eq("user_id", userId).eq("name", "Mặc định").limit(1);
+    if (existing && existing.length > 0) return existing[0].id;
+    const { data: newPl, error } = await supabase
+      .from("user_playlists").insert({ user_id: userId, name: "Mặc định" }).select("id").single();
+    if (error || !newPl) { toast({ title: "Lỗi tạo playlist", variant: "destructive" }); return null; }
+    return newPl.id;
+  };
 
-    if (existing && existing.length > 0) {
-      playlistId = existing[0].id;
-    } else {
-      const { data: newPl, error } = await supabase
-        .from("user_playlists")
-        .insert({ user_id: userId, name: "Mặc định" })
-        .select("id")
-        .single();
-      if (error || !newPl) {
-        toast({ title: "Lỗi tạo playlist", variant: "destructive" });
-        return;
-      }
-      playlistId = newPl.id;
-    }
-
+  const addToPlaylist = async (track: Track) => {
+    if (playlist.find(t => t.videoId === track.videoId)) return;
+    const playlistId = await ensureDefaultPlaylist();
+    if (!playlistId) return;
     const { error } = await supabase.from("playlist_tracks").insert({
-      playlist_id: playlistId,
-      user_id: userId,
-      video_id: track.videoId,
-      title: track.title,
-      artist: track.artist,
-      thumbnail_url: track.thumbnail,
-      duration: track.duration,
-      sort_order: playlist.length,
+      playlist_id: playlistId, user_id: userId, video_id: track.videoId,
+      title: track.title, artist: track.artist, thumbnail_url: track.thumbnail,
+      duration: track.duration, sort_order: playlist.length,
     });
+    if (error) { toast({ title: "Lỗi thêm bài", variant: "destructive" }); return; }
+    setPlaylist(prev => [...prev, track]);
+  };
 
-    if (error) {
-      toast({ title: "Lỗi thêm bài", variant: "destructive" });
-      return;
+  // Play a track immediately from search — add to playlist if needed, then play
+  const playTrackFromSearch = async (track: Track) => {
+    let idx = playlist.findIndex(t => t.videoId === track.videoId);
+    if (idx === -1) {
+      await addToPlaylist(track);
+      idx = playlist.length; // will be at the end after addToPlaylist updates state
+      setPlaylist(prev => {
+        const exists = prev.find(t => t.videoId === track.videoId);
+        if (!exists) return [...prev, track];
+        return prev;
+      });
+      // Use the length as index since we just added
+      setTimeout(() => {
+        setCurrentIndex(idx);
+      }, 100);
+    } else {
+      setCurrentIndex(idx);
     }
-
-    const newPlaylist = [...playlist, track];
-    setPlaylist(newPlaylist);
-    toast({ title: "Đã thêm vào playlist", description: track.title });
-
-    // Auto play if nothing playing
-    if (currentIndex === -1) {
-      setCurrentIndex(newPlaylist.length - 1);
-    }
+    setSearchOpen(false);
   };
 
   const removeFromPlaylist = async (index: number) => {
     const track = playlist[index];
-    
     const { data: playlists } = await supabase
-      .from("user_playlists")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("name", "Mặc định")
-      .limit(1);
-
+      .from("user_playlists").select("id").eq("user_id", userId).eq("name", "Mặc định").limit(1);
     if (playlists && playlists.length > 0) {
-      await supabase.from("playlist_tracks")
-        .delete()
-        .eq("playlist_id", playlists[0].id)
-        .eq("video_id", track.videoId)
-        .eq("user_id", userId);
+      await supabase.from("playlist_tracks").delete()
+        .eq("playlist_id", playlists[0].id).eq("video_id", track.videoId).eq("user_id", userId);
     }
-
     const newPlaylist = playlist.filter((_, i) => i !== index);
     setPlaylist(newPlaylist);
-
     if (index === currentIndex) {
-      if (newPlaylist.length === 0) {
-        setCurrentIndex(-1);
-        setIsPlaying(false);
-        playerRef.current?.stopVideo();
-      } else {
-        setCurrentIndex(Math.min(index, newPlaylist.length - 1));
-      }
-    } else if (index < currentIndex) {
-      setCurrentIndex(prev => prev - 1);
-    }
-  };
-
-  const playTrack = (index: number) => {
-    setCurrentIndex(index);
+      if (newPlaylist.length === 0) { setCurrentIndex(-1); setIsPlaying(false); playerRef.current?.stopVideo(); }
+      else setCurrentIndex(Math.min(index, newPlaylist.length - 1));
+    } else if (index < currentIndex) setCurrentIndex(prev => prev - 1);
   };
 
   const formatTime = (seconds: number) => {
@@ -368,12 +306,12 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     return `${m}:${s.toString().padStart(2, "0")}`;
   };
 
-  const showPlayer = visible && currentTrack;
+  const showBar = visible && currentTrack;
 
   return (
     <>
       {/* Hidden YT Player */}
-      <div id="yt-player-hidden" className="hidden" ref={playerDivRef} />
+      <div id="yt-player-hidden" className="hidden" />
 
       {/* Search Dialog */}
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
@@ -400,16 +338,24 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
               </p>
             )}
             {searchResults.map((track) => (
-              <div key={track.videoId} className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors ${isDark ? "hover:bg-gray-800" : "hover:bg-gray-50"}`}>
-                <img src={track.thumbnail} alt="" className="w-12 h-12 rounded object-cover shrink-0" />
+              <div
+                key={track.videoId}
+                onClick={() => playTrackFromSearch(track)}
+                className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer transition-colors ${isDark ? "hover:bg-gray-800" : "hover:bg-gray-50"}`}
+              >
+                <div className="relative w-12 h-12 shrink-0">
+                  <img src={track.thumbnail} alt="" className="w-12 h-12 rounded object-cover" />
+                  <div className={`absolute inset-0 rounded flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity ${isDark ? "bg-black/50" : "bg-black/30"}`}>
+                    <Play className="h-5 w-5 text-white" />
+                  </div>
+                </div>
                 <div className="flex-1 min-w-0">
                   <p className={`text-sm font-medium truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>{track.title}</p>
                   <p className={`text-xs truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{track.artist} • {track.duration}</p>
                 </div>
                 <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => addToPlaylist(track)}
+                  size="icon" variant="ghost"
+                  onClick={(e) => { e.stopPropagation(); addToPlaylist(track); toast({ title: "Đã thêm vào playlist" }); }}
                   className={`shrink-0 h-8 w-8 ${playlist.find(t => t.videoId === track.videoId) ? "text-green-500" : (isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-500 hover:text-pink-500")}`}
                   disabled={!!playlist.find(t => t.videoId === track.videoId)}
                 >
@@ -437,9 +383,6 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
               <div className={`text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                 <Music className="h-8 w-8 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">Playlist trống</p>
-                <Button variant="ghost" onClick={() => { setPlaylistOpen(false); setSearchOpen(true); }} className="mt-2 text-pink-500">
-                  Thêm bài hát
-                </Button>
               </div>
             ) : (
               playlist.map((track, i) => (
@@ -450,23 +393,21 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                       ? (isDark ? "bg-pink-900/30 border border-pink-500/30" : "bg-pink-50 border border-pink-200")
                       : (isDark ? "hover:bg-gray-800" : "hover:bg-gray-50")
                   }`}
-                  onClick={() => playTrack(i)}
+                  onClick={() => setCurrentIndex(i)}
                 >
                   <div className="relative w-10 h-10 shrink-0">
                     <img src={track.thumbnail} alt="" className="w-10 h-10 rounded object-cover" />
                     {i === currentIndex && isPlaying && (
                       <div className="absolute inset-0 bg-black/40 rounded flex items-center justify-center">
                         <div className="flex gap-0.5">
-                          <div className="w-0.5 h-3 bg-pink-400 animate-pulse" style={{ animationDelay: "0ms" }} />
-                          <div className="w-0.5 h-3 bg-pink-400 animate-pulse" style={{ animationDelay: "150ms" }} />
-                          <div className="w-0.5 h-3 bg-pink-400 animate-pulse" style={{ animationDelay: "300ms" }} />
+                          {[0, 150, 300].map(d => <div key={d} className="w-0.5 h-3 bg-pink-400 animate-pulse" style={{ animationDelay: `${d}ms` }} />)}
                         </div>
                       </div>
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className={`text-sm font-medium truncate ${i === currentIndex ? "text-pink-500" : (isDark ? "text-gray-100" : "text-gray-900")}`}>{track.title}</p>
-                    <p className={`text-xs truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{track.artist} • {track.duration}</p>
+                    <p className={`text-xs truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{track.artist}</p>
                   </div>
                   <Button size="icon" variant="ghost" onClick={(e) => { e.stopPropagation(); removeFromPlaylist(i); }} className={`h-7 w-7 shrink-0 ${isDark ? "text-gray-500 hover:text-red-400" : "text-gray-400 hover:text-red-500"}`}>
                     <Trash2 className="h-3.5 w-3.5" />
@@ -478,121 +419,95 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
         </DialogContent>
       </Dialog>
 
-      {/* Bottom Player Bar */}
-      {showPlayer && (
-        <div className={`fixed bottom-0 left-0 right-0 z-[60] border-t transition-all duration-300 ${isDark ? "bg-gray-950/95 border-gray-800 backdrop-blur-xl" : "bg-white/95 border-gray-200 backdrop-blur-xl"}`}>
-          {/* Progress bar thin line on top */}
-          <div className="h-1 w-full relative cursor-pointer" onClick={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const pct = (e.clientX - rect.left) / rect.width;
-            seekTo([pct * duration]);
-          }}>
-            <div className={`h-full ${isDark ? "bg-gray-800" : "bg-gray-200"}`} />
-            <div className="h-full bg-pink-500 absolute top-0 left-0 transition-all" style={{ width: `${duration > 0 ? (progress / duration) * 100 : 0}%` }} />
-          </div>
+      {/* ===== TOP PLAYER BAR (YouTube Music style) ===== */}
+      {showBar && (
+        <div className={`w-full border-b transition-colors ${isDark ? "bg-gray-950 border-gray-800" : "bg-gray-50 border-gray-200"}`}>
+          <div className="max-w-2xl lg:max-w-[1280px] mx-auto">
+            {/* Progress bar */}
+            <div className="h-[3px] w-full relative cursor-pointer group" onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const pct = (e.clientX - rect.left) / rect.width;
+              seekTo([pct * duration]);
+            }}>
+              <div className={`h-full ${isDark ? "bg-gray-800" : "bg-gray-200"}`} />
+              <div className="h-full bg-pink-500 absolute top-0 left-0 transition-all" style={{ width: `${duration > 0 ? (progress / duration) * 100 : 0}%` }} />
+            </div>
 
-          <div className="flex items-center gap-2 px-3 py-2 lg:px-6">
-            {/* Track info */}
-            <div className="flex items-center gap-3 min-w-0 flex-1 lg:flex-[2]">
-              <img src={currentTrack.thumbnail} alt="" className="w-10 h-10 lg:w-12 lg:h-12 rounded-lg object-cover shrink-0 shadow-md" />
-              <div className="min-w-0">
-                <p className={`text-xs lg:text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>{currentTrack.title}</p>
-                <p className={`text-[10px] lg:text-xs truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{currentTrack.artist}</p>
+            <div className="flex items-center gap-1 px-2 py-1.5 lg:px-4 lg:py-2">
+              {/* Left: Playback controls */}
+              <div className="flex items-center gap-0.5 shrink-0">
+                <Button variant="ghost" size="icon" onClick={playPrev} className={`h-8 w-8 ${isDark ? "text-gray-300 hover:text-white hover:bg-gray-800" : "text-gray-600 hover:text-gray-900 hover:bg-gray-200"}`}>
+                  <SkipBack className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={togglePlay} className={`h-9 w-9 ${isDark ? "text-white hover:bg-gray-800" : "text-gray-900 hover:bg-gray-200"}`}>
+                  {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
+                </Button>
+                <Button variant="ghost" size="icon" onClick={playNext} className={`h-8 w-8 ${isDark ? "text-gray-300 hover:text-white hover:bg-gray-800" : "text-gray-600 hover:text-gray-900 hover:bg-gray-200"}`}>
+                  <SkipForward className="h-4 w-4" />
+                </Button>
               </div>
-            </div>
 
-            {/* Controls */}
-            <div className="flex items-center gap-1 lg:gap-2 shrink-0">
-              <Button variant="ghost" size="icon" onClick={() => setShuffle(v => !v)} className={`hidden lg:flex h-8 w-8 ${shuffleOn ? "text-pink-500" : (isDark ? "text-gray-400" : "text-gray-500")}`}>
-                <Shuffle className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={playPrev} className={`h-8 w-8 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                <SkipBack className="h-4 w-4" />
-              </Button>
-              <Button size="icon" onClick={togglePlay} className={`h-9 w-9 lg:h-10 lg:w-10 rounded-full ${isDark ? "bg-white text-black hover:bg-gray-200" : "bg-gray-900 text-white hover:bg-gray-800"}`}>
-                {isPlaying ? <Pause className="h-4 w-4 lg:h-5 lg:w-5" /> : <Play className="h-4 w-4 lg:h-5 lg:w-5 ml-0.5" />}
-              </Button>
-              <Button variant="ghost" size="icon" onClick={playNext} className={`h-8 w-8 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                <SkipForward className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={cycleLoop} className={`hidden lg:flex h-8 w-8 ${loopMode !== "off" ? "text-pink-500" : (isDark ? "text-gray-400" : "text-gray-500")}`}>
-                {loopMode === "one" ? <Repeat1 className="h-4 w-4" /> : <Repeat className="h-4 w-4" />}
-              </Button>
-            </div>
-
-            {/* Time + Volume (desktop) */}
-            <div className="hidden lg:flex items-center gap-3 flex-1 justify-end">
-              <span className={`text-[10px] tabular-nums ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+              {/* Time */}
+              <span className={`text-[11px] tabular-nums mx-1 shrink-0 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
                 {formatTime(progress)} / {formatTime(duration)}
               </span>
-              <Button variant="ghost" size="icon" onClick={toggleMute} className={`h-8 w-8 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                {isMuted || volume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-              </Button>
-              <Slider
-                value={[isMuted ? 0 : volume]}
-                onValueChange={changeVolume}
-                max={100}
-                step={1}
-                className="w-24"
-              />
-            </div>
 
-            {/* Playlist + Search + Close */}
-            <div className="flex items-center gap-0.5 lg:gap-1 shrink-0">
-              <Button variant="ghost" size="icon" onClick={() => setPlaylistOpen(true)} className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-gray-200" : "text-gray-500 hover:text-gray-700"}`}>
-                <ListMusic className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={() => setSearchOpen(true)} className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-gray-200" : "text-gray-500 hover:text-gray-700"}`}>
-                <Plus className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={onToggle} className={`h-8 w-8 ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}>
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
+              {/* Center: Track info */}
+              <div className="flex items-center gap-2.5 flex-1 min-w-0 justify-center">
+                <img src={currentTrack.thumbnail} alt="" className="w-9 h-9 rounded object-cover shrink-0" />
+                <div className="min-w-0">
+                  <p className={`text-xs lg:text-sm font-semibold truncate max-w-[120px] lg:max-w-[250px] ${isDark ? "text-gray-100" : "text-gray-900"}`}>{currentTrack.title}</p>
+                  <p className={`text-[10px] lg:text-xs truncate max-w-[120px] lg:max-w-[250px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                    {currentTrack.artist} • {currentTrack.duration}
+                  </p>
+                </div>
+              </div>
 
-          {/* Mobile: extra controls row */}
-          <div className="flex lg:hidden items-center justify-between px-3 pb-2">
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="icon" onClick={() => setShuffle(v => !v)} className={`h-7 w-7 ${shuffleOn ? "text-pink-500" : (isDark ? "text-gray-500" : "text-gray-400")}`}>
-                <Shuffle className="h-3.5 w-3.5" />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={cycleLoop} className={`h-7 w-7 ${loopMode !== "off" ? "text-pink-500" : (isDark ? "text-gray-500" : "text-gray-400")}`}>
-                {loopMode === "one" ? <Repeat1 className="h-3.5 w-3.5" /> : <Repeat className="h-3.5 w-3.5" />}
-              </Button>
-            </div>
-            <span className={`text-[10px] tabular-nums ${isDark ? "text-gray-600" : "text-gray-400"}`}>
-              {formatTime(progress)} / {formatTime(duration)}
-            </span>
-            <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon" onClick={toggleMute} className={`h-7 w-7 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                {isMuted || volume === 0 ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-              </Button>
+              {/* Right: Volume + Loop + Playlist + Search + Close */}
+              <div className="flex items-center gap-0.5 shrink-0">
+                {/* Volume - desktop only */}
+                <div className="hidden lg:flex items-center gap-1">
+                  <Button variant="ghost" size="icon" onClick={toggleMute} className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-white hover:bg-gray-800" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200"}`}>
+                    {isMuted || volume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                  </Button>
+                  <Slider value={[isMuted ? 0 : volume]} onValueChange={changeVolume} max={100} step={1} className="w-20" />
+                </div>
+
+                {/* Loop */}
+                <Button variant="ghost" size="icon" onClick={cycleLoop} className={`h-8 w-8 ${loopMode !== "off" ? "text-pink-500" : (isDark ? "text-gray-400 hover:text-white hover:bg-gray-800" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200")}`}
+                  title={loopMode === "off" ? "Lặp: tắt" : loopMode === "one" ? "Lặp: 1 bài" : "Lặp: tất cả"}
+                >
+                  {loopMode === "one" ? <Repeat1 className="h-4 w-4" /> : <Repeat className="h-4 w-4" />}
+                </Button>
+
+                {/* Playlist */}
+                <Button variant="ghost" size="icon" onClick={() => setPlaylistOpen(true)} className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-white hover:bg-gray-800" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200"}`}>
+                  <ListMusic className="h-4 w-4" />
+                </Button>
+
+                {/* Add */}
+                <Button variant="ghost" size="icon" onClick={() => setSearchOpen(true)} className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-white hover:bg-gray-800" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200"}`}>
+                  <Plus className="h-4 w-4" />
+                </Button>
+
+                {/* Close */}
+                <Button variant="ghost" size="icon" onClick={onToggle} className={`h-8 w-8 ${isDark ? "text-gray-500 hover:text-gray-300 hover:bg-gray-800" : "text-gray-400 hover:text-gray-600 hover:bg-gray-200"}`}>
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Music toggle button when player is hidden but has tracks */}
-      {!visible && playlist.length > 0 && currentTrack && (
-        <Button
-          onClick={onToggle}
-          size="icon"
-          className={`fixed bottom-4 right-4 z-50 h-12 w-12 rounded-full shadow-lg ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"}`}
-        >
-          <Music className="h-5 w-5" />
-        </Button>
-      )}
-
-      {/* Floating music search trigger from header */}
+      {/* Prompt to search when visible but no track */}
       {visible && !currentTrack && (
-        <div className={`fixed bottom-0 left-0 right-0 z-[60] border-t p-3 ${isDark ? "bg-gray-950/95 border-gray-800" : "bg-white/95 border-gray-200"}`}>
-          <Button
-            onClick={() => setSearchOpen(true)}
-            className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
-          >
-            <Search className="h-4 w-4 mr-2" /> Tìm và thêm bài hát
-          </Button>
+        <div className={`w-full border-b px-4 py-2 ${isDark ? "bg-gray-950 border-gray-800" : "bg-gray-50 border-gray-200"}`}>
+          <div className="max-w-2xl lg:max-w-[1280px] mx-auto">
+            <Button onClick={() => setSearchOpen(true)} variant="ghost" className={`w-full justify-center gap-2 ${isDark ? "text-gray-400 hover:text-pink-400 hover:bg-gray-800" : "text-gray-500 hover:text-pink-500 hover:bg-gray-100"}`}>
+              <Search className="h-4 w-4" /> Tìm và phát nhạc
+            </Button>
+          </div>
         </div>
       )}
     </>
