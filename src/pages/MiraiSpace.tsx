@@ -1229,7 +1229,7 @@ const MiraiSpace = () => {
         });
       }
       // Refresh posts
-      fetchPosts();
+      fetchPosts(0, false);
     } catch {
       toast({ title: "Lỗi khi repost", variant: "destructive" });
     }
