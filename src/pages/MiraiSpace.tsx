@@ -224,6 +224,47 @@ const MiraiSpace = () => {
     const isExpanded = expandedReplies.has(c.id);
     const visibleReplies = isExpanded ? replies : replies.slice(0, MAX_VISIBLE_REPLIES);
     const hiddenCount = replies.length - MAX_VISIBLE_REPLIES;
+    const isOwner = user?.id === c.user_id;
+    const isEditing = editingComment?.id === c.id;
+
+    // Deleted comment placeholder
+    if (c.is_deleted) {
+      return (
+        <div key={c.id}>
+          <div className="flex gap-2">
+            <div className={`${avatarSize} shrink-0 rounded-full ${isDark ? "bg-gray-800" : "bg-gray-200"}`} />
+            <div className="flex-1 min-w-0">
+              <div className={`rounded-xl px-3 py-1.5 ${isDark ? "bg-gray-800/40" : "bg-gray-100/60"}`}>
+                <p className={`${contentSize} italic ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                  Phản hồi này đã bị xóa.
+                </p>
+              </div>
+              {replies.length > 0 && (
+                <div className={`mt-1.5 space-y-1.5 ${depth < 4 ? "pl-2 border-l-2" : "pl-1 border-l"} ${isDark ? "border-gray-700/50" : "border-pink-200/30"}`}>
+                  {visibleReplies.map(r => renderComment(r, depth + 1))}
+                  {hiddenCount > 0 && !isExpanded && (
+                    <button
+                      onClick={() => toggleExpandedReplies(c.id)}
+                      className={`text-[10px] font-medium pl-2 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
+                    >
+                      Xem thêm {hiddenCount} trả lời...
+                    </button>
+                  )}
+                  {isExpanded && hiddenCount > 0 && (
+                    <button
+                      onClick={() => toggleExpandedReplies(c.id)}
+                      className={`text-[10px] font-medium pl-2 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
+                    >
+                      Thu gọn
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
 
     return (
       <div key={c.id}>
@@ -235,12 +276,75 @@ const MiraiSpace = () => {
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <div className={`rounded-xl px-3 py-1.5 ${bgClass}`}>
-              <p className={`${fontSize} font-semibold flex items-center gap-1 ${isDark ? "" : "text-gray-900"}`}>
-                {c.profiles?.full_name || "Người dùng"}
-                {c.is_member && <span className={`inline-flex px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
-              </p>
-              <p className={`${contentSize} ${isDark ? "" : "text-gray-900"}`}>{c.content}</p>
+            <div className={`rounded-xl px-3 py-1.5 ${bgClass} group relative`}>
+              <div className="flex items-center justify-between">
+                <p className={`${fontSize} font-semibold flex items-center gap-1 ${isDark ? "" : "text-gray-900"}`}>
+                  {c.profiles?.full_name || "Người dùng"}
+                  {c.is_member && <span className={`inline-flex px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}>MiraiJC</span>}
+                  {c.is_edited && <span className={`text-[9px] font-normal ${isDark ? "text-gray-600" : "text-gray-400"}`}>(đã chỉnh sửa)</span>}
+                </p>
+                {/* Action menu */}
+                {user && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button className={`opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded ${isDark ? "hover:bg-gray-700" : "hover:bg-gray-200"}`}>
+                        <MoreHorizontal className={`h-3.5 w-3.5 ${isDark ? "text-gray-500" : "text-gray-400"}`} />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className={`min-w-[140px] ${isDark ? "bg-gray-900 border-gray-700" : ""}`}>
+                      {isOwner && (
+                        <>
+                          <DropdownMenuItem
+                            onClick={() => setEditingComment({ id: c.id, content: c.content })}
+                            className={`text-xs ${isDark ? "text-gray-300 focus:bg-gray-800" : ""}`}
+                          >
+                            <Pencil className="h-3.5 w-3.5 mr-2" /> Chỉnh sửa
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => handleDeleteComment(c.id, c.post_id)}
+                            className={`text-xs text-red-500 focus:text-red-500 ${isDark ? "focus:bg-gray-800" : ""}`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5 mr-2" /> Xóa
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                      {!isOwner && (
+                        <DropdownMenuItem
+                          onClick={() => { setReportingCommentId(c.id); setCommentReportReason(""); }}
+                          className={`text-xs ${isDark ? "text-gray-300 focus:bg-gray-800" : ""}`}
+                        >
+                          <Flag className="h-3.5 w-3.5 mr-2" /> Báo cáo
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </div>
+              {isEditing ? (
+                <div className="mt-1 space-y-1.5">
+                  <Textarea
+                    value={editingComment.content}
+                    onChange={(e) => setEditingComment({ ...editingComment, content: e.target.value })}
+                    className={`text-xs min-h-[40px] resize-none ${isDark ? "bg-gray-700 border-gray-600" : "bg-white border-gray-200"}`}
+                    rows={2}
+                  />
+                  <div className="flex gap-1.5 justify-end">
+                    <Button size="sm" variant="ghost" onClick={() => setEditingComment(null)} className="h-6 text-[10px] px-2">
+                      Hủy
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => handleEditComment(c.id, editingComment.content, c.post_id)}
+                      disabled={!editingComment.content.trim()}
+                      className={`h-6 text-[10px] px-2 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
+                    >
+                      Lưu
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <p className={`${contentSize} ${isDark ? "" : "text-gray-900"}`}>{c.content}</p>
+              )}
             </div>
             <div className="flex items-center gap-3 mt-0.5 px-1">
               <button
