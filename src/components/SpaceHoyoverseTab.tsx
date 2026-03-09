@@ -70,43 +70,45 @@ const ELEMENT_COLORS: Record<string, string> = {
 
 const getElementColor = (element: string) => ELEMENT_COLORS[element?.toLowerCase()] || "#888";
 
-// Static character data for games without public APIs
+// Static character data for games - will be replaced by API data when available
 const ZZZ_CHARACTERS: GameCharacter[] = [
-  { id: "ellen", name: "Ellen Joe", rarity: 5, element: "Ice", weaponOrPath: "Attack", imageUrl: null },
-  { id: "zhu-yuan", name: "Zhu Yuan", rarity: 5, element: "Ether", weaponOrPath: "Attack", imageUrl: null },
-  { id: "miyabi", name: "Miyabi", rarity: 5, element: "Ice", weaponOrPath: "Anomaly", imageUrl: null },
-  { id: "jane-doe", name: "Jane Doe", rarity: 5, element: "Physical", weaponOrPath: "Anomaly", imageUrl: null },
-  { id: "lighter", name: "Lighter", rarity: 5, element: "Fire", weaponOrPath: "Stun", imageUrl: null },
-  { id: "burnice", name: "Burnice", rarity: 5, element: "Fire", weaponOrPath: "Anomaly", imageUrl: null },
-  { id: "caesar", name: "Caesar", rarity: 5, element: "Physical", weaponOrPath: "Defense", imageUrl: null },
-  { id: "yanagi", name: "Yanagi", rarity: 5, element: "Electric", weaponOrPath: "Anomaly", imageUrl: null },
-  { id: "astra-yao", name: "Astra Yao", rarity: 5, element: "Ether", weaponOrPath: "Support", imageUrl: null },
-  { id: "evelyn", name: "Evelyn", rarity: 5, element: "Fire", weaponOrPath: "Attack", imageUrl: null },
-  { id: "harumasa", name: "Harumasa", rarity: 5, element: "Electric", weaponOrPath: "Attack", imageUrl: null },
-  { id: "anby", name: "Anby Demara", rarity: 4, element: "Electric", weaponOrPath: "Stun", imageUrl: null },
-  { id: "nicole", name: "Nicole Demara", rarity: 4, element: "Ether", weaponOrPath: "Support", imageUrl: null },
-  { id: "billy", name: "Billy Kid", rarity: 4, element: "Physical", weaponOrPath: "Attack", imageUrl: null },
-  { id: "soukaku", name: "Soukaku", rarity: 4, element: "Ice", weaponOrPath: "Support", imageUrl: null },
-  { id: "lucy", name: "Lucy", rarity: 4, element: "Fire", weaponOrPath: "Support", imageUrl: null },
-  { id: "piper", name: "Piper", rarity: 4, element: "Physical", weaponOrPath: "Anomaly", imageUrl: null },
-  { id: "koleda", name: "Koleda", rarity: 5, element: "Fire", weaponOrPath: "Stun", imageUrl: null },
-  { id: "rina", name: "Rina", rarity: 5, element: "Electric", weaponOrPath: "Support", imageUrl: null },
-  { id: "grace", name: "Grace Howard", rarity: 5, element: "Electric", weaponOrPath: "Anomaly", imageUrl: null },
+  { id: "1211", name: "Ellen Joe", rarity: 5, element: "Ice", weaponOrPath: "Attack", imageUrl: null },
+  { id: "1181", name: "Zhu Yuan", rarity: 5, element: "Ether", weaponOrPath: "Attack", imageUrl: null },
+  { id: "1251", name: "Miyabi", rarity: 5, element: "Ice", weaponOrPath: "Anomaly", imageUrl: null },
+  { id: "1241", name: "Jane Doe", rarity: 5, element: "Physical", weaponOrPath: "Anomaly", imageUrl: null },
+  { id: "1261", name: "Lighter", rarity: 5, element: "Fire", weaponOrPath: "Stun", imageUrl: null },
+  { id: "1221", name: "Burnice", rarity: 5, element: "Fire", weaponOrPath: "Anomaly", imageUrl: null },
+  { id: "1231", name: "Caesar", rarity: 5, element: "Physical", weaponOrPath: "Defense", imageUrl: null },
+  { id: "1201", name: "Yanagi", rarity: 5, element: "Electric", weaponOrPath: "Anomaly", imageUrl: null },
+  { id: "1281", name: "Astra Yao", rarity: 5, element: "Ether", weaponOrPath: "Support", imageUrl: null },
+  { id: "1291", name: "Evelyn", rarity: 5, element: "Fire", weaponOrPath: "Attack", imageUrl: null },
+  { id: "1271", name: "Harumasa", rarity: 5, element: "Electric", weaponOrPath: "Attack", imageUrl: null },
+  { id: "1021", name: "Anby Demara", rarity: 4, element: "Electric", weaponOrPath: "Stun", imageUrl: null },
+  { id: "1011", name: "Nicole Demara", rarity: 4, element: "Ether", weaponOrPath: "Support", imageUrl: null },
+  { id: "1041", name: "Billy Kid", rarity: 4, element: "Physical", weaponOrPath: "Attack", imageUrl: null },
+  { id: "1131", name: "Soukaku", rarity: 4, element: "Ice", weaponOrPath: "Support", imageUrl: null },
+  { id: "1151", name: "Lucy", rarity: 4, element: "Fire", weaponOrPath: "Support", imageUrl: null },
+  { id: "1161", name: "Piper", rarity: 4, element: "Physical", weaponOrPath: "Anomaly", imageUrl: null },
+  { id: "1101", name: "Koleda", rarity: 5, element: "Fire", weaponOrPath: "Stun", imageUrl: null },
+  { id: "1191", name: "Rina", rarity: 5, element: "Electric", weaponOrPath: "Support", imageUrl: null },
+  { id: "1121", name: "Grace Howard", rarity: 5, element: "Electric", weaponOrPath: "Anomaly", imageUrl: null },
+  { id: "1081", name: "Nekomata", rarity: 5, element: "Physical", weaponOrPath: "Attack", imageUrl: null },
+  { id: "1091", name: "Lycaon", rarity: 5, element: "Ice", weaponOrPath: "Stun", imageUrl: null },
 ];
 
 const HI3_CHARACTERS: GameCharacter[] = [
-  { id: "kiana", name: "Kiana Kaslana", rarity: 5, element: "Physical", weaponOrPath: "Herrscher", imageUrl: null },
-  { id: "mei", name: "Raiden Mei", rarity: 5, element: "Lightning", weaponOrPath: "Herrscher", imageUrl: null },
-  { id: "bronya", name: "Bronya Zaychik", rarity: 5, element: "Ice", weaponOrPath: "Herrscher", imageUrl: null },
-  { id: "seele", name: "Seele Vollerei", rarity: 5, element: "Quantum", weaponOrPath: "S-Rank", imageUrl: null },
-  { id: "fu-hua", name: "Fu Hua", rarity: 5, element: "Fire", weaponOrPath: "Herrscher", imageUrl: null },
-  { id: "elysia", name: "Elysia", rarity: 5, element: "Ice", weaponOrPath: "Herrscher", imageUrl: null },
-  { id: "aponia", name: "Aponia", rarity: 5, element: "Lightning", weaponOrPath: "S-Rank", imageUrl: null },
-  { id: "durandal", name: "Durandal", rarity: 5, element: "Physical", weaponOrPath: "S-Rank", imageUrl: null },
-  { id: "rita", name: "Rita Rossweisse", rarity: 5, element: "Ice", weaponOrPath: "S-Rank", imageUrl: null },
-  { id: "sakura", name: "Yae Sakura", rarity: 5, element: "Fire", weaponOrPath: "S-Rank", imageUrl: null },
-  { id: "theresa", name: "Theresa Apocalypse", rarity: 4, element: "Physical", weaponOrPath: "A-Rank", imageUrl: null },
-  { id: "himeko", name: "Murata Himeko", rarity: 5, element: "Fire", weaponOrPath: "S-Rank", imageUrl: null },
+  { id: "101", name: "Kiana Kaslana", rarity: 5, element: "Physical", weaponOrPath: "Herrscher", imageUrl: null },
+  { id: "201", name: "Raiden Mei", rarity: 5, element: "Lightning", weaponOrPath: "Herrscher", imageUrl: null },
+  { id: "301", name: "Bronya Zaychik", rarity: 5, element: "Ice", weaponOrPath: "Herrscher", imageUrl: null },
+  { id: "901", name: "Seele Vollerei", rarity: 5, element: "Quantum", weaponOrPath: "S-Rank", imageUrl: null },
+  { id: "601", name: "Fu Hua", rarity: 5, element: "Fire", weaponOrPath: "Herrscher", imageUrl: null },
+  { id: "1301", name: "Elysia", rarity: 5, element: "Ice", weaponOrPath: "Herrscher", imageUrl: null },
+  { id: "1302", name: "Aponia", rarity: 5, element: "Lightning", weaponOrPath: "S-Rank", imageUrl: null },
+  { id: "701", name: "Durandal", rarity: 5, element: "Physical", weaponOrPath: "S-Rank", imageUrl: null },
+  { id: "801", name: "Rita Rossweisse", rarity: 5, element: "Ice", weaponOrPath: "S-Rank", imageUrl: null },
+  { id: "501", name: "Yae Sakura", rarity: 5, element: "Fire", weaponOrPath: "S-Rank", imageUrl: null },
+  { id: "401", name: "Theresa Apocalypse", rarity: 4, element: "Physical", weaponOrPath: "A-Rank", imageUrl: null },
+  { id: "1101", name: "Murata Himeko", rarity: 5, element: "Fire", weaponOrPath: "S-Rank", imageUrl: null },
 ];
 
 const THEMIS_CHARACTERS: GameCharacter[] = [
@@ -134,7 +136,7 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
 
   const game = GAMES.find(g => g.slug === selectedGame)!;
 
-  const fetchCharacters = useCallback(async (gameSlug: string) => {
+const fetchCharacters = useCallback(async (gameSlug: string) => {
     if (charsLoaded[gameSlug]) return;
     
     try {
@@ -215,10 +217,50 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
         setCharacters(chars);
         setCharsLoaded(prev => ({ ...prev, starrail: true }));
       } else if (gameSlug === "zenless") {
-        setCharacters(ZZZ_CHARACTERS);
+        // Try Hakushin API for ZZZ
+        try {
+          const res = await fetch("https://api.hakush.in/zzz/data/en/character.json");
+          if (res.ok) {
+            const data = await res.json();
+            const chars = Object.entries(data).map(([id, c]: [string, any]) => ({
+              id,
+              name: c.en || c.name || c.CharacterName || "",
+              rarity: c.Rarity === "S" ? 5 : 4,
+              element: c.ElementType || c.element || "Unknown",
+              weaponOrPath: c.CharacterSpeciality || c.type || "Unknown",
+              imageUrl: `https://api.hakush.in/zzz/UI/avatar/${id}.webp`,
+            }));
+            setCharacters(chars);
+          } else {
+            throw new Error("API failed");
+          }
+        } catch {
+          // Fallback to static data
+          setCharacters(ZZZ_CHARACTERS);
+        }
         setCharsLoaded(prev => ({ ...prev, zenless: true }));
       } else if (gameSlug === "honkai") {
-        setCharacters(HI3_CHARACTERS);
+        // Try Hakushin API for HI3
+        try {
+          const res = await fetch("https://api.hakush.in/hi3/data/en/character.json");
+          if (res.ok) {
+            const data = await res.json();
+            const chars = Object.entries(data).map(([id, c]: [string, any]) => ({
+              id,
+              name: c.en || c.name || "",
+              rarity: c.rank === "S" ? 5 : 4,
+              element: c.element || "Physical",
+              weaponOrPath: c.type || "Unknown",
+              imageUrl: `https://api.hakush.in/hi3/UI/avatar/${id}.webp`,
+            }));
+            setCharacters(chars);
+          } else {
+            throw new Error("API failed");
+          }
+        } catch {
+          // Fallback to static data
+          setCharacters(HI3_CHARACTERS);
+        }
         setCharsLoaded(prev => ({ ...prev, honkai: true }));
       } else if (gameSlug === "themis") {
         setCharacters(THEMIS_CHARACTERS);
@@ -240,7 +282,15 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
         setCodesData(await res.json());
       } else if (activeTab === "calendar") {
         const res = await fetch(`${API_BASE}/${selectedGame}/calendar`);
-        if (!res.ok) throw new Error("Failed");
+        if (!res.ok) {
+          // For games without calendar API, set empty data
+          if (selectedGame === "zenless" || selectedGame === "honkai" || selectedGame === "themis") {
+            setCalendarData({ events: [], banners: [] });
+            setLoading(false);
+            return;
+          }
+          throw new Error("Failed");
+        }
         setCalendarData(await res.json());
       } else if (activeTab === "characters") {
         await fetchCharacters(selectedGame);
@@ -252,6 +302,9 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
     } catch {
       if (activeTab === "characters") {
         // Already handled in fetchCharacters
+      } else if (activeTab === "calendar" && (selectedGame === "zenless" || selectedGame === "honkai" || selectedGame === "themis")) {
+        // Silently set empty data for games without calendar support
+        setCalendarData({ events: [], banners: [] });
       } else {
         toast({ title: "Không thể tải dữ liệu", variant: "destructive" });
       }
@@ -603,7 +656,16 @@ const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
                   <div className={`h-12 w-12 rounded-full mx-auto mb-3 flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
                     <Calendar className={`h-5 w-5 ${isDark ? "text-gray-600" : "text-gray-300"}`} />
                   </div>
-                  <p className={`text-sm font-medium ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có dữ liệu lịch</p>
+                  <p className={`text-sm font-medium ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                    {(selectedGame === "zenless" || selectedGame === "honkai" || selectedGame === "themis") 
+                      ? `Lịch sự kiện ${game.shortName} chưa được hỗ trợ`
+                      : "Chưa có dữ liệu lịch"}
+                  </p>
+                  {(selectedGame === "zenless" || selectedGame === "honkai" || selectedGame === "themis") && (
+                    <p className={`text-xs mt-1 ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                      Hãy kiểm tra trang Tin tức để biết thông tin mới nhất
+                    </p>
+                  )}
                 </div>
               )}
             </div>
