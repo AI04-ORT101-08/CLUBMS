@@ -2733,6 +2733,12 @@ const MiraiSpace = () => {
           </div>
         )}
 
+        {activeView === "umamusume" && (
+          <div className="hidden lg:block">
+            <SpaceUmaMusumeTab isDark={isDark} />
+          </div>
+        )}
+
         </div>{/* End center column */}
 
         {/* RIGHT SIDEBAR - Desktop/Tablet landscape */}
