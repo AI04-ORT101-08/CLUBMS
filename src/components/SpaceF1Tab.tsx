@@ -125,8 +125,8 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   }, [activeTab, initialLoaded, fetchTabData]);
 
   const isPast = (dateEnd: string) => new Date(dateEnd) < new Date();
-  const maxPts = driverStandings.length ? driverStandings[0].points_current : 1;
-  const maxTeamPts = teamStandings.length ? teamStandings[0].points_current : 1;
+  const maxPts = driverStandings.length && driverStandings[0].points_current > 0 ? driverStandings[0].points_current : 1;
+  const maxTeamPts = teamStandings.length && teamStandings[0].points_current > 0 ? teamStandings[0].points_current : 1;
 
   const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
     { id: "standings", label: "BXH", icon: <Trophy className="h-3.5 w-3.5" /> },
@@ -275,7 +275,7 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
                             {/* Points bar */}
                             <div className={`mt-1.5 h-1 rounded-full overflow-hidden ${isDark ? "bg-white/[0.04]" : "bg-gray-100"}`}>
                               <div className="h-full rounded-full transition-all duration-700" style={{
-                                width: `${barW}%`,
+                                width: `${Math.min(barW, 100)}%`,
                                 backgroundColor: teamColor,
                                 opacity: 0.7,
                               }} />
@@ -319,9 +319,9 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
                               {s.position_current}
                             </span>
                             <div className="flex-1 min-w-0">
-                              <p className={`text-sm font-black ${isDark ? "text-white/90" : "text-gray-900"}`}>{s.team_name}</p>
+                              <p className={`text-sm font-black truncate ${isDark ? "text-white/90" : "text-gray-900"}`}>{s.team_name || "Unknown Team"}</p>
                               <div className={`mt-1 h-1.5 rounded-full overflow-hidden ${isDark ? "bg-white/[0.04]" : "bg-gray-100"}`}>
-                                <div className="h-full rounded-full transition-all duration-700" style={{ width: `${barW}%`, backgroundColor: teamColor, opacity: 0.6 }} />
+                                <div className="h-full rounded-full transition-all duration-700" style={{ width: `${Math.min(barW, 100)}%`, backgroundColor: teamColor, opacity: 0.6 }} />
                               </div>
                             </div>
                             <div className="text-right pl-2">
