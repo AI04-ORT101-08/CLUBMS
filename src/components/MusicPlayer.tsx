@@ -38,13 +38,25 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
   const [searchResults, setSearchResults] = useState<Track[]>([]);
   const [searching, setSearching] = useState(false);
   const [playlist, setPlaylist] = useState<Track[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(-1);
+  const [currentIndex, setCurrentIndex] = useState<number>(() => {
+    const saved = localStorage.getItem(`music_session_${userId}`);
+    if (saved) { try { return JSON.parse(saved).currentIndex ?? -1; } catch { return -1; } }
+    return -1;
+  });
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(80);
+  const [volume, setVolume] = useState(() => {
+    const saved = localStorage.getItem(`music_session_${userId}`);
+    if (saved) { try { return JSON.parse(saved).volume ?? 80; } catch { return 80; } }
+    return 80;
+  });
   const [isMuted, setIsMuted] = useState(false);
-  const [loopMode, setLoopMode] = useState<"off" | "all" | "one">("off");
+  const [loopMode, setLoopMode] = useState<"off" | "all" | "one">(() => {
+    const saved = localStorage.getItem(`music_session_${userId}`);
+    if (saved) { try { return JSON.parse(saved).loopMode ?? "off"; } catch { return "off"; } }
+    return "off";
+  });
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const [ytReady, setYtReady] = useState(false);
   const playerRef = useRef<any>(null);
@@ -95,6 +107,15 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     };
     if (userId) loadPlaylist();
   }, [userId]);
+
+  // Persist session to localStorage
+  useEffect(() => {
+    localStorage.setItem(`music_session_${userId}`, JSON.stringify({
+      currentIndex,
+      volume,
+      loopMode,
+    }));
+  }, [currentIndex, volume, loopMode, userId]);
 
   const currentTrack = currentIndex >= 0 && currentIndex < playlist.length ? playlist[currentIndex] : null;
 
@@ -378,7 +399,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
               </div>
             </DialogTitle>
           </DialogHeader>
-          <ScrollArea className="flex-1">
+          <ScrollArea className="flex-1 max-h-[50vh]" type="always">
             {playlist.length === 0 ? (
               <div className={`text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                 <Music className="h-8 w-8 mx-auto mb-2 opacity-50" />

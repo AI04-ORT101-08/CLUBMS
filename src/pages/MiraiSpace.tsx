@@ -238,8 +238,15 @@ const MiraiSpace = () => {
   const [filterTag, setFilterTag] = useState<string | null>(null);
   const [revealedSensitive, setRevealedSensitive] = useState<Set<string>>(new Set());
   const [showSuggestTag, setShowSuggestTag] = useState(false);
-  const [musicPlayerVisible, setMusicPlayerVisible] = useState(false);
+  const [musicPlayerVisible, setMusicPlayerVisible] = useState(() => {
+    return localStorage.getItem("music_player_visible") === "true";
+  });
   const [userVouchers, setUserVouchers] = useState<any[]>([]);
+
+  // Persist music player visibility
+  useEffect(() => {
+    localStorage.setItem("music_player_visible", String(musicPlayerVisible));
+  }, [musicPlayerVisible]);
   const handleReportPost = async () => {
     if (!reportingPostId || !reportReason || !user) return;
     setSubmittingReport(true);
