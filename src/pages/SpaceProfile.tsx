@@ -314,7 +314,7 @@ const SpaceProfile = () => {
 
   if (loading) {
     return (
-      <div className={`min-h-screen flex items-center justify-center ${isDark ? "bg-gray-950 text-gray-100" : "bg-gray-50 text-gray-900"}`}>
+      <div className={`min-h-screen flex items-center justify-center ${isDark ? "bg-gray-950 text-gray-100" : "space-light bg-gray-50 text-gray-900"}`}>
         <Loader2 className="h-8 w-8 animate-spin text-pink-500" />
       </div>
     );
@@ -322,7 +322,7 @@ const SpaceProfile = () => {
 
   if (!profileUser) {
     return (
-      <div className={`min-h-screen flex flex-col items-center justify-center gap-4 ${isDark ? "bg-gray-950 text-gray-100" : "bg-gray-50 text-gray-900"}`}>
+      <div className={`min-h-screen flex flex-col items-center justify-center gap-4 ${isDark ? "bg-gray-950 text-gray-100" : "space-light bg-gray-50 text-gray-900"}`}>
         <p className="text-lg font-semibold">Không tìm thấy người dùng</p>
         <Button onClick={() => navigate("/space")} variant="outline">
           <ArrowLeft className="h-4 w-4 mr-2" /> Quay lại
@@ -334,7 +334,7 @@ const SpaceProfile = () => {
   const hasAnyInfo = profileUser.bio || profileUser.date_of_birth || profileUser.gender || profileUser.relationship_status || profileUser.workplace || profileUser.education || profileUser.hometown;
 
   return (
-    <div className={`min-h-screen ${isDark ? "bg-gray-950 text-gray-100" : "bg-gray-50 text-gray-900"}`}>
+    <div className={`min-h-screen ${isDark ? "bg-gray-950 text-gray-100" : "space-light bg-gray-50 text-gray-900"}`}>
       {/* Header */}
       <div className={`sticky top-0 z-40 border-b ${isDark ? "bg-gray-900/95 border-gray-800" : "bg-white/95 border-pink-100"} backdrop-blur-lg`}>
         <div className="max-w-2xl mx-auto flex items-center gap-3 px-4 py-3">
