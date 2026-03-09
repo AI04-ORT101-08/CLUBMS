@@ -3003,7 +3003,7 @@ const MiraiSpace = () => {
                             : "bg-gray-100 text-gray-500 hover:bg-gray-200"
                       }`}
                     >
-                      {tag.emoji} {tag.label}
+                      {tag.label}
                     </button>
                   );
                 })}
