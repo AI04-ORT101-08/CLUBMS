@@ -10,12 +10,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
+import AvatarWithFrame from "@/components/AvatarWithFrame";
+import AvatarFrameSelector from "@/components/AvatarFrameSelector";
 import { formatDistanceToNow, format } from "date-fns";
 import { vi } from "date-fns/locale";
 import {
   ArrowLeft, Heart, MessageCircle, UserPlus, UserCheck, Clock, X,
   Settings, Camera, Pencil, Check, Loader2, EyeOff, Eye,
-  Cake, MapPin, GraduationCap, Briefcase, HeartHandshake, User2
+  Cake, MapPin, GraduationCap, Briefcase, HeartHandshake, User2, Sparkles
 } from "lucide-react";
 
 interface ProfilePost {
