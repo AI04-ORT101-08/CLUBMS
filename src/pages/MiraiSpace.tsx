@@ -2041,7 +2041,7 @@ const MiraiSpace = () => {
       )}
 
 
-      {(activeView === "feed" || activeView === "hoyoverse") && (
+      {(activeView === "feed" || activeView === "hoyoverse" || activeView === "f1") && (
       <div className={`mx-auto lg:px-3 py-1 lg:py-3 max-w-2xl space-y-2 lg:space-y-3 lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5`}>
         
         {/* LEFT SIDEBAR - Desktop/Tablet landscape */}
