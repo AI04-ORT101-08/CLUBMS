@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { POST_TAGS, type PostTag } from "@/lib/postTags";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import SuggestTagDialog from "@/components/SuggestTagDialog";
+import LinkPreviewCard from "@/components/LinkPreviewCard";
 
 interface TaggableFriend {
   id: string;
