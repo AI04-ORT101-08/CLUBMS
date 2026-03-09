@@ -20,32 +20,54 @@ interface AvatarWithFrameProps {
   src?: string | null;
   fallback: string;
   frame?: string | null;
-  size?: number; // in px, default 40
+  size?: number;
   className?: string;
   isDark?: boolean;
 }
 
 const AvatarWithFrame = ({ src, fallback, frame, size = 40, className = "", isDark = false }: AvatarWithFrameProps) => {
   const frameData = frame ? AVATAR_FRAMES[frame] : null;
-  const avatarSize = size;
-  // Frame is bigger than avatar to create overlay effect
-  const frameSize = avatarSize * 1.35;
-  const frameOffset = (frameSize - avatarSize) / 2;
+  const frameSize = size * 1.4;
+  const containerSize = frameData ? frameSize : size;
 
   return (
-    <div className={`relative inline-flex items-center justify-center shrink-0 ${className}`} style={{ width: frameData ? frameSize : avatarSize, height: frameData ? frameSize : avatarSize }}>
-      <Avatar style={{ width: avatarSize, height: avatarSize }} className="z-10">
+    <div
+      className={`relative inline-flex items-center justify-center shrink-0 ${className}`}
+      style={{ width: containerSize, height: containerSize }}
+    >
+      {/* Avatar centered */}
+      <Avatar
+        className="absolute z-10"
+        style={{
+          width: size,
+          height: size,
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+        }}
+      >
         <AvatarImage src={src || ""} className="object-cover" />
-        <AvatarFallback className={`font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`} style={{ fontSize: avatarSize * 0.35 }}>
+        <AvatarFallback
+          className={`font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+          style={{ fontSize: size * 0.35 }}
+        >
           {fallback}
         </AvatarFallback>
       </Avatar>
+
+      {/* Frame overlay centered */}
       {frameData && (
         <img
           src={frameData.image}
           alt={frameData.name}
-          className="absolute inset-0 z-20 pointer-events-none"
-          style={{ width: frameSize, height: frameSize, top: -frameOffset, left: -frameOffset }}
+          className="absolute z-20 pointer-events-none"
+          style={{
+            width: frameSize,
+            height: frameSize,
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+          }}
           draggable={false}
         />
       )}
