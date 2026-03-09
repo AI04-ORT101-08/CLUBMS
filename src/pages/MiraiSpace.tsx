@@ -1915,6 +1915,8 @@ const MiraiSpace = () => {
                       <img src={hoyoverseLogo} alt="HoYo" className="h-6 w-6 rounded-full object-cover" />
                     ) : (tab as any).isF1 ? (
                       <img src={f1Logo} alt="F1" className="h-5 w-5 object-contain" />
+                    ) : (tab as any).isUma ? (
+                      <img src={umaLogo} alt="Uma" className="h-5 w-auto object-contain" />
                     ) : (
                       <tab.icon className="h-6 w-6" />
                     )}
