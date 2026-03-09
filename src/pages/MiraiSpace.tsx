@@ -2331,7 +2331,7 @@ const MiraiSpace = () => {
             { id: "menu" as const, icon: User, label: "Menu", avatar: true, badge: isMobile ? 0 : (friendRequests.length + unreadCount) },
           ];
           // On tablet (md+), hide game tabs + friends/notifications - they go into menu
-          const visibleTabs = isMobile ? allTabs : allTabs.filter(t => !(t as any).gameTab && !(t as any).tabletHidden);
+          const visibleTabs = allTabs.filter(t => !(t as any).gameTab && !(t as any).tabletHidden);
           const tabCount = visibleTabs.length;
           const activeIndex = visibleTabs.findIndex(t => t.id === mobileTab);
           // If current tab is a game tab hidden on tablet, don't show indicator
@@ -2848,7 +2848,7 @@ const MiraiSpace = () => {
 
         {/* Music Player Bar - sticky below header */}
         {user && (
-          <div className="fixed top-[85px] md:top-[110px] lg:top-[53px] left-0 right-0 z-50">
+          <div className="fixed top-[110px] lg:top-[53px] left-0 right-0 z-50">
             <MusicPlayer
               userId={user.id}
               isDark={isDark}
