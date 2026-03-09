@@ -133,6 +133,10 @@ const MiraiSpace = () => {
   const [repostingPost, setRepostingPost] = useState<Post | null>(null);
   const [repostCaption, setRepostCaption] = useState("");
   const [submittingRepost, setSubmittingRepost] = useState(false);
+  const [editingPost, setEditingPost] = useState<Post | null>(null);
+  const [editContent, setEditContent] = useState("");
+  const [editTags, setEditTags] = useState<string[]>([]);
+  const [savingEdit, setSavingEdit] = useState(false);
   const [banInfo, setBanInfo] = useState<{ banned: boolean; bannedUntil: string | null } | null>(null);
   const [filterTag, setFilterTag] = useState<string | null>(null);
   const [revealedSensitive, setRevealedSensitive] = useState<Set<string>>(new Set());
