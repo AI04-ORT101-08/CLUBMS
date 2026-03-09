@@ -2739,6 +2739,29 @@ const MiraiSpace = () => {
               </div>
             </button>
           )}
+          {/* Game tabs - only visible on tablet (md+) where they're hidden from tab bar */}
+          {!isMobile && (
+            <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
+              {[
+                { label: "HoYoverse", img: hoyoverseLogo, tab: "hoyoverse" as const, rounded: true },
+                { label: "Formula 1", img: f1Logo, tab: "f1" as const, rounded: false },
+                { label: "Uma Musume", img: umaLogo, tab: "umamusume" as const, rounded: false },
+              ].map((item, i) => (
+                <button
+                  key={i}
+                  onClick={() => setMobileTab(item.tab)}
+                  className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800 last:border-0" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100 last:border-0"}`}
+                >
+                  <div
+                    className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}
+                  >
+                    <img src={item.img} alt={item.label} className={`h-5 w-5 object-contain ${item.rounded ? "rounded-full" : ""}`} />
+                  </div>
+                  <span className="text-sm font-medium">{item.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
             {[
               { icon: User, label: "Profile", onClick: () => handleShowProfile() },
