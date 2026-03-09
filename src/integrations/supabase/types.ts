@@ -945,6 +945,53 @@ export type Database = {
         }
         Relationships: []
       }
+      playlist_tracks: {
+        Row: {
+          added_at: string
+          artist: string | null
+          duration: string | null
+          id: string
+          playlist_id: string
+          sort_order: number
+          thumbnail_url: string | null
+          title: string
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          added_at?: string
+          artist?: string | null
+          duration?: string | null
+          id?: string
+          playlist_id: string
+          sort_order?: number
+          thumbnail_url?: string | null
+          title: string
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          added_at?: string
+          artist?: string | null
+          duration?: string | null
+          id?: string
+          playlist_id?: string
+          sort_order?: number
+          thumbnail_url?: string | null
+          title?: string
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "playlist_tracks_playlist_id_fkey"
+            columns: ["playlist_id"]
+            isOneToOne: false
+            referencedRelation: "user_playlists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_frame: string | null
@@ -1955,6 +2002,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_playlists: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
