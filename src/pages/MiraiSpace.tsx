@@ -2154,7 +2154,7 @@ const MiraiSpace = () => {
       </div>
 
       {/* Mobile: Menu tab */}
-      <div className={`px-4 py-3 space-y-3 ${mobileTab === "menu" ? "block lg:hidden" : "hidden"}`}>
+      <div className={`px-4 md:px-6 py-3 space-y-3 ${mobileTab === "menu" ? "block lg:hidden" : "hidden"}`}>
         {user && userProfile && (
           <button
             onClick={() => handleShowProfile()}
