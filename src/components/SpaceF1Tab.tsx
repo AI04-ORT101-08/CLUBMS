@@ -3,6 +3,7 @@ import { Loader2, Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Time
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import f1Logo from "@/assets/f1-logo.png";
+import F1RaceResults from "@/components/f1/F1RaceResults";
 
 const API = "https://api.openf1.org/v1";
 
