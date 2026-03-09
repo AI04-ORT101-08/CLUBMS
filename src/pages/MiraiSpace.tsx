@@ -1666,7 +1666,7 @@ const MiraiSpace = () => {
           <Button variant="ghost" size="icon" onClick={() => navigate('/?from=space')} className={`lg:flex hidden ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
             <Home className="h-5 w-5" />
           </Button>
-          <h1 className={`text-2xl lg:text-xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${isDark ? "from-pink-400 to-rose-400" : "from-pink-500 to-rose-500"}`}>
+          <h1 onClick={() => { setActiveView("feed"); setMobileTab("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={`text-2xl lg:text-xl font-bold bg-gradient-to-r bg-clip-text text-transparent cursor-pointer ${isDark ? "from-pink-400 to-rose-400" : "from-pink-500 to-rose-500"}`}>
             MiraiSpace
           </h1>
           <div className="flex-1" />
