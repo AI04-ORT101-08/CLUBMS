@@ -1873,7 +1873,7 @@ const MiraiSpace = () => {
 
         {/* Row 2: Mobile Tab Bar (Facebook-style) */}
         {user && (
-          <div className={`lg:hidden flex items-center border-t relative ${isDark ? "border-gray-800" : "border-gray-100"}`}>
+          <div className={`lg:hidden flex items-center border-t relative ${isDark ? "border-gray-800" : "border-gray-100"}`} style={{ maxWidth: "100%" }}>
             {/* Sliding indicator */}
             <div
               className={`absolute top-0 h-[3px] rounded-full transition-all duration-300 ease-in-out ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
