@@ -334,7 +334,7 @@ const SpaceProfile = () => {
   const hasAnyInfo = profileUser.bio || profileUser.date_of_birth || profileUser.gender || profileUser.relationship_status || profileUser.workplace || profileUser.education || profileUser.hometown;
 
   return (
-    <div className={`min-h-screen ${isDark ? "bg-gray-950 text-gray-100" : "bg-gray-50 text-gray-900"}`}>
+    <div className={`min-h-screen ${isDark ? "bg-gray-950 text-gray-100" : "space-light bg-gray-50 text-gray-900"}`}>
       {/* Header */}
       <div className={`sticky top-0 z-40 border-b ${isDark ? "bg-gray-900/95 border-gray-800" : "bg-white/95 border-pink-100"} backdrop-blur-lg`}>
         <div className="max-w-2xl mx-auto flex items-center gap-3 px-4 py-3">
