@@ -11,6 +11,8 @@ import hoyoverseLogo from "@/assets/hoyoverse-logo.png";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
 import SpaceEventTab from "@/components/SpaceEventTab";
 import SpaceHoyoverseTab from "@/components/SpaceHoyoverseTab";
+import SpaceF1Tab from "@/components/SpaceF1Tab";
+import f1Logo from "@/assets/f1-logo.png";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import AvatarWithFrame from "@/components/AvatarWithFrame";
 import { Progress } from "@/components/ui/progress";
