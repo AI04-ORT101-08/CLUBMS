@@ -2525,6 +2525,13 @@ const MiraiSpace = () => {
 
         </>}
 
+        {/* Desktop: HoYoverse in center column */}
+        {activeView === "hoyoverse" && (
+          <div className="hidden lg:block">
+            <SpaceHoyoverseTab isDark={isDark} />
+          </div>
+        )}
+
         </div>{/* End center column */}
 
         {/* RIGHT SIDEBAR - Desktop/Tablet landscape */}
