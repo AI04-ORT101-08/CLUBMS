@@ -2393,7 +2393,7 @@ const MiraiSpace = () => {
           </div>
 
         {/* CENTER - Content */}
-        <div className="space-y-3 min-w-0">
+        <div className="space-y-2.5 md:space-y-3 min-w-0">
 
         {activeView === "feed" && <>
         {/* Create Post */}
