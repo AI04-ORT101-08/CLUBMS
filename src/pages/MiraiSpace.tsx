@@ -2403,7 +2403,7 @@ const MiraiSpace = () => {
               onClick={() => setCreatePostOpen(true)}
               className={`lg:rounded-xl p-2.5 md:p-3 flex items-center gap-2.5 md:gap-3 cursor-pointer transition-colors ${isDark ? "bg-gray-900 border-y lg:border border-gray-800 hover:bg-gray-800/70" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm hover:bg-gray-50"}`}
             >
-              <Avatar className="h-9 w-9 shrink-0">
+              <Avatar className="h-9 w-9 md:h-10 md:w-10 shrink-0">
                 <AvatarImage src={userProfile?.avatar_url || ""} />
                 <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
                   {(userProfile?.full_name || "?")[0]?.toUpperCase()}
