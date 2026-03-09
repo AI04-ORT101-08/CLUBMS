@@ -2331,7 +2331,7 @@ const MiraiSpace = () => {
             { id: "menu" as const, icon: User, label: "Menu", avatar: true, badge: isMobile ? 0 : (friendRequests.length + unreadCount) },
           ];
           // On tablet (md+), hide game tabs + friends/notifications - they go into menu
-          const visibleTabs = isMobile ? allTabs : allTabs.filter(t => !(t as any).gameTab && !(t as any).tabletHidden);
+          const visibleTabs = allTabs.filter(t => !(t as any).gameTab && !(t as any).tabletHidden);
           const tabCount = visibleTabs.length;
           const activeIndex = visibleTabs.findIndex(t => t.id === mobileTab);
           // If current tab is a game tab hidden on tablet, don't show indicator
