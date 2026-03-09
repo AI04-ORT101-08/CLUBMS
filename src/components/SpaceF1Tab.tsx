@@ -120,7 +120,7 @@ interface Meeting {
 }
 interface Session { session_key: number; session_name: string; session_type: string; meeting_key: number; date_start: string; date_end: string; }
 
-type TabType = "standings" | "schedule" | "drivers";
+type TabType = "standings" | "schedule" | "drivers" | "results";
 interface SpaceF1TabProps { isDark: boolean; }
 
 const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
