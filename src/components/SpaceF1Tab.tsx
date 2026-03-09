@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
-import { Loader2, Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Timer, Flag, TrendingUp, Hash, Star } from "lucide-react";
+import { Loader2, Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Timer, Flag, TrendingUp, Hash, Star, X, ExternalLink, Award, Wrench, Building2, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import f1Logo from "@/assets/f1-logo.png";
 
 const API = "https://api.openf1.org/v1";
@@ -11,6 +12,90 @@ const TEAM_COLORS: Record<string, string> = {
   "Williams": "#64C4FF", "RB": "#6692FF", "Kick Sauber": "#52E252",
   "Haas F1 Team": "#B6BABD", "Sauber": "#52E252", "AlphaTauri": "#6692FF",
   "Visa Cash App RB F1 Team": "#6692FF", "Cadillac": "#C0C0C0",
+};
+
+interface TeamInfo {
+  carName: string;
+  principal: string;
+  base: string;
+  powerUnit: string;
+  championships: number;
+  firstEntry: number;
+  carImageUrl: string;
+}
+
+const TEAM_INFO: Record<string, TeamInfo> = {
+  "Red Bull Racing": {
+    carName: "RB21", principal: "Christian Horner", base: "Milton Keynes, UK",
+    powerUnit: "Honda RBPT", championships: 6, firstEntry: 2005,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/red-bull-racing.png",
+  },
+  "McLaren": {
+    carName: "MCL39", principal: "Andrea Stella", base: "Woking, UK",
+    powerUnit: "Mercedes", championships: 8, firstEntry: 1966,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/mclaren.png",
+  },
+  "Ferrari": {
+    carName: "SF-25", principal: "Frédéric Vasseur", base: "Maranello, Italy",
+    powerUnit: "Ferrari", championships: 16, firstEntry: 1950,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/ferrari.png",
+  },
+  "Mercedes": {
+    carName: "W16", principal: "Toto Wolff", base: "Brackley, UK",
+    powerUnit: "Mercedes", championships: 8, firstEntry: 1954,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/mercedes.png",
+  },
+  "Aston Martin": {
+    carName: "AMR25", principal: "Andy Cowell", base: "Silverstone, UK",
+    powerUnit: "Honda RBPT", championships: 0, firstEntry: 2021,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/aston-martin.png",
+  },
+  "Alpine": {
+    carName: "A525", principal: "Oliver Oakes", base: "Enstone, UK",
+    powerUnit: "Mercedes", championships: 2, firstEntry: 2021,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/alpine.png",
+  },
+  "Williams": {
+    carName: "FW47", principal: "James Vowles", base: "Grove, UK",
+    powerUnit: "Mercedes", championships: 9, firstEntry: 1978,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/williams.png",
+  },
+  "Visa Cash App RB F1 Team": {
+    carName: "VCARB 02", principal: "Laurent Mekies", base: "Faenza, Italy",
+    powerUnit: "Honda RBPT", championships: 0, firstEntry: 2024,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/rb.png",
+  },
+  "RB": {
+    carName: "VCARB 02", principal: "Laurent Mekies", base: "Faenza, Italy",
+    powerUnit: "Honda RBPT", championships: 0, firstEntry: 2024,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/rb.png",
+  },
+  "Kick Sauber": {
+    carName: "C45", principal: "Mattia Binotto", base: "Hinwil, Switzerland",
+    powerUnit: "Ferrari", championships: 0, firstEntry: 1993,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/kick-sauber.png",
+  },
+  "Sauber": {
+    carName: "C45", principal: "Mattia Binotto", base: "Hinwil, Switzerland",
+    powerUnit: "Ferrari", championships: 0, firstEntry: 1993,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/kick-sauber.png",
+  },
+  "Haas F1 Team": {
+    carName: "VF-25", principal: "Ayao Komatsu", base: "Kannapolis, USA",
+    powerUnit: "Ferrari", championships: 0, firstEntry: 2016,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/haas.png",
+  },
+  "Cadillac": {
+    carName: "Cadillac F1", principal: "TBA", base: "USA",
+    powerUnit: "Ferrari", championships: 0, firstEntry: 2026,
+    carImageUrl: "",
+  },
+};
+
+const getTeamInfo = (name: string): TeamInfo | null => {
+  if (TEAM_INFO[name]) return TEAM_INFO[name];
+  const key = Object.keys(TEAM_INFO).find(k => name.toLowerCase().includes(k.toLowerCase()));
+  return key ? TEAM_INFO[key] : null;
 };
 
 const getTeamColor = (name: string | null | undefined): string => {
@@ -48,7 +133,7 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [standingsView, setStandingsView] = useState<"drivers" | "teams">("drivers");
   const [driverMap, setDriverMap] = useState<Record<number, Driver>>({});
-
+  const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
   const getLatestRaceSessionKey = useCallback(async (): Promise<number | null> => {
     try {
       const r = await fetch(`${API}/meetings?year=2025`);
@@ -300,14 +385,14 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
                 <div className="space-y-1.5">
                   {teamStandings.length === 0 ? (
                     <p className={`text-center py-12 text-sm ${isDark ? "text-white/20" : "text-gray-400"}`}>Chưa có dữ liệu</p>
-                  ) : teamStandings.map((s) => {
+                   ) : teamStandings.map((s) => {
                     const teamColor = getTeamColor(s.team_name);
                     const teamDrivers = drivers.filter(d => d.team_name === s.team_name);
                     const barW = maxTeamPts > 0 ? (s.points_current / maxTeamPts) * 100 : 0;
                     return (
-                      <div key={s.team_name}
-                        className={`relative rounded-xl overflow-hidden transition-all ${
-                          isDark ? "bg-white/[0.03] border border-white/[0.05] hover:border-white/[0.12]" : "bg-white/50 border border-white/30 shadow-sm"
+                      <div key={s.team_name} onClick={() => setSelectedTeam(s.team_name)}
+                        className={`relative rounded-xl overflow-hidden transition-all cursor-pointer ${
+                          isDark ? "bg-white/[0.03] border border-white/[0.05] hover:border-white/[0.12]" : "bg-white/50 border border-white/30 shadow-sm hover:shadow-md"
                         }`}>
                         <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-l-xl" style={{ backgroundColor: teamColor }} />
                         
@@ -319,7 +404,10 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
                               {s.position_current}
                             </span>
                             <div className="flex-1 min-w-0">
-                              <p className={`text-sm font-black truncate ${isDark ? "text-white/90" : "text-gray-900"}`}>{s.team_name || "Unknown Team"}</p>
+                              <div className="flex items-center gap-2">
+                                <p className={`text-sm font-black truncate ${isDark ? "text-white/90" : "text-gray-900"}`}>{s.team_name || "Unknown Team"}</p>
+                                <ChevronDown className={`h-3 w-3 shrink-0 ${isDark ? "text-white/15" : "text-gray-300"}`} />
+                              </div>
                               <div className={`mt-1 h-1.5 rounded-full overflow-hidden ${isDark ? "bg-white/[0.04]" : "bg-gray-100"}`}>
                                 <div className="h-full rounded-full transition-all duration-700" style={{ width: `${Math.min(barW, 100)}%`, backgroundColor: teamColor, opacity: 0.6 }} />
                               </div>
@@ -351,6 +439,161 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
               )}
             </div>
           )}
+
+          {/* ═══ TEAM DETAIL DIALOG ═══ */}
+          {selectedTeam && (() => {
+            const teamColor = getTeamColor(selectedTeam);
+            const info = getTeamInfo(selectedTeam);
+            const teamDrivers = drivers.filter(d => d.team_name === selectedTeam);
+            const standing = teamStandings.find(t => t.team_name === selectedTeam);
+            const teamDriverStandings = driverStandings.filter(ds => {
+              const d = driverMap[ds.driver_number];
+              return d?.team_name === selectedTeam;
+            });
+
+            return (
+              <Dialog open={!!selectedTeam} onOpenChange={() => setSelectedTeam(null)}>
+                <DialogContent className="max-w-md p-0 overflow-hidden border-0 bg-transparent backdrop-blur-0 shadow-none">
+                  <div className={`rounded-2xl overflow-hidden ${isDark ? "bg-[#0a0a14]" : "bg-white"} shadow-2xl`}>
+                    {/* Hero banner with team color gradient */}
+                    <div className="relative h-40 overflow-hidden" style={{
+                      background: `linear-gradient(135deg, ${teamColor}dd 0%, ${teamColor}44 60%, ${isDark ? "#0a0a14" : "#ffffff"} 100%)`,
+                    }}>
+                      <div className="absolute inset-0 opacity-10" style={{
+                        backgroundImage: "repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.05) 10px, rgba(255,255,255,0.05) 11px)",
+                      }} />
+
+                      {/* Car image */}
+                      {info?.carImageUrl && (
+                        <img src={info.carImageUrl} alt={info.carName}
+                          className="absolute bottom-0 right-0 w-[75%] object-contain drop-shadow-2xl translate-x-4 translate-y-2"
+                          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                        />
+                      )}
+
+                      {/* Team name overlay */}
+                      <div className="absolute top-4 left-4 right-16">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">
+                          {new Date().getFullYear()} SEASON
+                        </p>
+                        <h3 className="text-2xl font-black text-white leading-tight mt-1 drop-shadow-lg">
+                          {selectedTeam}
+                        </h3>
+                        {info && (
+                          <p className="text-sm font-bold text-white/70 mt-0.5">{info.carName}</p>
+                        )}
+                      </div>
+
+                      {/* Position badge */}
+                      {standing && (
+                        <div className="absolute top-4 right-4 h-10 w-10 rounded-xl flex items-center justify-center text-lg font-black text-white bg-black/30 backdrop-blur-sm border border-white/20">
+                          #{standing.position_current}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Content */}
+                    <div className="p-4 space-y-4">
+                      {/* Points & Championships row */}
+                      <div className="flex gap-2">
+                        {standing && (
+                          <div className={`flex-1 rounded-xl p-3 text-center ${isDark ? "bg-white/[0.04]" : "bg-gray-50"}`}>
+                            <p className={`text-2xl font-black tabular-nums ${isDark ? "text-white" : "text-gray-900"}`}>
+                              {standing.points_current}
+                            </p>
+                            <p className={`text-[9px] uppercase tracking-[0.15em] font-bold mt-0.5 ${isDark ? "text-white/25" : "text-gray-400"}`}>
+                              Điểm mùa giải
+                            </p>
+                          </div>
+                        )}
+                        {info && info.championships > 0 && (
+                          <div className={`flex-1 rounded-xl p-3 text-center ${isDark ? "bg-yellow-400/[0.06]" : "bg-yellow-50"}`}>
+                            <p className="text-2xl font-black text-yellow-400 tabular-nums flex items-center justify-center gap-1">
+                              <Trophy className="h-4 w-4" /> {info.championships}
+                            </p>
+                            <p className={`text-[9px] uppercase tracking-[0.15em] font-bold mt-0.5 ${isDark ? "text-white/25" : "text-gray-400"}`}>
+                              Vô địch
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Team Info grid */}
+                      {info && (
+                        <div className={`rounded-xl overflow-hidden ${isDark ? "bg-white/[0.03] border border-white/[0.05]" : "bg-gray-50 border border-gray-100"}`}>
+                          {[
+                            { icon: <User className="h-3.5 w-3.5" />, label: "Đội trưởng", value: info.principal },
+                            { icon: <Building2 className="h-3.5 w-3.5" />, label: "Trụ sở", value: info.base },
+                            { icon: <Wrench className="h-3.5 w-3.5" />, label: "Động cơ", value: info.powerUnit },
+                            { icon: <Flag className="h-3.5 w-3.5" />, label: "Mùa đầu tiên", value: String(info.firstEntry) },
+                          ].map((item, i) => (
+                            <div key={i} className={`flex items-center gap-3 px-3.5 py-2.5 ${
+                              i > 0 ? (isDark ? "border-t border-white/[0.04]" : "border-t border-gray-100") : ""
+                            }`}>
+                              <span className={isDark ? "text-white/20" : "text-gray-300"}>{item.icon}</span>
+                              <span className={`text-[11px] w-24 shrink-0 ${isDark ? "text-white/30" : "text-gray-400"}`}>{item.label}</span>
+                              <span className={`text-[12px] font-bold flex-1 text-right ${isDark ? "text-white/80" : "text-gray-800"}`}>{item.value}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Drivers */}
+                      {teamDrivers.length > 0 && (
+                        <div>
+                          <p className={`text-[10px] uppercase tracking-[0.15em] font-bold mb-2 ${isDark ? "text-white/25" : "text-gray-400"}`}>
+                            🏎️ Tay đua
+                          </p>
+                          <div className="space-y-1.5">
+                            {teamDrivers.map(d => {
+                              const ds = teamDriverStandings.find(s => s.driver_number === d.driver_number);
+                              return (
+                                <div key={d.driver_number}
+                                  className={`flex items-center gap-3 p-2.5 rounded-xl ${isDark ? "bg-white/[0.03] border border-white/[0.05]" : "bg-gray-50 border border-gray-100"}`}>
+                                  <div className="relative">
+                                    {d.headshot_url ? (
+                                      <img src={d.headshot_url} alt={d.full_name}
+                                        className="h-12 w-12 rounded-xl object-cover ring-2 ring-white/20"
+                                      />
+                                    ) : (
+                                      <div className={`h-12 w-12 rounded-xl flex items-center justify-center text-lg font-black ${isDark ? "bg-white/5 text-white/20" : "bg-gray-100 text-gray-300"}`}>
+                                        {d.driver_number}
+                                      </div>
+                                    )}
+                                    <div className="absolute -bottom-1 -right-1 h-5 w-5 rounded-md flex items-center justify-center text-[8px] font-black text-white" style={{ backgroundColor: teamColor }}>
+                                      {d.driver_number}
+                                    </div>
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <p className={`text-[13px] font-black truncate ${isDark ? "text-white/90" : "text-gray-900"}`}>
+                                      {d.full_name}
+                                    </p>
+                                    <p className={`text-[10px] font-mono font-bold ${isDark ? "text-white/25" : "text-gray-400"}`}>
+                                      {d.name_acronym}
+                                    </p>
+                                  </div>
+                                  {ds && (
+                                    <div className="text-right">
+                                      <p className={`text-sm font-black tabular-nums ${isDark ? "text-white" : "text-gray-900"}`}>
+                                        P{ds.position_current}
+                                      </p>
+                                      <p className={`text-[10px] font-bold tabular-nums ${isDark ? "text-white/30" : "text-gray-400"}`}>
+                                        {ds.points_current} PTS
+                                      </p>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            );
+          })()}
 
           {/* ── SCHEDULE ── */}
           {activeTab === "schedule" && (
