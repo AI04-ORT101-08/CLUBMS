@@ -2100,7 +2100,7 @@ const MiraiSpace = () => {
       </div>
 
       {/* Mobile: Notifications tab */}
-      <div className={`px-4 md:px-6 py-3 space-y-1 overflow-y-auto ${mobileTab === "notifications" ? "block lg:hidden" : "hidden"}`} style={{ maxHeight: "calc(100vh - 140px)" }}>
+      <div className={`px-4 md:px-6 py-3 space-y-1 overflow-y-auto max-w-2xl mx-auto ${mobileTab === "notifications" ? "block lg:hidden" : "hidden"}`} style={{ maxHeight: "calc(100vh - 140px)" }}>
         <div className="flex items-center justify-between mb-3">
           <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h2>
           {unreadCount > 0 && (
