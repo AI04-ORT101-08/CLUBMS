@@ -1666,7 +1666,7 @@ const MiraiSpace = () => {
           <Button variant="ghost" size="icon" onClick={() => navigate('/?from=space')} className={`lg:flex hidden ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}>
             <Home className="h-5 w-5" />
           </Button>
-          <h1 className={`text-2xl lg:text-xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${isDark ? "from-pink-400 to-rose-400" : "from-pink-500 to-rose-500"}`}>
+          <h1 onClick={() => { setActiveView("feed"); setMobileTab("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={`text-2xl lg:text-xl font-bold bg-gradient-to-r bg-clip-text text-transparent cursor-pointer ${isDark ? "from-pink-400 to-rose-400" : "from-pink-500 to-rose-500"}`}>
             MiraiSpace
           </h1>
           <div className="flex-1" />
@@ -1776,8 +1776,8 @@ const MiraiSpace = () => {
                     )}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent align="end" className={`w-80 p-0 ${isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"}`}>
-                  <div className={`flex items-center justify-between px-4 py-3 border-b ${isDark ? "border-gray-700" : "border-gray-100"}`}>
+                <PopoverContent align="end" className={`w-80 p-0 max-h-[400px] flex flex-col ${isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"}`}>
+                  <div className={`flex items-center justify-between px-4 py-3 border-b shrink-0 ${isDark ? "border-gray-700" : "border-gray-100"}`}>
                     <h3 className={`font-semibold text-sm ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h3>
                     {unreadCount > 0 && (
                       <Button variant="ghost" size="sm" onClick={markAllRead} className={`text-xs h-7 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}>
@@ -1785,7 +1785,7 @@ const MiraiSpace = () => {
                       </Button>
                     )}
                   </div>
-                  <ScrollArea className="max-h-72">
+                  <ScrollArea className="flex-1 overflow-y-auto">
                     {notifications.length === 0 ? (
                       <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có thông báo</p>
                     ) : (
@@ -2218,8 +2218,12 @@ const MiraiSpace = () => {
         </div>
       </div>
 
-      {/* Music Player Bar - below header, before content */}
-      {user && <MusicPlayer userId={user.id} isDark={isDark} visible={musicPlayerVisible} onToggle={() => setMusicPlayerVisible(v => !v)} />}
+      {/* Music Player Bar - sticky below header */}
+      {user && (
+        <div className="sticky top-[49px] lg:top-[53px] z-40">
+          <MusicPlayer userId={user.id} isDark={isDark} visible={musicPlayerVisible} onToggle={() => setMusicPlayerVisible(v => !v)} />
+        </div>
+      )}
 
       {/* Feed / Dashboard / Tickets content - always visible on desktop, only on home tab on mobile */}
       <div className={`${mobileTab !== "home" ? "hidden lg:block" : ""}`}>
