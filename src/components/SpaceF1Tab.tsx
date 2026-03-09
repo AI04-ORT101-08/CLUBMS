@@ -319,9 +319,9 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
                               {s.position_current}
                             </span>
                             <div className="flex-1 min-w-0">
-                              <p className={`text-sm font-black ${isDark ? "text-white/90" : "text-gray-900"}`}>{s.team_name}</p>
+                              <p className={`text-sm font-black truncate ${isDark ? "text-white/90" : "text-gray-900"}`}>{s.team_name || "Unknown Team"}</p>
                               <div className={`mt-1 h-1.5 rounded-full overflow-hidden ${isDark ? "bg-white/[0.04]" : "bg-gray-100"}`}>
-                                <div className="h-full rounded-full transition-all duration-700" style={{ width: `${barW}%`, backgroundColor: teamColor, opacity: 0.6 }} />
+                                <div className="h-full rounded-full transition-all duration-700" style={{ width: `${Math.min(barW, 100)}%`, backgroundColor: teamColor, opacity: 0.6 }} />
                               </div>
                             </div>
                             <div className="text-right pl-2">
