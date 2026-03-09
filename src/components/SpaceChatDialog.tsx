@@ -667,6 +667,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
         displayName={displayName}
         onOpenNicknameDialog={() => setNicknameDialogOpen(true)}
         isOnline={isOnline}
+        onViewProfile={() => navigate(`/space/profile/${friend.id}`)}
       />
 
       {/* Nickname Dialog */}
