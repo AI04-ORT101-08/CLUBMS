@@ -64,6 +64,8 @@ interface Comment {
   content: string;
   created_at: string;
   parent_id: string | null;
+  is_deleted: boolean;
+  is_edited: boolean;
   profiles?: { full_name: string | null; avatar_url: string | null } | null;
   likes_count: number;
   is_liked: boolean;
