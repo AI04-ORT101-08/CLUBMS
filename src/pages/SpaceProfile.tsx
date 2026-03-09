@@ -481,8 +481,8 @@ const SpaceProfile = () => {
                     <SelectTrigger className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}>
                       <SelectValue placeholder="Chọn" />
                     </SelectTrigger>
-                    <SelectContent>
-                      {GENDER_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                    <SelectContent className={isDark ? "" : "bg-white border-pink-200 text-gray-900"}>
+                      {GENDER_OPTIONS.map(o => <SelectItem key={o.value} value={o.value} className={isDark ? "" : "text-gray-900 focus:bg-pink-50 focus:text-gray-900"}>{o.label}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -493,9 +493,9 @@ const SpaceProfile = () => {
                   <SelectTrigger className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}>
                     <SelectValue placeholder="Chọn" />
                   </SelectTrigger>
-                  <SelectContent>
-                    {RELATIONSHIP_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-                  </SelectContent>
+                    <SelectContent className={isDark ? "" : "bg-white border-pink-200 text-gray-900"}>
+                      {RELATIONSHIP_OPTIONS.map(o => <SelectItem key={o.value} value={o.value} className={isDark ? "" : "text-gray-900 focus:bg-pink-50 focus:text-gray-900"}>{o.label}</SelectItem>)}
+                    </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">

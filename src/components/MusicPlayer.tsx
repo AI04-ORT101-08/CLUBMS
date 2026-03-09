@@ -433,38 +433,38 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
               <div className="h-full bg-pink-500 absolute top-0 left-0 transition-all" style={{ width: `${duration > 0 ? (progress / duration) * 100 : 0}%` }} />
             </div>
 
-            <div className="flex items-center gap-1 px-2 py-1.5 lg:px-4 lg:py-2">
+            <div className="flex items-center gap-0.5 md:gap-1 px-2 py-1.5 lg:px-4 lg:py-2">
               {/* Left: Playback controls */}
-              <div className="flex items-center gap-0.5 shrink-0">
-                <Button variant="ghost" size="icon" onClick={playPrev} className={`h-8 w-8 ${isDark ? "text-gray-300 hover:text-white hover:bg-gray-800" : "text-gray-600 hover:text-gray-900 hover:bg-gray-200"}`}>
-                  <SkipBack className="h-4 w-4" />
+              <div className="flex items-center gap-0 md:gap-0.5 shrink-0">
+                <Button variant="ghost" size="icon" onClick={playPrev} className={`h-7 w-7 md:h-8 md:w-8 ${isDark ? "text-gray-300 hover:text-white hover:bg-gray-800" : "text-gray-600 hover:text-gray-900 hover:bg-gray-200"}`}>
+                  <SkipBack className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 </Button>
-                <Button variant="ghost" size="icon" onClick={togglePlay} className={`h-9 w-9 ${isDark ? "text-white hover:bg-gray-800" : "text-gray-900 hover:bg-gray-200"}`}>
-                  {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
+                <Button variant="ghost" size="icon" onClick={togglePlay} className={`h-8 w-8 md:h-9 md:w-9 ${isDark ? "text-white hover:bg-gray-800" : "text-gray-900 hover:bg-gray-200"}`}>
+                  {isPlaying ? <Pause className="h-4 w-4 md:h-5 md:w-5" /> : <Play className="h-4 w-4 md:h-5 md:w-5 ml-0.5" />}
                 </Button>
-                <Button variant="ghost" size="icon" onClick={playNext} className={`h-8 w-8 ${isDark ? "text-gray-300 hover:text-white hover:bg-gray-800" : "text-gray-600 hover:text-gray-900 hover:bg-gray-200"}`}>
-                  <SkipForward className="h-4 w-4" />
+                <Button variant="ghost" size="icon" onClick={playNext} className={`h-7 w-7 md:h-8 md:w-8 ${isDark ? "text-gray-300 hover:text-white hover:bg-gray-800" : "text-gray-600 hover:text-gray-900 hover:bg-gray-200"}`}>
+                  <SkipForward className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 </Button>
               </div>
 
-              {/* Time */}
-              <span className={`text-[11px] tabular-nums mx-1 shrink-0 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+              {/* Time - hidden on small mobile */}
+              <span className={`hidden md:inline text-[11px] tabular-nums mx-1 shrink-0 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
                 {formatTime(progress)} / {formatTime(duration)}
               </span>
 
               {/* Center: Track info */}
-              <div className="flex items-center gap-2.5 flex-1 min-w-0 justify-center">
-                <img src={currentTrack.thumbnail} alt="" className="w-9 h-9 rounded object-cover shrink-0" />
+              <div className="flex items-center gap-1.5 md:gap-2.5 flex-1 min-w-0 justify-center">
+                <img src={currentTrack.thumbnail} alt="" className="w-8 h-8 md:w-9 md:h-9 rounded object-cover shrink-0" />
                 <div className="min-w-0">
-                  <p className={`text-xs lg:text-sm font-semibold truncate max-w-[120px] lg:max-w-[250px] ${isDark ? "text-gray-100" : "text-gray-900"}`}>{currentTrack.title}</p>
-                  <p className={`text-[10px] lg:text-xs truncate max-w-[120px] lg:max-w-[250px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  <p className={`text-[11px] md:text-xs lg:text-sm font-semibold truncate max-w-[80px] md:max-w-[150px] lg:max-w-[250px] ${isDark ? "text-gray-100" : "text-gray-900"}`}>{currentTrack.title}</p>
+                  <p className={`text-[9px] md:text-[10px] lg:text-xs truncate max-w-[80px] md:max-w-[150px] lg:max-w-[250px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                     {currentTrack.artist} • {currentTrack.duration}
                   </p>
                 </div>
               </div>
 
               {/* Right: Volume + Loop + Playlist + Search + Close */}
-              <div className="flex items-center gap-0.5 shrink-0">
+              <div className="flex items-center gap-0 md:gap-0.5 shrink-0">
                 {/* Volume - desktop only */}
                 <div className="hidden lg:flex items-center gap-1">
                   <Button variant="ghost" size="icon" onClick={toggleMute} className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-white hover:bg-gray-800" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200"}`}>
@@ -474,25 +474,25 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                 </div>
 
                 {/* Loop */}
-                <Button variant="ghost" size="icon" onClick={cycleLoop} className={`h-8 w-8 ${loopMode !== "off" ? "text-pink-500" : (isDark ? "text-gray-400 hover:text-white hover:bg-gray-800" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200")}`}
+                <Button variant="ghost" size="icon" onClick={cycleLoop} className={`h-7 w-7 md:h-8 md:w-8 ${loopMode !== "off" ? "text-pink-500" : (isDark ? "text-gray-400 hover:text-white hover:bg-gray-800" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200")}`}
                   title={loopMode === "off" ? "Lặp: tắt" : loopMode === "one" ? "Lặp: 1 bài" : "Lặp: tất cả"}
                 >
-                  {loopMode === "one" ? <Repeat1 className="h-4 w-4" /> : <Repeat className="h-4 w-4" />}
+                  {loopMode === "one" ? <Repeat1 className="h-3.5 w-3.5 md:h-4 md:w-4" /> : <Repeat className="h-3.5 w-3.5 md:h-4 md:w-4" />}
                 </Button>
 
                 {/* Playlist */}
-                <Button variant="ghost" size="icon" onClick={() => setPlaylistOpen(true)} className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-white hover:bg-gray-800" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200"}`}>
-                  <ListMusic className="h-4 w-4" />
+                <Button variant="ghost" size="icon" onClick={() => setPlaylistOpen(true)} className={`h-7 w-7 md:h-8 md:w-8 ${isDark ? "text-gray-400 hover:text-white hover:bg-gray-800" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200"}`}>
+                  <ListMusic className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 </Button>
 
                 {/* Add */}
-                <Button variant="ghost" size="icon" onClick={() => setSearchOpen(true)} className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-white hover:bg-gray-800" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200"}`}>
-                  <Plus className="h-4 w-4" />
+                <Button variant="ghost" size="icon" onClick={() => setSearchOpen(true)} className={`h-7 w-7 md:h-8 md:w-8 ${isDark ? "text-gray-400 hover:text-white hover:bg-gray-800" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200"}`}>
+                  <Plus className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 </Button>
 
                 {/* Close */}
-                <Button variant="ghost" size="icon" onClick={onToggle} className={`h-8 w-8 ${isDark ? "text-gray-500 hover:text-gray-300 hover:bg-gray-800" : "text-gray-400 hover:text-gray-600 hover:bg-gray-200"}`}>
-                  <X className="h-4 w-4" />
+                <Button variant="ghost" size="icon" onClick={onToggle} className={`h-7 w-7 md:h-8 md:w-8 ${isDark ? "text-gray-500 hover:text-gray-300 hover:bg-gray-800" : "text-gray-400 hover:text-gray-600 hover:bg-gray-200"}`}>
+                  <X className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 </Button>
               </div>
             </div>
