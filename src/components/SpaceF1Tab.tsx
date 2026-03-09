@@ -142,15 +142,35 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
         }
 
         if (driversRes.ok) {
-          const data = await driversRes.json();
+          const data: DriverStanding[] = await driversRes.json();
           if (Array.isArray(data) && data.length > 0) {
-            setDriverStandings(data.sort((a: DriverStanding, b: DriverStanding) => a.position_current - b.position_current));
+            // Deduplicate: keep the entry with the highest session_key per driver
+            const bestByDriver = new Map<number, DriverStanding>();
+            data.forEach(d => {
+              const existing = bestByDriver.get(d.driver_number);
+              if (!existing || d.session_key > existing.session_key) {
+                bestByDriver.set(d.driver_number, d);
+              }
+            });
+            setDriverStandings(
+              Array.from(bestByDriver.values()).sort((a, b) => a.position_current - b.position_current)
+            );
           }
         }
         if (teamsRes.ok) {
-          const data = await teamsRes.json();
+          const data: TeamStanding[] = await teamsRes.json();
           if (Array.isArray(data) && data.length > 0) {
-            setTeamStandings(data.sort((a: TeamStanding, b: TeamStanding) => a.position_current - b.position_current));
+            // Deduplicate: keep the entry with the highest session_key per team
+            const bestByTeam = new Map<string, TeamStanding>();
+            data.forEach(t => {
+              const existing = bestByTeam.get(t.team_name);
+              if (!existing || t.session_key > existing.session_key) {
+                bestByTeam.set(t.team_name, t);
+              }
+            });
+            setTeamStandings(
+              Array.from(bestByTeam.values()).sort((a, b) => a.position_current - b.position_current)
+            );
           }
         }
       } else if (activeTab === "schedule") {
