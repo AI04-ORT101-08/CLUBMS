@@ -322,7 +322,7 @@ const SpaceProfile = () => {
 
   if (!profileUser) {
     return (
-      <div className={`min-h-screen flex flex-col items-center justify-center gap-4 ${isDark ? "bg-gray-950 text-gray-100" : "bg-gray-50 text-gray-900"}`}>
+      <div className={`min-h-screen flex flex-col items-center justify-center gap-4 ${isDark ? "bg-gray-950 text-gray-100" : "space-light bg-gray-50 text-gray-900"}`}>
         <p className="text-lg font-semibold">Không tìm thấy người dùng</p>
         <Button onClick={() => navigate("/space")} variant="outline">
           <ArrowLeft className="h-4 w-4 mr-2" /> Quay lại
