@@ -2227,13 +2227,14 @@ const MiraiSpace = () => {
             <div key={post.id} id={`post-${post.id}`} className={`lg:rounded-xl overflow-hidden transition-all duration-300 ${isDark ? "bg-gray-900 border-y lg:border border-gray-800" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm"}`}>
               {/* Post Header */}
               <div className="flex items-center gap-2.5 px-3 pt-3 pb-1.5">
-                <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer">
-                  <Avatar className="h-10 w-10">
-                    <AvatarImage src={post.profiles?.avatar_url || ""} />
-                    <AvatarFallback className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                      {(post.profiles?.full_name || "?")[0]?.toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
+                <button onClick={() => handleShowProfile(post.user_id)} className="cursor-pointer shrink-0">
+                  <AvatarWithFrame
+                    src={post.profiles?.avatar_url}
+                    fallback={(post.profiles?.full_name || "?")[0]?.toUpperCase()}
+                    frame={(post.profiles as any)?.avatar_frame}
+                    size={40}
+                    isDark={isDark}
+                  />
                 </button>
                 <div className="flex-1 min-w-0">
                    <div className="flex items-center flex-wrap gap-x-1">
