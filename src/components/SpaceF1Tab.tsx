@@ -553,8 +553,7 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
                                   <div className="relative">
                                     {d.headshot_url ? (
                                       <img src={d.headshot_url} alt={d.full_name}
-                                        className="h-12 w-12 rounded-xl object-cover ring-2"
-                                        style={{ ringColor: teamColor + "40" }}
+                                        className="h-12 w-12 rounded-xl object-cover ring-2 ring-white/20"
                                       />
                                     ) : (
                                       <div className={`h-12 w-12 rounded-xl flex items-center justify-center text-lg font-black ${isDark ? "bg-white/5 text-white/20" : "bg-gray-100 text-gray-300"}`}>
