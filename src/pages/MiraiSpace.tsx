@@ -1734,6 +1734,8 @@ const MiraiSpace = () => {
                           {(userProfile?.full_name || "?")[0]?.toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
+                    ) : (tab as any).isHoyo ? (
+                      <img src={hoyoverseLogo} alt="HoYo" className="h-6 w-6 rounded-full object-cover" />
                     ) : (
                       <tab.icon className="h-6 w-6" />
                     )}
