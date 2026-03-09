@@ -40,7 +40,7 @@ interface Post {
   is_ai_content?: boolean;
   is_sensitive?: boolean;
   created_at: string;
-  profiles?: { full_name: string | null; avatar_url: string | null; email: string } | null;
+  profiles?: { full_name: string | null; avatar_url: string | null; email: string; avatar_frame?: string | null } | null;
   likes_count: number;
   comments_count: number;
   is_liked: boolean;
