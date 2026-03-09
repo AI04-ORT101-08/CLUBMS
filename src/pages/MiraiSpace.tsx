@@ -1776,8 +1776,8 @@ const MiraiSpace = () => {
                     )}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent align="end" className={`w-80 p-0 ${isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"}`}>
-                  <div className={`flex items-center justify-between px-4 py-3 border-b ${isDark ? "border-gray-700" : "border-gray-100"}`}>
+                <PopoverContent align="end" className={`w-80 p-0 max-h-[400px] flex flex-col ${isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"}`}>
+                  <div className={`flex items-center justify-between px-4 py-3 border-b shrink-0 ${isDark ? "border-gray-700" : "border-gray-100"}`}>
                     <h3 className={`font-semibold text-sm ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h3>
                     {unreadCount > 0 && (
                       <Button variant="ghost" size="sm" onClick={markAllRead} className={`text-xs h-7 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}>
@@ -1785,7 +1785,7 @@ const MiraiSpace = () => {
                       </Button>
                     )}
                   </div>
-                  <ScrollArea className="max-h-72">
+                  <ScrollArea className="flex-1 overflow-y-auto">
                     {notifications.length === 0 ? (
                       <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có thông báo</p>
                     ) : (
