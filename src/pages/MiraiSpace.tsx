@@ -2320,7 +2320,7 @@ const MiraiSpace = () => {
             { id: "umamusume" as const, icon: null, label: "Uma", isUma: true, gameTab: true },
             { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length, tabletHidden: true },
             { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount, tabletHidden: true },
-            { id: "menu" as const, icon: User, label: "Menu", avatar: true },
+            { id: "menu" as const, icon: User, label: "Menu", avatar: true, badge: isMobile ? 0 : (friendRequests.length + unreadCount) },
           ];
           // On tablet (md+), hide game tabs + friends/notifications - they go into menu
           const visibleTabs = isMobile ? allTabs : allTabs.filter(t => !(t as any).gameTab && !(t as any).tabletHidden);
