@@ -133,6 +133,10 @@ const MiraiSpace = () => {
   const [repostingPost, setRepostingPost] = useState<Post | null>(null);
   const [repostCaption, setRepostCaption] = useState("");
   const [submittingRepost, setSubmittingRepost] = useState(false);
+  const [editingPost, setEditingPost] = useState<Post | null>(null);
+  const [editContent, setEditContent] = useState("");
+  const [editTags, setEditTags] = useState<string[]>([]);
+  const [savingEdit, setSavingEdit] = useState(false);
   const [banInfo, setBanInfo] = useState<{ banned: boolean; bannedUntil: string | null } | null>(null);
   const [filterTag, setFilterTag] = useState<string | null>(null);
   const [revealedSensitive, setRevealedSensitive] = useState<Set<string>>(new Set());
@@ -1200,6 +1204,38 @@ const MiraiSpace = () => {
     }
   };
 
+  const openEditPost = (post: Post) => {
+    setEditingPost(post);
+    setEditContent(post.content || "");
+    setEditTags(post.tags || []);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingPost || !user) return;
+    if (editTags.length === 0) {
+      toast({ title: "Vui lòng chọn ít nhất 1 tag", variant: "destructive" });
+      return;
+    }
+    setSavingEdit(true);
+    const { error } = await supabase
+      .from("space_posts")
+      .update({
+        content: editContent.trim() || null,
+        tags: editTags,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", editingPost.id)
+      .eq("user_id", user.id);
+    setSavingEdit(false);
+    if (error) {
+      toast({ title: "Lỗi khi chỉnh sửa bài viết", variant: "destructive" });
+    } else {
+      toast({ title: "Đã cập nhật bài viết!" });
+      setPosts(prev => prev.map(p => p.id === editingPost.id ? { ...p, content: editContent.trim() || null, tags: editTags } : p));
+      setEditingPost(null);
+    }
+  };
+
   const handleRepost = async () => {
     if (!user || !repostingPost) return;
     setSubmittingRepost(true);
@@ -2236,6 +2272,12 @@ const MiraiSpace = () => {
                           Báo cáo bài viết
                         </DropdownMenuItem>
                       )}
+                      {user.id === post.user_id && !post.repost_of && (
+                        <DropdownMenuItem onClick={() => openEditPost(post)} className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}>
+                          <Pencil className="h-3.5 w-3.5 text-blue-400" />
+                          Chỉnh sửa bài viết
+                        </DropdownMenuItem>
+                      )}
                       {(user.id === post.user_id || isCurrentUserMod) && (
                         <DropdownMenuItem onClick={() => handleDeletePost(post.id)} className={`cursor-pointer gap-2 text-red-400 ${isDark ? "focus:bg-gray-800" : "focus:bg-pink-50"}`}>
                           <Trash2 className="h-3.5 w-3.5" />
@@ -2913,6 +2955,72 @@ const MiraiSpace = () => {
             >
               {submittingRepost ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Repeat2 className="h-4 w-4 mr-2" />}
               Repost
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      {/* Edit Post Dialog */}
+      <Dialog open={!!editingPost} onOpenChange={(open) => { if (!open) setEditingPost(null); }}>
+        <DialogContent className={`max-w-lg ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100"}`}>
+          <DialogHeader>
+            <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>
+              <div className="flex items-center gap-2">
+                <Pencil className="h-5 w-5 text-blue-400" />
+                Chỉnh sửa bài viết
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label className={`text-xs ${isDark ? "text-gray-300" : "text-gray-700"}`}>Nội dung</Label>
+              <Textarea
+                value={editContent}
+                onChange={(e) => setEditContent(e.target.value)}
+                placeholder="Viết gì đó..."
+                className={`mt-1 text-sm min-h-[100px] ${isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"}`}
+                rows={4}
+              />
+            </div>
+            <div>
+              <Label className={`text-xs ${isDark ? "text-gray-300" : "text-gray-700"}`}>Tags *</Label>
+              <div className="flex flex-wrap gap-1.5 mt-1.5">
+                {POST_TAGS.map(tag => {
+                  const isSelected = editTags.includes(tag.value);
+                  return (
+                    <button
+                      key={tag.value}
+                      type="button"
+                      onClick={() => {
+                        setEditTags(prev =>
+                          isSelected ? prev.filter(t => t !== tag.value) : [...prev, tag.value]
+                        );
+                      }}
+                      className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
+                        isSelected
+                          ? `${tag.color} ring-2 ring-offset-1 ${isDark ? "ring-offset-gray-900" : "ring-offset-white"} ring-current`
+                          : isDark
+                            ? "bg-gray-800 text-gray-400 hover:bg-gray-700"
+                            : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                      }`}
+                    >
+                      {tag.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            {editingPost?.media_urls && editingPost.media_urls.length > 0 && (
+              <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                📎 {editingPost.media_urls.length} media đính kèm (không thể thay đổi)
+              </p>
+            )}
+            <Button
+              onClick={handleSaveEdit}
+              disabled={savingEdit || editTags.length === 0}
+              className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
+            >
+              {savingEdit ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
+              Lưu thay đổi
             </Button>
           </div>
         </DialogContent>
