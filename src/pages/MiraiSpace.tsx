@@ -2272,6 +2272,12 @@ const MiraiSpace = () => {
                           Báo cáo bài viết
                         </DropdownMenuItem>
                       )}
+                      {user.id === post.user_id && !post.repost_of && (
+                        <DropdownMenuItem onClick={() => openEditPost(post)} className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}>
+                          <Pencil className="h-3.5 w-3.5 text-blue-400" />
+                          Chỉnh sửa bài viết
+                        </DropdownMenuItem>
+                      )}
                       {(user.id === post.user_id || isCurrentUserMod) && (
                         <DropdownMenuItem onClick={() => handleDeletePost(post.id)} className={`cursor-pointer gap-2 text-red-400 ${isDark ? "focus:bg-gray-800" : "focus:bg-pink-50"}`}>
                           <Trash2 className="h-3.5 w-3.5" />
