@@ -78,7 +78,7 @@ const MiraiSpace = () => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [currentPage, setCurrentPage] = useState(0);
-  const POSTS_PER_PAGE = 10;
+  const POSTS_PER_PAGE = 5;
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [newContent, setNewContent] = useState("");
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
