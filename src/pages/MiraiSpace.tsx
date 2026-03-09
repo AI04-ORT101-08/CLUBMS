@@ -2544,6 +2544,12 @@ const MiraiSpace = () => {
           </div>
         )}
 
+        {activeView === "f1" && (
+          <div className="hidden lg:block">
+            <SpaceF1Tab isDark={isDark} />
+          </div>
+        )}
+
         </div>{/* End center column */}
 
         {/* RIGHT SIDEBAR - Desktop/Tablet landscape */}
