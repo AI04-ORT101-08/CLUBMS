@@ -78,7 +78,7 @@ const MiraiSpace = () => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [currentPage, setCurrentPage] = useState(0);
-  const POSTS_PER_PAGE = 10;
+  const POSTS_PER_PAGE = 5;
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [newContent, setNewContent] = useState("");
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
@@ -1892,7 +1892,7 @@ const MiraiSpace = () => {
       </div>
 
       {/* Mobile: Notifications tab */}
-      <div className={`px-4 py-3 space-y-1 ${mobileTab === "notifications" ? "block lg:hidden" : "hidden"}`}>
+      <div className={`px-4 py-3 space-y-1 overflow-y-auto ${mobileTab === "notifications" ? "block lg:hidden" : "hidden"}`} style={{ maxHeight: "calc(100vh - 140px)" }}>
         <div className="flex items-center justify-between mb-3">
           <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h2>
           {unreadCount > 0 && (
@@ -2031,7 +2031,7 @@ const MiraiSpace = () => {
       <div className={`mx-auto lg:px-3 py-1 lg:py-3 max-w-2xl space-y-2 lg:space-y-3 lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5`}>
         
         {/* LEFT SIDEBAR - Desktop/Tablet landscape */}
-          <div className="hidden lg:block space-y-2.5 sticky top-3 self-start">
+          <div className="hidden lg:block space-y-2.5 sticky top-3 self-start max-h-[calc(100vh-1.5rem)] overflow-y-auto scrollbar-thin">
             {/* User Profile Card */}
             {user && userProfile && (
               <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
@@ -2529,7 +2529,7 @@ const MiraiSpace = () => {
         </div>{/* End center column */}
 
         {/* RIGHT SIDEBAR - Desktop/Tablet landscape */}
-          <div className="hidden lg:block space-y-2.5 sticky top-3 self-start">
+          <div className="hidden lg:block space-y-2.5 sticky top-3 self-start max-h-[calc(100vh-1.5rem)] overflow-y-auto scrollbar-thin">
 
             {/* Online Friends / Recent Chats */}
             <div className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
