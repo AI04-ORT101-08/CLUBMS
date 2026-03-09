@@ -39,6 +39,7 @@ interface ProfileInfo {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
+  avatar_frame: string | null;
   email: string;
   is_member: boolean;
   date_of_birth: string | null;
