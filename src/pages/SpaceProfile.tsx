@@ -702,6 +702,20 @@ const SpaceProfile = () => {
           )}
         </div>
       </div>
+
+      {/* Avatar Frame Selector */}
+      {isOwnProfile && (
+        <AvatarFrameSelector
+          open={showFrameSelector}
+          onOpenChange={setShowFrameSelector}
+          userId={user!.id}
+          currentFrame={profileUser.avatar_frame}
+          avatarUrl={profileUser.avatar_url}
+          avatarFallback={(profileUser.full_name || profileUser.email || "?")[0]?.toUpperCase()}
+          isDark={isDark}
+          onFrameChanged={(frame) => setProfileUser(prev => prev ? { ...prev, avatar_frame: frame } : prev)}
+        />
+      )}
     </div>
   );
 };
