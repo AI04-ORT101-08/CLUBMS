@@ -314,7 +314,7 @@ const SpaceProfile = () => {
 
   if (loading) {
     return (
-      <div className={`min-h-screen flex items-center justify-center ${isDark ? "bg-gray-950 text-gray-100" : "bg-gray-50 text-gray-900"}`}>
+      <div className={`min-h-screen flex items-center justify-center ${isDark ? "bg-gray-950 text-gray-100" : "space-light bg-gray-50 text-gray-900"}`}>
         <Loader2 className="h-8 w-8 animate-spin text-pink-500" />
       </div>
     );
