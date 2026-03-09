@@ -1165,11 +1165,60 @@ export type Database = {
           },
         ]
       }
+      space_comment_reports: {
+        Row: {
+          comment_id: string
+          created_at: string
+          details: string | null
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          reason: string
+          reporter_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          comment_id: string
+          created_at?: string
+          details?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          reason: string
+          reporter_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          comment_id?: string
+          created_at?: string
+          details?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          reason?: string
+          reporter_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "space_comment_reports_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "space_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       space_comments: {
         Row: {
           content: string
           created_at: string
           id: string
+          is_deleted: boolean
+          is_edited: boolean
           parent_id: string | null
           post_id: string
           user_id: string
@@ -1178,6 +1227,8 @@ export type Database = {
           content: string
           created_at?: string
           id?: string
+          is_deleted?: boolean
+          is_edited?: boolean
           parent_id?: string | null
           post_id: string
           user_id: string
@@ -1186,6 +1237,8 @@ export type Database = {
           content?: string
           created_at?: string
           id?: string
+          is_deleted?: boolean
+          is_edited?: boolean
           parent_id?: string | null
           post_id?: string
           user_id?: string
