@@ -6,6 +6,33 @@ import f1Logo from "@/assets/f1-logo.png";
 
 const API = "https://api.openf1.org/v1";
 
+// Team logo mapping (2024-2025 F1 teams)
+const TEAM_LOGOS: Record<string, string> = {
+  "Red Bull Racing": "https://media.formula1.com/content/dam/fom-website/teams/2024/red-bull-racing-logo.png",
+  "McLaren": "https://media.formula1.com/content/dam/fom-website/teams/2024/mclaren-logo.png",
+  "Ferrari": "https://media.formula1.com/content/dam/fom-website/teams/2024/ferrari-logo.png",
+  "Mercedes": "https://media.formula1.com/content/dam/fom-website/teams/2024/mercedes-logo.png",
+  "Aston Martin": "https://media.formula1.com/content/dam/fom-website/teams/2024/aston-martin-logo.png",
+  "Alpine": "https://media.formula1.com/content/dam/fom-website/teams/2024/alpine-logo.png",
+  "Williams": "https://media.formula1.com/content/dam/fom-website/teams/2024/williams-logo.png",
+  "RB": "https://media.formula1.com/content/dam/fom-website/teams/2024/rb-logo.png",
+  "Kick Sauber": "https://media.formula1.com/content/dam/fom-website/teams/2024/kick-sauber-logo.png",
+  "Haas F1 Team": "https://media.formula1.com/content/dam/fom-website/teams/2024/haas-f1-team-logo.png",
+  // Alternate names
+  "Sauber": "https://media.formula1.com/content/dam/fom-website/teams/2024/kick-sauber-logo.png",
+  "AlphaTauri": "https://media.formula1.com/content/dam/fom-website/teams/2024/rb-logo.png",
+  "Visa Cash App RB F1 Team": "https://media.formula1.com/content/dam/fom-website/teams/2024/rb-logo.png",
+  "Cadillac": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Cadillac_logo.svg/200px-Cadillac_logo.svg.png",
+};
+
+const getTeamLogo = (teamName: string): string | null => {
+  // Try exact match first
+  if (TEAM_LOGOS[teamName]) return TEAM_LOGOS[teamName];
+  // Try partial match
+  const key = Object.keys(TEAM_LOGOS).find(k => teamName.toLowerCase().includes(k.toLowerCase()) || k.toLowerCase().includes(teamName.toLowerCase()));
+  return key ? TEAM_LOGOS[key] : null;
+};
+
 interface Driver {
   driver_number: number;
   broadcast_name: string;
@@ -307,47 +334,50 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
                       Chưa có dữ liệu bảng xếp hạng
                     </p>
                   ) : (
-                    driverStandings.map((s, i) => {
-                      const driver = driverMap[s.driver_number];
-                      return (
-                        <div
-                          key={s.driver_number}
-                          className={`rounded-xl p-3 flex items-center gap-3 transition-all ${cardClass} ${getPositionBg(s.position_current)}`}
-                        >
-                          <span className={`text-lg font-black w-7 text-center ${getPositionColor(s.position_current)}`}>
-                            {s.position_current}
-                          </span>
-                          {driver?.headshot_url ? (
-                            <img src={driver.headshot_url} alt="" className="h-9 w-9 rounded-full object-cover bg-gray-200" />
-                          ) : (
-                            <div className={`h-9 w-9 rounded-full flex items-center justify-center text-xs font-bold ${isDark ? "bg-gray-800 text-gray-400" : "bg-gray-100 text-gray-500"}`}>
-                              {s.driver_number}
-                            </div>
-                          )}
-                          <div className="flex-1 min-w-0">
-                            <p className={`text-sm font-bold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-                              {driver?.full_name || `#${s.driver_number}`}
-                            </p>
-                            <div className="flex items-center gap-1.5">
-                              {driver?.team_colour && (
-                                <div className="h-2 w-2 rounded-full" style={{ backgroundColor: `#${driver.team_colour}` }} />
-                              )}
-                              <span className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                                {driver?.team_name || ""}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className={`text-sm font-black ${isDark ? "text-white" : "text-gray-900"}`}>
-                              {s.points_current}
-                            </p>
-                            <p className={`text-[9px] uppercase tracking-wider ${isDark ? "text-gray-600" : "text-gray-400"}`}>
-                              PTS
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })
+                     driverStandings.map((s) => {
+                       const driver = driverMap[s.driver_number];
+                       const teamLogo = driver ? getTeamLogo(driver.team_name) : null;
+                       return (
+                         <div
+                           key={s.driver_number}
+                           className={`rounded-xl p-3 flex items-center gap-3 transition-all ${cardClass} ${getPositionBg(s.position_current)}`}
+                         >
+                           <span className={`text-lg font-black w-7 text-center ${getPositionColor(s.position_current)}`}>
+                             {s.position_current}
+                           </span>
+                           {driver?.headshot_url ? (
+                             <img src={driver.headshot_url} alt="" className="h-9 w-9 rounded-full object-cover bg-gray-200" />
+                           ) : (
+                             <div className={`h-9 w-9 rounded-full flex items-center justify-center text-xs font-bold ${isDark ? "bg-gray-800 text-gray-400" : "bg-gray-100 text-gray-500"}`}>
+                               {s.driver_number}
+                             </div>
+                           )}
+                           <div className="flex-1 min-w-0">
+                             <p className={`text-sm font-bold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                               {driver?.full_name || `#${s.driver_number}`}
+                             </p>
+                             <div className="flex items-center gap-1.5">
+                               {teamLogo ? (
+                                 <img src={teamLogo} alt="" className="h-3.5 w-auto object-contain" />
+                               ) : driver?.team_colour ? (
+                                 <div className="h-2 w-2 rounded-full" style={{ backgroundColor: `#${driver.team_colour}` }} />
+                               ) : null}
+                               <span className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                 {driver?.team_name || ""}
+                               </span>
+                             </div>
+                           </div>
+                           <div className="text-right">
+                             <p className={`text-sm font-black ${isDark ? "text-white" : "text-gray-900"}`}>
+                               {s.points_current}
+                             </p>
+                             <p className={`text-[9px] uppercase tracking-wider ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                               PTS
+                             </p>
+                           </div>
+                         </div>
+                       );
+                     })
                   )}
                 </div>
               ) : (
@@ -357,37 +387,66 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
                       Chưa có dữ liệu bảng xếp hạng
                     </p>
                   ) : (
-                    teamStandings.map((s) => {
-                      // Find team color from any driver in that team
-                      const teamDriver = drivers.find(d => d.team_name === s.team_name);
-                      return (
-                        <div
-                          key={s.team_name}
-                          className={`rounded-xl p-3 flex items-center gap-3 transition-all ${cardClass} ${getPositionBg(s.position_current)}`}
-                        >
-                          <span className={`text-lg font-black w-7 text-center ${getPositionColor(s.position_current)}`}>
-                            {s.position_current}
-                          </span>
-                          <div
-                            className="h-9 w-1 rounded-full"
-                            style={{ backgroundColor: teamDriver ? `#${teamDriver.team_colour}` : "#666" }}
-                          />
-                          <div className="flex-1 min-w-0">
-                            <p className={`text-sm font-bold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-                              {s.team_name}
-                            </p>
-                          </div>
-                          <div className="text-right">
-                            <p className={`text-sm font-black ${isDark ? "text-white" : "text-gray-900"}`}>
-                              {s.points_current}
-                            </p>
-                            <p className={`text-[9px] uppercase tracking-wider ${isDark ? "text-gray-600" : "text-gray-400"}`}>
-                              PTS
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })
+                     teamStandings.map((s) => {
+                       const teamDrivers = drivers.filter(d => d.team_name === s.team_name);
+                       const teamLogo = getTeamLogo(s.team_name);
+                       const teamColour = teamDrivers[0]?.team_colour || "666";
+                       return (
+                         <div
+                           key={s.team_name}
+                           className={`rounded-xl p-3 transition-all ${cardClass} ${getPositionBg(s.position_current)}`}
+                         >
+                           <div className="flex items-center gap-3">
+                             <span className={`text-lg font-black w-7 text-center ${getPositionColor(s.position_current)}`}>
+                               {s.position_current}
+                             </span>
+                             {teamLogo ? (
+                               <img src={teamLogo} alt={s.team_name} className="h-8 w-8 object-contain" />
+                             ) : (
+                               <div
+                                 className="h-9 w-1 rounded-full"
+                                 style={{ backgroundColor: `#${teamColour}` }}
+                               />
+                             )}
+                             <div className="flex-1 min-w-0">
+                               <p className={`text-sm font-bold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                                 {s.team_name}
+                               </p>
+                             </div>
+                             <div className="text-right">
+                               <p className={`text-sm font-black ${isDark ? "text-white" : "text-gray-900"}`}>
+                                 {s.points_current}
+                               </p>
+                               <p className={`text-[9px] uppercase tracking-wider ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                                 PTS
+                               </p>
+                             </div>
+                           </div>
+                           {/* Team drivers */}
+                           {teamDrivers.length > 0 && (
+                             <div className={`mt-2 pt-2 flex gap-3 ${isDark ? "border-t border-white/[0.06]" : "border-t border-gray-100"}`}>
+                               {teamDrivers.slice(0, 2).map(d => (
+                                 <div key={d.driver_number} className="flex items-center gap-1.5">
+                                   {d.headshot_url ? (
+                                     <img src={d.headshot_url} alt="" className="h-5 w-5 rounded-full object-cover bg-gray-200" />
+                                   ) : (
+                                     <div className={`h-5 w-5 rounded-full flex items-center justify-center text-[8px] font-bold ${isDark ? "bg-gray-700 text-gray-400" : "bg-gray-100 text-gray-500"}`}>
+                                       {d.driver_number}
+                                     </div>
+                                   )}
+                                   <span className={`text-[10px] ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                                     {d.name_acronym}
+                                   </span>
+                                   <span className={`text-[9px] font-mono ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                                     #{d.driver_number}
+                                   </span>
+                                 </div>
+                               ))}
+                             </div>
+                           )}
+                         </div>
+                       );
+                     })
                   )}
                 </div>
               )}
