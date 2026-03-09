@@ -3295,7 +3295,6 @@ const MiraiSpace = () => {
         </DialogContent>
       </Dialog>
       {user && <SuggestTagDialog open={showSuggestTag} onOpenChange={setShowSuggestTag} isDark={isDark} userId={user.id} />}
-      {user && <MusicPlayer userId={user.id} isDark={isDark} visible={musicPlayerVisible} onToggle={() => setMusicPlayerVisible(v => !v)} />}
     </div>
   );
 };
