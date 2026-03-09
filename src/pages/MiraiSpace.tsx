@@ -2265,6 +2265,9 @@ const MiraiSpace = () => {
               <button onClick={() => setActiveView(activeView === "f1" ? "feed" : "f1")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "f1" ? (isDark ? "bg-red-500/20 text-red-300" : "bg-red-100 text-red-700") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50")}`}>
                 <img src={f1Logo} alt="F1" className="h-4 w-4 object-contain" /> Formula 1
               </button>
+              <button onClick={() => setActiveView(activeView === "umamusume" ? "feed" : "umamusume")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "umamusume" ? (isDark ? "bg-orange-500/20 text-orange-300" : "bg-orange-100 text-orange-700") : (isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50")}`}>
+                <img src={umaLogo} alt="Uma Musume" className="h-4 w-auto object-contain" /> Uma Musume
+              </button>
               {isClubMember && (
                 <button onClick={() => navigate("/admin")} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}>
                   <ArrowRightLeft className="h-4 w-4" /> Tài khoản nội bộ
