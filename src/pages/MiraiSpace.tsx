@@ -1945,8 +1945,9 @@ const MiraiSpace = () => {
       {/* Mobile: Event tab */}
       {user && (
         <div className={`${mobileTab === "event" ? "block lg:hidden" : "hidden"}`}>
-          <SpaceEventTab isDark={isDark} userId={user.id} />
-        </div>
+          <div className="max-w-2xl mx-auto">
+            <SpaceEventTab isDark={isDark} userId={user.id} />
+          </div>
       )}
 
       {/* Mobile: HoYoverse tab */}
