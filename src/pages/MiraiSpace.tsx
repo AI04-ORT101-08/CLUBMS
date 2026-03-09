@@ -2455,6 +2455,16 @@ const MiraiSpace = () => {
           ))
         )}
 
+        {/* Infinite scroll trigger */}
+        <div ref={loadMoreRef} className="py-4 flex justify-center">
+          {loadingMore && (
+            <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+          )}
+          {!hasMore && posts.length > 0 && (
+            <p className={`text-xs ${isDark ? "text-gray-600" : "text-gray-400"}`}>Đã hiển thị tất cả bài viết</p>
+          )}
+        </div>
+
         </>}
 
         </div>{/* End center column */}
