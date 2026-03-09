@@ -1695,6 +1695,10 @@ const MiraiSpace = () => {
               <Button variant="ghost" size="icon" onClick={() => setFriendSearchOpen(true)} className={`lg:hidden h-9 w-9 rounded-full ${isDark ? "bg-gray-800 text-gray-300" : "bg-gray-100 text-gray-600"}`}>
                 <Search className="h-5 w-5" />
               </Button>
+              {/* Music Player toggle */}
+              <Button variant="ghost" size="icon" onClick={() => setMusicPlayerVisible(v => !v)} className={`h-9 w-9 rounded-full ${musicPlayerVisible ? (isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600") : (isDark ? "lg:text-gray-300 lg:hover:bg-gray-800 bg-gray-800 text-gray-300 lg:bg-transparent" : "lg:text-gray-600 lg:hover:bg-gray-100 bg-gray-100 text-gray-600 lg:bg-transparent")}`}>
+                <Music className="h-5 w-5" />
+              </Button>
               {/* Messenger */}
               <Popover open={msgDropdownOpen} onOpenChange={(open) => { setMsgDropdownOpen(open); if (open) fetchMsgFriends(); }}>
                 <PopoverTrigger asChild>
