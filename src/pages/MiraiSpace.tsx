@@ -2157,7 +2157,7 @@ const MiraiSpace = () => {
               userId={user.id}
               userProfile={userProfile}
               isDark={isDark}
-              onPostCreated={fetchPosts}
+              onPostCreated={() => fetchPosts(0, false)}
             />
           </>
         )}
