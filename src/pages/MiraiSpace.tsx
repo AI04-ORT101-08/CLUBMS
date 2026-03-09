@@ -1918,13 +1918,13 @@ const MiraiSpace = () => {
                         </AvatarFallback>
                       </Avatar>
                     ) : (tab as any).isHoyo ? (
-                      <img src={hoyoverseLogo} alt="HoYo" className="h-6 w-6 rounded-full object-cover" />
+                      <img src={hoyoverseLogo} alt="HoYo" className="h-6 w-6 md:h-7 md:w-7 rounded-full object-cover" />
                     ) : (tab as any).isF1 ? (
-                      <img src={f1Logo} alt="F1" className="h-5 w-5 object-contain" />
+                      <img src={f1Logo} alt="F1" className="h-5 w-5 md:h-6 md:w-6 object-contain" />
                     ) : (tab as any).isUma ? (
-                      <img src={umaLogo} alt="Uma" className="h-5 w-auto object-contain" />
+                      <img src={umaLogo} alt="Uma" className="h-5 w-auto md:h-6 object-contain" />
                     ) : (
-                      <tab.icon className="h-6 w-6" />
+                      <tab.icon className="h-6 w-6 md:h-7 md:w-7" />
                     )}
                     {tab.badge && tab.badge > 0 && (
                       <span className="absolute -top-1.5 -right-2 h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center px-1">
