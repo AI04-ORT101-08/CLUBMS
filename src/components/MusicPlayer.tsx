@@ -108,6 +108,15 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     if (userId) loadPlaylist();
   }, [userId]);
 
+  // Persist session to localStorage
+  useEffect(() => {
+    localStorage.setItem(`music_session_${userId}`, JSON.stringify({
+      currentIndex,
+      volume,
+      loopMode,
+    }));
+  }, [currentIndex, volume, loopMode, userId]);
+
   const currentTrack = currentIndex >= 0 && currentIndex < playlist.length ? playlist[currentIndex] : null;
 
   const startProgressTracking = useCallback(() => {
