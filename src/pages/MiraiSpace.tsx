@@ -752,91 +752,126 @@ const MiraiSpace = () => {
     }
   };
 
-  const fetchPosts = useCallback(async () => {
+  const enrichPostsBatch = useCallback(async (postsData: any[]): Promise<Post[]> => {
+    if (postsData.length === 0) return [];
+    
+    const postIds = postsData.map(p => p.id);
+    const userIds = [...new Set(postsData.map(p => p.user_id))];
+
+    // Batch all queries in parallel
+    const [profilesRes, likesRes, commentsRes, userLikesRes, rolesRes, tagsRes, repostsCountRes] = await Promise.all([
+      supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", userIds),
+      supabase.from("space_likes").select("post_id").in("post_id", postIds),
+      supabase.from("space_comments").select("post_id").in("post_id", postIds),
+      user
+        ? supabase.from("space_likes").select("post_id").in("post_id", postIds).eq("user_id", user.id)
+        : Promise.resolve({ data: [] }),
+      supabase.from("user_roles").select("user_id, role").in("user_id", userIds).neq("role", "external" as any),
+      supabase.from("space_post_tags").select("post_id, tagged_user_id").in("post_id", postIds),
+      supabase.from("space_reposts" as any).select("original_post_id").in("original_post_id", postIds),
+    ]);
+
+    // Build lookup maps
+    const profileMap = new Map((profilesRes.data || []).map(p => [p.id, p]));
+    
+    const likesCountMap = new Map<string, number>();
+    (likesRes.data || []).forEach((l: any) => likesCountMap.set(l.post_id, (likesCountMap.get(l.post_id) || 0) + 1));
+    
+    const commentsCountMap = new Map<string, number>();
+    (commentsRes.data || []).forEach((c: any) => commentsCountMap.set(c.post_id, (commentsCountMap.get(c.post_id) || 0) + 1));
+    
+    const userLikedSet = new Set((userLikesRes.data || []).map((l: any) => l.post_id));
+    const memberSet = new Set((rolesRes.data || []).map((r: any) => r.user_id));
+    
+    const repostsCountMap = new Map<string, number>();
+    (repostsCountRes.data || []).forEach((r: any) => repostsCountMap.set(r.original_post_id, (repostsCountMap.get(r.original_post_id) || 0) + 1));
+
+    // Fetch tagged user profiles
+    const allTaggedIds = [...new Set((tagsRes.data || []).map((t: any) => t.tagged_user_id))];
+    let taggedProfileMap = new Map<string, { id: string; full_name: string | null }>();
+    if (allTaggedIds.length > 0) {
+      const { data: taggedProfiles } = await supabase.from("profiles").select("id, full_name").in("id", allTaggedIds);
+      taggedProfileMap = new Map((taggedProfiles || []).map(p => [p.id, p]));
+    }
+
+    const tagsByPost = new Map<string, { id: string; full_name: string | null }[]>();
+    (tagsRes.data || []).forEach((t: any) => {
+      if (!tagsByPost.has(t.post_id)) tagsByPost.set(t.post_id, []);
+      const profile = taggedProfileMap.get(t.tagged_user_id);
+      if (profile) tagsByPost.get(t.post_id)!.push(profile);
+    });
+
+    return postsData.map(post => ({
+      ...post,
+      profiles: profileMap.get(post.user_id) || null,
+      likes_count: likesCountMap.get(post.id) || 0,
+      comments_count: commentsCountMap.get(post.id) || 0,
+      is_liked: userLikedSet.has(post.id),
+      is_member: memberSet.has(post.user_id),
+      is_moderator: modUserIds.has(post.user_id) || superadminIds.has(post.user_id),
+      tagged_users: tagsByPost.get(post.id) || [],
+      reposts_count: repostsCountMap.get(post.id) || 0,
+    }));
+  }, [user, modUserIds, superadminIds]);
+
+  const fetchPosts = useCallback(async (page = 0, append = false) => {
+    if (!append) setLoading(true);
+    else setLoadingMore(true);
+
+    const from = page * POSTS_PER_PAGE;
+    const to = from + POSTS_PER_PAGE - 1;
+
     const { data: postsData, error } = await supabase
       .from("space_posts")
       .select("*")
       .order("created_at", { ascending: false })
-      .limit(50);
+      .range(from, to);
 
     if (error) {
       console.error("Error fetching posts:", error);
+      if (!append) setLoading(false);
+      else setLoadingMore(false);
       return;
     }
 
-    // Also fetch reposts
+    // Also fetch reposts for this page range
     const { data: repostsData } = await supabase
       .from("space_reposts" as any)
       .select("*")
       .order("created_at", { ascending: false })
-      .limit(50);
+      .range(from, to);
 
-    // Fetch profiles, likes count, comments count for each post
-    const enrichedPosts = await Promise.all(
-      (postsData || []).map(async (post) => {
-        const [profileRes, likesRes, commentsRes, userLikeRes, roleRes, tagsRes, repostsCountRes] = await Promise.all([
-          supabase.from("profiles").select("full_name, avatar_url, email").eq("id", post.user_id).single(),
-          supabase.from("space_likes").select("id", { count: "exact", head: true }).eq("post_id", post.id),
-          supabase.from("space_comments").select("id", { count: "exact", head: true }).eq("post_id", post.id),
-          user
-            ? supabase.from("space_likes").select("id").eq("post_id", post.id).eq("user_id", user.id).maybeSingle()
-            : Promise.resolve({ data: null }),
-          supabase.from("user_roles").select("role").eq("user_id", post.user_id).neq("role", "external" as any),
-          supabase.from("space_post_tags").select("tagged_user_id").eq("post_id", post.id),
-          supabase.from("space_reposts" as any).select("id", { count: "exact", head: true }).eq("original_post_id", post.id),
-        ]);
+    const enrichedPosts = await enrichPostsBatch(postsData || []);
 
-        // Fetch tagged user profiles
-        let tagged_users: { id: string; full_name: string | null }[] = [];
-        if (tagsRes.data && tagsRes.data.length > 0) {
-          const taggedIds = tagsRes.data.map((t: any) => t.tagged_user_id);
-          const { data: taggedProfiles } = await supabase
-            .from("profiles")
-            .select("id, full_name")
-            .in("id", taggedIds);
-          tagged_users = taggedProfiles || [];
-        }
+    // Build repost feed items (batch)
+    let repostItems: Post[] = [];
+    if (repostsData && repostsData.length > 0) {
+      const originalPostIds = [...new Set((repostsData as any[]).map((r: any) => r.original_post_id))];
+      const reposterIds = [...new Set((repostsData as any[]).map((r: any) => r.user_id))];
+      
+      // Fetch missing original posts
+      const existingIds = new Set(enrichedPosts.map(p => p.id));
+      const missingIds = originalPostIds.filter(id => !existingIds.has(id));
+      
+      let missingPosts: Post[] = [];
+      if (missingIds.length > 0) {
+        const { data: missingData } = await supabase.from("space_posts").select("*").in("id", missingIds);
+        missingPosts = await enrichPostsBatch(missingData || []);
+      }
+      
+      const allOriginals = [...enrichedPosts, ...missingPosts];
+      const originalMap = new Map(allOriginals.map(p => [p.id, p]));
 
-        return {
-          ...post,
-          profiles: profileRes.data,
-          likes_count: likesRes.count || 0,
-          comments_count: commentsRes.count || 0,
-          is_liked: !!userLikeRes.data,
-          is_member: (roleRes.data && roleRes.data.length > 0) || false,
-          is_moderator: modUserIds.has(post.user_id) || superadminIds.has(post.user_id),
-          tagged_users,
-          reposts_count: (repostsCountRes as any).count || 0,
-        };
-      })
-    );
+      // Fetch reposter profiles
+      const [repProfilesRes, repRolesRes] = await Promise.all([
+        supabase.from("profiles").select("id, full_name, avatar_url, email").in("id", reposterIds),
+        supabase.from("user_roles").select("user_id, role").in("user_id", reposterIds).neq("role", "external" as any),
+      ]);
+      const repProfileMap = new Map((repProfilesRes.data || []).map(p => [p.id, p]));
+      const repMemberSet = new Set((repRolesRes.data || []).map((r: any) => r.user_id));
 
-    // Build repost feed items
-    const repostItems: Post[] = await Promise.all(
-      (repostsData || []).map(async (repost: any) => {
-        // Get reposter profile
-        const { data: reposterProfile } = await supabase.from("profiles").select("full_name, avatar_url, email").eq("id", repost.user_id).single();
-        const { data: reposterRole } = await supabase.from("user_roles").select("role").eq("user_id", repost.user_id).neq("role", "external" as any);
-        // Find the original post in enrichedPosts or fetch it
-        let originalPost = enrichedPosts.find(p => p.id === repost.original_post_id);
-        if (!originalPost) {
-          const { data: origData } = await supabase.from("space_posts").select("*").eq("id", repost.original_post_id).single();
-          if (origData) {
-            const { data: origProfile } = await supabase.from("profiles").select("full_name, avatar_url, email").eq("id", origData.user_id).single();
-            const { data: origRole } = await supabase.from("user_roles").select("role").eq("user_id", origData.user_id).neq("role", "external" as any);
-            originalPost = {
-              ...origData,
-              profiles: origProfile,
-              likes_count: 0,
-              comments_count: 0,
-              is_liked: false,
-              is_member: (origRole && origRole.length > 0) || false,
-              is_moderator: false,
-              tagged_users: [],
-              reposts_count: 0,
-            };
-          }
-        }
+      repostItems = (repostsData as any[]).map((repost: any) => {
+        const originalPost = originalMap.get(repost.original_post_id);
         if (!originalPost) return null;
         return {
           id: `repost-${repost.id}`,
@@ -845,11 +880,11 @@ const MiraiSpace = () => {
           image_url: null,
           media_urls: null,
           created_at: repost.created_at,
-          profiles: reposterProfile,
+          profiles: repProfileMap.get(repost.user_id) || null,
           likes_count: originalPost.likes_count,
           comments_count: originalPost.comments_count,
           is_liked: originalPost.is_liked,
-          is_member: (reposterRole && reposterRole.length > 0) || false,
+          is_member: repMemberSet.has(repost.user_id),
           is_moderator: modUserIds.has(repost.user_id) || superadminIds.has(repost.user_id),
           tagged_users: [],
           repost_of: originalPost,
@@ -857,16 +892,29 @@ const MiraiSpace = () => {
           repost_user_id: repost.user_id,
           reposts_count: 0,
         } as Post;
-      })
-    );
+      }).filter(Boolean) as Post[];
+    }
 
-    // Merge and sort by created_at
-    const allPosts = [...enrichedPosts, ...repostItems.filter(Boolean) as Post[]]
+    const allNewPosts = [...enrichedPosts, ...repostItems]
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
-    setPosts(allPosts);
+    const receivedCount = (postsData?.length || 0) + (repostsData?.length || 0);
+    setHasMore(receivedCount >= POSTS_PER_PAGE);
+
+    if (append) {
+      setPosts(prev => {
+        const existingIds = new Set(prev.map(p => p.id));
+        const unique = allNewPosts.filter(p => !existingIds.has(p.id));
+        return [...prev, ...unique];
+      });
+    } else {
+      setPosts(allNewPosts);
+    }
+    
+    setCurrentPage(page);
     setLoading(false);
-  }, [user]);
+    setLoadingMore(false);
+  }, [user, enrichPostsBatch, modUserIds, superadminIds]);
 
   useEffect(() => {
     if (user) {
