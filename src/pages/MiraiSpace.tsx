@@ -1707,7 +1707,7 @@ const MiraiSpace = () => {
             {[
               { id: "home" as const, icon: Home, label: "Trang chủ" },
               { id: "event" as const, icon: Calendar, label: "Event" },
-              { id: "hoyoverse" as const, icon: Gamepad2, label: "HoYo" },
+              { id: "hoyoverse" as const, icon: null, label: "HoYo", isHoyo: true },
               { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length },
               { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount },
               { id: "menu" as const, icon: User, label: "Menu", avatar: true },
