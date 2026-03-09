@@ -2311,76 +2311,86 @@ const MiraiSpace = () => {
         </div>
 
         {/* Row 2: Mobile Tab Bar (Facebook-style) */}
-        {user && (
-          <div
-            className={`lg:hidden flex items-center border-t relative ${isDark ? "border-gray-800" : "border-gray-100"}`}
-            style={{ maxWidth: "100%" }}
-          >
-            {/* Sliding indicator */}
+        {user && (() => {
+          const allTabs = [
+            { id: "home" as const, icon: Home, label: "Trang chủ" },
+            { id: "event" as const, icon: Calendar, label: "Event" },
+            { id: "hoyoverse" as const, icon: null, label: "HoYo", isHoyo: true, gameTab: true },
+            { id: "f1" as const, icon: null, label: "F1", isF1: true, gameTab: true },
+            { id: "umamusume" as const, icon: null, label: "Uma", isUma: true, gameTab: true },
+            { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length },
+            { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount },
+            { id: "menu" as const, icon: User, label: "Menu", avatar: true },
+          ];
+          // On tablet (md+), hide game tabs - they go into menu
+          const visibleTabs = isMobile ? allTabs : allTabs.filter(t => !(t as any).gameTab);
+          const tabCount = visibleTabs.length;
+          const activeIndex = visibleTabs.findIndex(t => t.id === mobileTab);
+          // If current tab is a game tab hidden on tablet, don't show indicator
+          const showIndicator = activeIndex >= 0;
+
+          return (
             <div
-              className={`absolute top-0 h-[3px] rounded-full transition-all duration-300 ease-in-out ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
-              style={{
-                width: `${100 / 8}%`,
-                left: `${["home", "event", "hoyoverse", "f1", "umamusume", "friends", "notifications", "menu"].indexOf(mobileTab) * (100 / 8)}%`,
-                paddingLeft: "0.5rem",
-                paddingRight: "0.5rem",
-                backgroundClip: "content-box",
-              }}
-            />
-            {[
-              { id: "home" as const, icon: Home, label: "Trang chủ" },
-              { id: "event" as const, icon: Calendar, label: "Event" },
-              { id: "hoyoverse" as const, icon: null, label: "HoYo", isHoyo: true },
-              { id: "f1" as const, icon: null, label: "F1", isF1: true },
-              { id: "umamusume" as const, icon: null, label: "Uma", isUma: true },
-              { id: "friends" as const, icon: UserCheck, label: "Bạn bè", badge: friendRequests.length },
-              { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount },
-              { id: "menu" as const, icon: User, label: "Menu", avatar: true },
-            ].map((tab) => {
-              const isActive = mobileTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    setMobileTab(tab.id);
-                    if (tab.id === "home") setActiveView("feed");
+              className={`lg:hidden flex items-center border-t relative ${isDark ? "border-gray-800" : "border-gray-100"}`}
+              style={{ maxWidth: "100%" }}
+            >
+              {/* Sliding indicator */}
+              {showIndicator && (
+                <div
+                  className={`absolute top-0 h-[3px] rounded-full transition-all duration-300 ease-in-out ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
+                  style={{
+                    width: `${100 / tabCount}%`,
+                    left: `${activeIndex * (100 / tabCount)}%`,
+                    paddingLeft: "0.5rem",
+                    paddingRight: "0.5rem",
+                    backgroundClip: "content-box",
                   }}
-                  className={`flex-1 flex flex-col items-center justify-center py-2 md:py-2.5 relative transition-colors duration-200 ${
-                    isActive ? (isDark ? "text-pink-400" : "text-pink-500") : isDark ? "text-gray-500" : "text-gray-400"
-                  }`}
-                >
-                  <div className="relative">
-                    {tab.avatar ? (
-                      <Avatar
-                        className={`h-8 w-8 md:h-9 md:w-9 transition-all duration-200 ${isActive ? "ring-2 ring-pink-500" : ""}`}
-                      >
-                        <AvatarImage src={userProfile?.avatar_url || ""} />
-                        <AvatarFallback
-                          className={`text-[10px] font-semibold ${isDark ? "bg-gray-800 text-gray-400" : "bg-gray-100 text-gray-500"}`}
+                />
+              )}
+              {visibleTabs.map((tab) => {
+                const isActive = mobileTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => {
+                      setMobileTab(tab.id);
+                      if (tab.id === "home") setActiveView("feed");
+                    }}
+                    className={`flex-1 flex flex-col items-center justify-center py-2 md:py-2.5 relative transition-colors duration-200 ${
+                      isActive ? (isDark ? "text-pink-400" : "text-pink-500") : isDark ? "text-gray-500" : "text-gray-400"
+                    }`}
+                  >
+                    <div className="relative">
+                      {tab.avatar ? (
+                        <Avatar
+                          className={`h-8 w-8 md:h-9 md:w-9 transition-all duration-200 ${isActive ? "ring-2 ring-pink-500" : ""}`}
                         >
-                          {(userProfile?.full_name || "?")[0]?.toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                    ) : (tab as any).isHoyo ? (
-                      <img src={hoyoverseLogo} alt="HoYo" className="h-6 w-6 md:h-7 md:w-7 rounded-full object-cover" />
-                    ) : (tab as any).isF1 ? (
-                      <img src={f1Logo} alt="F1" className="h-5 w-5 md:h-6 md:w-6 object-contain" />
-                    ) : (tab as any).isUma ? (
-                      <img src={umaLogo} alt="Uma" className="h-5 w-auto md:h-6 object-contain" />
-                    ) : (
-                      <tab.icon className="h-6 w-6 md:h-7 md:w-7" />
-                    )}
-                    {tab.badge && tab.badge > 0 && (
-                      <span className="absolute -top-1.5 -right-2 h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center px-1">
-                        {tab.badge > 9 ? "9+" : tab.badge}
-                      </span>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
+                          <AvatarImage src={userProfile?.avatar_url || ""} />
+                          <AvatarFallback
+                            className={`text-[10px] font-semibold ${isDark ? "bg-gray-800 text-gray-400" : "bg-gray-100 text-gray-500"}`}
+                          >
+                            {(userProfile?.full_name || "?")[0]?.toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                      ) : (tab as any).isHoyo ? (
+                        <img src={hoyoverseLogo} alt="HoYo" className="h-6 w-6 md:h-7 md:w-7 rounded-full object-cover" />
+                      ) : (tab as any).isF1 ? (
+                        <img src={f1Logo} alt="F1" className="h-5 w-5 md:h-6 md:w-6 object-contain" />
+                      ) : (tab as any).isUma ? (
+                        <img src={umaLogo} alt="Uma" className="h-5 w-auto md:h-6 object-contain" />
+                      ) : (
+                        <tab.icon className="h-6 w-6 md:h-7 md:w-7" />
+                      )}
+                      {tab.badge && tab.badge > 0 && (
+                        <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-gray-900" />
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })()}
       </div>
 
       <div className="flex-1 overflow-y-auto pb-8 md:pb-10">
@@ -2728,6 +2738,29 @@ const MiraiSpace = () => {
                 )}
               </div>
             </button>
+          )}
+          {/* Game tabs - only visible on tablet (md+) where they're hidden from tab bar */}
+          {!isMobile && (
+            <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
+              {[
+                { label: "HoYoverse", img: hoyoverseLogo, tab: "hoyoverse" as const, rounded: true },
+                { label: "Formula 1", img: f1Logo, tab: "f1" as const, rounded: false },
+                { label: "Uma Musume", img: umaLogo, tab: "umamusume" as const, rounded: false },
+              ].map((item, i) => (
+                <button
+                  key={i}
+                  onClick={() => setMobileTab(item.tab)}
+                  className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800 last:border-0" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100 last:border-0"}`}
+                >
+                  <div
+                    className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}
+                  >
+                    <img src={item.img} alt={item.label} className={`h-5 w-5 object-contain ${item.rounded ? "rounded-full" : ""}`} />
+                  </div>
+                  <span className="text-sm font-medium">{item.label}</span>
+                </button>
+              ))}
+            </div>
           )}
           <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
             {[
