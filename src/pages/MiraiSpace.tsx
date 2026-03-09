@@ -2218,6 +2218,9 @@ const MiraiSpace = () => {
         </div>
       </div>
 
+      {/* Music Player Bar - below header, before content */}
+      {user && <MusicPlayer userId={user.id} isDark={isDark} visible={musicPlayerVisible} onToggle={() => setMusicPlayerVisible(v => !v)} />}
+
       {/* Feed / Dashboard / Tickets content - always visible on desktop, only on home tab on mobile */}
       <div className={`${mobileTab !== "home" ? "hidden lg:block" : ""}`}>
       {activeView === "dashboard" && user && (
