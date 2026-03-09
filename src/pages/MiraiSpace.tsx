@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart, EyeOff, Eye, Calendar } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Loader2, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart, EyeOff, Eye, Calendar, Music } from "lucide-react";
 import hoyoverseLogo from "@/assets/hoyoverse-logo.png";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
 import SpaceEventTab from "@/components/SpaceEventTab";
@@ -26,6 +26,7 @@ import SpaceChatDialog, { ChatFriend } from "@/components/SpaceChatDialog";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import SuggestTagDialog from "@/components/SuggestTagDialog";
+import MusicPlayer from "@/components/MusicPlayer";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -153,6 +154,7 @@ const MiraiSpace = () => {
   const [filterTag, setFilterTag] = useState<string | null>(null);
   const [revealedSensitive, setRevealedSensitive] = useState<Set<string>>(new Set());
   const [showSuggestTag, setShowSuggestTag] = useState(false);
+  const [musicPlayerVisible, setMusicPlayerVisible] = useState(false);
   const [userVouchers, setUserVouchers] = useState<any[]>([]);
   const handleReportPost = async () => {
     if (!reportingPostId || !reportReason || !user) return;
@@ -1692,6 +1694,10 @@ const MiraiSpace = () => {
               {/* Search - mobile */}
               <Button variant="ghost" size="icon" onClick={() => setFriendSearchOpen(true)} className={`lg:hidden h-9 w-9 rounded-full ${isDark ? "bg-gray-800 text-gray-300" : "bg-gray-100 text-gray-600"}`}>
                 <Search className="h-5 w-5" />
+              </Button>
+              {/* Music Player toggle */}
+              <Button variant="ghost" size="icon" onClick={() => setMusicPlayerVisible(v => !v)} className={`h-9 w-9 rounded-full ${musicPlayerVisible ? (isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600") : (isDark ? "lg:text-gray-300 lg:hover:bg-gray-800 bg-gray-800 text-gray-300 lg:bg-transparent" : "lg:text-gray-600 lg:hover:bg-gray-100 bg-gray-100 text-gray-600 lg:bg-transparent")}`}>
+                <Music className="h-5 w-5" />
               </Button>
               {/* Messenger */}
               <Popover open={msgDropdownOpen} onOpenChange={(open) => { setMsgDropdownOpen(open); if (open) fetchMsgFriends(); }}>
@@ -3289,6 +3295,7 @@ const MiraiSpace = () => {
         </DialogContent>
       </Dialog>
       {user && <SuggestTagDialog open={showSuggestTag} onOpenChange={setShowSuggestTag} isDark={isDark} userId={user.id} />}
+      {user && <MusicPlayer userId={user.id} isDark={isDark} visible={musicPlayerVisible} onToggle={() => setMusicPlayerVisible(v => !v)} />}
     </div>
   );
 };
