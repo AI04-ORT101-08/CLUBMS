@@ -659,6 +659,7 @@ const SpaceProfile = () => {
                       )}
                     </div>
                   )}
+                  {post.content && <LinkPreviewCard content={post.content} isDark={isDark} />}
                   {post.is_ai_content && (
                     <p className={`text-xs italic mb-1.5 ${isDark ? "text-purple-400" : "text-purple-500"}`}>
                       (bài viết có nội dung tạo bởi AI)

@@ -3419,6 +3419,8 @@ const MiraiSpace = () => {
                                       </div>
                                     );
                                   })()}
+                                {/* Link previews */}
+                                {post.content && <LinkPreviewCard content={post.content} isDark={isDark} />}
                                 {/* AI content notice */}
                                 {post.is_ai_content && (
                                   <div
