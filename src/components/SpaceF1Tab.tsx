@@ -125,8 +125,8 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   }, [activeTab, initialLoaded, fetchTabData]);
 
   const isPast = (dateEnd: string) => new Date(dateEnd) < new Date();
-  const maxPts = driverStandings.length ? driverStandings[0].points_current : 1;
-  const maxTeamPts = teamStandings.length ? teamStandings[0].points_current : 1;
+  const maxPts = driverStandings.length && driverStandings[0].points_current > 0 ? driverStandings[0].points_current : 1;
+  const maxTeamPts = teamStandings.length && teamStandings[0].points_current > 0 ? teamStandings[0].points_current : 1;
 
   const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
     { id: "standings", label: "BXH", icon: <Trophy className="h-3.5 w-3.5" /> },
