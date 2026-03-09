@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
-import { Loader2, Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Timer, Flag, TrendingUp, Hash, Star } from "lucide-react";
+import { Loader2, Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Timer, Flag, TrendingUp, Hash, Star, X, ExternalLink, Award, Wrench, Building2, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import f1Logo from "@/assets/f1-logo.png";
 
 const API = "https://api.openf1.org/v1";
@@ -11,6 +12,90 @@ const TEAM_COLORS: Record<string, string> = {
   "Williams": "#64C4FF", "RB": "#6692FF", "Kick Sauber": "#52E252",
   "Haas F1 Team": "#B6BABD", "Sauber": "#52E252", "AlphaTauri": "#6692FF",
   "Visa Cash App RB F1 Team": "#6692FF", "Cadillac": "#C0C0C0",
+};
+
+interface TeamInfo {
+  carName: string;
+  principal: string;
+  base: string;
+  powerUnit: string;
+  championships: number;
+  firstEntry: number;
+  carImageUrl: string;
+}
+
+const TEAM_INFO: Record<string, TeamInfo> = {
+  "Red Bull Racing": {
+    carName: "RB21", principal: "Christian Horner", base: "Milton Keynes, UK",
+    powerUnit: "Honda RBPT", championships: 6, firstEntry: 2005,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/red-bull-racing.png",
+  },
+  "McLaren": {
+    carName: "MCL39", principal: "Andrea Stella", base: "Woking, UK",
+    powerUnit: "Mercedes", championships: 8, firstEntry: 1966,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/mclaren.png",
+  },
+  "Ferrari": {
+    carName: "SF-25", principal: "Frédéric Vasseur", base: "Maranello, Italy",
+    powerUnit: "Ferrari", championships: 16, firstEntry: 1950,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/ferrari.png",
+  },
+  "Mercedes": {
+    carName: "W16", principal: "Toto Wolff", base: "Brackley, UK",
+    powerUnit: "Mercedes", championships: 8, firstEntry: 1954,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/mercedes.png",
+  },
+  "Aston Martin": {
+    carName: "AMR25", principal: "Andy Cowell", base: "Silverstone, UK",
+    powerUnit: "Honda RBPT", championships: 0, firstEntry: 2021,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/aston-martin.png",
+  },
+  "Alpine": {
+    carName: "A525", principal: "Oliver Oakes", base: "Enstone, UK",
+    powerUnit: "Mercedes", championships: 2, firstEntry: 2021,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/alpine.png",
+  },
+  "Williams": {
+    carName: "FW47", principal: "James Vowles", base: "Grove, UK",
+    powerUnit: "Mercedes", championships: 9, firstEntry: 1978,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/williams.png",
+  },
+  "Visa Cash App RB F1 Team": {
+    carName: "VCARB 02", principal: "Laurent Mekies", base: "Faenza, Italy",
+    powerUnit: "Honda RBPT", championships: 0, firstEntry: 2024,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/rb.png",
+  },
+  "RB": {
+    carName: "VCARB 02", principal: "Laurent Mekies", base: "Faenza, Italy",
+    powerUnit: "Honda RBPT", championships: 0, firstEntry: 2024,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/rb.png",
+  },
+  "Kick Sauber": {
+    carName: "C45", principal: "Mattia Binotto", base: "Hinwil, Switzerland",
+    powerUnit: "Ferrari", championships: 0, firstEntry: 1993,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/kick-sauber.png",
+  },
+  "Sauber": {
+    carName: "C45", principal: "Mattia Binotto", base: "Hinwil, Switzerland",
+    powerUnit: "Ferrari", championships: 0, firstEntry: 1993,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/kick-sauber.png",
+  },
+  "Haas F1 Team": {
+    carName: "VF-25", principal: "Ayao Komatsu", base: "Kannapolis, USA",
+    powerUnit: "Ferrari", championships: 0, firstEntry: 2016,
+    carImageUrl: "https://media.formula1.com/d_team_car_fallback_image.png/content/dam/fom-website/teams/2025/haas.png",
+  },
+  "Cadillac": {
+    carName: "Cadillac F1", principal: "TBA", base: "USA",
+    powerUnit: "Ferrari", championships: 0, firstEntry: 2026,
+    carImageUrl: "",
+  },
+};
+
+const getTeamInfo = (name: string): TeamInfo | null => {
+  if (TEAM_INFO[name]) return TEAM_INFO[name];
+  const key = Object.keys(TEAM_INFO).find(k => name.toLowerCase().includes(k.toLowerCase()));
+  return key ? TEAM_INFO[key] : null;
 };
 
 const getTeamColor = (name: string | null | undefined): string => {
