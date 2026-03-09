@@ -1055,16 +1055,31 @@ const MiraiSpace = () => {
   };
 
   useEffect(() => {
-    fetchPosts();
+    fetchPosts(0, false);
 
     const channel = supabase
       .channel("space-realtime")
-      .on("postgres_changes", { event: "*", schema: "public", table: "space_posts" }, () => fetchPosts())
-      .on("postgres_changes", { event: "*", schema: "public", table: "space_likes" }, () => fetchPosts())
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "space_posts" }, () => fetchPosts(0, false))
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "space_posts" }, () => fetchPosts(0, false))
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
   }, [fetchPosts]);
+
+  // Infinite scroll observer
+  useEffect(() => {
+    if (!loadMoreRef.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !loadingMore && !loading) {
+          fetchPosts(currentPage + 1, true);
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(loadMoreRef.current);
+    return () => observer.disconnect();
+  }, [hasMore, loadingMore, loading, currentPage, fetchPosts]);
 
   const handleMediaSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
