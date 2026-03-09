@@ -25,7 +25,8 @@ const TEAM_LOGOS: Record<string, string> = {
   "Cadillac": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Cadillac_logo.svg/200px-Cadillac_logo.svg.png",
 };
 
-const getTeamLogo = (teamName: string): string | null => {
+const getTeamLogo = (teamName: string | null | undefined): string | null => {
+  if (!teamName) return null;
   // Try exact match first
   if (TEAM_LOGOS[teamName]) return TEAM_LOGOS[teamName];
   // Try partial match
