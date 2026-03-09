@@ -6,6 +6,33 @@ import f1Logo from "@/assets/f1-logo.png";
 
 const API = "https://api.openf1.org/v1";
 
+// Team logo mapping (2024-2025 F1 teams)
+const TEAM_LOGOS: Record<string, string> = {
+  "Red Bull Racing": "https://media.formula1.com/content/dam/fom-website/teams/2024/red-bull-racing-logo.png",
+  "McLaren": "https://media.formula1.com/content/dam/fom-website/teams/2024/mclaren-logo.png",
+  "Ferrari": "https://media.formula1.com/content/dam/fom-website/teams/2024/ferrari-logo.png",
+  "Mercedes": "https://media.formula1.com/content/dam/fom-website/teams/2024/mercedes-logo.png",
+  "Aston Martin": "https://media.formula1.com/content/dam/fom-website/teams/2024/aston-martin-logo.png",
+  "Alpine": "https://media.formula1.com/content/dam/fom-website/teams/2024/alpine-logo.png",
+  "Williams": "https://media.formula1.com/content/dam/fom-website/teams/2024/williams-logo.png",
+  "RB": "https://media.formula1.com/content/dam/fom-website/teams/2024/rb-logo.png",
+  "Kick Sauber": "https://media.formula1.com/content/dam/fom-website/teams/2024/kick-sauber-logo.png",
+  "Haas F1 Team": "https://media.formula1.com/content/dam/fom-website/teams/2024/haas-f1-team-logo.png",
+  // Alternate names
+  "Sauber": "https://media.formula1.com/content/dam/fom-website/teams/2024/kick-sauber-logo.png",
+  "AlphaTauri": "https://media.formula1.com/content/dam/fom-website/teams/2024/rb-logo.png",
+  "Visa Cash App RB F1 Team": "https://media.formula1.com/content/dam/fom-website/teams/2024/rb-logo.png",
+  "Cadillac": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Cadillac_logo.svg/200px-Cadillac_logo.svg.png",
+};
+
+const getTeamLogo = (teamName: string): string | null => {
+  // Try exact match first
+  if (TEAM_LOGOS[teamName]) return TEAM_LOGOS[teamName];
+  // Try partial match
+  const key = Object.keys(TEAM_LOGOS).find(k => teamName.toLowerCase().includes(k.toLowerCase()) || k.toLowerCase().includes(teamName.toLowerCase()));
+  return key ? TEAM_LOGOS[key] : null;
+};
+
 interface Driver {
   driver_number: number;
   broadcast_name: string;
