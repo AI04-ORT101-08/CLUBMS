@@ -570,6 +570,32 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   );
 };
 
+// Session display helpers
+const SESSION_ORDER: Record<string, number> = {
+  "Practice 1": 1, "Practice 2": 2, "Practice 3": 3,
+  "Sprint Qualifying": 4, "Sprint Shootout": 4, "Sprint": 5, "Sprint Race": 5,
+  "Qualifying": 6, "Race": 7,
+};
+
+const getSessionIcon = (name: string) => {
+  if (name.includes("Practice")) return "🏁";
+  if (name.includes("Sprint") && name.includes("Qual")) return "⚡";
+  if (name.includes("Sprint") || name.includes("Sprint Race")) return "🏎️";
+  if (name.includes("Qualifying")) return "🔥";
+  if (name === "Race") return "🏆";
+  return "📋";
+};
+
+const getSessionLabel = (name: string) => {
+  const map: Record<string, string> = {
+    "Practice 1": "FP1", "Practice 2": "FP2", "Practice 3": "FP3",
+    "Sprint Qualifying": "Sprint Quali", "Sprint Shootout": "Sprint Quali",
+    "Sprint": "Sprint Race", "Sprint Race": "Sprint Race",
+    "Qualifying": "Qualifying", "Race": "Main Race",
+  };
+  return map[name] || name;
+};
+
 // Meeting card sub-component
 const MeetingCard = ({
   meeting: m,
@@ -582,6 +608,10 @@ const MeetingCard = ({
   cardClass: string;
   isUpcoming: boolean;
 }) => {
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [expanded, setExpanded] = useState(false);
+  const [loadingSessions, setLoadingSessions] = useState(false);
+
   const now = new Date();
   const start = new Date(m.date_start);
   const end = new Date(m.date_end);
@@ -597,6 +627,35 @@ const MeetingCard = ({
     const diff = Math.ceil((start.getTime() - now.getTime()) / 86400000);
     if (diff <= 0) return null;
     return `${diff} ngày nữa`;
+  };
+
+  const loadSessions = async () => {
+    if (sessions.length > 0) { setExpanded(!expanded); return; }
+    setLoadingSessions(true);
+    setExpanded(true);
+    try {
+      const res = await fetch(`${API}/sessions?meeting_key=${m.meeting_key}`);
+      if (res.ok) {
+        const data: Session[] = await res.json();
+        const sorted = data.sort((a, b) => {
+          const orderA = SESSION_ORDER[a.session_name] ?? 99;
+          const orderB = SESSION_ORDER[b.session_name] ?? 99;
+          return orderA - orderB;
+        });
+        setSessions(sorted);
+      }
+    } catch { /* ignore */ }
+    setLoadingSessions(false);
+  };
+
+  const formatSessionTime = (d: string) =>
+    new Date(d).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+  const isSessionPast = (d: string) => new Date(d) < now;
+  const isSessionLive = (s: Session) => {
+    const sStart = new Date(s.date_start);
+    const sEnd = new Date(s.date_end);
+    return now >= sStart && now <= sEnd;
   };
 
   return (
@@ -645,6 +704,72 @@ const MeetingCard = ({
             </div>
           </div>
         </div>
+
+        {/* Expand button */}
+        <button
+          onClick={loadSessions}
+          className={`mt-2 w-full flex items-center justify-center gap-1 py-1.5 rounded-lg text-[10px] font-semibold transition-all ${
+            isDark
+              ? "bg-white/[0.04] hover:bg-white/[0.08] text-gray-400"
+              : "bg-gray-50 hover:bg-gray-100 text-gray-500"
+          }`}
+        >
+          {loadingSessions ? (
+            <Loader2 className="h-3 w-3 animate-spin" />
+          ) : (
+            <>
+              <Timer className="h-3 w-3" />
+              {expanded ? "Ẩn phiên đua" : "Xem chi tiết phiên đua"}
+              <ChevronDown className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`} />
+            </>
+          )}
+        </button>
+
+        {/* Session details */}
+        {expanded && sessions.length > 0 && (
+          <div className={`mt-2 pt-2 space-y-1.5 ${isDark ? "border-t border-white/[0.06]" : "border-t border-gray-100"}`}>
+            {sessions.map((s) => {
+              const live = isSessionLive(s);
+              const past = isSessionPast(s.date_end);
+              return (
+                <div
+                  key={s.session_key}
+                  className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[11px] transition-all ${
+                    live
+                      ? isDark
+                        ? "bg-red-500/15 border border-red-500/30"
+                        : "bg-red-50 border border-red-200"
+                      : past
+                        ? isDark ? "bg-white/[0.02] opacity-50" : "bg-gray-50/50 opacity-50"
+                        : isDark ? "bg-white/[0.03]" : "bg-gray-50"
+                  }`}
+                >
+                  <span className="text-sm">{getSessionIcon(s.session_name)}</span>
+                  <span className={`font-semibold flex-1 ${
+                    live
+                      ? isDark ? "text-red-300" : "text-red-600"
+                      : isDark ? "text-gray-300" : "text-gray-700"
+                  }`}>
+                    {getSessionLabel(s.session_name)}
+                    {live && (
+                      <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded bg-red-500 text-white font-bold animate-pulse">
+                        LIVE
+                      </span>
+                    )}
+                  </span>
+                  <span className={`text-[10px] font-mono ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                    {formatSessionTime(s.date_start)}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {expanded && sessions.length === 0 && !loadingSessions && (
+          <p className={`mt-2 text-center text-[10px] ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+            Chưa có thông tin phiên đua
+          </p>
+        )}
       </div>
     </div>
   );
