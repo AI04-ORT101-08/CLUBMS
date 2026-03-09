@@ -1531,6 +1531,67 @@ const MiraiSpace = () => {
     await fetchComments(postId);
   };
 
+  const handleEditComment = async (commentId: string, newContent: string, postId: string) => {
+    if (!user || !newContent.trim()) return;
+    const { error } = await supabase
+      .from("space_comments")
+      .update({ content: newContent.trim(), is_edited: true } as any)
+      .eq("id", commentId)
+      .eq("user_id", user.id);
+    if (!error) {
+      setEditingComment(null);
+      await fetchComments(postId);
+      toast({ title: "Đã chỉnh sửa bình luận" });
+    } else {
+      toast({ title: "Không thể chỉnh sửa", variant: "destructive" });
+    }
+  };
+
+  const handleDeleteComment = async (commentId: string, postId: string) => {
+    if (!user) return;
+    // Check if comment has replies - soft delete if yes, hard delete if no
+    const { data: childReplies } = await supabase
+      .from("space_comments")
+      .select("id")
+      .eq("parent_id", commentId)
+      .limit(1);
+
+    if (childReplies && childReplies.length > 0) {
+      // Soft delete - mark as deleted
+      await supabase
+        .from("space_comments")
+        .update({ is_deleted: true, content: "" } as any)
+        .eq("id", commentId)
+        .eq("user_id", user.id);
+    } else {
+      // Hard delete
+      await supabase
+        .from("space_comments")
+        .delete()
+        .eq("id", commentId)
+        .eq("user_id", user.id);
+    }
+    await fetchComments(postId);
+    setPosts(prev => prev.map(p => p.id === postId ? { ...p, comments_count: Math.max(0, p.comments_count - 1) } : p));
+    toast({ title: "Đã xóa bình luận" });
+  };
+
+  const handleReportComment = async () => {
+    if (!user || !reportingCommentId || !commentReportReason) return;
+    const { error } = await supabase.from("space_comment_reports" as any).insert({
+      comment_id: reportingCommentId,
+      reporter_id: user.id,
+      reason: commentReportReason,
+    });
+    if (!error) {
+      toast({ title: "Đã gửi báo cáo bình luận" });
+    } else {
+      toast({ title: "Không thể gửi báo cáo", variant: "destructive" });
+    }
+    setReportingCommentId(null);
+    setCommentReportReason("");
+  };
+
   const getBanTimeText = () => {
     if (!banInfo?.banned) return "";
     if (!banInfo.bannedUntil) return "Vĩnh viễn";
