@@ -1952,8 +1952,9 @@ const MiraiSpace = () => {
 
       {/* Mobile: HoYoverse tab */}
       <div className={`${mobileTab === "hoyoverse" ? "block lg:hidden" : "hidden"}`}>
-        <SpaceHoyoverseTab isDark={isDark} />
-      </div>
+        <div className="max-w-2xl mx-auto">
+          <SpaceHoyoverseTab isDark={isDark} />
+        </div>
 
       {/* Mobile: Uma Musume tab */}
       <div className={`${mobileTab === "umamusume" ? "block lg:hidden" : "hidden"}`}>
