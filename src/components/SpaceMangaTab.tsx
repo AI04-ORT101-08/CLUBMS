@@ -83,11 +83,11 @@ const SpaceMangaTab = ({ isDark }: Props) => {
       }
 
       const offset = getDailyOffset();
-      const res = await fetch(
-        `${MANGADEX_API}/manga?limit=1&offset=${offset}&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&order[followedCount]=desc`
-      );
-      const data = await res.json();
-      if (data.data?.length > 0) {
+      const { data, error } = await supabase.functions.invoke("mangadex-proxy", {
+        body: { action: "daily", offset },
+      });
+      if (error) throw error;
+      if (data?.data?.length > 0) {
         const manga = parseManga(data.data[0]);
         setDailyManga(manga);
         localStorage.setItem("manga_of_the_day", JSON.stringify({ date: new Date().toDateString(), manga }));
