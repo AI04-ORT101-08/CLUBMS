@@ -16,7 +16,7 @@ interface MangaData {
   contentRating?: string;
 }
 
-const MANGADEX_API = "https://api.mangadex.org";
+
 
 const getMangaTitle = (attributes: any): string => {
   return attributes.title?.en || attributes.title?.ja || attributes.title?.["ja-ro"] || Object.values(attributes.title || {})[0] as string || "Unknown";
