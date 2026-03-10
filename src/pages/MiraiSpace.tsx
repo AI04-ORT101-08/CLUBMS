@@ -3013,6 +3013,12 @@ const MiraiSpace = () => {
                   >
                     <img src={umaLogo} alt="Uma Musume" className="h-4 w-auto object-contain" /> Uma Musume
                   </button>
+                  <button
+                    onClick={() => setActiveView(activeView === "manga" ? "feed" : "manga")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "manga" ? (isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                  >
+                    <BookOpen className="h-4 w-4" /> Manga
+                  </button>
                   {isClubMember && (
                     <button
                       onClick={() => navigate("/admin")}
