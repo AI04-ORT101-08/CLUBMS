@@ -2830,6 +2830,15 @@ const MiraiSpace = () => {
                   <span className="text-sm font-medium">{item.label}</span>
                 </button>
               ))}
+              <button
+                onClick={() => setMobileTab("manga")}
+                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800" : "text-gray-700 hover:bg-gray-50"}`}
+              >
+                <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+                  <BookOpen className="h-4 w-4" />
+                </div>
+                <span className="text-sm font-medium">Manga</span>
+              </button>
             </div>
           }
           <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
