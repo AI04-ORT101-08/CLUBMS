@@ -1,40 +1,31 @@
 project_id = "dzvfqvfqndajavhgyzod"
 
-[functions.submit-password-reset-request]
-verify_jwt = false
-
-[functions.send-ticket-email]
-verify_jwt = false
-
-[functions.verify-kiosk-password]
-verify_jwt = false
-
-[functions.send-fund-email]
-verify_jwt = false
-
-[functions.check-fund-reminders]
-verify_jwt = false
-
-[functions.google-sheets]
-verify_jwt = true
-
-[functions.verify-speaker-payment]
-verify_jwt = false
-
-[functions.elevenlabs-tts]
-verify_jwt = false
-
-[functions.roll-dice]
-verify_jwt = false
-
-[functions.ticket-session]
-verify_jwt = false
-
-[functions.submit-bug-report]
-verify_jwt = false
-
-[functions.verify-donation-payment]
-verify_jwt = false
-
-[functions.mangadex-proxy]
-verify_jwt = false
+[functions]
+  [functions.auth-email-hook]
+    verify_jwt = false
+  [functions.check-fund-reminders]
+    verify_jwt = false
+  [functions.elevenlabs-tts]
+    verify_jwt = false
+  [functions.google-sheets]
+    verify_jwt = true
+  [functions.mangadex-proxy]
+    verify_jwt = false
+  [functions.roll-dice]
+    verify_jwt = false
+  [functions.send-fund-email]
+    verify_jwt = false
+  [functions.send-ticket-email]
+    verify_jwt = false
+  [functions.submit-bug-report]
+    verify_jwt = false
+  [functions.submit-password-reset-request]
+    verify_jwt = false
+  [functions.ticket-session]
+    verify_jwt = false
+  [functions.verify-donation-payment]
+    verify_jwt = false
+  [functions.verify-kiosk-password]
+    verify_jwt = false
+  [functions.verify-speaker-payment]
+    verify_jwt = false
