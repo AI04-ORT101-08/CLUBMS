@@ -48,6 +48,7 @@ import {
   Eye,
   Calendar,
   Music,
+  BookOpen,
 } from "lucide-react";
 import hoyoverseLogo from "@/assets/hoyoverse-logo.png";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
