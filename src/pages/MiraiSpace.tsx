@@ -2328,6 +2328,7 @@ const MiraiSpace = () => {
               { id: "hoyoverse" as const, icon: null, label: "HoYo", isHoyo: true, gameTab: true },
               { id: "f1" as const, icon: null, label: "F1", isF1: true, gameTab: true },
               { id: "umamusume" as const, icon: null, label: "Uma", isUma: true, gameTab: true },
+              { id: "manga" as const, icon: BookOpen, label: "Manga", gameTab: true },
               {
                 id: "friends" as const,
                 icon: UserCheck,
