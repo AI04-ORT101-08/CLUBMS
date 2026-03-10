@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Search, Loader2, BookOpen, Star, RefreshCw } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 interface MangaData {
   id: string;
@@ -15,7 +16,7 @@ interface MangaData {
   contentRating?: string;
 }
 
-const MANGADEX_API = "https://api.mangadex.org";
+
 
 const getMangaTitle = (attributes: any): string => {
   return attributes.title?.en || attributes.title?.ja || attributes.title?.["ja-ro"] || Object.values(attributes.title || {})[0] as string || "Unknown";
@@ -82,11 +83,11 @@ const SpaceMangaTab = ({ isDark }: Props) => {
       }
 
       const offset = getDailyOffset();
-      const res = await fetch(
-        `${MANGADEX_API}/manga?limit=1&offset=${offset}&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&order[followedCount]=desc`
-      );
-      const data = await res.json();
-      if (data.data?.length > 0) {
+      const { data, error } = await supabase.functions.invoke("mangadex-proxy", {
+        body: { action: "daily", offset },
+      });
+      if (error) throw error;
+      if (data?.data?.length > 0) {
         const manga = parseManga(data.data[0]);
         setDailyManga(manga);
         localStorage.setItem("manga_of_the_day", JSON.stringify({ date: new Date().toDateString(), manga }));
@@ -109,11 +110,11 @@ const SpaceMangaTab = ({ isDark }: Props) => {
     setSearchLoading(true);
     setSelectedManga(null);
     try {
-      const res = await fetch(
-        `${MANGADEX_API}/manga?title=${encodeURIComponent(searchQuery)}&limit=10&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&contentRating[]=erotica&order[relevance]=desc`
-      );
-      const data = await res.json();
-      const results = (data.data || []).map((m: any) => parseManga(m));
+      const { data, error } = await supabase.functions.invoke("mangadex-proxy", {
+        body: { action: "search", query: searchQuery },
+      });
+      if (error) throw error;
+      const results = (data?.data || []).map((m: any) => parseManga(m));
       setSearchResults(results);
     } catch (err) {
       console.error("Manga search failed:", err);
