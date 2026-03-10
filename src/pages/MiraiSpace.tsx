@@ -55,6 +55,7 @@ import SpaceEventTab from "@/components/SpaceEventTab";
 import SpaceHoyoverseTab from "@/components/SpaceHoyoverseTab";
 import SpaceF1Tab from "@/components/SpaceF1Tab";
 import SpaceUmaMusumeTab from "@/components/SpaceUmaMusumeTab";
+import SpaceMangaTab from "@/components/SpaceMangaTab";
 import f1Logo from "@/assets/f1-logo.png";
 import umaLogo from "@/assets/uma-musume-logo.png";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
