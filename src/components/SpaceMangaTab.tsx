@@ -110,11 +110,11 @@ const SpaceMangaTab = ({ isDark }: Props) => {
     setSearchLoading(true);
     setSelectedManga(null);
     try {
-      const res = await fetch(
-        `${MANGADEX_API}/manga?title=${encodeURIComponent(searchQuery)}&limit=10&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&contentRating[]=erotica&order[relevance]=desc`
-      );
-      const data = await res.json();
-      const results = (data.data || []).map((m: any) => parseManga(m));
+      const { data, error } = await supabase.functions.invoke("mangadex-proxy", {
+        body: { action: "search", query: searchQuery },
+      });
+      if (error) throw error;
+      const results = (data?.data || []).map((m: any) => parseManga(m));
       setSearchResults(results);
     } catch (err) {
       console.error("Manga search failed:", err);
