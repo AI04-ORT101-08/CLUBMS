@@ -2462,6 +2462,13 @@ const MiraiSpace = () => {
           </div>
         </div>
 
+        {/* Mobile: Manga tab */}
+        <div className={`${mobileTab === "manga" ? "block lg:hidden" : "hidden"}`}>
+          <div className="max-w-2xl mx-auto">
+            <SpaceMangaTab isDark={isDark} />
+          </div>
+        </div>
+
         {/* Mobile: Friends tab */}
         <div
           className={`px-4 md:px-6 py-3 space-y-1 max-w-2xl mx-auto ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}
