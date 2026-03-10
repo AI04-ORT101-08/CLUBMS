@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Search, Loader2, BookOpen, Star, RefreshCw } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 interface MangaData {
   id: string;
