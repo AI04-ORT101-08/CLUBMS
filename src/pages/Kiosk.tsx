@@ -58,8 +58,8 @@ const Kiosk = () => {
   const [showWarning, setShowWarning] = useState(false);
   const [successCountdown, setSuccessCountdown] = useState(SUCCESS_COUNTDOWN);
 
-  const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const successTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const inactivityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Fetch SePay settings
   const { data: sepaySettings } = useQuery({
