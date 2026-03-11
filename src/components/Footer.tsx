@@ -1,4 +1,13 @@
+import { useLocation } from "react-router-dom";
+
 const Footer = () => {
+  const location = useLocation();
+  
+  // Hide footer on MiraiSpace routes
+  if (location.pathname.startsWith('/space')) {
+    return null;
+  }
+
   return (
     <footer className="fixed bottom-0 left-0 right-0 bg-white/10 backdrop-blur-md border-t border-white/20 text-white/70 z-40">
       <div className="container mx-auto px-4 py-2">

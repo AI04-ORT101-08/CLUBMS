@@ -323,6 +323,13 @@ Primary/accent colors remain theme-specific.
   --tw-text-opacity: 1;
 }
 
+/* Ensure input text is dark in light mode */
+.space-light input,
+.space-light textarea,
+.space-light select {
+  color: hsl(0 0% 9%) !important;
+}
+
 .space-light .hover\:bg-gray-50:hover,
 .space-light .hover\:bg-gray-100:hover,
 .space-light .hover\:bg-gray-200:hover,
