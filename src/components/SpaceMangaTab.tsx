@@ -71,6 +71,8 @@ const SpaceMangaTab = ({ isDark }: Props) => {
   
   // SauceNAO states
   const [sauceUrl, setSauceUrl] = useState("");
+  const [sauceError, setSauceError] = useState<string | null>(null);
+  const [sauceSearched, setSauceSearched] = useState(false);
   const [sauceResults, setSauceResults] = useState<SauceNaoResult[]>([]);
   const [sauceLoading, setSauceLoading] = useState(false);
   const [sauceFile, setSauceFile] = useState<File | null>(null);
@@ -132,35 +134,44 @@ const SpaceMangaTab = ({ isDark }: Props) => {
     }
   };
 
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result as string;
+        resolve(result.split(",")[1]); // Remove data:...;base64, prefix
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
   const handleSauceSearch = async () => {
-    let imageUrl = sauceUrl.trim();
+    const imageUrl = sauceUrl.trim();
     
-    // If file is selected, upload it temporarily to get a URL
-    if (sauceFile && !imageUrl) {
-      setSauceLoading(true);
-      try {
-        const fileName = `sauce-temp/${Date.now()}_${sauceFile.name}`;
-        const { error: uploadError } = await supabase.storage
-          .from("space-images")
-          .upload(fileName, sauceFile, { upsert: true });
-        if (uploadError) throw uploadError;
-        const { data: urlData } = supabase.storage.from("space-images").getPublicUrl(fileName);
-        imageUrl = urlData.publicUrl;
-      } catch (err) {
-        console.error("Upload failed:", err);
-        setSauceLoading(false);
-        return;
-      }
-    }
-    
-    if (!imageUrl) return;
+    if (!imageUrl && !sauceFile) return;
     setSauceLoading(true);
     setSauceResults([]);
+    setSauceError(null);
+    setSauceSearched(true);
+    
     try {
-      const { data, error } = await supabase.functions.invoke("mangadex-proxy", {
-        body: { action: "saucenao", imageUrl },
-      });
+      const body: any = { action: "saucenao" };
+      
+      if (sauceFile) {
+        body.imageBase64 = await fileToBase64(sauceFile);
+      } else {
+        body.imageUrl = imageUrl;
+      }
+      
+      const { data, error } = await supabase.functions.invoke("mangadex-proxy", { body });
       if (error) throw error;
+      
+      if (data?.error) {
+        setSauceError(data.error);
+        setSauceResults([]);
+        return;
+      }
       
       const results: SauceNaoResult[] = (data?.results || [])
         .filter((r: any) => parseFloat(r.header?.similarity || "0") > 50)
@@ -176,6 +187,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
       setSauceResults(results);
     } catch (err) {
       console.error("SauceNAO search failed:", err);
+      setSauceError("Không thể kết nối đến SauceNAO. Vui lòng thử lại sau.");
     } finally {
       setSauceLoading(false);
     }
@@ -454,7 +466,21 @@ const SpaceMangaTab = ({ isDark }: Props) => {
                 </div>
               </div>
             ))}
-            {sauceResults.length === 0 && !sauceLoading && (sauceUrl || sauceFile) && (
+            {sauceError && (
+              <div className={`rounded-xl p-4 text-center ${isDark ? "bg-red-900/20 border border-red-800/40" : "bg-red-50 border border-red-200"}`}>
+                <p className={`text-sm font-medium ${isDark ? "text-red-300" : "text-red-600"}`}>⚠️ Lỗi</p>
+                <p className={`text-xs mt-1 ${isDark ? "text-red-400" : "text-red-500"}`}>{sauceError}</p>
+              </div>
+            )}
+            {sauceResults.length === 0 && !sauceLoading && !sauceError && sauceSearched && (
+              <div className={`rounded-xl p-6 text-center ${isDark ? "bg-gray-800/60 border border-gray-700" : "bg-gray-50 border border-gray-200"}`}>
+                <p className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-600"}`}>😔 Không tìm thấy nguồn</p>
+                <p className={`text-xs mt-1 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  Không tìm được kết quả phù hợp (trên 50% similarity). Thử ảnh khác hoặc ảnh rõ nét hơn.
+                </p>
+              </div>
+            )}
+            {!sauceSearched && !sauceLoading && (
               <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                 Nhấn tìm kiếm để tìm nguồn ảnh manga
               </p>

@@ -37,13 +37,11 @@ serve(async (req) => {
       });
     }
 
-    const { action, query, offset, imageUrl } = await req.json();
+    const { action, query, offset, imageUrl, imageBase64 } = await req.json();
 
     if (action === "daily") {
       const url = `${MANGADEX_API}/manga?limit=1&offset=${offset || 0}&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&order[followedCount]=desc`;
-      const response = await fetch(url, {
-        headers: { "User-Agent": "MiraiSpace/1.0" },
-      });
+      const response = await fetch(url, { headers: { "User-Agent": "MiraiSpace/1.0" } });
       const data = await response.json();
       return new Response(JSON.stringify(data), {
         status: 200,
@@ -53,9 +51,7 @@ serve(async (req) => {
 
     if (action === "search") {
       const url = `${MANGADEX_API}/manga?title=${encodeURIComponent(query || "")}&limit=10&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&contentRating[]=erotica&order[relevance]=desc`;
-      const response = await fetch(url, {
-        headers: { "User-Agent": "MiraiSpace/1.0" },
-      });
+      const response = await fetch(url, { headers: { "User-Agent": "MiraiSpace/1.0" } });
       const data = await response.json();
       return new Response(JSON.stringify(data), {
         status: 200,
@@ -66,21 +62,52 @@ serve(async (req) => {
     if (action === "saucenao") {
       const apiKey = Deno.env.get("SAUCENAO_API_KEY");
       if (!apiKey) {
-        return new Response(JSON.stringify({ error: "SauceNAO API key not configured" }), {
-          status: 500,
+        return new Response(JSON.stringify({ error: "SauceNAO API key not configured", results: [] }), {
+          status: 200,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      if (!imageUrl) {
-        return new Response(JSON.stringify({ error: "imageUrl is required" }), {
-          status: 400,
+
+      let sauceData;
+
+      if (imageBase64) {
+        // Upload image as file to SauceNAO
+        const binaryData = Uint8Array.from(atob(imageBase64), c => c.charCodeAt(0));
+        const formData = new FormData();
+        formData.append("api_key", apiKey);
+        formData.append("db", "999");
+        formData.append("output_type", "2");
+        formData.append("numres", "10");
+        formData.append("file", new Blob([binaryData], { type: "image/png" }), "image.png");
+        
+        const sauceRes = await fetch("https://saucenao.com/search.php", {
+          method: "POST",
+          body: formData,
+        });
+        sauceData = await sauceRes.json();
+      } else if (imageUrl) {
+        // Search by URL
+        const sauceUrl = `https://saucenao.com/search.php?api_key=${apiKey}&db=999&output_type=2&numres=10&url=${encodeURIComponent(imageUrl)}`;
+        const sauceRes = await fetch(sauceUrl);
+        sauceData = await sauceRes.json();
+      } else {
+        return new Response(JSON.stringify({ error: "imageUrl or imageBase64 is required", results: [] }), {
+          status: 200,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      // SauceNAO API - db=37 for MangaDex, db=999 for all
-      const sauceUrl = `https://saucenao.com/search.php?api_key=${apiKey}&db=999&output_type=2&numres=10&url=${encodeURIComponent(imageUrl)}`;
-      const sauceRes = await fetch(sauceUrl);
-      const sauceData = await sauceRes.json();
+
+      // Check for API errors
+      if (sauceData?.header?.status < 0) {
+        return new Response(JSON.stringify({ 
+          error: sauceData.header.message || "SauceNAO API error",
+          results: [] 
+        }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
       return new Response(JSON.stringify(sauceData), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
