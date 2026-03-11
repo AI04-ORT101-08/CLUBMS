@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Search, Loader2, BookOpen, Star, RefreshCw } from "lucide-react";
+import { Search, Loader2, BookOpen, Star, RefreshCw, ImageIcon, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface MangaData {
@@ -16,7 +15,17 @@ interface MangaData {
   contentRating?: string;
 }
 
+interface SauceNaoResult {
+  similarity: string;
+  thumbnail: string;
+  title: string;
+  source: string;
+  extUrls: string[];
+  author?: string;
+  mangadexId?: string;
+}
 
+const PROXY_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/mangadex-proxy`;
 
 const getMangaTitle = (attributes: any): string => {
   return attributes.title?.en || attributes.title?.ja || attributes.title?.["ja-ro"] || Object.values(attributes.title || {})[0] as string || "Unknown";
@@ -26,22 +35,20 @@ const getMangaDescription = (attributes: any): string => {
   return attributes.description?.en || attributes.description?.vi || Object.values(attributes.description || {})[0] as string || "Không có mô tả.";
 };
 
-const getCoverUrl = (mangaId: string, coverFilename: string): string => {
-  return `https://uploads.mangadex.org/covers/${mangaId}/${coverFilename}.256.jpg`;
+const getProxiedCoverUrl = (mangaId: string, coverFilename: string): string => {
+  const originalUrl = `https://uploads.mangadex.org/covers/${mangaId}/${coverFilename}.256.jpg`;
+  return `${PROXY_BASE}?cover=${encodeURIComponent(originalUrl)}`;
 };
 
-const parseManga = (manga: any, coverFilename?: string): MangaData => {
+const parseManga = (manga: any): MangaData => {
   const attr = manga.attributes;
-  let cover = coverFilename;
-  if (!cover) {
-    const coverRel = manga.relationships?.find((r: any) => r.type === "cover_art");
-    cover = coverRel?.attributes?.fileName;
-  }
+  const coverRel = manga.relationships?.find((r: any) => r.type === "cover_art");
+  const coverFilename = coverRel?.attributes?.fileName;
   return {
     id: manga.id,
     title: getMangaTitle(attr),
     description: getMangaDescription(attr),
-    coverUrl: cover ? getCoverUrl(manga.id, cover) : "",
+    coverUrl: coverFilename ? getProxiedCoverUrl(manga.id, coverFilename) : "",
     tags: attr.tags?.map((t: any) => t.attributes?.name?.en || "").filter(Boolean) || [],
     status: attr.status,
     year: attr.year,
@@ -54,13 +61,19 @@ interface Props {
 }
 
 const SpaceMangaTab = ({ isDark }: Props) => {
-  const [activeSection, setActiveSection] = useState<"daily" | "search">("daily");
+  const [activeSection, setActiveSection] = useState<"daily" | "search" | "sauce">("daily");
   const [dailyManga, setDailyManga] = useState<MangaData | null>(null);
   const [dailyLoading, setDailyLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<MangaData[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const [selectedManga, setSelectedManga] = useState<MangaData | null>(null);
+  
+  // SauceNAO states
+  const [sauceUrl, setSauceUrl] = useState("");
+  const [sauceResults, setSauceResults] = useState<SauceNaoResult[]>([]);
+  const [sauceLoading, setSauceLoading] = useState(false);
+  const [sauceFile, setSauceFile] = useState<File | null>(null);
 
   const getDailyOffset = useCallback(() => {
     const today = new Date();
@@ -74,8 +87,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
       const cached = localStorage.getItem("manga_of_the_day");
       if (cached) {
         const { date, manga } = JSON.parse(cached);
-        const today = new Date().toDateString();
-        if (date === today) {
+        if (date === new Date().toDateString()) {
           setDailyManga(manga);
           setDailyLoading(false);
           return;
@@ -100,9 +112,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
   }, [getDailyOffset]);
 
   useEffect(() => {
-    if (activeSection === "daily") {
-      fetchDailyManga();
-    }
+    if (activeSection === "daily") fetchDailyManga();
   }, [activeSection, fetchDailyManga]);
 
   const handleSearch = async () => {
@@ -114,12 +124,60 @@ const SpaceMangaTab = ({ isDark }: Props) => {
         body: { action: "search", query: searchQuery },
       });
       if (error) throw error;
-      const results = (data?.data || []).map((m: any) => parseManga(m));
-      setSearchResults(results);
+      setSearchResults((data?.data || []).map((m: any) => parseManga(m)));
     } catch (err) {
       console.error("Manga search failed:", err);
     } finally {
       setSearchLoading(false);
+    }
+  };
+
+  const handleSauceSearch = async () => {
+    let imageUrl = sauceUrl.trim();
+    
+    // If file is selected, upload it temporarily to get a URL
+    if (sauceFile && !imageUrl) {
+      setSauceLoading(true);
+      try {
+        const fileName = `sauce-temp/${Date.now()}_${sauceFile.name}`;
+        const { error: uploadError } = await supabase.storage
+          .from("space-images")
+          .upload(fileName, sauceFile, { upsert: true });
+        if (uploadError) throw uploadError;
+        const { data: urlData } = supabase.storage.from("space-images").getPublicUrl(fileName);
+        imageUrl = urlData.publicUrl;
+      } catch (err) {
+        console.error("Upload failed:", err);
+        setSauceLoading(false);
+        return;
+      }
+    }
+    
+    if (!imageUrl) return;
+    setSauceLoading(true);
+    setSauceResults([]);
+    try {
+      const { data, error } = await supabase.functions.invoke("mangadex-proxy", {
+        body: { action: "saucenao", imageUrl },
+      });
+      if (error) throw error;
+      
+      const results: SauceNaoResult[] = (data?.results || [])
+        .filter((r: any) => parseFloat(r.header?.similarity || "0") > 50)
+        .map((r: any) => ({
+          similarity: r.header?.similarity || "0",
+          thumbnail: r.header?.thumbnail || "",
+          title: r.data?.title || r.data?.source || r.data?.eng_name || r.data?.jp_name || "Unknown",
+          source: r.data?.source || "",
+          extUrls: r.data?.ext_urls || [],
+          author: r.data?.author_name || r.data?.member_name || r.data?.creator?.join(", "),
+          mangadexId: r.data?.md_id,
+        }));
+      setSauceResults(results);
+    } catch (err) {
+      console.error("SauceNAO search failed:", err);
+    } finally {
+      setSauceLoading(false);
     }
   };
 
@@ -160,10 +218,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
           {(full || manga.tags.length > 0) && (
             <div className="flex flex-wrap gap-1 mt-2">
               {manga.tags.slice(0, full ? 20 : 4).map((tag, i) => (
-                <span
-                  key={i}
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-medium ${isDark ? "bg-pink-900/30 text-pink-300" : "bg-pink-100 text-pink-600"}`}
-                >
+                <span key={i} className={`px-1.5 py-0.5 rounded-full text-[10px] font-medium ${isDark ? "bg-pink-900/30 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
                   {tag}
                 </span>
               ))}
@@ -189,26 +244,29 @@ const SpaceMangaTab = ({ isDark }: Props) => {
     </div>
   );
 
+  const tabs = [
+    { key: "daily" as const, icon: Star, label: "Manga of the Day" },
+    { key: "search" as const, icon: Search, label: "Tìm kiếm" },
+    { key: "sauce" as const, icon: ImageIcon, label: "Tìm nguồn ảnh" },
+  ];
+
   return (
     <div className="px-3 md:px-4 py-3 space-y-3">
       {/* Section Tabs */}
-      <div className={`flex rounded-lg overflow-hidden relative ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
-        <div
-          className={`absolute top-0 bottom-0 w-1/2 rounded-lg transition-transform duration-300 ease-in-out ${isDark ? "bg-pink-600" : "bg-pink-500"}`}
-          style={{ transform: activeSection === "search" ? "translateX(100%)" : "translateX(0)" }}
-        />
-        <button
-          onClick={() => setActiveSection("daily")}
-          className={`flex-1 py-2.5 text-sm font-medium transition-colors duration-200 relative z-10 flex items-center justify-center gap-1.5 ${activeSection === "daily" ? "text-white" : isDark ? "text-gray-400" : "text-gray-500"}`}
-        >
-          <Star className="h-3.5 w-3.5" /> Manga of the Day
-        </button>
-        <button
-          onClick={() => setActiveSection("search")}
-          className={`flex-1 py-2.5 text-sm font-medium transition-colors duration-200 relative z-10 flex items-center justify-center gap-1.5 ${activeSection === "search" ? "text-white" : isDark ? "text-gray-400" : "text-gray-500"}`}
-        >
-          <Search className="h-3.5 w-3.5" /> Tìm kiếm Manga
-        </button>
+      <div className={`flex rounded-lg overflow-hidden ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+        {tabs.map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveSection(tab.key)}
+            className={`flex-1 py-2.5 text-xs font-medium transition-colors duration-200 flex items-center justify-center gap-1.5 ${
+              activeSection === tab.key
+                ? isDark ? "bg-pink-600 text-white" : "bg-pink-500 text-white"
+                : isDark ? "text-gray-400" : "text-gray-500"
+            }`}
+          >
+            <tab.icon className="h-3.5 w-3.5" /> {tab.label}
+          </button>
+        ))}
       </div>
 
       {/* Manga of the Day */}
@@ -288,6 +346,120 @@ const SpaceMangaTab = ({ isDark }: Props) => {
               )}
             </div>
           )}
+        </div>
+      )}
+
+      {/* SauceNAO Image Search */}
+      {activeSection === "sauce" && (
+        <div className="space-y-3">
+          <h2 className={`text-lg font-bold flex items-center gap-2 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+            🔍 Tìm nguồn manga bằng ảnh
+          </h2>
+          <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+            Dán URL ảnh hoặc tải ảnh lên để tìm manga gốc qua SauceNAO
+          </p>
+          
+          <div className="space-y-2">
+            <Input
+              placeholder="Dán URL ảnh manga..."
+              value={sauceUrl}
+              onChange={(e) => { setSauceUrl(e.target.value); setSauceFile(null); }}
+              onKeyDown={(e) => e.key === "Enter" && handleSauceSearch()}
+              className={`${isDark ? "bg-gray-800/60 border-gray-700 text-gray-100 placeholder:text-gray-500" : "bg-white border-gray-200 text-gray-900 placeholder:text-gray-400"}`}
+            />
+            
+            <div className="flex gap-2">
+              <label className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border border-dashed cursor-pointer transition-colors text-xs ${
+                sauceFile
+                  ? isDark ? "border-pink-500 bg-pink-900/20 text-pink-300" : "border-pink-400 bg-pink-50 text-pink-600"
+                  : isDark ? "border-gray-600 text-gray-400 hover:border-gray-500" : "border-gray-300 text-gray-500 hover:border-gray-400"
+              }`}>
+                <Upload className="h-3.5 w-3.5" />
+                {sauceFile ? sauceFile.name : "Hoặc tải ảnh lên"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) { setSauceFile(f); setSauceUrl(""); }
+                  }}
+                />
+              </label>
+              <Button
+                onClick={handleSauceSearch}
+                disabled={sauceLoading || (!sauceUrl.trim() && !sauceFile)}
+                className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
+              >
+                {sauceLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+              </Button>
+            </div>
+          </div>
+
+          {/* SauceNAO Results */}
+          <div className="space-y-2">
+            {sauceResults.map((result, i) => (
+              <div
+                key={i}
+                className={`rounded-xl overflow-hidden p-3 ${isDark ? "bg-gray-800/60 border border-gray-700" : "bg-white border border-gray-200 shadow-sm"}`}
+              >
+                <div className="flex gap-3">
+                  {result.thumbnail && (
+                    <img
+                      src={result.thumbnail}
+                      alt={result.title}
+                      className="w-16 h-20 object-cover rounded-lg flex-shrink-0"
+                      loading="lazy"
+                    />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className={`font-bold text-sm line-clamp-2 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                        {result.title}
+                      </h3>
+                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold flex-shrink-0 ${
+                        parseFloat(result.similarity) > 85
+                          ? "bg-green-900/40 text-green-300"
+                          : parseFloat(result.similarity) > 70
+                          ? "bg-yellow-900/40 text-yellow-300"
+                          : "bg-red-900/40 text-red-300"
+                      }`}>
+                        {result.similarity}%
+                      </span>
+                    </div>
+                    {result.author && (
+                      <p className={`text-xs mt-1 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                        Tác giả: {result.author}
+                      </p>
+                    )}
+                    {result.extUrls.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {result.extUrls.map((url, j) => {
+                          const domain = new URL(url).hostname.replace("www.", "");
+                          return (
+                            <a
+                              key={j}
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${isDark ? "bg-blue-900/30 text-blue-300 hover:bg-blue-900/50" : "bg-blue-100 text-blue-600 hover:bg-blue-200"}`}
+                            >
+                              {domain}
+                            </a>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+            {sauceResults.length === 0 && !sauceLoading && (sauceUrl || sauceFile) && (
+              <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                Nhấn tìm kiếm để tìm nguồn ảnh manga
+              </p>
+            )}
+          </div>
         </div>
       )}
     </div>
