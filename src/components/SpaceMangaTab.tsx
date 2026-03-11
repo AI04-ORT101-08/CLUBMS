@@ -134,35 +134,44 @@ const SpaceMangaTab = ({ isDark }: Props) => {
     }
   };
 
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result as string;
+        resolve(result.split(",")[1]); // Remove data:...;base64, prefix
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
   const handleSauceSearch = async () => {
-    let imageUrl = sauceUrl.trim();
+    const imageUrl = sauceUrl.trim();
     
-    // If file is selected, upload it temporarily to get a URL
-    if (sauceFile && !imageUrl) {
-      setSauceLoading(true);
-      try {
-        const fileName = `sauce-temp/${Date.now()}_${sauceFile.name}`;
-        const { error: uploadError } = await supabase.storage
-          .from("space-images")
-          .upload(fileName, sauceFile, { upsert: true });
-        if (uploadError) throw uploadError;
-        const { data: urlData } = supabase.storage.from("space-images").getPublicUrl(fileName);
-        imageUrl = urlData.publicUrl;
-      } catch (err) {
-        console.error("Upload failed:", err);
-        setSauceLoading(false);
-        return;
-      }
-    }
-    
-    if (!imageUrl) return;
+    if (!imageUrl && !sauceFile) return;
     setSauceLoading(true);
     setSauceResults([]);
+    setSauceError(null);
+    setSauceSearched(true);
+    
     try {
-      const { data, error } = await supabase.functions.invoke("mangadex-proxy", {
-        body: { action: "saucenao", imageUrl },
-      });
+      const body: any = { action: "saucenao" };
+      
+      if (sauceFile) {
+        body.imageBase64 = await fileToBase64(sauceFile);
+      } else {
+        body.imageUrl = imageUrl;
+      }
+      
+      const { data, error } = await supabase.functions.invoke("mangadex-proxy", { body });
       if (error) throw error;
+      
+      if (data?.error) {
+        setSauceError(data.error);
+        setSauceResults([]);
+        return;
+      }
       
       const results: SauceNaoResult[] = (data?.results || [])
         .filter((r: any) => parseFloat(r.header?.similarity || "0") > 50)
@@ -178,6 +187,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
       setSauceResults(results);
     } catch (err) {
       console.error("SauceNAO search failed:", err);
+      setSauceError("Không thể kết nối đến SauceNAO. Vui lòng thử lại sau.");
     } finally {
       setSauceLoading(false);
     }
