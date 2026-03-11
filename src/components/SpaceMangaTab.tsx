@@ -466,7 +466,21 @@ const SpaceMangaTab = ({ isDark }: Props) => {
                 </div>
               </div>
             ))}
-            {sauceResults.length === 0 && !sauceLoading && (sauceUrl || sauceFile) && (
+            {sauceError && (
+              <div className={`rounded-xl p-4 text-center ${isDark ? "bg-red-900/20 border border-red-800/40" : "bg-red-50 border border-red-200"}`}>
+                <p className={`text-sm font-medium ${isDark ? "text-red-300" : "text-red-600"}`}>⚠️ Lỗi</p>
+                <p className={`text-xs mt-1 ${isDark ? "text-red-400" : "text-red-500"}`}>{sauceError}</p>
+              </div>
+            )}
+            {sauceResults.length === 0 && !sauceLoading && !sauceError && sauceSearched && (
+              <div className={`rounded-xl p-6 text-center ${isDark ? "bg-gray-800/60 border border-gray-700" : "bg-gray-50 border border-gray-200"}`}>
+                <p className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-600"}`}>😔 Không tìm thấy nguồn</p>
+                <p className={`text-xs mt-1 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  Không tìm được kết quả phù hợp (trên 50% similarity). Thử ảnh khác hoặc ảnh rõ nét hơn.
+                </p>
+              </div>
+            )}
+            {!sauceSearched && !sauceLoading && (
               <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                 Nhấn tìm kiếm để tìm nguồn ảnh manga
               </p>
