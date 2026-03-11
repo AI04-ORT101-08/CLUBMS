@@ -71,6 +71,8 @@ const SpaceMangaTab = ({ isDark }: Props) => {
   
   // SauceNAO states
   const [sauceUrl, setSauceUrl] = useState("");
+  const [sauceError, setSauceError] = useState<string | null>(null);
+  const [sauceSearched, setSauceSearched] = useState(false);
   const [sauceResults, setSauceResults] = useState<SauceNaoResult[]>([]);
   const [sauceLoading, setSauceLoading] = useState(false);
   const [sauceFile, setSauceFile] = useState<File | null>(null);
