@@ -346,7 +346,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => e.key === "Enter" && searchYouTube()}
-              className={isDark ? "bg-gray-800 border-gray-700 text-gray-100" : ""}
+              className={isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "border-gray-300 text-gray-700 hover:bg-gray-50 bg-white"}
             />
             <Button onClick={searchYouTube} disabled={searching} size="icon" className={isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"}>
               {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
@@ -392,7 +392,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       <Dialog open={playlistOpen} onOpenChange={setPlaylistOpen}>
         <DialogContent className={`max-w-md max-h-[70vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
           <DialogHeader>
-            <DialogTitle className={isDark ? "text-gray-100" : ""}>
+            <DialogTitle className={isDark ? "text-gray-100" : "text-gray-300"}>
               <div className="flex items-center gap-2">
                 <ListMusic className="h-5 w-5" />
                 Playlist ({playlist.length} bài)
@@ -406,35 +406,42 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                 <p className="text-sm">Playlist trống</p>
               </div>
             ) : (
-              playlist.map((track, i) => (
-                <div
-                  key={`${track.videoId}-${i}`}
-                  className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors ${
-                    i === currentIndex
-                      ? (isDark ? "bg-pink-900/30 border border-pink-500/30" : "bg-pink-50 border border-pink-200")
-                      : (isDark ? "hover:bg-gray-800" : "hover:bg-gray-50")
-                  }`}
-                  onClick={() => setCurrentIndex(i)}
-                >
-                  <div className="relative w-10 h-10 shrink-0">
-                    <img src={track.thumbnail} alt="" className="w-10 h-10 rounded object-cover" />
-                    {i === currentIndex && isPlaying && (
-                      <div className="absolute inset-0 bg-black/40 rounded flex items-center justify-center">
-                        <div className="flex gap-0.5">
-                          {[0, 150, 300].map(d => <div key={d} className="w-0.5 h-3 bg-pink-400 animate-pulse" style={{ animationDelay: `${d}ms` }} />)}
+              <div className="space-y-1 pr-2">
+                {playlist.map((track, i) => (
+                  <div
+                    key={`${track.videoId}-${i}`}
+                    className={`flex items-center gap-3 p-1 rounded-lg cursor-pointer transition-colors group ${
+                      i === currentIndex
+                        ? (isDark ? "bg-pink-900/30 border border-pink-500/30" : "bg-pink-50 border border-pink-200")
+                        : (isDark ? "hover:bg-gray-800" : "hover:bg-gray-50")
+                    }`}
+                    onClick={() => setCurrentIndex(i)}
+                  >
+                    <div className="relative w-10 h-10 shrink-0">
+                      <img src={track.thumbnail} alt="" className="w-10 h-10 rounded object-cover" />
+                      {i === currentIndex && isPlaying && (
+                        <div className="absolute inset-0 bg-black/40 rounded flex items-center justify-center">
+                          <div className="flex gap-0.5">
+                            {[0, 150, 300].map(d => <div key={d} className="w-0.5 h-3 bg-pink-400 animate-pulse" style={{ animationDelay: `${d}ms` }} />)}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-sm font-medium truncate ${i === currentIndex ? "text-pink-500" : (isDark ? "text-gray-100" : "text-gray-900")}`}>{track.title}</p>
+                      <p className={`text-xs truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{track.artist}</p>
+                    </div>
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      onClick={(e) => { e.stopPropagation(); removeFromPlaylist(i); }} 
+                      className={`h-7 w-7 shrink-0 transition-all ${isDark ? "text-gray-400 hover:text-red-400 hover:bg-gray-800" : "text-gray-500 hover:text-red-500 hover:bg-red-50"}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className={`text-sm font-medium truncate ${i === currentIndex ? "text-pink-500" : (isDark ? "text-gray-100" : "text-gray-900")}`}>{track.title}</p>
-                    <p className={`text-xs truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{track.artist}</p>
-                  </div>
-                  <Button size="icon" variant="ghost" onClick={(e) => { e.stopPropagation(); removeFromPlaylist(i); }} className={`h-7 w-7 shrink-0 ${isDark ? "text-gray-500 hover:text-red-400" : "text-gray-400 hover:text-red-500"}`}>
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              ))
+                ))}
+              </div>
             )}
           </ScrollArea>
         </DialogContent>
@@ -445,7 +452,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
         <div className={`w-full border-b transition-colors ${isDark ? "bg-gray-950 border-gray-800" : "bg-gray-50 border-gray-200"}`}>
           <div className="max-w-2xl lg:max-w-[1280px] mx-auto">
             {/* Progress bar */}
-            <div className="h-[3px] w-full relative cursor-pointer group" onClick={(e) => {
+            <div className="h-[2px] w-full relative cursor-pointer group" onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               const pct = (e.clientX - rect.left) / rect.width;
               seekTo([pct * duration]);
@@ -454,7 +461,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
               <div className="h-full bg-pink-500 absolute top-0 left-0 transition-all" style={{ width: `${duration > 0 ? (progress / duration) * 100 : 0}%` }} />
             </div>
 
-            <div className="flex items-center gap-0.5 md:gap-1 px-2 py-1.5 lg:px-4 lg:py-2">
+            <div className="flex items-center gap-0.5 md:gap-1 px-2 py-1 lg:px-4 lg:py-1.5">
               {/* Left: Playback controls */}
               <div className="flex items-center gap-0 md:gap-0.5 shrink-0">
                 <Button variant="ghost" size="icon" onClick={playPrev} className={`h-7 w-7 md:h-8 md:w-8 ${isDark ? "text-gray-300 hover:text-white hover:bg-gray-800" : "text-gray-600 hover:text-gray-900 hover:bg-gray-200"}`}>

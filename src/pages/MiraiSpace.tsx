@@ -244,6 +244,42 @@ const MiraiSpace = () => {
     return localStorage.getItem("music_player_visible") === "true";
   });
   const [userVouchers, setUserVouchers] = useState<any[]>([]);
+  
+  // Page visibility and reload logic
+  const [lastActiveTime, setLastActiveTime] = useState(Date.now());
+  const [isPageVisible, setIsPageVisible] = useState(true);
+
+  // Handle page visibility changes
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        setIsPageVisible(false);
+      } else {
+        setIsPageVisible(true);
+        const now = Date.now();
+        const timeDiff = now - lastActiveTime;
+        // If user was away for more than 1 minute (60000ms), reload
+        if (timeDiff > 60000) {
+          window.location.reload();
+        }
+        setLastActiveTime(now);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    
+    // Update last active time periodically when page is visible
+    const interval = setInterval(() => {
+      if (!document.hidden) {
+        setLastActiveTime(Date.now());
+      }
+    }, 5000);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      clearInterval(interval);
+    };
+  }, [lastActiveTime]);
 
   // Persist music player visibility
   useEffect(() => {
@@ -443,7 +479,7 @@ const MiraiSpace = () => {
                   <Textarea
                     value={editingComment.content}
                     onChange={(e) => setEditingComment({ ...editingComment, content: e.target.value })}
-                    className={`text-xs min-h-[40px] resize-none ${isDark ? "bg-gray-700 border-gray-600" : "bg-white border-gray-200"}`}
+                    className={`text-xs min-h-[40px] resize-none ${isDark ? "bg-gray-700 border-gray-600 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}
                     rows={2}
                   />
                   <div className="flex gap-1.5 justify-end">
@@ -2326,30 +2362,20 @@ const MiraiSpace = () => {
             const allTabs = [
               { id: "home" as const, icon: Home, label: "Trang chủ" },
               { id: "event" as const, icon: Calendar, label: "Event" },
-              { id: "hoyoverse" as const, icon: null, label: "HoYo", isHoyo: true, gameTab: true },
-              { id: "f1" as const, icon: null, label: "F1", isF1: true, gameTab: true },
-              { id: "umamusume" as const, icon: null, label: "Uma", isUma: true, gameTab: true },
-              { id: "manga" as const, icon: BookOpen, label: "Manga", gameTab: true },
-              {
-                id: "friends" as const,
-                icon: UserCheck,
-                label: "Bạn bè",
-                badge: friendRequests.length,
-                tabletHidden: true,
-              },
-              { id: "notifications" as const, icon: Bell, label: "Thông báo", badge: unreadCount, tabletHidden: true },
+              { id: "manga" as const, icon: BookOpen, label: "Manga" },
+              { id: "notifications" as const, icon: Bell, label: "Thông báo"},
               {
                 id: "menu" as const,
                 icon: User,
                 label: "Menu",
                 avatar: true,
-                badge: isMobile ? 0 : friendRequests.length + unreadCount,
               },
             ];
-            // On tablet (md+), hide game tabs + friends/notifications - they go into menu
+            // On tablet (md+), show all tabs except friends (friends go into menu)
+            // On mobile, show all tabs
             const visibleTabs = isMobile
               ? allTabs
-              : allTabs.filter((t) => !(t as any).gameTab && !(t as any).tabletHidden);
+              : allTabs.filter((t) => !(t as any).mobileOnly);
             const tabCount = visibleTabs.length;
             const activeIndex = visibleTabs.findIndex((t) => t.id === mobileTab);
             // If current tab is a game tab hidden on tablet, don't show indicator
@@ -2417,7 +2443,7 @@ const MiraiSpace = () => {
                         ) : (
                           <tab.icon className="h-6 w-6 md:h-7 md:w-7" />
                         )}
-                        {tab.badge && tab.badge > 0 && (
+                        {(tab as any).badge && (tab as any).badge > 0 && (
                           <span
                             className={`absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-red-500 ring-2 ${isDark ? "ring-gray-950" : "ring-white"}`}
                           />
@@ -2784,77 +2810,43 @@ const MiraiSpace = () => {
               </div>
             </button>
           )}
-          {/* Tablet-only tabs: game tabs + friends/notifications */}
-          {
-            <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
-              <button
-                onClick={() => setMobileTab("friends")}
-                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100"}`}
-              >
-                <div
-                  className={`h-8 w-8 rounded-lg flex items-center justify-center relative ${isDark ? "bg-gray-800" : "bg-gray-100"}`}
-                >
-                  <UserCheck className="h-4 w-4" />
-                  {friendRequests.length > 0 && (
-                    <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-gray-900" />
-                  )}
-                </div>
-                <span className="text-sm font-medium">Bạn bè</span>
-              </button>
-              <button
-                onClick={() => setMobileTab("notifications")}
-                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100"}`}
-              >
-                <div
-                  className={`h-8 w-8 rounded-lg flex items-center justify-center relative ${isDark ? "bg-gray-800" : "bg-gray-100"}`}
-                >
-                  <Bell className="h-4 w-4" />
-                  {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-gray-900" />
-                  )}
-                </div>
-                <span className="text-sm font-medium">Thông báo</span>
-              </button>
-              {[
-                { label: "HoYoverse", img: hoyoverseLogo, tab: "hoyoverse" as const, rounded: true },
-                { label: "Formula 1", img: f1Logo, tab: "f1" as const, rounded: false },
-                { label: "Uma Musume", img: umaLogo, tab: "umamusume" as const, rounded: false },
-              ].map((item, i) => (
-                <button
-                  key={i}
-                  onClick={() => setMobileTab(item.tab)}
-                  className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800 last:border-0" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100 last:border-0"}`}
-                >
-                  <div
-                    className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}
-                  >
-                    <img
-                      src={item.img}
-                      alt={item.label}
-                      className={`h-5 w-5 object-contain ${item.rounded ? "rounded-full" : ""}`}
-                    />
-                  </div>
-                  <span className="text-sm font-medium">{item.label}</span>
-                </button>
-              ))}
-              <button
-                onClick={() => setMobileTab("manga")}
-                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800" : "text-gray-700 hover:bg-gray-50"}`}
-              >
-                <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
-                  <BookOpen className="h-4 w-4" />
-                </div>
-                <span className="text-sm font-medium">Manga</span>
-              </button>
-            </div>
-          }
           <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
             {[
               { icon: User, label: "Profile", onClick: () => handleShowProfile() },
+              { 
+                icon: UserCheck, 
+                label: "Bạn bè", 
+                onClick: () => setMobileTab("friends"),
+                showBadge: friendRequests.length > 0
+              },
               { icon: Search, label: "Tìm bạn bè", onClick: () => setFriendSearchOpen(true) },
               { icon: ShoppingCart, label: "Mua vé", onClick: () => navigate("/space/buy-tickets") },
               { icon: Ticket, label: "Vé của bạn", onClick: () => navigate("/space/my-tickets") },
               { icon: Heart, label: "Donate", onClick: () => navigate("/donate") },
+              { 
+                customIcon: hoyoverseLogo, 
+                label: "HoYoverse", 
+                onClick: () => {
+                  setActiveView("hoyoverse");
+                  setMobileTab("home");
+                }
+              },
+              { 
+                customIcon: f1Logo, 
+                label: "Formula 1", 
+                onClick: () => {
+                  setActiveView("f1");
+                  setMobileTab("home");
+                }
+              },
+              { 
+                customIcon: umaLogo, 
+                label: "Uma Musume", 
+                onClick: () => {
+                  setActiveView("umamusume");
+                  setMobileTab("home");
+                }
+              },
               ...(isClubMember
                 ? [{ icon: ArrowRightLeft, label: "Tài khoản nội bộ", onClick: () => navigate("/admin") }]
                 : []),
@@ -2866,9 +2858,16 @@ const MiraiSpace = () => {
                 className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800 last:border-0" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100 last:border-0"}`}
               >
                 <div
-                  className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}
+                  className={`h-8 w-8 rounded-lg flex items-center justify-center relative ${isDark ? "bg-gray-800" : "bg-gray-100"}`}
                 >
-                  <item.icon className="h-4 w-4" />
+                  {item.customIcon ? (
+                    <img src={item.customIcon} alt={item.label} className="h-4 w-4 object-contain rounded-full" />
+                  ) : (
+                    <item.icon className="h-4 w-4" />
+                  )}
+                  {item.showBadge && (
+                    <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-gray-900" />
+                  )}
                 </div>
                 <span className="text-sm font-medium">{item.label}</span>
               </button>
@@ -2902,7 +2901,7 @@ const MiraiSpace = () => {
 
         {/* Music Player Bar - sticky below header */}
         {user && (
-          <div className="fixed top-[85px] md:top-[110px] lg:top-[53px] left-0 right-0 z-50">
+          <div className="fixed top-[100px] md:top-[105px] lg:top-[53px] left-0 right-0 z-50">
             <MusicPlayer
               userId={user.id}
               isDark={isDark}

@@ -426,7 +426,7 @@ const SpaceProfile = () => {
                       ? `${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`
                       : friendship.status === "pending" && friendship.direction === "sent"
                       ? `${isDark ? "bg-gray-700 text-gray-400" : "bg-gray-200 text-gray-500"} cursor-default`
-                      : `${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`
+                      : `${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : "border-gray-300 text-gray-700 hover:bg-gray-50 bg-white"}`
                   }
                   disabled={friendship?.status === "pending" && friendship.direction === "sent"}
                 >
