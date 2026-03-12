@@ -65,42 +65,6 @@ const SystemSettings = () => {
         <p className="text-muted-foreground">Quản lý giao diện cho toàn bộ hệ thống</p>
       </div>
 
-      {/* Language Settings */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Globe className="h-5 w-5" />
-            Ngôn ngữ hệ thống
-          </CardTitle>
-          <CardDescription>
-            Chọn ngôn ngữ hiển thị cho toàn bộ hệ thống. Bài viết bằng ngôn ngữ khác sẽ có tùy chọn dịch tự động.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <RadioGroup
-            value={langSetting || "vi"}
-            onValueChange={(value: SystemLanguage) => updateLanguage.mutate(value)}
-            className="grid gap-3"
-          >
-            {LANGUAGE_OPTIONS.map((option) => (
-              <div
-                key={option.value}
-                className={`flex items-center space-x-4 p-4 border rounded-lg cursor-pointer transition-colors hover:bg-accent/50 ${
-                  langSetting === option.value ? "border-primary bg-accent/30" : ""
-                }`}
-                onClick={() => updateLanguage.mutate(option.value)}
-              >
-                <RadioGroupItem value={option.value} id={`lang-${option.value}`} />
-                <span className="text-2xl">{option.flag}</span>
-                <Label htmlFor={`lang-${option.value}`} className="text-base font-medium cursor-pointer">
-                  {option.label}
-                </Label>
-              </div>
-            ))}
-          </RadioGroup>
-        </CardContent>
-      </Card>
-
       {/* Theme Settings */}
       <Card>
         <CardHeader>
