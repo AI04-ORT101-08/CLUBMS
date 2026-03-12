@@ -50,6 +50,8 @@ import {
   Music,
   BookOpen,
 } from "lucide-react";
+import { Languages } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import hoyoverseLogo from "@/assets/hoyoverse-logo.png";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
 import SpaceEventTab from "@/components/SpaceEventTab";
@@ -136,8 +138,12 @@ const MiraiSpace = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const isMobile = useIsMobile();
+  const { language: systemLang, setLanguage } = useLanguage();
   const [posts, setPosts] = useState<Post[]>([]);
   const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
+  const [translatedPosts, setTranslatedPosts] = useState<Record<string, string>>({});
+  const [translatingPosts, setTranslatingPosts] = useState<Set<string>>(new Set());
+  const [showTranslation, setShowTranslation] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
@@ -1640,6 +1646,32 @@ const MiraiSpace = () => {
     }
   };
 
+  const LANG_LABELS: Record<string, string> = { vi: "Tiếng Việt", en: "English", ja: "日本語" };
+
+  const handleTranslatePost = async (postId: string, content: string) => {
+    if (showTranslation.has(postId)) {
+      setShowTranslation(prev => { const n = new Set(prev); n.delete(postId); return n; });
+      return;
+    }
+    if (translatedPosts[postId]) {
+      setShowTranslation(prev => new Set(prev).add(postId));
+      return;
+    }
+    setTranslatingPosts(prev => new Set(prev).add(postId));
+    try {
+      const { data, error } = await supabase.functions.invoke("translate-post", {
+        body: { content, targetLang: systemLang },
+      });
+      if (error) throw error;
+      setTranslatedPosts(prev => ({ ...prev, [postId]: data.translated }));
+      setShowTranslation(prev => new Set(prev).add(postId));
+    } catch {
+      toast({ title: "Không thể dịch bài viết", variant: "destructive" });
+    } finally {
+      setTranslatingPosts(prev => { const n = new Set(prev); n.delete(postId); return n; });
+    }
+  };
+
   const openEditPost = (post: Post) => {
     setEditingPost(post);
     setEditContent(post.content || "");
@@ -2467,6 +2499,34 @@ const MiraiSpace = () => {
           </div>
         )}
 
+        {/* Mobile/Tablet: HoYoverse view */}
+        <div className={`${activeView === "hoyoverse" && mobileTab === "home" ? "block lg:hidden" : "hidden"}`}>
+          <div className="max-w-2xl mx-auto">
+            <SpaceHoyoverseTab isDark={isDark} />
+          </div>
+        </div>
+
+        {/* Mobile/Tablet: F1 view */}
+        <div className={`${activeView === "f1" && mobileTab === "home" ? "block lg:hidden" : "hidden"}`}>
+          <div className="max-w-2xl mx-auto">
+            <SpaceF1Tab isDark={isDark} />
+          </div>
+        </div>
+
+        {/* Mobile/Tablet: Uma Musume view */}
+        <div className={`${activeView === "umamusume" && mobileTab === "home" ? "block lg:hidden" : "hidden"}`}>
+          <div className="max-w-2xl mx-auto">
+            <SpaceUmaMusumeTab isDark={isDark} />
+          </div>
+        </div>
+
+        {/* Mobile/Tablet: Manga view */}
+        <div className={`${activeView === "manga" && mobileTab === "home" ? "block lg:hidden" : "hidden"}`}>
+          <div className="max-w-2xl mx-auto">
+            <SpaceMangaTab isDark={isDark} />
+          </div>
+        </div>
+
         {/* Mobile: HoYoverse tab */}
         <div className={`${mobileTab === "hoyoverse" ? "block lg:hidden" : "hidden"}`}>
           <div className="max-w-2xl mx-auto">
@@ -2827,7 +2887,7 @@ const MiraiSpace = () => {
                 customIcon: hoyoverseLogo, 
                 label: "HoYoverse", 
                 onClick: () => {
-                  setActiveView("hoyoverse");
+                  setActiveView(activeView === "hoyoverse" ? "feed" : "hoyoverse");
                   setMobileTab("home");
                 }
               },
@@ -2835,15 +2895,15 @@ const MiraiSpace = () => {
                 customIcon: f1Logo, 
                 label: "Formula 1", 
                 onClick: () => {
-                  setActiveView("f1");
+                  setActiveView(activeView === "f1" ? "feed" : "f1");
                   setMobileTab("home");
                 }
               },
               { 
                 customIcon: umaLogo, 
-                label: "Uma Musume", 
+                label: "Uma Musume",
                 onClick: () => {
-                  setActiveView("umamusume");
+                  setActiveView(activeView === "umamusume" ? "feed" : "umamusume");
                   setMobileTab("home");
                 }
               },
@@ -2885,6 +2945,30 @@ const MiraiSpace = () => {
               </div>
               <span className="text-sm font-medium">{isDark ? "Chế độ sáng" : "Chế độ tối"}</span>
             </button>
+            {/* Language selector */}
+            <div className={`w-full px-4 py-3.5 transition-colors ${isDark ? "text-gray-200 border-b border-gray-800" : "text-gray-700 border-b border-gray-100"}`}>
+              <div className="flex items-center gap-3 mb-2">
+                <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+                  <Languages className="h-4 w-4" />
+                </div>
+                <span className="text-sm font-medium">Ngôn ngữ / Language</span>
+              </div>
+              <div className="flex gap-2 ml-11">
+                {([["vi", "🇻🇳"], ["en", "🇬🇧"], ["ja", "🇯🇵"]] as const).map(([code, flag]) => (
+                  <button
+                    key={code}
+                    onClick={() => setLanguage(code)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                      systemLang === code
+                        ? isDark ? "bg-pink-500/20 text-pink-300 ring-1 ring-pink-500/50" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
+                        : isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                    }`}
+                  >
+                    {flag} {code.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
             <button
               onClick={handleSignOut}
               className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-red-400 hover:bg-gray-800" : "text-red-500 hover:bg-red-50"}`}
@@ -2928,7 +3012,7 @@ const MiraiSpace = () => {
               className={`mx-auto px-0 md:px-4 lg:px-3 py-1 md:py-2 lg:py-3 max-w-2xl lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5`}
             >
               {/* LEFT SIDEBAR - Desktop/Tablet landscape */}
-              <div className="hidden lg:block space-y-2.5 sticky top-3 self-start max-h-[calc(100vh-1.5rem)] overflow-y-auto scrollbar-thin">
+              <div className="hidden lg:block space-y-2.5 sticky top-3 self-start max-h-[calc(100vh-1.5rem)] overflow-y-auto scrollbar-thin px-2">
                 {/* User Profile Card */}
                 {user && userProfile && (
                   <div
@@ -3468,12 +3552,15 @@ const MiraiSpace = () => {
                                         return next;
                                       });
                                     };
+                                    const displayContent = showTranslation.has(post.id) && translatedPosts[post.id]
+                                      ? translatedPosts[post.id]
+                                      : post.content;
                                     return (
                                       <div className="px-3 pb-1.5">
                                         <p className="text-sm whitespace-pre-wrap">
                                           {isLong && !isExpanded
-                                            ? post.content.slice(0, MAX_LENGTH) + "..."
-                                            : post.content}
+                                            ? displayContent.slice(0, MAX_LENGTH) + "..."
+                                            : displayContent}
                                         </p>
                                         {isLong && (
                                           <button
@@ -3483,6 +3570,19 @@ const MiraiSpace = () => {
                                             {isExpanded ? "Thu gọn" : "Xem thêm"}
                                           </button>
                                         )}
+                                        {/* Translate button */}
+                                        <button
+                                          onClick={() => handleTranslatePost(post.id, post.content!)}
+                                          disabled={translatingPosts.has(post.id)}
+                                          className={`flex items-center gap-1 text-xs mt-1 ${isDark ? "text-blue-400 hover:text-blue-300" : "text-blue-500 hover:text-blue-600"} disabled:opacity-50`}
+                                        >
+                                          <Languages className="h-3 w-3" />
+                                          {translatingPosts.has(post.id)
+                                            ? "Đang dịch..."
+                                            : showTranslation.has(post.id)
+                                              ? "Xem nội dung gốc"
+                                              : `Dịch sang ${LANG_LABELS[systemLang] || "Tiếng Việt"}`}
+                                        </button>
                                       </div>
                                     );
                                   })()}
@@ -3682,7 +3782,7 @@ const MiraiSpace = () => {
               {/* End center column */}
 
               {/* RIGHT SIDEBAR - Desktop/Tablet landscape */}
-              <div className="hidden lg:block space-y-2.5 sticky top-3 self-start max-h-[calc(100vh-1.5rem)] overflow-y-auto scrollbar-thin">
+              <div className="hidden lg:block space-y-2.5 sticky top-3 self-start max-h-[calc(100vh-1.5rem)] overflow-y-auto scrollbar-thin px-2">
                 {/* Online Friends / Recent Chats */}
                 <div
                   className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}

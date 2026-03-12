@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Music, Search, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Repeat, Repeat1, X, Plus, Trash2, Loader2, ListMusic } from "lucide-react";
+import { Music, Search, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Repeat, Repeat1, X, Plus, Trash2, Loader2, ListMusic, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -7,6 +7,12 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Slider } from "@/components/ui/slider";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface Track {
   videoId: string;
@@ -163,11 +169,12 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
   useEffect(() => {
     if (!currentTrack || !ytReady) return;
 
-    if (playerRef.current) {
+    if (playerRef.current && playerRef.current.loadVideoById) {
       playerRef.current.loadVideoById(currentTrack.videoId);
       return;
     }
 
+    // Create new player if it doesn't exist or was destroyed
     playerRef.current = new window.YT.Player("yt-player-hidden", {
       height: "0",
       width: "0",
@@ -199,16 +206,15 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
   }, [stopProgressTracking]);
 
   const togglePlay = () => {
-    if (!playerRef.current) return;
+    if (!playerRef.current || !currentTrack) return;
     if (isPlaying) playerRef.current.pauseVideo();
     else playerRef.current.playVideo();
   };
 
   const seekTo = (value: number[]) => {
-    if (playerRef.current?.seekTo) {
-      playerRef.current.seekTo(value[0], true);
-      setProgress(value[0]);
-    }
+    if (!currentTrack || !playerRef.current?.seekTo) return;
+    playerRef.current.seekTo(value[0], true);
+    setProgress(value[0]);
   };
 
   const changeVolume = (value: number[]) => {
@@ -229,14 +235,14 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
   };
 
   const playPrev = () => {
-    if (playlist.length === 0) return;
+    if (playlist.length === 0 || !currentTrack) return;
     if (progress > 3) { playerRef.current?.seekTo(0, true); setProgress(0); return; }
     const prev = currentIndex - 1;
     setCurrentIndex(prev < 0 ? playlist.length - 1 : prev);
   };
 
   const playNext = () => {
-    if (playlist.length === 0) return;
+    if (playlist.length === 0 || !currentTrack) return;
     const next = currentIndex + 1;
     setCurrentIndex(next >= playlist.length ? 0 : next);
   };
@@ -288,14 +294,27 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
   const playTrackFromSearch = async (track: Track) => {
     let idx = playlist.findIndex(t => t.videoId === track.videoId);
     if (idx === -1) {
-      await addToPlaylist(track);
-      idx = playlist.length; // will be at the end after addToPlaylist updates state
-      setPlaylist(prev => {
-        const exists = prev.find(t => t.videoId === track.videoId);
-        if (!exists) return [...prev, track];
-        return prev;
+      // Add to playlist first
+      const playlistId = await ensureDefaultPlaylist();
+      if (!playlistId) return;
+      
+      const { error } = await supabase.from("playlist_tracks").insert({
+        playlist_id: playlistId, user_id: userId, video_id: track.videoId,
+        title: track.title, artist: track.artist, thumbnail_url: track.thumbnail,
+        duration: track.duration, sort_order: playlist.length,
       });
-      // Use the length as index since we just added
+      
+      if (error) { 
+        toast({ title: "Lỗi thêm bài", variant: "destructive" }); 
+        return; 
+      }
+      
+      // Update state and get new index
+      const newPlaylist = [...playlist, track];
+      setPlaylist(newPlaylist);
+      idx = newPlaylist.length - 1;
+      
+      // Play immediately
       setTimeout(() => {
         setCurrentIndex(idx);
       }, 100);
@@ -316,7 +335,16 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     const newPlaylist = playlist.filter((_, i) => i !== index);
     setPlaylist(newPlaylist);
     if (index === currentIndex) {
-      if (newPlaylist.length === 0) { setCurrentIndex(-1); setIsPlaying(false); playerRef.current?.stopVideo(); }
+      if (newPlaylist.length === 0) { 
+        setCurrentIndex(-1); 
+        setIsPlaying(false); 
+        setProgress(0);
+        setDuration(0);
+        stopProgressTracking();
+        if (playerRef.current) {
+          playerRef.current.stopVideo();
+        }
+      }
       else setCurrentIndex(Math.min(index, newPlaylist.length - 1));
     } else if (index < currentIndex) setCurrentIndex(prev => prev - 1);
   };
@@ -327,7 +355,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     return `${m}:${s.toString().padStart(2, "0")}`;
   };
 
-  const showBar = visible && currentTrack;
+  const showBar = visible;
 
   return (
     <>
@@ -390,7 +418,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
 
       {/* Playlist Dialog */}
       <Dialog open={playlistOpen} onOpenChange={setPlaylistOpen}>
-        <DialogContent className={`max-w-md max-h-[70vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
+        <DialogContent className={`max-w-2xl max-h-[80vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
           <DialogHeader>
             <DialogTitle className={isDark ? "text-gray-100" : "text-gray-300"}>
               <div className="flex items-center gap-2">
@@ -427,17 +455,19 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                         </div>
                       )}
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className={`text-sm font-medium truncate ${i === currentIndex ? "text-pink-500" : (isDark ? "text-gray-100" : "text-gray-900")}`}>{track.title}</p>
-                      <p className={`text-xs truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{track.artist}</p>
+                    <div className="flex-1 min-w-0 pr-2 overflow-hidden">
+                      <div className={`text-sm font-medium leading-tight h-5 ${i === currentIndex ? "text-pink-500" : (isDark ? "text-gray-100" : "text-gray-900")}`} title={track.title}>
+                        <div className="whitespace-nowrap">{track.title}</div>
+                      </div>
+                      <p className={`text-xs truncate leading-tight ${isDark ? "text-gray-400" : "text-gray-500"}`} title={track.artist}>{track.artist}</p>
                     </div>
                     <Button 
                       size="icon" 
                       variant="ghost" 
                       onClick={(e) => { e.stopPropagation(); removeFromPlaylist(i); }} 
-                      className={`h-7 w-7 shrink-0 transition-all ${isDark ? "text-gray-400 hover:text-red-400 hover:bg-gray-800" : "text-gray-500 hover:text-red-500 hover:bg-red-50"}`}
+                      className={`h-8 w-8 shrink-0 transition-all opacity-0 group-hover:opacity-100 ${isDark ? "text-gray-400 hover:text-red-400 hover:bg-gray-800" : "text-gray-500 hover:text-red-500 hover:bg-red-50"}`}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 ))}
@@ -453,6 +483,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
           <div className="max-w-2xl lg:max-w-[1280px] mx-auto">
             {/* Progress bar */}
             <div className="h-[2px] w-full relative cursor-pointer group" onClick={(e) => {
+              if (!currentTrack) return;
               const rect = e.currentTarget.getBoundingClientRect();
               const pct = (e.clientX - rect.left) / rect.width;
               seekTo([pct * duration]);
@@ -482,16 +513,28 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
 
               {/* Center: Track info */}
               <div className="flex items-center gap-1.5 md:gap-2.5 flex-1 min-w-0 justify-center">
-                <img src={currentTrack.thumbnail} alt="" className="w-8 h-8 md:w-9 md:h-9 rounded object-cover shrink-0" />
-                <div className="min-w-0">
-                  <p className={`text-[11px] md:text-xs lg:text-sm font-semibold truncate max-w-[80px] md:max-w-[150px] lg:max-w-[250px] ${isDark ? "text-gray-100" : "text-gray-900"}`}>{currentTrack.title}</p>
-                  <p className={`text-[9px] md:text-[10px] lg:text-xs truncate max-w-[80px] md:max-w-[150px] lg:max-w-[250px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                    {currentTrack.artist} • {currentTrack.duration}
-                  </p>
-                </div>
+                {currentTrack ? (
+                  <>
+                    <img src={currentTrack.thumbnail} alt="" className="w-8 h-8 md:w-9 md:h-9 rounded object-cover shrink-0" />
+                    <div className="min-w-0 overflow-hidden">
+                      {/* Title with marquee */}
+                      <div className={`text-[11px] md:text-xs lg:text-sm font-semibold leading-tight h-4 md:h-5 max-w-[80px] md:max-w-[150px] lg:max-w-[250px] ${isDark ? "text-gray-100" : "text-gray-900"}`} title={currentTrack.title}>
+                        <div className="whitespace-nowrap animate-marquee">{currentTrack.title}</div>
+                      </div>
+                      {/* Artist and duration without marquee */}
+                      <p className={`text-[9px] md:text-[10px] lg:text-xs truncate max-w-[80px] md:max-w-[150px] lg:max-w-[250px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                        {currentTrack.artist} • {currentTrack.duration}
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <div className={`text-xs md:text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                    Chưa có bài hát nào
+                  </div>
+                )}
               </div>
 
-              {/* Right: Volume + Loop + Playlist + Search + Close */}
+              {/* Right: Volume + Loop + Playlist + Search + Info + Close */}
               <div className="flex items-center gap-0 md:gap-0.5 shrink-0">
                 {/* Volume - desktop only */}
                 <div className="hidden lg:flex items-center gap-1">
@@ -518,6 +561,20 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                   <Plus className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 </Button>
 
+                {/* Info */}
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button variant="ghost" size="icon" className={`h-7 w-7 md:h-8 md:w-8 ${isDark ? "text-blue-400 hover:text-blue-300 hover:bg-gray-800" : "text-blue-500 hover:text-blue-600 hover:bg-gray-200"}`}>
+                        <Info className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent className={isDark ? "bg-gray-800 text-gray-100 border-gray-700" : "bg-white text-gray-900 border-gray-200"}>
+                      <p className="text-xs max-w-[200px]">Miraify hiện tại đang trong quá trình phát triển và có thể gặp một số vấn đề về kĩ thuật</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+
                 {/* Close */}
                 <Button variant="ghost" size="icon" onClick={onToggle} className={`h-7 w-7 md:h-8 md:w-8 ${isDark ? "text-gray-500 hover:text-gray-300 hover:bg-gray-800" : "text-gray-400 hover:text-gray-600 hover:bg-gray-200"}`}>
                   <X className="h-3.5 w-3.5 md:h-4 md:w-4" />
@@ -528,16 +585,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
         </div>
       )}
 
-      {/* Prompt to search when visible but no track */}
-      {visible && !currentTrack && (
-        <div className={`w-full border-b px-4 py-2 ${isDark ? "bg-gray-950 border-gray-800" : "bg-gray-50 border-gray-200"}`}>
-          <div className="max-w-2xl lg:max-w-[1280px] mx-auto">
-            <Button onClick={() => setSearchOpen(true)} variant="ghost" className={`w-full justify-center gap-2 ${isDark ? "text-gray-400 hover:text-pink-400 hover:bg-gray-800" : "text-gray-500 hover:text-pink-500 hover:bg-gray-100"}`}>
-              <Search className="h-4 w-4" /> Tìm và phát nhạc
-            </Button>
-          </div>
-        </div>
-      )}
+      {/* Empty - no prompt when no track, just show normal bar */}
     </>
   );
 };
