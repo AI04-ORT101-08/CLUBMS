@@ -50,6 +50,8 @@ import {
   Music,
   BookOpen,
 } from "lucide-react";
+import { Languages } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import hoyoverseLogo from "@/assets/hoyoverse-logo.png";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
 import SpaceEventTab from "@/components/SpaceEventTab";
