@@ -3528,12 +3528,15 @@ const MiraiSpace = () => {
                                         return next;
                                       });
                                     };
+                                    const displayContent = showTranslation.has(post.id) && translatedPosts[post.id]
+                                      ? translatedPosts[post.id]
+                                      : post.content;
                                     return (
                                       <div className="px-3 pb-1.5">
                                         <p className="text-sm whitespace-pre-wrap">
                                           {isLong && !isExpanded
-                                            ? post.content.slice(0, MAX_LENGTH) + "..."
-                                            : post.content}
+                                            ? displayContent.slice(0, MAX_LENGTH) + "..."
+                                            : displayContent}
                                         </p>
                                         {isLong && (
                                           <button
@@ -3543,6 +3546,19 @@ const MiraiSpace = () => {
                                             {isExpanded ? "Thu gọn" : "Xem thêm"}
                                           </button>
                                         )}
+                                        {/* Translate button */}
+                                        <button
+                                          onClick={() => handleTranslatePost(post.id, post.content!)}
+                                          disabled={translatingPosts.has(post.id)}
+                                          className={`flex items-center gap-1 text-xs mt-1 ${isDark ? "text-blue-400 hover:text-blue-300" : "text-blue-500 hover:text-blue-600"} disabled:opacity-50`}
+                                        >
+                                          <Languages className="h-3 w-3" />
+                                          {translatingPosts.has(post.id)
+                                            ? "Đang dịch..."
+                                            : showTranslation.has(post.id)
+                                              ? "Xem nội dung gốc"
+                                              : `Dịch sang ${LANG_LABELS[systemLang] || "Tiếng Việt"}`}
+                                        </button>
                                       </div>
                                     );
                                   })()}
