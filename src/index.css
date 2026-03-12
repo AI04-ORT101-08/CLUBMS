@@ -451,3 +451,31 @@ Primary/accent colors remain theme-specific.
     border-radius: 9999px;
   }
 }
+
+/* Marquee animation for scrolling text */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 15s linear infinite;
+  animation-delay: 2s;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Only apply marquee to text that overflows */
+.marquee-container {
+  position: relative;
+}
+
+.marquee-container:hover .animate-marquee {
+  animation-play-state: paused;
+}
