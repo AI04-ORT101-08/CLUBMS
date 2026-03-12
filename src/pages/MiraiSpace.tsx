@@ -138,7 +138,7 @@ const MiraiSpace = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const isMobile = useIsMobile();
-  const { language: systemLang } = useLanguage();
+  const { language: systemLang, setLanguage } = useLanguage();
   const [posts, setPosts] = useState<Post[]>([]);
   const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
   const [translatedPosts, setTranslatedPosts] = useState<Record<string, string>>({});
