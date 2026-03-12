@@ -22,7 +22,6 @@ const THEME_OPTIONS: { value: SystemTheme; label: string; description: string }[
 const SystemSettings = () => {
   const queryClient = useQueryClient();
 
-  // Fetch theme settings
   const { data: themeSettings, isLoading } = useQuery({
     queryKey: ["system-settings", "system_theme"],
     queryFn: async () => {
@@ -31,34 +30,25 @@ const SystemSettings = () => {
         .select("*")
         .eq("key", "system_theme")
         .maybeSingle();
-
       if (error) throw error;
       return (data?.value as unknown as ThemeSettings) || { theme: "default" };
     },
   });
 
-  // Update theme mutation
   const updateTheme = useMutation({
     mutationFn: async (theme: SystemTheme) => {
       const { error } = await supabase
         .from("system_settings")
-        .upsert({ 
-          key: "system_theme", 
-          value: { theme } 
-        }, { onConflict: "key" });
-
+        .upsert({ key: "system_theme", value: { theme } }, { onConflict: "key" });
       if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["system-settings"] });
       toast.success("Đã cập nhật theme hệ thống");
     },
-    onError: () => {
-      toast.error("Có lỗi khi cập nhật theme");
-    },
+    onError: () => toast.error("Có lỗi khi cập nhật theme"),
   });
 
-  // Apply theme to document
   useEffect(() => {
     const theme = themeSettings?.theme || "default";
     document.documentElement.setAttribute("data-theme", theme);
