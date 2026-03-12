@@ -1646,6 +1646,32 @@ const MiraiSpace = () => {
     }
   };
 
+  const LANG_LABELS: Record<string, string> = { vi: "Tiếng Việt", en: "English", ja: "日本語" };
+
+  const handleTranslatePost = async (postId: string, content: string) => {
+    if (showTranslation.has(postId)) {
+      setShowTranslation(prev => { const n = new Set(prev); n.delete(postId); return n; });
+      return;
+    }
+    if (translatedPosts[postId]) {
+      setShowTranslation(prev => new Set(prev).add(postId));
+      return;
+    }
+    setTranslatingPosts(prev => new Set(prev).add(postId));
+    try {
+      const { data, error } = await supabase.functions.invoke("translate-post", {
+        body: { content, targetLang: systemLang },
+      });
+      if (error) throw error;
+      setTranslatedPosts(prev => ({ ...prev, [postId]: data.translated }));
+      setShowTranslation(prev => new Set(prev).add(postId));
+    } catch {
+      toast({ title: "Không thể dịch bài viết", variant: "destructive" });
+    } finally {
+      setTranslatingPosts(prev => { const n = new Set(prev); n.delete(postId); return n; });
+    }
+  };
+
   const openEditPost = (post: Post) => {
     setEditingPost(post);
     setEditContent(post.content || "");
