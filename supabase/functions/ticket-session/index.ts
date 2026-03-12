@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
       }
 
       const trimmed = query.trim().toLowerCase();
-      let tickets = [];
+      let tickets: any[] = [];
 
       // Check if it looks like an email
       if (trimmed.includes('@')) {
