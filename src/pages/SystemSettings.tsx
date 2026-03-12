@@ -19,12 +19,6 @@ const THEME_OPTIONS: { value: SystemTheme; label: string; description: string }[
   { value: "f1", label: "Formula 1", description: "Đỏ racing và đen mạnh mẽ" },
 ];
 
-const LANGUAGE_OPTIONS: { value: SystemLanguage; label: string; flag: string }[] = [
-  { value: "vi", label: "Tiếng Việt", flag: "🇻🇳" },
-  { value: "en", label: "English", flag: "🇬🇧" },
-  { value: "ja", label: "日本語", flag: "🇯🇵" },
-];
-
 const SystemSettings = () => {
   const queryClient = useQueryClient();
 
@@ -41,19 +35,6 @@ const SystemSettings = () => {
     },
   });
 
-  const { data: langSetting } = useQuery({
-    queryKey: ["system-settings", "system_language"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("system_settings")
-        .select("*")
-        .eq("key", "system_language")
-        .maybeSingle();
-      if (error) throw error;
-      return (data?.value as { language: SystemLanguage } | null)?.language || "vi";
-    },
-  });
-
   const updateTheme = useMutation({
     mutationFn: async (theme: SystemTheme) => {
       const { error } = await supabase
@@ -66,20 +47,6 @@ const SystemSettings = () => {
       toast.success("Đã cập nhật theme hệ thống");
     },
     onError: () => toast.error("Có lỗi khi cập nhật theme"),
-  });
-
-  const updateLanguage = useMutation({
-    mutationFn: async (language: SystemLanguage) => {
-      const { error } = await supabase
-        .from("system_settings")
-        .upsert({ key: "system_language", value: { language } }, { onConflict: "key" });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["system-settings"] });
-      toast.success("Đã cập nhật ngôn ngữ hệ thống");
-    },
-    onError: () => toast.error("Có lỗi khi cập nhật ngôn ngữ"),
   });
 
   useEffect(() => {
