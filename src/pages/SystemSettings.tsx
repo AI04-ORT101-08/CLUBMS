@@ -5,8 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
-import { Palette, Globe } from "lucide-react";
-import type { SystemLanguage } from "@/contexts/LanguageContext";
+import { Palette } from "lucide-react";
 
 type SystemTheme = "default" | "christmas" | "f1";
 
