@@ -138,7 +138,7 @@ const MiraiSpace = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const isMobile = useIsMobile();
-  const { language: systemLang } = useLanguage();
+  const { language: systemLang, setLanguage } = useLanguage();
   const [posts, setPosts] = useState<Post[]>([]);
   const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
   const [translatedPosts, setTranslatedPosts] = useState<Record<string, string>>({});
@@ -2945,6 +2945,30 @@ const MiraiSpace = () => {
               </div>
               <span className="text-sm font-medium">{isDark ? "Chế độ sáng" : "Chế độ tối"}</span>
             </button>
+            {/* Language selector */}
+            <div className={`w-full px-4 py-3.5 transition-colors ${isDark ? "text-gray-200 border-b border-gray-800" : "text-gray-700 border-b border-gray-100"}`}>
+              <div className="flex items-center gap-3 mb-2">
+                <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+                  <Languages className="h-4 w-4" />
+                </div>
+                <span className="text-sm font-medium">Ngôn ngữ / Language</span>
+              </div>
+              <div className="flex gap-2 ml-11">
+                {([["vi", "🇻🇳"], ["en", "🇬🇧"], ["ja", "🇯🇵"]] as const).map(([code, flag]) => (
+                  <button
+                    key={code}
+                    onClick={() => setLanguage(code)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                      systemLang === code
+                        ? isDark ? "bg-pink-500/20 text-pink-300 ring-1 ring-pink-500/50" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
+                        : isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                    }`}
+                  >
+                    {flag} {code.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
             <button
               onClick={handleSignOut}
               className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-red-400 hover:bg-gray-800" : "text-red-500 hover:bg-red-50"}`}

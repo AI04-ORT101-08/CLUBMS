@@ -1,35 +1,37 @@
-import { createContext, useContext, useEffect, ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react";
 
 export type SystemLanguage = "vi" | "en" | "ja";
 
 interface LanguageContextType {
   language: SystemLanguage;
-  isLoading: boolean;
+  setLanguage: (lang: SystemLanguage) => void;
 }
 
-const LanguageContext = createContext<LanguageContextType>({ language: "vi", isLoading: true });
+const LanguageContext = createContext<LanguageContextType>({
+  language: "vi",
+  setLanguage: () => {},
+});
 
 export const useLanguage = () => useContext(LanguageContext);
 
+const STORAGE_KEY = "mirai-user-language";
+
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const { data, isLoading } = useQuery({
-    queryKey: ["system-settings", "system_language"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("system_settings")
-        .select("*")
-        .eq("key", "system_language")
-        .maybeSingle();
-      if (error) throw error;
-      return (data?.value as { language: SystemLanguage } | null)?.language || "vi";
-    },
-    staleTime: 1000 * 60 * 5,
+  const [language, setLangState] = useState<SystemLanguage>(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored === "vi" || stored === "en" || stored === "ja") return stored;
+    } catch {}
+    return "vi";
   });
 
+  const setLanguage = useCallback((lang: SystemLanguage) => {
+    setLangState(lang);
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch {}
+  }, []);
+
   return (
-    <LanguageContext.Provider value={{ language: data || "vi", isLoading }}>
+    <LanguageContext.Provider value={{ language, setLanguage }}>
       {children}
     </LanguageContext.Provider>
   );

@@ -5,8 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
-import { Palette, Globe } from "lucide-react";
-import type { SystemLanguage } from "@/contexts/LanguageContext";
+import { Palette } from "lucide-react";
 
 type SystemTheme = "default" | "christmas" | "f1";
 
@@ -18,12 +17,6 @@ const THEME_OPTIONS: { value: SystemTheme; label: string; description: string }[
   { value: "default", label: "Mặc định", description: "Theme hồng nhẹ nhàng, thanh lịch" },
   { value: "christmas", label: "Giáng sinh", description: "Màu đỏ và xanh lá mùa lễ hội" },
   { value: "f1", label: "Formula 1", description: "Đỏ racing và đen mạnh mẽ" },
-];
-
-const LANGUAGE_OPTIONS: { value: SystemLanguage; label: string; flag: string }[] = [
-  { value: "vi", label: "Tiếng Việt", flag: "🇻🇳" },
-  { value: "en", label: "English", flag: "🇬🇧" },
-  { value: "ja", label: "日本語", flag: "🇯🇵" },
 ];
 
 const SystemSettings = () => {
@@ -42,19 +35,6 @@ const SystemSettings = () => {
     },
   });
 
-  const { data: langSetting } = useQuery({
-    queryKey: ["system-settings", "system_language"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("system_settings")
-        .select("*")
-        .eq("key", "system_language")
-        .maybeSingle();
-      if (error) throw error;
-      return (data?.value as { language: SystemLanguage } | null)?.language || "vi";
-    },
-  });
-
   const updateTheme = useMutation({
     mutationFn: async (theme: SystemTheme) => {
       const { error } = await supabase
@@ -67,20 +47,6 @@ const SystemSettings = () => {
       toast.success("Đã cập nhật theme hệ thống");
     },
     onError: () => toast.error("Có lỗi khi cập nhật theme"),
-  });
-
-  const updateLanguage = useMutation({
-    mutationFn: async (language: SystemLanguage) => {
-      const { error } = await supabase
-        .from("system_settings")
-        .upsert({ key: "system_language", value: { language } }, { onConflict: "key" });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["system-settings"] });
-      toast.success("Đã cập nhật ngôn ngữ hệ thống");
-    },
-    onError: () => toast.error("Có lỗi khi cập nhật ngôn ngữ"),
   });
 
   useEffect(() => {
@@ -98,42 +64,6 @@ const SystemSettings = () => {
         <h1 className="text-3xl font-bold">Cài đặt hệ thống</h1>
         <p className="text-muted-foreground">Quản lý giao diện cho toàn bộ hệ thống</p>
       </div>
-
-      {/* Language Settings */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Globe className="h-5 w-5" />
-            Ngôn ngữ hệ thống
-          </CardTitle>
-          <CardDescription>
-            Chọn ngôn ngữ hiển thị cho toàn bộ hệ thống. Bài viết bằng ngôn ngữ khác sẽ có tùy chọn dịch tự động.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <RadioGroup
-            value={langSetting || "vi"}
-            onValueChange={(value: SystemLanguage) => updateLanguage.mutate(value)}
-            className="grid gap-3"
-          >
-            {LANGUAGE_OPTIONS.map((option) => (
-              <div
-                key={option.value}
-                className={`flex items-center space-x-4 p-4 border rounded-lg cursor-pointer transition-colors hover:bg-accent/50 ${
-                  langSetting === option.value ? "border-primary bg-accent/30" : ""
-                }`}
-                onClick={() => updateLanguage.mutate(option.value)}
-              >
-                <RadioGroupItem value={option.value} id={`lang-${option.value}`} />
-                <span className="text-2xl">{option.flag}</span>
-                <Label htmlFor={`lang-${option.value}`} className="text-base font-medium cursor-pointer">
-                  {option.label}
-                </Label>
-              </div>
-            ))}
-          </RadioGroup>
-        </CardContent>
-      </Card>
 
       {/* Theme Settings */}
       <Card>
