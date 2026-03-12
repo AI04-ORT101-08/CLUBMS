@@ -120,19 +120,21 @@ const App = () => (
       <SystemThemeProvider>
         <TooltipProvider>
           <AuthProvider>
-            <BackgroundPaymentProvider>
-              <MaintenanceWrapper>
-                <Toaster />
-                <Sonner />
-                <BrowserRouter>
-                  <GlassBackground>
-                    <AnimatedRoutes />
-                  </GlassBackground>
-                  <BugReportBubble />
-                  <Footer />
-                </BrowserRouter>
-              </MaintenanceWrapper>
-            </BackgroundPaymentProvider>
+            <LanguageProvider>
+              <BackgroundPaymentProvider>
+                <MaintenanceWrapper>
+                  <Toaster />
+                  <Sonner />
+                  <BrowserRouter>
+                    <GlassBackground>
+                      <AnimatedRoutes />
+                    </GlassBackground>
+                    <BugReportBubble />
+                    <Footer />
+                  </BrowserRouter>
+                </MaintenanceWrapper>
+              </BackgroundPaymentProvider>
+            </LanguageProvider>
           </AuthProvider>
         </TooltipProvider>
       </SystemThemeProvider>
