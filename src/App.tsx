@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import { BackgroundPaymentProvider } from "./contexts/BackgroundPaymentContext";
 import { ThemeProvider } from "./components/ThemeProvider";
+import { LanguageProvider } from "./contexts/LanguageContext";
 import { SystemThemeProvider } from "./components/SystemThemeProvider";
 import ProtectedRoute from "./components/ProtectedRoute";
 import MaintenanceWrapper from "./components/MaintenanceWrapper";
@@ -119,19 +120,21 @@ const App = () => (
       <SystemThemeProvider>
         <TooltipProvider>
           <AuthProvider>
-            <BackgroundPaymentProvider>
-              <MaintenanceWrapper>
-                <Toaster />
-                <Sonner />
-                <BrowserRouter>
-                  <GlassBackground>
-                    <AnimatedRoutes />
-                  </GlassBackground>
-                  <BugReportBubble />
-                  <Footer />
-                </BrowserRouter>
-              </MaintenanceWrapper>
-            </BackgroundPaymentProvider>
+            <LanguageProvider>
+              <BackgroundPaymentProvider>
+                <MaintenanceWrapper>
+                  <Toaster />
+                  <Sonner />
+                  <BrowserRouter>
+                    <GlassBackground>
+                      <AnimatedRoutes />
+                    </GlassBackground>
+                    <BugReportBubble />
+                    <Footer />
+                  </BrowserRouter>
+                </MaintenanceWrapper>
+              </BackgroundPaymentProvider>
+            </LanguageProvider>
           </AuthProvider>
         </TooltipProvider>
       </SystemThemeProvider>

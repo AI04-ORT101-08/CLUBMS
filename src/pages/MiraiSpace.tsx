@@ -50,6 +50,8 @@ import {
   Music,
   BookOpen,
 } from "lucide-react";
+import { Languages } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import hoyoverseLogo from "@/assets/hoyoverse-logo.png";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
 import SpaceEventTab from "@/components/SpaceEventTab";
@@ -136,8 +138,12 @@ const MiraiSpace = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const isMobile = useIsMobile();
+  const { language: systemLang } = useLanguage();
   const [posts, setPosts] = useState<Post[]>([]);
   const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
+  const [translatedPosts, setTranslatedPosts] = useState<Record<string, string>>({});
+  const [translatingPosts, setTranslatingPosts] = useState<Set<string>>(new Set());
+  const [showTranslation, setShowTranslation] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
@@ -1637,6 +1643,32 @@ const MiraiSpace = () => {
     const { error } = await supabase.from("space_posts").delete().eq("id", postId);
     if (error) {
       toast({ title: "Lỗi khi xóa bài", variant: "destructive" });
+    }
+  };
+
+  const LANG_LABELS: Record<string, string> = { vi: "Tiếng Việt", en: "English", ja: "日本語" };
+
+  const handleTranslatePost = async (postId: string, content: string) => {
+    if (showTranslation.has(postId)) {
+      setShowTranslation(prev => { const n = new Set(prev); n.delete(postId); return n; });
+      return;
+    }
+    if (translatedPosts[postId]) {
+      setShowTranslation(prev => new Set(prev).add(postId));
+      return;
+    }
+    setTranslatingPosts(prev => new Set(prev).add(postId));
+    try {
+      const { data, error } = await supabase.functions.invoke("translate-post", {
+        body: { content, targetLang: systemLang },
+      });
+      if (error) throw error;
+      setTranslatedPosts(prev => ({ ...prev, [postId]: data.translated }));
+      setShowTranslation(prev => new Set(prev).add(postId));
+    } catch {
+      toast({ title: "Không thể dịch bài viết", variant: "destructive" });
+    } finally {
+      setTranslatingPosts(prev => { const n = new Set(prev); n.delete(postId); return n; });
     }
   };
 
@@ -3496,12 +3528,15 @@ const MiraiSpace = () => {
                                         return next;
                                       });
                                     };
+                                    const displayContent = showTranslation.has(post.id) && translatedPosts[post.id]
+                                      ? translatedPosts[post.id]
+                                      : post.content;
                                     return (
                                       <div className="px-3 pb-1.5">
                                         <p className="text-sm whitespace-pre-wrap">
                                           {isLong && !isExpanded
-                                            ? post.content.slice(0, MAX_LENGTH) + "..."
-                                            : post.content}
+                                            ? displayContent.slice(0, MAX_LENGTH) + "..."
+                                            : displayContent}
                                         </p>
                                         {isLong && (
                                           <button
@@ -3511,6 +3546,19 @@ const MiraiSpace = () => {
                                             {isExpanded ? "Thu gọn" : "Xem thêm"}
                                           </button>
                                         )}
+                                        {/* Translate button */}
+                                        <button
+                                          onClick={() => handleTranslatePost(post.id, post.content!)}
+                                          disabled={translatingPosts.has(post.id)}
+                                          className={`flex items-center gap-1 text-xs mt-1 ${isDark ? "text-blue-400 hover:text-blue-300" : "text-blue-500 hover:text-blue-600"} disabled:opacity-50`}
+                                        >
+                                          <Languages className="h-3 w-3" />
+                                          {translatingPosts.has(post.id)
+                                            ? "Đang dịch..."
+                                            : showTranslation.has(post.id)
+                                              ? "Xem nội dung gốc"
+                                              : `Dịch sang ${LANG_LABELS[systemLang] || "Tiếng Việt"}`}
+                                        </button>
                                       </div>
                                     );
                                   })()}
