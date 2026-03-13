@@ -3128,6 +3128,12 @@ const MiraiSpace = () => {
                   >
                     <BookOpen className="h-4 w-4" /> Manga
                   </button>
+                  <button
+                    onClick={() => setActiveView(activeView === "wuwa" ? "feed" : "wuwa")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "wuwa" ? (isDark ? "bg-cyan-500/20 text-cyan-300" : "bg-cyan-100 text-cyan-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                  >
+                    <img src={wuwaLogo} alt="WuWa" className="h-4 w-4 object-contain" /> Wuthering Waves
+                  </button>
                   {isClubMember && (
                     <button
                       onClick={() => navigate("/admin")}
