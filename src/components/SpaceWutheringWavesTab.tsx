@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Loader2, Search, Star, Swords, Shield, ChevronDown, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 import wuwaLogo from "@/assets/wuthering-waves-logo.png";
 
 const API_BASE = "https://wuwa-api.projektcode.com";
