@@ -2160,7 +2160,7 @@ const MiraiSpace = () => {
                   className={`w-80 p-0 max-h-[400px] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200"}`}
                 >
                   <div
-                    className={`px-4 py-2.5 border-b font-bold text-sm ${isDark ? "border-gray-800" : "border-gray-100"}`}
+                    className={`px-4 py-2.5 border-b font-bold text-sm ${isDark ? "border-gray-800" : "border-gray-100 text-black"}`}
                   >
                     Tin nhắn
                   </div>
@@ -2323,7 +2323,7 @@ const MiraiSpace = () => {
                         </AvatarFallback>
                       </Avatar>
                       <span
-                        className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}
+                        className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-900"}`}
                       >
                         {userProfile?.full_name || user.email?.split("@")[0]}
                       </span>
@@ -3106,7 +3106,7 @@ const MiraiSpace = () => {
                   {isClubMember && (
                     <button
                       onClick={() => navigate("/admin")}
-                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-black hover:bg-pink-50"}`}
                     >
                       <ArrowRightLeft className="h-4 w-4" /> Tài khoản nội bộ
                     </button>

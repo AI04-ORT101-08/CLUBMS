@@ -343,7 +343,7 @@ const SpaceProfile = () => {
             variant="ghost"
             size="icon"
             onClick={() => navigate("/space")}
-            className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}
+            className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-black hover:bg-pink-50"}
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
@@ -426,7 +426,7 @@ const SpaceProfile = () => {
                       ? `${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`
                       : friendship.status === "pending" && friendship.direction === "sent"
                       ? `${isDark ? "bg-gray-700 text-gray-400" : "bg-gray-200 text-gray-500"} cursor-default`
-                      : `${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : "border-gray-300 text-gray-700 hover:bg-gray-50 bg-white"}`
+                      : `${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : "border-gray-300 text-black hover:bg-gray-50 bg-white"}`
                   }
                   disabled={friendship?.status === "pending" && friendship.direction === "sent"}
                 >
@@ -578,7 +578,7 @@ const SpaceProfile = () => {
                 setShowSettings(!showSettings);
                 if (!showSettings) { setNewName(profileUser.full_name || ""); setEditingName(false); }
               }}
-              className={`w-full justify-start gap-2 ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}
+              className={`w-full justify-start gap-2 ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-900 hover:bg-pink-50"}`}
             >
               <Settings className="h-4 w-4" />
               Cài đặt tài khoản
@@ -586,7 +586,7 @@ const SpaceProfile = () => {
             {showSettings && (
               <div className={`mt-3 space-y-4 rounded-lg p-3 ${isDark ? "bg-gray-900/50" : "bg-pink-50/50"}`}>
                 <div className="space-y-2">
-                  <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>Tên hiển thị</Label>
+                  <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-black"}`}>Tên hiển thị</Label>
                   {editingName ? (
                     <div className="flex gap-2">
                       <Input value={newName} onChange={(e) => setNewName(e.target.value)}
@@ -685,7 +685,7 @@ const SpaceProfile = () => {
                         {post.is_sensitive && revealedSensitive.has(post.id) && (
                           <button
                             onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.delete(post.id); return n; })}
-                            className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-gray-600 hover:bg-white"}`}
+                            className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-black hover:bg-white"}`}
                           >
                             <EyeOff className="h-3 w-3 inline mr-1" />Làm mờ
                           </button>
