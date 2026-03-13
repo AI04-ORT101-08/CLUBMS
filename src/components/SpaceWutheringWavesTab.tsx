@@ -81,10 +81,12 @@ const SpaceWutheringWavesTab = ({ isDark }: SpaceWutheringWavesTabProps) => {
       const limit = 50;
       let total = 999;
       while (offset < total) {
-        const res = await fetch(`${API_BASE}/v1/characters?limit=${limit}&offset=${offset}`);
-        const data = await res.json();
+        const { data, error } = await supabase.functions.invoke("wuwa-proxy", {
+          body: { endpoint: `/v1/characters?limit=${limit}&offset=${offset}` },
+        });
+        if (error) throw error;
         total = data.total;
-        allItems = [...allItems, ...data.items.map((item: any) => ({
+        allItems = [...allItems, ...(data.items || []).map((item: any) => ({
           id: item.id,
           name: item.name,
           rarity: item.rarity,
