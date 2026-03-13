@@ -57,11 +57,9 @@ import SpaceModDashboard from "@/components/SpaceModDashboard";
 import SpaceEventTab from "@/components/SpaceEventTab";
 import SpaceHoyoverseTab from "@/components/SpaceHoyoverseTab";
 import SpaceF1Tab from "@/components/SpaceF1Tab";
-import SpaceUmaMusumeTab from "@/components/SpaceUmaMusumeTab";
 import SpaceMangaTab from "@/components/SpaceMangaTab";
 import SpaceWutheringWavesTab from "@/components/SpaceWutheringWavesTab";
 import f1Logo from "@/assets/f1-logo.png";
-import umaLogo from "@/assets/uma-musume-logo.png";
 import wuwaLogo from "@/assets/wuthering-waves-logo.png";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import AvatarWithFrame from "@/components/AvatarWithFrame";
@@ -204,9 +202,9 @@ const MiraiSpace = () => {
     { id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]
   >([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
-  const [activeView, setActiveView] = useState<"feed" | "dashboard" | "hoyoverse" | "f1" | "umamusume" | "manga" | "wuwa">("feed");
+  const [activeView, setActiveView] = useState<"feed" | "dashboard" | "hoyoverse" | "f1" | "manga" | "wuwa">("feed");
   const [mobileTab, setMobileTab] = useState<
-    "home" | "search" | "friends" | "notifications" | "menu" | "event" | "hoyoverse" | "f1" | "umamusume" | "manga" | "wuwa"
+    "home" | "search" | "friends" | "notifications" | "menu" | "event" | "hoyoverse" | "f1" | "manga" | "wuwa"
   >("home");
   const [friendsList, setFriendsList] = useState<
     {
@@ -2515,13 +2513,6 @@ const MiraiSpace = () => {
           </div>
         </div>
 
-        {/* Mobile/Tablet: Uma Musume view */}
-        <div className={`${activeView === "umamusume" && mobileTab === "home" ? "block lg:hidden" : "hidden"}`}>
-          <div className="max-w-2xl mx-auto">
-            <SpaceUmaMusumeTab isDark={isDark} />
-          </div>
-        </div>
-
         {/* Mobile/Tablet: Manga view */}
         <div className={`${activeView === "manga" && mobileTab === "home" ? "block lg:hidden" : "hidden"}`}>
           <div className="max-w-2xl mx-auto">
@@ -2533,13 +2524,6 @@ const MiraiSpace = () => {
         <div className={`${mobileTab === "hoyoverse" ? "block lg:hidden" : "hidden"}`}>
           <div className="max-w-2xl mx-auto">
             <SpaceHoyoverseTab isDark={isDark} />
-          </div>
-        </div>
-
-        {/* Mobile: Uma Musume tab */}
-        <div className={`${mobileTab === "umamusume" ? "block lg:hidden" : "hidden"}`}>
-          <div className="max-w-2xl mx-auto">
-            <SpaceUmaMusumeTab isDark={isDark} />
           </div>
         </div>
 
@@ -2916,14 +2900,6 @@ const MiraiSpace = () => {
                 }
               },
               { 
-                customIcon: umaLogo, 
-                label: "Uma Musume",
-                onClick: () => {
-                  setActiveView(activeView === "umamusume" ? "feed" : "umamusume");
-                  setMobileTab("home");
-                }
-              },
-              { 
                 customIcon: wuwaLogo, 
                 label: "Wuthering Waves",
                 onClick: () => {
@@ -3030,7 +3006,6 @@ const MiraiSpace = () => {
           {(activeView === "feed" ||
             activeView === "hoyoverse" ||
             activeView === "f1" ||
-            activeView === "umamusume" ||
             activeView === "manga" ||
             activeView === "wuwa") && (
             <div
@@ -3115,12 +3090,6 @@ const MiraiSpace = () => {
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "f1" ? (isDark ? "bg-red-500/20 text-red-300" : "bg-red-100 text-red-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
                   >
                     <img src={f1Logo} alt="F1" className="h-4 w-4 object-contain" /> Formula 1
-                  </button>
-                  <button
-                    onClick={() => setActiveView(activeView === "umamusume" ? "feed" : "umamusume")}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "umamusume" ? (isDark ? "bg-orange-500/20 text-orange-300" : "bg-orange-100 text-orange-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
-                  >
-                    <img src={umaLogo} alt="Uma Musume" className="h-4 w-auto object-contain" /> Uma Musume
                   </button>
                   <button
                     onClick={() => setActiveView(activeView === "manga" ? "feed" : "manga")}
@@ -3795,12 +3764,6 @@ const MiraiSpace = () => {
                 {activeView === "f1" && (
                   <div className="hidden lg:block">
                     <SpaceF1Tab isDark={isDark} />
-                  </div>
-                )}
-
-                {activeView === "umamusume" && (
-                  <div className="hidden lg:block">
-                    <SpaceUmaMusumeTab isDark={isDark} />
                   </div>
                 )}
 

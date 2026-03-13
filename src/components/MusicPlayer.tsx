@@ -50,7 +50,11 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     return -1;
   });
   const [isPlaying, setIsPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(() => {
+    const saved = localStorage.getItem(`music_session_${userId}`);
+    if (saved) { try { return JSON.parse(saved).progress ?? 0; } catch { return 0; } }
+    return 0;
+  });
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(() => {
     const saved = localStorage.getItem(`music_session_${userId}`);
@@ -114,14 +118,15 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     if (userId) loadPlaylist();
   }, [userId]);
 
-  // Persist session to localStorage
+  // Persist session to localStorage (including progress)
   useEffect(() => {
     localStorage.setItem(`music_session_${userId}`, JSON.stringify({
       currentIndex,
       volume,
       loopMode,
+      progress,
     }));
-  }, [currentIndex, volume, loopMode, userId]);
+  }, [currentIndex, volume, loopMode, progress, userId]);
 
   const currentTrack = currentIndex >= 0 && currentIndex < playlist.length ? playlist[currentIndex] : null;
 
@@ -179,11 +184,14 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       height: "0",
       width: "0",
       videoId: currentTrack.videoId,
-      playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, modestbranding: 1 },
+      playerVars: { autoplay: 0, controls: 0, disablekb: 1, fs: 0, modestbranding: 1 },
       events: {
         onReady: (event: any) => {
           event.target.setVolume(volume);
-          event.target.playVideo();
+          // Seek to saved progress but don't auto-play
+          if (progress > 0) {
+            event.target.seekTo(progress, true);
+          }
         },
         onStateChange: (event: any) => {
           if (event.data === window.YT.PlayerState.PLAYING) {
@@ -418,7 +426,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
 
       {/* Playlist Dialog */}
       <Dialog open={playlistOpen} onOpenChange={setPlaylistOpen}>
-        <DialogContent className={`max-w-2xl max-h-[80vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
+        <DialogContent className={`max-w-2xl max-h-[100vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
           <DialogHeader>
             <DialogTitle className={isDark ? "text-gray-100" : "text-gray-300"}>
               <div className="flex items-center gap-2">
@@ -455,9 +463,13 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                         </div>
                       )}
                     </div>
-                    <div className="flex-1 min-w-0 pr-2 overflow-hidden">
+                    <div className="flex-1 min-w-0 pr-2 overflow-hidden max-w-[26%] md:max-w-[40%]">
                       <div className={`text-sm font-medium leading-tight h-5 ${i === currentIndex ? "text-pink-500" : (isDark ? "text-gray-100" : "text-gray-900")}`} title={track.title}>
-                        <div className="whitespace-nowrap">{track.title}</div>
+                        {track.title.length > 50 ? (
+                          <div className="whitespace-nowrap animate-marquee" data-text={track.title}>{track.title}</div>
+                        ) : (
+                          <div className="truncate">{track.title}</div>
+                        )}
                       </div>
                       <p className={`text-xs truncate leading-tight ${isDark ? "text-gray-400" : "text-gray-500"}`} title={track.artist}>{track.artist}</p>
                     </div>
@@ -489,7 +501,10 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
               seekTo([pct * duration]);
             }}>
               <div className={`h-full ${isDark ? "bg-gray-800" : "bg-gray-200"}`} />
-              <div className="h-full bg-pink-500 absolute top-0 left-0 transition-all" style={{ width: `${duration > 0 ? (progress / duration) * 100 : 0}%` }} />
+              <div className="h-full bg-pink-500 absolute top-0 left-0 transition-all" style={{ width: `${duration > 0 ? (progress / duration) * 100 : 0}%` }}>
+                {/* Thumb - appears on hover */}
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-pink-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg" />
+              </div>
             </div>
 
             <div className="flex items-center gap-0.5 md:gap-1 px-2 py-1 lg:px-4 lg:py-1.5">
