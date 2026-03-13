@@ -452,23 +452,31 @@ Primary/accent colors remain theme-specific.
   }
 }
 
-/* Marquee animation for scrolling text */
+/* Marquee animation for scrolling text - seamless loop */
 @keyframes marquee {
   0% {
     transform: translateX(0%);
   }
   100% {
-    transform: translateX(-100%);
+    transform: translateX(-50%);
   }
 }
 
 .animate-marquee {
+  display: inline-block;
+  padding-right: 2rem;
   animation: marquee 15s linear infinite;
   animation-delay: 2s;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
+}
+
+/* Duplicate text for seamless loop */
+.animate-marquee::after {
+  content: attr(data-text);
+  padding-left: 2rem;
 }
 
 /* Only apply marquee to text that overflows */
