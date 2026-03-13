@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Loader2, Search, Star, Swords, Shield, ChevronDown, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 import wuwaLogo from "@/assets/wuthering-waves-logo.png";
 
 const API_BASE = "https://wuwa-api.projektcode.com";
@@ -80,10 +81,12 @@ const SpaceWutheringWavesTab = ({ isDark }: SpaceWutheringWavesTabProps) => {
       const limit = 50;
       let total = 999;
       while (offset < total) {
-        const res = await fetch(`${API_BASE}/v1/characters?limit=${limit}&offset=${offset}`);
-        const data = await res.json();
+        const { data, error } = await supabase.functions.invoke("wuwa-proxy", {
+          body: { endpoint: `/v1/characters?limit=${limit}&offset=${offset}` },
+        });
+        if (error) throw error;
         total = data.total;
-        allItems = [...allItems, ...data.items.map((item: any) => ({
+        allItems = [...allItems, ...(data.items || []).map((item: any) => ({
           id: item.id,
           name: item.name,
           rarity: item.rarity,
@@ -114,10 +117,12 @@ const SpaceWutheringWavesTab = ({ isDark }: SpaceWutheringWavesTabProps) => {
       const limit = 50;
       let total = 999;
       while (offset < total) {
-        const res = await fetch(`${API_BASE}/v1/weapons?limit=${limit}&offset=${offset}`);
-        const data = await res.json();
+        const { data, error } = await supabase.functions.invoke("wuwa-proxy", {
+          body: { endpoint: `/v1/weapons?limit=${limit}&offset=${offset}` },
+        });
+        if (error) throw error;
         total = data.total;
-        allItems = [...allItems, ...data.items.filter((w: any) => w.rarity !== null).map((item: any) => ({
+        allItems = [...allItems, ...(data.items || []).filter((w: any) => w.rarity !== null).map((item: any) => ({
           id: item.id,
           name: item.name,
           rarity: item.rarity,
