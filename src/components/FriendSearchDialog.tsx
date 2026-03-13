@@ -245,7 +245,7 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
             placeholder="Tìm theo tên hoặc email..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className={`pl-9 ${isDark ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500" : "bg-pink-50/50 border-pink-100 placeholder:text-gray-400"}`}
+            className={`pl-9 ${isDark ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500" : "bg-pink-50/50 border-pink-100 text-gray-900 placeholder:text-gray-400"}`}
           />
         </div>
         <div className="flex-1 overflow-y-auto space-y-1 mt-2">
@@ -267,7 +267,7 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate flex items-center gap-1.5">
+                  <p className={`text-sm font-medium truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
                     {r.full_name || r.email.split("@")[0]}
                     {r.is_member && (
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>
@@ -275,7 +275,7 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
                       </span>
                     )}
                   </p>
-                  <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{r.email}</p>
+                  <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-500"}`}>{r.email}</p>
                 </div>
                 {renderActionButton(r)}
               </div>

@@ -374,7 +374,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
         <DialogContent className={`max-w-lg max-h-[80vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
           <DialogHeader>
-            <DialogTitle className={isDark ? "text-gray-100" : ""}>🎵 Tìm kiếm nhạc</DialogTitle>
+            <DialogTitle className={isDark ? "text-gray-100" : "text-black"}>Tìm kiếm nhạc</DialogTitle>
           </DialogHeader>
           <div className="flex gap-2">
             <Input
@@ -428,7 +428,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       <Dialog open={playlistOpen} onOpenChange={setPlaylistOpen}>
         <DialogContent className={`max-w-2xl max-h-[100vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
           <DialogHeader>
-            <DialogTitle className={isDark ? "text-gray-100" : "text-gray-300"}>
+            <DialogTitle className={isDark ? "text-gray-100" : "text-black"}>
               <div className="flex items-center gap-2">
                 <ListMusic className="h-5 w-5" />
                 Playlist ({playlist.length} bài)
@@ -453,6 +453,14 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                     }`}
                     onClick={() => setCurrentIndex(i)}
                   >
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      onClick={(e) => { e.stopPropagation(); removeFromPlaylist(i); }} 
+                      className={`h-8 w-8 shrink-0 ${isDark ? "text-gray-400 hover:text-red-400 hover:bg-gray-800" : "text-gray-500 hover:text-red-500 hover:bg-red-50"}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                     <div className="relative w-10 h-10 shrink-0">
                       <img src={track.thumbnail} alt="" className="w-10 h-10 rounded object-cover" />
                       {i === currentIndex && isPlaying && (
@@ -463,9 +471,9 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                         </div>
                       )}
                     </div>
-                    <div className="flex-1 min-w-0 pr-2 overflow-hidden max-w-[26%] md:max-w-[40%]">
+                    <div className="flex-1 min-w-0 pr-2 overflow-hidden max-w-[70%] md:max-w-[100%]">
                       <div className={`text-sm font-medium leading-tight h-5 ${i === currentIndex ? "text-pink-500" : (isDark ? "text-gray-100" : "text-gray-900")}`} title={track.title}>
-                        {track.title.length > 50 ? (
+                        {track.title.length > 48 ? (
                           <div className="whitespace-nowrap animate-marquee" data-text={track.title}>{track.title}</div>
                         ) : (
                           <div className="truncate">{track.title}</div>
@@ -473,14 +481,6 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                       </div>
                       <p className={`text-xs truncate leading-tight ${isDark ? "text-gray-400" : "text-gray-500"}`} title={track.artist}>{track.artist}</p>
                     </div>
-                    <Button 
-                      size="icon" 
-                      variant="ghost" 
-                      onClick={(e) => { e.stopPropagation(); removeFromPlaylist(i); }} 
-                      className={`h-8 w-8 shrink-0 transition-all opacity-0 group-hover:opacity-100 ${isDark ? "text-gray-400 hover:text-red-400 hover:bg-gray-800" : "text-gray-500 hover:text-red-500 hover:bg-red-50"}`}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
                   </div>
                 ))}
               </div>
