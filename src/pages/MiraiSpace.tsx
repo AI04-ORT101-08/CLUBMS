@@ -2923,6 +2923,14 @@ const MiraiSpace = () => {
                   setMobileTab("home");
                 }
               },
+              { 
+                customIcon: wuwaLogo, 
+                label: "Wuthering Waves",
+                onClick: () => {
+                  setActiveView(activeView === "wuwa" ? "feed" : "wuwa");
+                  setMobileTab("home");
+                }
+              },
               ...(isClubMember
                 ? [{ icon: ArrowRightLeft, label: "Tài khoản nội bộ", onClick: () => navigate("/admin") }]
                 : []),
