@@ -59,8 +59,10 @@ import SpaceHoyoverseTab from "@/components/SpaceHoyoverseTab";
 import SpaceF1Tab from "@/components/SpaceF1Tab";
 import SpaceUmaMusumeTab from "@/components/SpaceUmaMusumeTab";
 import SpaceMangaTab from "@/components/SpaceMangaTab";
+import SpaceWutheringWavesTab from "@/components/SpaceWutheringWavesTab";
 import f1Logo from "@/assets/f1-logo.png";
 import umaLogo from "@/assets/uma-musume-logo.png";
+import wuwaLogo from "@/assets/wuthering-waves-logo.png";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import AvatarWithFrame from "@/components/AvatarWithFrame";
 import { Progress } from "@/components/ui/progress";
@@ -202,9 +204,9 @@ const MiraiSpace = () => {
     { id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]
   >([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
-  const [activeView, setActiveView] = useState<"feed" | "dashboard" | "hoyoverse" | "f1" | "umamusume" | "manga">("feed");
+  const [activeView, setActiveView] = useState<"feed" | "dashboard" | "hoyoverse" | "f1" | "umamusume" | "manga" | "wuwa">("feed");
   const [mobileTab, setMobileTab] = useState<
-    "home" | "search" | "friends" | "notifications" | "menu" | "event" | "hoyoverse" | "f1" | "umamusume" | "manga"
+    "home" | "search" | "friends" | "notifications" | "menu" | "event" | "hoyoverse" | "f1" | "umamusume" | "manga" | "wuwa"
   >("home");
   const [friendsList, setFriendsList] = useState<
     {
@@ -2555,6 +2557,20 @@ const MiraiSpace = () => {
           </div>
         </div>
 
+        {/* Mobile/Tablet: WuWa view */}
+        <div className={`${activeView === "wuwa" && mobileTab === "home" ? "block lg:hidden" : "hidden"}`}>
+          <div className="max-w-2xl mx-auto">
+            <SpaceWutheringWavesTab isDark={isDark} />
+          </div>
+        </div>
+
+        {/* Mobile: WuWa tab */}
+        <div className={`${mobileTab === "wuwa" ? "block lg:hidden" : "hidden"}`}>
+          <div className="max-w-2xl mx-auto">
+            <SpaceWutheringWavesTab isDark={isDark} />
+          </div>
+        </div>
+
         {/* Mobile: Friends tab */}
         <div
           className={`px-4 md:px-6 py-3 space-y-1 max-w-2xl mx-auto ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}
@@ -2907,6 +2923,14 @@ const MiraiSpace = () => {
                   setMobileTab("home");
                 }
               },
+              { 
+                customIcon: wuwaLogo, 
+                label: "Wuthering Waves",
+                onClick: () => {
+                  setActiveView(activeView === "wuwa" ? "feed" : "wuwa");
+                  setMobileTab("home");
+                }
+              },
               ...(isClubMember
                 ? [{ icon: ArrowRightLeft, label: "Tài khoản nội bộ", onClick: () => navigate("/admin") }]
                 : []),
@@ -3007,7 +3031,8 @@ const MiraiSpace = () => {
             activeView === "hoyoverse" ||
             activeView === "f1" ||
             activeView === "umamusume" ||
-            activeView === "manga") && (
+            activeView === "manga" ||
+            activeView === "wuwa") && (
             <div
               className={`mx-auto px-0 md:px-4 lg:px-3 py-1 md:py-2 lg:py-3 max-w-2xl lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5`}
             >
@@ -3102,6 +3127,12 @@ const MiraiSpace = () => {
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "manga" ? (isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
                   >
                     <BookOpen className="h-4 w-4" /> Manga
+                  </button>
+                  <button
+                    onClick={() => setActiveView(activeView === "wuwa" ? "feed" : "wuwa")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "wuwa" ? (isDark ? "bg-cyan-500/20 text-cyan-300" : "bg-cyan-100 text-cyan-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                  >
+                    <img src={wuwaLogo} alt="WuWa" className="h-4 w-4 object-contain" /> Wuthering Waves
                   </button>
                   {isClubMember && (
                     <button
@@ -3776,6 +3807,12 @@ const MiraiSpace = () => {
                 {activeView === "manga" && (
                   <div className="hidden lg:block">
                     <SpaceMangaTab isDark={isDark} />
+                  </div>
+                )}
+
+                {activeView === "wuwa" && (
+                  <div className="hidden lg:block">
+                    <SpaceWutheringWavesTab isDark={isDark} />
                   </div>
                 )}
               </div>
