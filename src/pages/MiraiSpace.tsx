@@ -2557,6 +2557,20 @@ const MiraiSpace = () => {
           </div>
         </div>
 
+        {/* Mobile/Tablet: WuWa view */}
+        <div className={`${activeView === "wuwa" && mobileTab === "home" ? "block lg:hidden" : "hidden"}`}>
+          <div className="max-w-2xl mx-auto">
+            <SpaceWutheringWavesTab isDark={isDark} />
+          </div>
+        </div>
+
+        {/* Mobile: WuWa tab */}
+        <div className={`${mobileTab === "wuwa" ? "block lg:hidden" : "hidden"}`}>
+          <div className="max-w-2xl mx-auto">
+            <SpaceWutheringWavesTab isDark={isDark} />
+          </div>
+        </div>
+
         {/* Mobile: Friends tab */}
         <div
           className={`px-4 md:px-6 py-3 space-y-1 max-w-2xl mx-auto ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}
