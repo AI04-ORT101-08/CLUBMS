@@ -3809,6 +3809,12 @@ const MiraiSpace = () => {
                     <SpaceMangaTab isDark={isDark} />
                   </div>
                 )}
+
+                {activeView === "wuwa" && (
+                  <div className="hidden lg:block">
+                    <SpaceWutheringWavesTab isDark={isDark} />
+                  </div>
+                )}
               </div>
               {/* End center column */}
 
