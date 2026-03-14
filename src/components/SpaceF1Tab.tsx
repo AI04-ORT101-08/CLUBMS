@@ -227,6 +227,7 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
     { id: "standings", label: "BXH", icon: <Trophy className="h-3.5 w-3.5" /> },
     { id: "results", label: "Kết quả", icon: <Award className="h-3.5 w-3.5" /> },
+    { id: "telemetry", label: "Telemetry", icon: <Activity className="h-3.5 w-3.5" /> },
     { id: "schedule", label: "Lịch đua", icon: <Calendar className="h-3.5 w-3.5" /> },
     { id: "drivers", label: "Tay đua", icon: <Users className="h-3.5 w-3.5" /> },
   ];
