@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Slider } from "@/components/ui/slider";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -127,6 +128,48 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       progress,
     }));
   }, [currentIndex, volume, loopMode, progress, userId]);
+
+  // Detect overflow titles to apply marquee only when needed
+  useEffect(() => {
+    const detectOverflow = () => {
+      const containers = document.querySelectorAll(".track-title-container");
+      containers.forEach((container: any) => {
+        const textEl = container.querySelector(".track-title-text");
+        if (textEl && container) {
+          // Reset animation first
+          textEl.classList.remove("is-overflow");
+          
+          // Force reflow
+          void textEl.offsetWidth;
+          
+          // Check if text is overflowing (add some buffer for safety)
+          const containerWidth = container.clientWidth - 48; // subtract gradient width
+          const textWidth = textEl.scrollWidth;
+          const isOverflowing = textWidth > containerWidth;
+          
+          if (isOverflowing) {
+            textEl.classList.add("is-overflow");
+            // Set CSS variable for animation distance
+            textEl.style.setProperty('--marquee-distance', `-${textWidth - containerWidth + 20}px`);
+          }
+        }
+      });
+    };
+
+    // Run multiple times to ensure DOM is ready
+    const timer1 = setTimeout(detectOverflow, 100);
+    const timer2 = setTimeout(detectOverflow, 300);
+    const timer3 = setTimeout(detectOverflow, 500);
+    
+    window.addEventListener("resize", detectOverflow);
+
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      clearTimeout(timer3);
+      window.removeEventListener("resize", detectOverflow);
+    };
+  }, [playlist, searchResults, searchOpen, playlistOpen]);
 
   const currentTrack = currentIndex >= 0 && currentIndex < playlist.length ? playlist[currentIndex] : null;
 
@@ -372,7 +415,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
 
       {/* Search Dialog */}
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
-        <DialogContent className={`max-w-lg max-h-[80vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
+        <DialogContent className={`max-w-md w-[95vw] md:max-w-lg max-h-[80vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
           <DialogHeader>
             <DialogTitle className={isDark ? "text-gray-100" : "text-black"}>Tìm kiếm nhạc</DialogTitle>
           </DialogHeader>
@@ -394,41 +437,64 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                 Nhập tên bài hát để tìm kiếm
               </p>
             )}
-            {searchResults.map((track) => (
-              <div
-                key={track.videoId}
-                onClick={() => playTrackFromSearch(track)}
-                className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer transition-colors ${isDark ? "hover:bg-gray-800" : "hover:bg-gray-50"}`}
-              >
-                <div className="relative w-12 h-12 shrink-0">
-                  <img src={track.thumbnail} alt="" className="w-12 h-12 rounded object-cover" />
-                  <div className={`absolute inset-0 rounded flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity ${isDark ? "bg-black/50" : "bg-black/30"}`}>
-                    <Play className="h-5 w-5 text-white" />
+                {searchResults.map((track) => (
+                  <div
+                    key={track.videoId}
+                    className={`flex items-center gap-3 p-2.5 rounded-lg transition-colors group ${isDark ? "hover:bg-gray-800" : "hover:bg-gray-50"}`}
+                  >
+                    <div 
+                      className="relative w-12 h-12 shrink-0 cursor-pointer"
+                      onClick={() => playTrackFromSearch(track)}
+                    >
+                      <img src={track.thumbnail} alt="" className="w-12 h-12 rounded object-cover" />
+                      <div className={`absolute inset-0 rounded flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity ${isDark ? "bg-black/50" : "bg-black/30"}`}>
+                        <Play className="h-5 w-5 text-white" />
+                      </div>
+                    </div>
+                    <div className="flex-1 min-w-0 track-title">
+                      <span className={`track-title__inner text-sm font-medium ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                        {track.title}
+                      </span>
+                      <p className={`text-xs truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{track.artist} • {track.duration}</p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            size="icon" variant="ghost"
+                            onClick={(e) => { e.stopPropagation(); playTrackFromSearch(track); }}
+                            className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-500 hover:text-pink-500"}`}
+                          >
+                            <Play className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">Chơi ngay</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            size="icon" variant="ghost"
+                            onClick={(e) => { e.stopPropagation(); addToPlaylist(track); toast({ title: "Đã thêm vào playlist" }); }}
+                            className={`h-8 w-8 ${playlist.find(t => t.videoId === track.videoId) ? "text-green-500" : (isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-500 hover:text-pink-500")}`}
+                            disabled={!!playlist.find(t => t.videoId === track.videoId)}
+                          >
+                            <Plus className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">Thêm vào queue</TooltipContent>
+                      </Tooltip>
+                    </div>
                   </div>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className={`text-sm font-medium truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>{track.title}</p>
-                  <p className={`text-xs truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{track.artist} • {track.duration}</p>
-                </div>
-                <Button
-                  size="icon" variant="ghost"
-                  onClick={(e) => { e.stopPropagation(); addToPlaylist(track); toast({ title: "Đã thêm vào playlist" }); }}
-                  className={`shrink-0 h-8 w-8 ${playlist.find(t => t.videoId === track.videoId) ? "text-green-500" : (isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-500 hover:text-pink-500")}`}
-                  disabled={!!playlist.find(t => t.videoId === track.videoId)}
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
+                ))}
           </ScrollArea>
         </DialogContent>
       </Dialog>
 
       {/* Playlist Dialog */}
       <Dialog open={playlistOpen} onOpenChange={setPlaylistOpen}>
-        <DialogContent className={`max-w-2xl max-h-[100vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
+        <DialogContent className={`max-w-sm w-[90vw] md:max-w-md max-h-[70vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
           <DialogHeader>
-            <DialogTitle className={isDark ? "text-gray-100" : "text-black"}>
+            <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>
               <div className="flex items-center gap-2">
                 <ListMusic className="h-5 w-5" />
                 Playlist ({playlist.length} bài)
@@ -446,21 +512,13 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                 {playlist.map((track, i) => (
                   <div
                     key={`${track.videoId}-${i}`}
-                    className={`flex items-center gap-3 p-1 rounded-lg cursor-pointer transition-colors group ${
+                    className={`flex items-center gap-2 p-1.5 rounded-lg cursor-pointer transition-colors group ${
                       i === currentIndex
                         ? (isDark ? "bg-pink-900/30 border border-pink-500/30" : "bg-pink-50 border border-pink-200")
                         : (isDark ? "hover:bg-gray-800" : "hover:bg-gray-50")
                     }`}
                     onClick={() => setCurrentIndex(i)}
                   >
-                    <Button 
-                      size="icon" 
-                      variant="ghost" 
-                      onClick={(e) => { e.stopPropagation(); removeFromPlaylist(i); }} 
-                      className={`h-8 w-8 shrink-0 ${isDark ? "text-gray-400 hover:text-red-400 hover:bg-gray-800" : "text-gray-500 hover:text-red-500 hover:bg-red-50"}`}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
                     <div className="relative w-10 h-10 shrink-0">
                       <img src={track.thumbnail} alt="" className="w-10 h-10 rounded object-cover" />
                       {i === currentIndex && isPlaying && (
@@ -471,15 +529,42 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                         </div>
                       )}
                     </div>
-                    <div className="flex-1 min-w-0 pr-2 overflow-hidden max-w-[70%] md:max-w-[100%]">
-                      <div className={`text-sm font-medium leading-tight h-5 ${i === currentIndex ? "text-pink-500" : (isDark ? "text-gray-100" : "text-gray-900")}`} title={track.title}>
-                        {track.title.length > 48 ? (
-                          <div className="whitespace-nowrap animate-marquee" data-text={track.title}>{track.title}</div>
-                        ) : (
-                          <div className="truncate">{track.title}</div>
-                        )}
+                    <div className="flex-1 min-w-0 overflow-hidden">
+                      <div className="relative overflow-hidden track-title-container">
+                        <p className={`track-title-text text-sm font-medium whitespace-nowrap ${
+                          i === currentIndex ? "text-pink-500" : (isDark ? "text-gray-100" : "text-gray-900")
+                        }`}>
+                          {track.title}
+                        </p>
+                        <div className={`absolute top-0 right-0 w-12 h-full pointer-events-none bg-gradient-to-l ${
+                          i === currentIndex 
+                            ? (isDark ? "from-pink-900/30 via-pink-900/20" : "from-pink-50 via-pink-50/80")
+                            : (isDark ? "from-gray-900 via-gray-900/80 group-hover:from-gray-800 group-hover:via-gray-800/80" : "from-white via-white/80 group-hover:from-gray-50 group-hover:via-gray-50/80")
+                        } to-transparent`} />
                       </div>
-                      <p className={`text-xs truncate leading-tight ${isDark ? "text-gray-400" : "text-gray-500"}`} title={track.artist}>{track.artist}</p>
+                      <p className={`text-xs truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{track.artist}</p>
+                    </div>
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      {i !== currentIndex && (
+                        <Button 
+                          size="icon" 
+                          variant="ghost" 
+                          onClick={(e) => { e.stopPropagation(); setCurrentIndex(i); setIsPlaying(true); }} 
+                          className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-pink-400 hover:bg-gray-700" : "text-gray-500 hover:text-pink-500 hover:bg-pink-100"}`}
+                          title="Chơi ngay"
+                        >
+                          <Play className="h-4 w-4" />
+                        </Button>
+                      )}
+                      <Button 
+                        size="icon" 
+                        variant="ghost" 
+                        onClick={(e) => { e.stopPropagation(); removeFromPlaylist(i); }} 
+                        className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-red-400 hover:bg-gray-700" : "text-gray-500 hover:text-red-500 hover:bg-red-100"}`}
+                        title="Xoá khỏi queue"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -531,13 +616,13 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                 {currentTrack ? (
                   <>
                     <img src={currentTrack.thumbnail} alt="" className="w-8 h-8 md:w-9 md:h-9 rounded object-cover shrink-0" />
-                    <div className="min-w-0 overflow-hidden">
-                      {/* Title with marquee */}
-                      <div className={`text-[11px] md:text-xs lg:text-sm font-semibold leading-tight h-4 md:h-5 max-w-[80px] md:max-w-[150px] lg:max-w-[250px] ${isDark ? "text-gray-100" : "text-gray-900"}`} title={currentTrack.title}>
-                        <div className="whitespace-nowrap animate-marquee">{currentTrack.title}</div>
+                    <div className="min-w-0 flex-1 lg:flex-none lg:w-[300px]">
+                      <div className="track-title">
+                        <span className={`track-title__inner text-[11px] md:text-xs lg:text-sm font-semibold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                          {currentTrack.title}
+                        </span>
                       </div>
-                      {/* Artist and duration without marquee */}
-                      <p className={`text-[9px] md:text-[10px] lg:text-xs truncate max-w-[80px] md:max-w-[150px] lg:max-w-[250px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                      <p className={`text-[9px] md:text-[10px] lg:text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                         {currentTrack.artist} • {currentTrack.duration}
                       </p>
                     </div>

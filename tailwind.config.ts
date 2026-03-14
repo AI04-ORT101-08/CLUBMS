@@ -136,6 +136,10 @@ export default {
             opacity: "0",
           },
         },
+        marquee: {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-100%)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -143,6 +147,7 @@ export default {
         "sakura-fall": "sakura-fall linear infinite",
         "snow-fall": "snow-fall linear infinite",
         "f1-race": "f1-race linear infinite",
+        marquee: "marquee 10s linear infinite",
       },
     },
   },

@@ -137,59 +137,59 @@ const BugReportBubble = () => {
         </button>
       )}
 
-      {/* Report panel - liquid glass style */}
+      {/* Report panel - solid theme like MiraiSpace */}
       {open && (
-        <div className="fixed bottom-20 right-4 z-50 w-[340px] max-h-[80vh] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-200 bg-white/10 backdrop-blur-md border border-white/20">
+        <div className="fixed bottom-20 right-4 z-50 w-[340px] max-h-[80vh] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-200 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-white/20">
+          <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center gap-2">
               <Bug className="w-4 h-4 text-destructive" />
-              <h3 className="font-semibold text-sm text-white">Báo cáo lỗi</h3>
+              <h3 className="font-semibold text-sm text-gray-900 dark:text-white">Báo cáo lỗi</h3>
             </div>
-            <button onClick={handleClose} className="text-white/60 hover:text-white transition-colors">
+            <button onClick={handleClose} className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50 dark:bg-gray-900">
             {reportCode ? (
               <div className="text-center py-6 space-y-4">
-                <CheckCircle2 className="w-12 h-12 text-green-400 mx-auto" />
+                <CheckCircle2 className="w-12 h-12 text-green-500 dark:text-green-400 mx-auto" />
                 <div>
-                  <p className="font-medium text-sm text-white">Đã gửi yêu cầu!</p>
-                  <p className="text-xs text-white/60 mt-1">Mã yêu cầu của bạn là:</p>
+                  <p className="font-medium text-sm text-gray-900 dark:text-white">Đã gửi yêu cầu!</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">Mã yêu cầu của bạn là:</p>
                   <p className="text-xl font-bold font-mono text-destructive mt-2">{reportCode}</p>
                 </div>
-                <p className="text-xs text-white/60">
+                <p className="text-xs text-gray-600 dark:text-gray-400">
                   Email xác nhận đã được gửi về địa chỉ email của bạn.
                 </p>
-                <Button variant="outline" size="sm" onClick={handleClose} className="border-white/20 text-white hover:bg-white/10">
+                <Button variant="outline" size="sm" onClick={handleClose} className="border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800">
                   Đóng
                 </Button>
               </div>
             ) : (
               <>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/80">Họ và tên <span className="text-destructive">*</span></label>
+                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Họ và tên <span className="text-destructive">*</span></label>
                   {touched.name && validationErrors.name && (
-                    <p className="text-xs text-red-400">{validationErrors.name}</p>
+                    <p className="text-xs text-red-500 dark:text-red-400">{validationErrors.name}</p>
                   )}
                   <Input
                     placeholder="Nguyễn Văn A"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     onBlur={() => markTouched("name")}
-                    className="h-9 text-sm"
+                    className="h-9 text-sm bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                     readOnly={isLoggedIn}
                     disabled={isLoggedIn}
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/80">Email <span className="text-destructive">*</span></label>
+                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Email <span className="text-destructive">*</span></label>
                   {touched.email && validationErrors.email && (
-                    <p className="text-xs text-red-400">{validationErrors.email}</p>
+                    <p className="text-xs text-red-500 dark:text-red-400">{validationErrors.email}</p>
                   )}
                   <Input
                     type="email"
@@ -197,34 +197,34 @@ const BugReportBubble = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     onBlur={() => markTouched("email")}
-                    className="h-9 text-sm"
+                    className="h-9 text-sm bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                     readOnly={isLoggedIn}
                     disabled={isLoggedIn}
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/80">Nội dung lỗi <span className="text-destructive">*</span></label>
+                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Nội dung lỗi <span className="text-destructive">*</span></label>
                   <Textarea
                     placeholder="Mô tả lỗi bạn gặp phải..."
                     value={errorContent}
                     onChange={(e) => setErrorContent(e.target.value)}
-                    className="text-sm min-h-[60px] resize-none"
+                    className="text-sm min-h-[60px] resize-none bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/80">Giải thích lỗi <span className="text-destructive">*</span></label>
+                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Giải thích lỗi <span className="text-destructive">*</span></label>
                   <Textarea
                     placeholder="Bạn đang làm gì khi gặp lỗi này..."
                     value={errorExplanation}
                     onChange={(e) => setErrorExplanation(e.target.value)}
-                    className="text-sm min-h-[60px] resize-none"
+                    className="text-sm min-h-[60px] resize-none bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/80">Ảnh chụp màn hình <span className="text-white/40">(tuỳ chọn)</span></label>
+                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Ảnh chụp màn hình <span className="text-gray-500 dark:text-gray-400">(tuỳ chọn)</span></label>
                   <input
                     ref={fileRef}
                     type="file"
@@ -234,10 +234,10 @@ const BugReportBubble = () => {
                   />
                   {screenshotPreview ? (
                     <div className="relative">
-                      <img src={screenshotPreview} alt="Screenshot" className="w-full rounded-lg border border-white/20" />
+                      <img src={screenshotPreview} alt="Screenshot" className="w-full rounded-lg border border-gray-300 dark:border-gray-600" />
                       <button
                         onClick={() => { setScreenshot(null); setScreenshotPreview(null); }}
-                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white/80 hover:text-white"
+                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/70"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -245,7 +245,7 @@ const BugReportBubble = () => {
                   ) : (
                     <button
                       onClick={() => fileRef.current?.click()}
-                      className="w-full border border-dashed border-white/20 rounded-lg p-3 flex items-center justify-center gap-2 text-xs text-white/40 hover:border-white/40 hover:text-white/60 transition-colors"
+                      className="w-full border border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-3 flex items-center justify-center gap-2 text-xs text-gray-500 dark:text-gray-400 hover:border-gray-400 dark:hover:border-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors bg-white dark:bg-gray-800"
                     >
                       <ImagePlus className="w-4 h-4" />
                       Tải ảnh lên
@@ -258,7 +258,7 @@ const BugReportBubble = () => {
 
           {/* Footer */}
           {!reportCode && (
-            <div className="p-4 border-t border-white/20">
+            <div className="p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
               <Button
                 onClick={handleSubmit}
                 disabled={loading || !isFormValid}

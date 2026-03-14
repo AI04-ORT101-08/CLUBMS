@@ -452,38 +452,43 @@ Primary/accent colors remain theme-specific.
   }
 }
 
-/* Marquee animation for scrolling text - seamless loop */
+/* Dropdown menu light mode fix */
+/* In light mode (no .dark class), foreground is still white due to dark-first design */
+/* Override dropdown text and hover to be readable */
+html:not(.dark) .dropdown-light-mode {
+  color: #111827 !important;
+}
+
+html:not(.dark) .dropdown-item-light-mode {
+  color: #111827 !important;
+}
+
+html:not(.dark) .dropdown-item-light-mode:focus,
+html:not(.dark) .dropdown-item-light-mode[data-highlighted] {
+  background-color: #cbd5e1 !important;
+  color: #111827 !important;
+}
+
+html:not(.dark) .dropdown-light-mode button {
+  color: #111827 !important;
+}
+
+html:not(.dark) .dropdown-light-mode button:hover {
+  color: #111827 !important;
+  background-color: transparent !important;
+}
+/* Marquee animation for long text in music player */
 @keyframes marquee {
-  0% {
-    transform: translateX(0%);
+  0%, 15% {
+    transform: translateX(0);
   }
-  100% {
-    transform: translateX(-50%);
+  85%, 100% {
+    transform: translateX(var(--marquee-distance, -100px));
   }
 }
 
-.animate-marquee {
+.track-title-text.is-overflow {
   display: inline-block;
+  animation: marquee 10s ease-in-out infinite;
   padding-right: 2rem;
-  animation: marquee 15s linear infinite;
-  animation-delay: 2s;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-/* Duplicate text for seamless loop */
-.animate-marquee::after {
-  content: attr(data-text);
-  padding-left: 2rem;
-}
-
-/* Only apply marquee to text that overflows */
-.marquee-container {
-  position: relative;
-}
-
-.marquee-container:hover .animate-marquee {
-  animation-play-state: paused;
 }
