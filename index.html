@@ -5,6 +5,59 @@
     <link rel="icon" href="/favicon.jpg" type="image/jpeg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MyMirai</title>
+    <style>
+      @keyframes marquee {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-100%); }
+      }
+
+      .track-title {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        position: relative;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .track-title__inner {
+        display: inline-block;
+        white-space: nowrap;
+      }
+
+      /* Khi có class .is-overflow thì mới chạy animation */
+      .track-title.is-overflow .track-title__inner {
+        animation: marquee 15s linear infinite;
+        padding-right: 50px; /* Tạo khoảng hở khi loop lại */
+      }
+
+      /* Hiệu ứng fade mờ bên phải khi có overflow */
+      .track-title.is-overflow {
+        mask-image: linear-gradient(to right, black 0%, black calc(100% - 32px), transparent 100%);
+        -webkit-mask-image: linear-gradient(to right, black 0%, black calc(100% - 32px), transparent 100%);
+      }
+
+      /* Tạm dừng animation khi hover */
+      .track-title:hover .track-title__inner {
+        animation-play-state: paused;
+      }
+
+      /* Fallback cho trường hợp không có marquee */
+      .track-title:not(.is-overflow) .track-title__inner {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Custom scrollbar cho ScrollArea */
+      [data-radix-scroll-area-viewport] {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      [data-radix-scroll-area-viewport]::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
     <meta name="description" content="Nền tảng quản lý thông minh dành cho Câu lạc bộ Mirai JC" />
     <meta name="author" content="Mirai JC" />
 

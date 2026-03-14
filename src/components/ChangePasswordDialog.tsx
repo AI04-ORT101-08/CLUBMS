@@ -9,9 +9,10 @@ import { Loader2, KeyRound } from 'lucide-react';
 
 interface ChangePasswordDialogProps {
   inDrawer?: boolean;
+  inDropdown?: boolean;
 }
 
-export const ChangePasswordDialog = ({ inDrawer = false }: ChangePasswordDialogProps) => {
+export const ChangePasswordDialog = ({ inDrawer = false, inDropdown = false }: ChangePasswordDialogProps) => {
   const [open, setOpen] = useState(false);
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -95,9 +96,8 @@ export const ChangePasswordDialog = ({ inDrawer = false }: ChangePasswordDialogP
 
   return (
     <>
-      <Button 
-        variant="ghost" 
-        className="justify-start w-full"
+      <div
+        className="flex items-center justify-start w-full px-2 py-1.5 text-sm cursor-pointer"
         onClick={(e) => {
           if (inDrawer) {
             e.preventDefault();
@@ -108,7 +108,7 @@ export const ChangePasswordDialog = ({ inDrawer = false }: ChangePasswordDialogP
       >
         <KeyRound className="mr-2 h-4 w-4" />
         Đổi mật khẩu
-      </Button>
+      </div>
       <Dialog open={open} onOpenChange={setOpen} modal={true}>
       <DialogContent>
         <DialogHeader>

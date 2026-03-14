@@ -452,15 +452,16 @@ const Navigation = () => {
                         </div>
                       </DropdownMenuLabel>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem asChild>
+                      <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="p-0">
                         <AvatarUploadDialog
                           currentAvatarUrl={userProfile?.avatar_url}
                           userEmail={user?.email}
                           onAvatarUpdated={refreshProfile}
+                          inDropdown={true}
                         />
                       </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
-                        <ChangePasswordDialog />
+                      <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="p-0">
+                        <ChangePasswordDialog inDropdown={true} />
                       </DropdownMenuItem>
                       {isAdmin && (
                         <>
