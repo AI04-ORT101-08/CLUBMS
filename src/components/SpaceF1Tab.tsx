@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
-import { Loader2, Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Timer, Flag, TrendingUp, Hash, Star, X, ExternalLink, Award, Wrench, Building2, User } from "lucide-react";
+import { Loader2, Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Timer, Flag, TrendingUp, Hash, Star, X, ExternalLink, Award, Wrench, Building2, User, Activity } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import f1Logo from "@/assets/f1-logo.png";
 import F1RaceResults from "@/components/f1/F1RaceResults";
+import F1TelemetryTab from "@/components/f1/F1TelemetryTab";
 
 const API = "https://api.openf1.org/v1";
 
@@ -120,7 +121,7 @@ interface Meeting {
 }
 interface Session { session_key: number; session_name: string; session_type: string; meeting_key: number; date_start: string; date_end: string; }
 
-type TabType = "standings" | "schedule" | "drivers" | "results";
+type TabType = "standings" | "schedule" | "drivers" | "results" | "telemetry";
 interface SpaceF1TabProps { isDark: boolean; }
 
 const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
@@ -226,6 +227,7 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
     { id: "standings", label: "BXH", icon: <Trophy className="h-3.5 w-3.5" /> },
     { id: "results", label: "Kết quả", icon: <Award className="h-3.5 w-3.5" /> },
+    { id: "telemetry", label: "Telemetry", icon: <Activity className="h-3.5 w-3.5" /> },
     { id: "schedule", label: "Lịch đua", icon: <Calendar className="h-3.5 w-3.5" /> },
     { id: "drivers", label: "Tay đua", icon: <Users className="h-3.5 w-3.5" /> },
   ];
@@ -651,6 +653,11 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
           {/* ── RESULTS ── */}
           {activeTab === "results" && (
             <F1RaceResults isDark={isDark} />
+          )}
+
+          {/* ── TELEMETRY ── */}
+          {activeTab === "telemetry" && (
+            <F1TelemetryTab isDark={isDark} />
           )}
 
           {/* ── DRIVERS ── */}
