@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
-import { Loader2, Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Timer, Flag, TrendingUp, Hash, Star, X, ExternalLink, Award, Wrench, Building2, User } from "lucide-react";
+import { Loader2, Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Timer, Flag, TrendingUp, Hash, Star, X, ExternalLink, Award, Wrench, Building2, User, Activity } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import f1Logo from "@/assets/f1-logo.png";
 import F1RaceResults from "@/components/f1/F1RaceResults";
+import F1TelemetryTab from "@/components/f1/F1TelemetryTab";
 
 const API = "https://api.openf1.org/v1";
 
