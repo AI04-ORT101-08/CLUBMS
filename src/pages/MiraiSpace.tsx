@@ -61,6 +61,7 @@ import SpaceMangaTab from "@/components/SpaceMangaTab";
 import SpaceWutheringWavesTab from "@/components/SpaceWutheringWavesTab";
 import f1Logo from "@/assets/f1-logo.png";
 import wuwaLogo from "@/assets/wuthering-waves-logo.png";
+import umaLogo from "@/assets/uma-musume-logo.png";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import AvatarWithFrame from "@/components/AvatarWithFrame";
 import { Progress } from "@/components/ui/progress";
