@@ -1,3 +1,4 @@
+import { f1Fetch } from "@/lib/openf1RateLimiter";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Loader2, Activity, Gauge, Timer, Fuel, AlertTriangle, Flag,
@@ -111,10 +112,10 @@ const F1TelemetryTab = ({ isDark }: { isDark: boolean }) => {
     (async () => {
       try {
         const yr = new Date().getFullYear();
-        let res = await fetch(`${API}/meetings?year=${yr}`);
+        let res = await f1Fetch(`${API}/meetings?year=${yr}`);
         let data: Meeting[] = res.ok ? await res.json() : [];
         if (!data.length) {
-          res = await fetch(`${API}/meetings?year=2025`);
+          res = await f1Fetch(`${API}/meetings?year=2025`);
           data = res.ok ? await res.json() : [];
         }
         if (!c) {
@@ -139,7 +140,7 @@ const F1TelemetryTab = ({ isDark }: { isDark: boolean }) => {
     let c = false;
     (async () => {
       try {
-        const res = await fetch(`${API}/sessions?meeting_key=${selectedMeeting}`);
+        const res = await f1Fetch(`${API}/sessions?meeting_key=${selectedMeeting}`);
         const data: Session[] = res.ok ? await res.json() : [];
         if (!c) {
           setSessions(data);
@@ -158,7 +159,7 @@ const F1TelemetryTab = ({ isDark }: { isDark: boolean }) => {
     let c = false;
     (async () => {
       try {
-        const res = await fetch(`${API}/drivers?session_key=${selectedSession}`);
+        const res = await f1Fetch(`${API}/drivers?session_key=${selectedSession}`);
         const data: Driver[] = res.ok ? await res.json() : [];
         if (!c) {
           const map: Record<number, Driver> = {};
@@ -180,12 +181,12 @@ const F1TelemetryTab = ({ isDark }: { isDark: boolean }) => {
       try {
         const driverParam = selectedDriver ? `&driver_number=${selectedDriver}` : "";
         const [posRes, lapRes, pitRes, stintRes, rcRes, intRes] = await Promise.all([
-          fetch(`${API}/position?session_key=${selectedSession}${driverParam}`),
-          fetch(`${API}/laps?session_key=${selectedSession}${driverParam}`),
-          fetch(`${API}/pit?session_key=${selectedSession}${driverParam}`),
-          fetch(`${API}/stints?session_key=${selectedSession}${driverParam}`),
-          fetch(`${API}/race_control?session_key=${selectedSession}`),
-          fetch(`${API}/intervals?session_key=${selectedSession}${driverParam}`),
+          f1Fetch(`${API}/position?session_key=${selectedSession}${driverParam}`),
+          f1Fetch(`${API}/laps?session_key=${selectedSession}${driverParam}`),
+          f1Fetch(`${API}/pit?session_key=${selectedSession}${driverParam}`),
+          f1Fetch(`${API}/stints?session_key=${selectedSession}${driverParam}`),
+          f1Fetch(`${API}/race_control?session_key=${selectedSession}`),
+          f1Fetch(`${API}/intervals?session_key=${selectedSession}${driverParam}`),
         ]);
 
         if (!c) {
@@ -213,7 +214,7 @@ const F1TelemetryTab = ({ isDark }: { isDark: boolean }) => {
       setDataLoading(true);
       try {
         // Only fetch latest 200 entries for performance
-        const res = await fetch(`${API}/car_data?session_key=${selectedSession}&driver_number=${selectedDriver}&speed>=0`);
+        const res = await f1Fetch(`${API}/car_data?session_key=${selectedSession}&driver_number=${selectedDriver}&speed>=0`);
         const data: CarData[] = res.ok ? await res.json() : [];
         if (!c) setCarData(data.slice(-200));
       } catch { /* ignore */ }
