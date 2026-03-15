@@ -139,11 +139,19 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
   const getLatestRaceSessionKey = useCallback(async (): Promise<number | null> => {
     try {
-      const r = await f1Fetch(`${API}/meetings?year=2025`);
-      if (!r.ok) return null;
-      const d: Meeting[] = await r.json();
+      const yr = new Date().getFullYear();
+      let r = await f1Fetch(`${API}/meetings?year=${yr}`);
+      let d: Meeting[] = r.ok ? await r.json() : [];
+      if (!d.length && yr !== 2025) {
+        r = await f1Fetch(`${API}/meetings?year=2025`);
+        d = r.ok ? await r.json() : [];
+      }
       if (!d.length) return null;
-      const sr = await f1Fetch(`${API}/sessions?meeting_key=${d[d.length - 1].meeting_key}&session_type=Race`);
+      // Find the latest meeting that has already started
+      const now = new Date();
+      const pastMeetings = d.filter(m => new Date(m.date_start) <= now);
+      const pick = pastMeetings.length ? pastMeetings[pastMeetings.length - 1] : d[d.length - 1];
+      const sr = await f1Fetch(`${API}/sessions?meeting_key=${pick.meeting_key}&session_type=Race`);
       if (!sr.ok) return null;
       const ss: Session[] = await sr.json();
       return ss.length ? ss[ss.length - 1].session_key : null;
