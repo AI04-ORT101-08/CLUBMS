@@ -1,3 +1,4 @@
+import { f1Fetch } from "@/lib/openf1RateLimiter";
 import { useState, useEffect, useCallback } from "react";
 import { Loader2, Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Timer, Flag, TrendingUp, Hash, Star, X, ExternalLink, Award, Wrench, Building2, User, Activity } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -138,11 +139,11 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
   const getLatestRaceSessionKey = useCallback(async (): Promise<number | null> => {
     try {
-      const r = await fetch(`${API}/meetings?year=2025`);
+      const r = await f1Fetch(`${API}/meetings?year=2025`);
       if (!r.ok) return null;
       const d: Meeting[] = await r.json();
       if (!d.length) return null;
-      const sr = await fetch(`${API}/sessions?meeting_key=${d[d.length - 1].meeting_key}&session_type=Race`);
+      const sr = await f1Fetch(`${API}/sessions?meeting_key=${d[d.length - 1].meeting_key}&session_type=Race`);
       if (!sr.ok) return null;
       const ss: Session[] = await sr.json();
       return ss.length ? ss[ss.length - 1].session_key : null;
@@ -151,8 +152,8 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
 
   const fetchDrivers = useCallback(async (): Promise<Record<number, Driver>> => {
     try {
-      let res = await fetch(`${API}/drivers?session_key=latest`);
-      if (!res.ok) { const sk = await getLatestRaceSessionKey(); if (sk) res = await fetch(`${API}/drivers?session_key=${sk}`); }
+      let res = await f1Fetch(`${API}/drivers?session_key=latest`);
+      if (!res.ok) { const sk = await getLatestRaceSessionKey(); if (sk) res = await f1Fetch(`${API}/drivers?session_key=${sk}`); }
       if (!res.ok) return {};
       const data: Driver[] = await res.json();
       const map: Record<number, Driver> = {};
@@ -166,11 +167,11 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   const fetchTabData = useCallback(async (tab: TabType) => {
     try {
       if (tab === "standings") {
-        let dr = await fetch(`${API}/championship_drivers?session_key=latest`);
-        let tr = await fetch(`${API}/championship_teams?session_key=latest`);
+        let dr = await f1Fetch(`${API}/championship_drivers?session_key=latest`);
+        let tr = await f1Fetch(`${API}/championship_teams?session_key=latest`);
         if (!dr.ok || !tr.ok) {
           const sk = await getLatestRaceSessionKey();
-          if (sk) { if (!dr.ok) dr = await fetch(`${API}/championship_drivers?session_key=${sk}`); if (!tr.ok) tr = await fetch(`${API}/championship_teams?session_key=${sk}`); }
+          if (sk) { if (!dr.ok) dr = await f1Fetch(`${API}/championship_drivers?session_key=${sk}`); if (!tr.ok) tr = await f1Fetch(`${API}/championship_teams?session_key=${sk}`); }
         }
         if (dr.ok) {
           const data: DriverStanding[] = await dr.json();
@@ -190,9 +191,9 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
         }
       } else if (tab === "schedule") {
         const yr = new Date().getFullYear();
-        let res = await fetch(`${API}/meetings?year=${yr}`);
+        let res = await f1Fetch(`${API}/meetings?year=${yr}`);
         let data: Meeting[] = res.ok ? await res.json() : [];
-        if (!data.length) { const r2 = await fetch(`${API}/meetings?year=2025`); if (r2.ok) data = await r2.json(); }
+        if (!data.length) { const r2 = await f1Fetch(`${API}/meetings?year=2025`); if (r2.ok) data = await r2.json(); }
         setMeetings(data);
       }
     } catch (err) { console.error("F1 API error:", err); toast({ title: "Không thể tải dữ liệu F1", variant: "destructive" }); }
@@ -767,7 +768,7 @@ const MeetingCard = ({ meeting: m, isDark, isUpcoming, isNext }: {
       (async () => {
         setLoadingSessions(true);
         try {
-          const res = await fetch(`${API}/sessions?meeting_key=${m.meeting_key}`);
+          const res = await f1Fetch(`${API}/sessions?meeting_key=${m.meeting_key}`);
           if (res.ok) {
             const data: Session[] = await res.json();
             setSessions(data.sort((a, b) => (SESSION_ORDER[a.session_name] ?? 99) - (SESSION_ORDER[b.session_name] ?? 99)));
@@ -784,7 +785,7 @@ const MeetingCard = ({ meeting: m, isDark, isUpcoming, isNext }: {
     setLoadingSessions(true);
     setExpanded(true);
     try {
-      const res = await fetch(`${API}/sessions?meeting_key=${m.meeting_key}`);
+      const res = await f1Fetch(`${API}/sessions?meeting_key=${m.meeting_key}`);
       if (res.ok) {
         const data: Session[] = await res.json();
         setSessions(data.sort((a, b) => (SESSION_ORDER[a.session_name] ?? 99) - (SESSION_ORDER[b.session_name] ?? 99)));
