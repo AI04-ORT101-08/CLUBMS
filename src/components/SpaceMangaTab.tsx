@@ -81,6 +81,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
   const [sauceFile, setSauceFile] = useState<File | null>(null);
   const [showBetaWarning, setShowBetaWarning] = useState(false);
   const [betaAccepted, setBetaAccepted] = useState(false);
+  const [usageStats, setUsageStats] = useState<{ remaining_30s: number; remaining_24h: number; limit_24h: number } | null>(null);
 
   const getDailyOffset = useCallback(() => {
     const today = new Date();
