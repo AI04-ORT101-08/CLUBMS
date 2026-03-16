@@ -481,7 +481,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
               </label>
               <Button
                 onClick={handleSauceSearch}
-                disabled={sauceLoading || (!sauceUrl.trim() && !sauceFile)}
+                disabled={sauceLoading || (!sauceUrl.trim() && !sauceFile) || (usageStats?.remaining_24h === 0)}
                 className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
               >
                 {sauceLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
