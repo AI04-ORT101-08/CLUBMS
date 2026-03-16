@@ -500,7 +500,45 @@ const SpaceMangaTab = ({ isDark }: Props) => {
         </div>
       )}
     </div>
+
+      {/* Beta Warning Dialog */}
+      <Dialog open={showBetaWarning} onOpenChange={setShowBetaWarning}>
+        <DialogContent className={`max-w-sm ${isDark ? "bg-gray-900 border-gray-700" : "bg-white"}`}>
+          <DialogHeader>
+            <DialogTitle className={`flex items-center gap-2 ${isDark ? "text-white" : "text-gray-900"}`}>
+              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              Tính năng Beta
+            </DialogTitle>
+            <DialogDescription className={`text-sm space-y-2 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+              <span className="block">
+                🧪 Tính năng <strong>Tìm nguồn ảnh</strong> đang trong giai đoạn <strong>Beta</strong> và có thể phát sinh lỗi trong quá trình sử dụng.
+              </span>
+              <span className="block">
+                ⚠️ Để tránh quá tải server, số lần sử dụng tính năng này sẽ bị <strong>giới hạn trong ngày cho toàn hệ thống</strong>. Khi đạt giới hạn, bạn sẽ cần chờ đến ngày hôm sau.
+              </span>
+              <span className="block">
+                Vui lòng sử dụng hợp lý và báo lỗi nếu gặp vấn đề! 🙏
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setShowBetaWarning(false)}
+              className={isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}>
+              Quay lại
+            </Button>
+            <Button onClick={() => {
+              setBetaAccepted(true);
+              setShowBetaWarning(false);
+              setActiveSection("sauce");
+            }} className="bg-amber-500 hover:bg-amber-600 text-white">
+              Tôi đã hiểu, tiếp tục
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
+
 };
 
 export default SpaceMangaTab;
