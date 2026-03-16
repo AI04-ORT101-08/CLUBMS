@@ -274,7 +274,13 @@ const SpaceMangaTab = ({ isDark }: Props) => {
         {tabs.map((tab) => (
           <button
             key={tab.key}
-            onClick={() => setActiveSection(tab.key)}
+            onClick={() => {
+              if (tab.key === "sauce" && !betaAccepted) {
+                setShowBetaWarning(true);
+              } else {
+                setActiveSection(tab.key);
+              }
+            }}
             className={`flex-1 py-2.5 text-xs font-medium transition-colors duration-200 flex items-center justify-center gap-1.5 ${
               activeSection === tab.key
                 ? isDark ? "bg-pink-600 text-white" : "bg-pink-500 text-white"
