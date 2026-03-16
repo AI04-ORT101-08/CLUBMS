@@ -214,7 +214,7 @@ const F1TelemetryTab = ({ isDark }: { isDark: boolean }) => {
       setDataLoading(true);
       try {
         // Only fetch latest 200 entries for performance
-        const res = await f1Fetch(`${API}/car_data?session_key=${selectedSession}&driver_number=${selectedDriver}&speed>=0`);
+        const res = await f1Fetch(`${API}/car_data?session_key=${selectedSession}&driver_number=${selectedDriver}`);
         const data: CarData[] = res.ok ? await res.json() : [];
         if (!c) setCarData(data.slice(-200));
       } catch { /* ignore */ }
