@@ -3013,7 +3013,7 @@ const MiraiSpace = () => {
               className={`mx-auto px-0 md:px-4 lg:px-3 py-1 md:py-2 lg:py-3 max-w-2xl lg:max-w-[1280px] lg:space-y-0 lg:grid lg:grid-cols-[240px_1fr_260px] lg:gap-4 xl:grid-cols-[260px_1fr_280px] xl:gap-5`}
             >
               {/* LEFT SIDEBAR - Desktop/Tablet landscape */}
-              <div className="hidden lg:block space-y-2.5 sticky top-3 self-start max-h-[calc(100vh-1.5rem)] overflow-y-auto scrollbar-thin px-2">
+              <div className="hidden lg:flex flex-col min-w-0 w-[240px] xl:w-[260px] max-w-[240px] xl:max-w-[260px] space-y-2.5 sticky top-3 min-h-[calc(100vh-56px)] max-h-[calc(100vh-56px)] overflow-y-auto overflow-x-hidden scrollbar-thin px-2">
                 {/* User Profile Card */}
                 {user && userProfile && (
                   <div
@@ -3221,7 +3221,7 @@ const MiraiSpace = () => {
 
                 {/* Footer */}
                 <p className={`text-[10px] text-center ${isDark ? "text-gray-700" : "text-gray-300"}`}>
-                  MiraiSpace © {new Date().getFullYear()}
+                  © {new Date().getFullYear()} MiraiJC
                 </p>
               </div>
 
@@ -3783,7 +3783,7 @@ const MiraiSpace = () => {
               {/* End center column */}
 
               {/* RIGHT SIDEBAR - Desktop/Tablet landscape */}
-              <div className="hidden lg:block space-y-2.5 sticky top-3 self-start max-h-[calc(100vh-1.5rem)] overflow-y-auto scrollbar-thin px-2">
+              <div className="hidden lg:flex flex-col min-w-0 w-[260px] xl:w-[280px] max-w-[260px] xl:max-w-[280px] space-y-2.5 sticky top-3 min-h-[calc(100vh-56px)] max-h-[calc(100vh-56px)] overflow-y-auto overflow-x-hidden scrollbar-thin px-2">
                 {/* Online Friends / Recent Chats */}
                 <div
                   className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
@@ -4057,6 +4057,11 @@ const MiraiSpace = () => {
                     </div>
                   </div>
                 </div>
+
+                {/* Footer */}
+                <p className={`text-[10px] text-center ${isDark ? "text-gray-700" : "text-gray-300"}`}>
+                  © {new Date().getFullYear()} MiraiJC
+                </p>
               </div>
             </div>
           )}
