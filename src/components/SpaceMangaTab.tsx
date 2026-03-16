@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Loader2, BookOpen, Star, RefreshCw, ImageIcon, Upload } from "lucide-react";
+import { Search, Loader2, BookOpen, Star, RefreshCw, ImageIcon, Upload, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
 
 interface MangaData {
   id: string;
