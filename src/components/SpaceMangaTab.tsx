@@ -268,6 +268,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
   ];
 
   return (
+    <>
     <div className="px-3 md:px-4 py-3 space-y-3">
       {/* Section Tabs */}
       <div className={`flex rounded-lg overflow-hidden ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
