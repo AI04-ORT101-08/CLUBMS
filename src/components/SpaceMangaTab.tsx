@@ -83,7 +83,40 @@ const SpaceMangaTab = ({ isDark }: Props) => {
   const [betaAccepted, setBetaAccepted] = useState(false);
   const [usageStats, setUsageStats] = useState<{ remaining_30s: number; remaining_24h: number; limit_24h: number } | null>(null);
 
-  const getDailyOffset = useCallback(() => {
+  const fetchUsageStats = useCallback(async () => {
+    try {
+      const { data } = await supabase.functions.invoke("mangadex-proxy", {
+        body: { action: "saucenao_usage" },
+      });
+      if (data && typeof data.remaining_24h === "number") {
+        setUsageStats({
+          remaining_30s: data.remaining_30s,
+          remaining_24h: data.remaining_24h,
+          limit_24h: data.limit_24h,
+        });
+      }
+    } catch { /* ignore */ }
+  }, []);
+
+  // Fetch usage when sauce tab is active
+  useEffect(() => {
+    if (activeSection !== "sauce") return;
+    fetchUsageStats();
+  }, [activeSection, fetchUsageStats]);
+
+  // Realtime subscription for usage log changes
+  useEffect(() => {
+    if (activeSection !== "sauce") return;
+    const channel = supabase
+      .channel("saucenao-usage-realtime")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "saucenao_usage_log" }, () => {
+        fetchUsageStats();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [activeSection, fetchUsageStats]);
+
+
     const today = new Date();
     const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
     return seed % 9000;
