@@ -417,6 +417,31 @@ const SpaceMangaTab = ({ isDark }: Props) => {
           <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
             Dán URL ảnh hoặc tải ảnh lên để tìm manga gốc qua SauceNAO
           </p>
+
+          {/* Usage Counter */}
+          {usageStats && (
+            <div className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs ${
+              usageStats.remaining_24h === 0
+                ? isDark ? "bg-red-900/30 border border-red-700/50 text-red-300" : "bg-red-50 border border-red-200 text-red-600"
+                : usageStats.remaining_24h <= 20
+                  ? isDark ? "bg-amber-900/30 border border-amber-700/50 text-amber-300" : "bg-amber-50 border border-amber-200 text-amber-600"
+                  : isDark ? "bg-gray-800/60 border border-gray-700 text-gray-300" : "bg-gray-50 border border-gray-200 text-gray-600"
+            }`}>
+              <div className="flex items-center gap-1.5">
+                <span>📊</span>
+                <span>Còn lại hôm nay:</span>
+                <span className="font-bold">{usageStats.remaining_24h}/{usageStats.limit_24h}</span>
+              </div>
+              {usageStats.remaining_30s < 4 && (
+                <div className={`ml-auto text-[10px] ${isDark ? "text-amber-400" : "text-amber-500"}`}>
+                  ⏱ {usageStats.remaining_30s} lượt/30s
+                </div>
+              )}
+              {usageStats.remaining_24h === 0 && (
+                <div className="ml-auto font-medium">🚫 Đã hết lượt hôm nay</div>
+              )}
+            </div>
+          )}
           
           <div className="space-y-2">
             <Input
