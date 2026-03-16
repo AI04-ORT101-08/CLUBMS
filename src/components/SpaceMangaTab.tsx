@@ -207,7 +207,16 @@ const SpaceMangaTab = ({ isDark }: Props) => {
       const { data, error } = await supabase.functions.invoke("mangadex-proxy", { body });
       if (error) throw error;
       
-      if (data?.error) {
+      // Update usage stats from response
+      if (typeof data?.remaining_24h === "number") {
+        setUsageStats(prev => prev ? {
+          ...prev,
+          remaining_30s: data.remaining_30s,
+          remaining_24h: data.remaining_24h,
+        } : prev);
+      }
+
+      if (data?.rateLimited || data?.error) {
         setSauceError(data.error);
         setSauceResults([]);
         return;
