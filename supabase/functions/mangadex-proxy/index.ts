@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -6,6 +7,15 @@ const corsHeaders = {
 };
 
 const MANGADEX_API = "https://api.mangadex.org";
+const RATE_LIMIT_30S = 4;
+const RATE_LIMIT_24H = 100;
+
+function getSupabaseAdmin() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+  );
+}
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -59,6 +69,31 @@ serve(async (req) => {
       });
     }
 
+    // Return current usage stats
+    if (action === "saucenao_usage") {
+      const sb = getSupabaseAdmin();
+      const now = new Date();
+      const thirtySecsAgo = new Date(now.getTime() - 30000).toISOString();
+      const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+
+      const [r30s, r24h] = await Promise.all([
+        sb.from("saucenao_usage_log").select("id", { count: "exact", head: true }).gte("created_at", thirtySecsAgo),
+        sb.from("saucenao_usage_log").select("id", { count: "exact", head: true }).gte("created_at", twentyFourHoursAgo),
+      ]);
+
+      return new Response(JSON.stringify({
+        used_30s: r30s.count || 0,
+        used_24h: r24h.count || 0,
+        limit_30s: RATE_LIMIT_30S,
+        limit_24h: RATE_LIMIT_24H,
+        remaining_30s: Math.max(0, RATE_LIMIT_30S - (r30s.count || 0)),
+        remaining_24h: Math.max(0, RATE_LIMIT_24H - (r24h.count || 0)),
+      }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     if (action === "saucenao") {
       const apiKey = Deno.env.get("SAUCENAO_API_KEY");
       if (!apiKey) {
@@ -68,10 +103,49 @@ serve(async (req) => {
         });
       }
 
+      // Rate limit check
+      const sb = getSupabaseAdmin();
+      const now = new Date();
+      const thirtySecsAgo = new Date(now.getTime() - 30000).toISOString();
+      const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+
+      const [r30s, r24h] = await Promise.all([
+        sb.from("saucenao_usage_log").select("id", { count: "exact", head: true }).gte("created_at", thirtySecsAgo),
+        sb.from("saucenao_usage_log").select("id", { count: "exact", head: true }).gte("created_at", twentyFourHoursAgo),
+      ]);
+
+      const used30s = r30s.count || 0;
+      const used24h = r24h.count || 0;
+
+      if (used30s >= RATE_LIMIT_30S) {
+        return new Response(JSON.stringify({
+          error: "Hệ thống đã đạt giới hạn 4 lần/30 giây. Vui lòng chờ vài giây rồi thử lại.",
+          rateLimited: true,
+          remaining_30s: 0,
+          remaining_24h: Math.max(0, RATE_LIMIT_24H - used24h),
+          results: [],
+        }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      if (used24h >= RATE_LIMIT_24H) {
+        return new Response(JSON.stringify({
+          error: "Hệ thống đã đạt giới hạn 100 lần/ngày. Vui lòng quay lại sau 24 giờ.",
+          rateLimited: true,
+          remaining_30s: Math.max(0, RATE_LIMIT_30S - used30s),
+          remaining_24h: 0,
+          results: [],
+        }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
       let sauceData;
 
       if (imageBase64) {
-        // Upload image as file to SauceNAO
         const binaryData = Uint8Array.from(atob(imageBase64), c => c.charCodeAt(0));
         const formData = new FormData();
         formData.append("api_key", apiKey);
@@ -86,7 +160,6 @@ serve(async (req) => {
         });
         sauceData = await sauceRes.json();
       } else if (imageUrl) {
-        // Search by URL
         const sauceUrl = `https://saucenao.com/search.php?api_key=${apiKey}&db=999&output_type=2&numres=10&url=${encodeURIComponent(imageUrl)}`;
         const sauceRes = await fetch(sauceUrl);
         sauceData = await sauceRes.json();
@@ -96,6 +169,20 @@ serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
+
+      // Log usage after successful API call
+      const authHeader = req.headers.get("authorization");
+      let userId = null;
+      if (authHeader) {
+        const userClient = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_ANON_KEY")!,
+          { global: { headers: { authorization: authHeader } } }
+        );
+        const { data: { user } } = await userClient.auth.getUser();
+        userId = user?.id || null;
+      }
+      await sb.from("saucenao_usage_log").insert({ user_id: userId });
 
       // Check for API errors
       if (sauceData?.header?.status < 0) {
@@ -108,7 +195,12 @@ serve(async (req) => {
         });
       }
 
-      return new Response(JSON.stringify(sauceData), {
+      // Include remaining counts in response
+      return new Response(JSON.stringify({
+        ...sauceData,
+        remaining_30s: Math.max(0, RATE_LIMIT_30S - used30s - 1),
+        remaining_24h: Math.max(0, RATE_LIMIT_24H - used24h - 1),
+      }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
