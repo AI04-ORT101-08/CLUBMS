@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Loader2, BookOpen, Star, RefreshCw, ImageIcon, Upload } from "lucide-react";
+import { Search, Loader2, BookOpen, Star, RefreshCw, ImageIcon, Upload, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
 
 interface MangaData {
   id: string;
@@ -76,6 +79,8 @@ const SpaceMangaTab = ({ isDark }: Props) => {
   const [sauceResults, setSauceResults] = useState<SauceNaoResult[]>([]);
   const [sauceLoading, setSauceLoading] = useState(false);
   const [sauceFile, setSauceFile] = useState<File | null>(null);
+  const [showBetaWarning, setShowBetaWarning] = useState(false);
+  const [betaAccepted, setBetaAccepted] = useState(false);
 
   const getDailyOffset = useCallback(() => {
     const today = new Date();
@@ -263,13 +268,20 @@ const SpaceMangaTab = ({ isDark }: Props) => {
   ];
 
   return (
+    <>
     <div className="px-3 md:px-4 py-3 space-y-3">
       {/* Section Tabs */}
       <div className={`flex rounded-lg overflow-hidden ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
         {tabs.map((tab) => (
           <button
             key={tab.key}
-            onClick={() => setActiveSection(tab.key)}
+            onClick={() => {
+              if (tab.key === "sauce" && !betaAccepted) {
+                setShowBetaWarning(true);
+              } else {
+                setActiveSection(tab.key);
+              }
+            }}
             className={`flex-1 py-2.5 text-xs font-medium transition-colors duration-200 flex items-center justify-center gap-1.5 ${
               activeSection === tab.key
                 ? isDark ? "bg-pink-600 text-white" : "bg-pink-500 text-white"
@@ -489,7 +501,45 @@ const SpaceMangaTab = ({ isDark }: Props) => {
         </div>
       )}
     </div>
+
+      {/* Beta Warning Dialog */}
+      <Dialog open={showBetaWarning} onOpenChange={setShowBetaWarning}>
+        <DialogContent className={`max-w-sm ${isDark ? "bg-gray-900 border-gray-700" : "bg-white"}`}>
+          <DialogHeader>
+            <DialogTitle className={`flex items-center gap-2 ${isDark ? "text-white" : "text-gray-900"}`}>
+              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              Tính năng Beta
+            </DialogTitle>
+            <DialogDescription className={`text-sm space-y-2 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+              <span className="block">
+                🧪 Tính năng <strong>Tìm nguồn ảnh</strong> đang trong giai đoạn <strong>Beta</strong> và có thể phát sinh lỗi trong quá trình sử dụng.
+              </span>
+              <span className="block">
+                ⚠️ Để tránh quá tải server, số lần sử dụng tính năng này sẽ bị <strong>giới hạn trong ngày cho toàn hệ thống</strong>. Khi đạt giới hạn, bạn sẽ cần chờ đến ngày hôm sau.
+              </span>
+              <span className="block">
+                Vui lòng sử dụng hợp lý và báo lỗi nếu gặp vấn đề! 🙏
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setShowBetaWarning(false)}
+              className={isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}>
+              Quay lại
+            </Button>
+            <Button onClick={() => {
+              setBetaAccepted(true);
+              setShowBetaWarning(false);
+              setActiveSection("sauce");
+            }} className="bg-amber-500 hover:bg-amber-600 text-white">
+              Tôi đã hiểu, tiếp tục
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
+
 };
 
 export default SpaceMangaTab;
