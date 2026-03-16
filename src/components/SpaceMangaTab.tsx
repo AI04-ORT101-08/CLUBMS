@@ -81,6 +81,41 @@ const SpaceMangaTab = ({ isDark }: Props) => {
   const [sauceFile, setSauceFile] = useState<File | null>(null);
   const [showBetaWarning, setShowBetaWarning] = useState(false);
   const [betaAccepted, setBetaAccepted] = useState(false);
+  const [usageStats, setUsageStats] = useState<{ remaining_30s: number; remaining_24h: number; limit_24h: number } | null>(null);
+
+  const fetchUsageStats = useCallback(async () => {
+    try {
+      const { data } = await supabase.functions.invoke("mangadex-proxy", {
+        body: { action: "saucenao_usage" },
+      });
+      if (data && typeof data.remaining_24h === "number") {
+        setUsageStats({
+          remaining_30s: data.remaining_30s,
+          remaining_24h: data.remaining_24h,
+          limit_24h: data.limit_24h,
+        });
+      }
+    } catch { /* ignore */ }
+  }, []);
+
+  // Fetch usage when sauce tab is active
+  useEffect(() => {
+    if (activeSection !== "sauce") return;
+    fetchUsageStats();
+  }, [activeSection, fetchUsageStats]);
+
+  // Realtime subscription for usage log changes
+  useEffect(() => {
+    if (activeSection !== "sauce") return;
+    const channel = supabase
+      .channel("saucenao-usage-realtime")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "saucenao_usage_log" }, () => {
+        fetchUsageStats();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [activeSection, fetchUsageStats]);
+
 
   const getDailyOffset = useCallback(() => {
     const today = new Date();
@@ -172,7 +207,16 @@ const SpaceMangaTab = ({ isDark }: Props) => {
       const { data, error } = await supabase.functions.invoke("mangadex-proxy", { body });
       if (error) throw error;
       
-      if (data?.error) {
+      // Update usage stats from response
+      if (typeof data?.remaining_24h === "number") {
+        setUsageStats(prev => prev ? {
+          ...prev,
+          remaining_30s: data.remaining_30s,
+          remaining_24h: data.remaining_24h,
+        } : prev);
+      }
+
+      if (data?.rateLimited || data?.error) {
         setSauceError(data.error);
         setSauceResults([]);
         return;
@@ -382,6 +426,31 @@ const SpaceMangaTab = ({ isDark }: Props) => {
           <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
             Dán URL ảnh hoặc tải ảnh lên để tìm manga gốc qua SauceNAO
           </p>
+
+          {/* Usage Counter */}
+          {usageStats && (
+            <div className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs ${
+              usageStats.remaining_24h === 0
+                ? isDark ? "bg-red-900/30 border border-red-700/50 text-red-300" : "bg-red-50 border border-red-200 text-red-600"
+                : usageStats.remaining_24h <= 20
+                  ? isDark ? "bg-amber-900/30 border border-amber-700/50 text-amber-300" : "bg-amber-50 border border-amber-200 text-amber-600"
+                  : isDark ? "bg-gray-800/60 border border-gray-700 text-gray-300" : "bg-gray-50 border border-gray-200 text-gray-600"
+            }`}>
+              <div className="flex items-center gap-1.5">
+                <span>📊</span>
+                <span>Còn lại hôm nay:</span>
+                <span className="font-bold">{usageStats.remaining_24h}/{usageStats.limit_24h}</span>
+              </div>
+              {usageStats.remaining_30s < 4 && (
+                <div className={`ml-auto text-[10px] ${isDark ? "text-amber-400" : "text-amber-500"}`}>
+                  ⏱ {usageStats.remaining_30s} lượt/30s
+                </div>
+              )}
+              {usageStats.remaining_24h === 0 && (
+                <div className="ml-auto font-medium">🚫 Đã hết lượt hôm nay</div>
+              )}
+            </div>
+          )}
           
           <div className="space-y-2">
             <Input
@@ -412,7 +481,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
               </label>
               <Button
                 onClick={handleSauceSearch}
-                disabled={sauceLoading || (!sauceUrl.trim() && !sauceFile)}
+                disabled={sauceLoading || (!sauceUrl.trim() && !sauceFile) || (usageStats?.remaining_24h === 0)}
                 className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
               >
                 {sauceLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}

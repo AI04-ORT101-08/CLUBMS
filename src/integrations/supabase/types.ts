@@ -1126,6 +1126,24 @@ export type Database = {
         }
         Relationships: []
       }
+      saucenao_usage_log: {
+        Row: {
+          created_at: string
+          id: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       space_banned_users: {
         Row: {
           banned_by: string | null
