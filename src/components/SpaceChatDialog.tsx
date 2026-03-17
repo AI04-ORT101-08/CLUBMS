@@ -253,7 +253,7 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
               className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
             >
               <PenLine className="h-4 w-4" />
-              Đổi biệt danh
+              {T("chat.changeNickname")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
