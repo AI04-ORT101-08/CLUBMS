@@ -506,14 +506,14 @@ const SpaceProfile = () => {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Quê quán</Label>
-                <Input
-                  value={infoForm.hometown}
-                  onChange={(e) => setInfoForm(f => ({ ...f, hometown: e.target.value }))}
-                  placeholder="Thành phố, tỉnh..."
-                  maxLength={100}
-                  className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
-                />
+                 <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.hometown")}</Label>
+                 <Input
+                   value={infoForm.hometown}
+                   onChange={(e) => setInfoForm(f => ({ ...f, hometown: e.target.value }))}
+                   placeholder={T("profile.hometownPlaceholder")}
+                   maxLength={100}
+                   className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
+                 />
               </div>
               <div className="space-y-1.5">
                 <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Học tại</Label>
