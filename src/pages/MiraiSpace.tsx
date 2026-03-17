@@ -86,9 +86,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatDistanceToNow } from "date-fns";
-import { vi } from "date-fns/locale";
+import { vi, enUS, ja } from "date-fns/locale";
 import { getTagByValue } from "@/lib/postTags";
 import { usePostTags } from "@/hooks/usePostTags";
+import { t } from "@/lib/i18n";
 
 interface Post {
   id: string;
