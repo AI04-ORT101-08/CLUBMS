@@ -440,7 +440,7 @@ const DonateLeaderboard = ({ isDark }: { isDark: boolean }) => {
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className={`text-sm font-semibold truncate ${isDark ? "text-gray-200" : "text-gray-800"}`}>
-                {item.profile?.full_name || "Người dùng"}
+                {item.profile?.full_name || T("misc.user")}
               </p>
             </div>
             <span className={`text-sm font-bold shrink-0 ${idx === 0 ? "text-yellow-500" : isDark ? "text-pink-400" : "text-pink-600"}`}>
