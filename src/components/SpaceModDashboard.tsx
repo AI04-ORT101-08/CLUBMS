@@ -252,11 +252,16 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const handleApproveTag = async (suggestion: any) => {
     const { error } = await supabase.from("tag_suggestions" as any).update({ status: "approved", handled_by: userId, handled_at: new Date().toISOString() } as any).eq("id", suggestion.id);
     if (error) { toast({ title: "Lỗi", variant: "destructive" }); return; }
+    // Actually add tag to the system
+    const added = await addCustomTag(suggestion.tag_name);
+    if (!added) {
+      toast({ title: "Tag đã tồn tại trong hệ thống", variant: "destructive" });
+    }
     // Notify requester
     await supabase.from("space_notifications").insert({
       user_id: suggestion.user_id, actor_id: userId, type: "tag_approved",
       title: "✅ Tag đã được duyệt",
-      content: `Tag "${suggestion.tag_name}" mà bạn đề xuất đã được duyệt và sẽ sớm được thêm vào hệ thống!`,
+      content: `Tag "${suggestion.tag_name}" đã được duyệt và thêm vào hệ thống!`,
     });
     // Notify all users who have posted (broadcast)
     const { data: allUserIds } = await supabase.from("space_posts").select("user_id");
@@ -269,7 +274,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
       }));
       await supabase.from("space_notifications").insert(notifications);
     }
-    toast({ title: `Đã duyệt tag "${suggestion.tag_name}"` });
+    toast({ title: `Đã duyệt và thêm tag "${suggestion.tag_name}"` });
     fetchTagSuggestions();
   };
 
