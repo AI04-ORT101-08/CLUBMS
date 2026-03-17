@@ -2837,7 +2837,7 @@ const MiraiSpace = () => {
                 onClick={markAllRead}
                 className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}
               >
-                Đọc tất cả
+                {T("notif.readAll")}
               </Button>
             )}
           </div>
