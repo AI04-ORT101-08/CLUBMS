@@ -474,7 +474,7 @@ const SpaceProfile = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Ngày sinh</Label>
+                  <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.dob")}</Label>
                   <Input
                     type="date"
                     value={infoForm.date_of_birth}
