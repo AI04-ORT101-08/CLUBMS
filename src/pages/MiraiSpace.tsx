@@ -1680,20 +1680,38 @@ const MiraiSpace = () => {
       setShowTranslation(prev => { const n = new Set(prev); n.delete(postId); return n; });
       return;
     }
-    if (translatedPosts[postId]) {
+    // Clear cache when language changes
+    if (translatedPosts[postId] && translatedPosts[`${postId}_lang`] === systemLang) {
       setShowTranslation(prev => new Set(prev).add(postId));
       return;
     }
     setTranslatingPosts(prev => new Set(prev).add(postId));
     try {
-      const { data, error } = await supabase.functions.invoke("translate-post", {
-        body: { content, targetLang: systemLang },
-      });
-      if (error) throw error;
-      setTranslatedPosts(prev => ({ ...prev, [postId]: data.translated }));
-      setShowTranslation(prev => new Set(prev).add(postId));
-    } catch {
-      toast({ title: "Không thể dịch bài viết", variant: "destructive" });
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/translate-post`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({ content, targetLang: systemLang }),
+        }
+      );
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.error || "Translation failed");
+      }
+      const result = await response.json();
+      if (result.translated) {
+        setTranslatedPosts(prev => ({ ...prev, [postId]: result.translated, [`${postId}_lang`]: systemLang }));
+        setShowTranslation(prev => new Set(prev).add(postId));
+      } else {
+        throw new Error("No translation returned");
+      }
+    } catch (err: any) {
+      console.error("Translation error:", err);
+      toast({ title: T("misc.error"), description: err?.message, variant: "destructive" });
     } finally {
       setTranslatingPosts(prev => { const n = new Set(prev); n.delete(postId); return n; });
     }
