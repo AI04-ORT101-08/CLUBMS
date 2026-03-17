@@ -621,8 +621,8 @@ const MiraiSpace = () => {
                   expires_at: "2026-03-18T00:00:00+07:00",
                 });
                 toast({
-                  title: "🎉 Bạn nhận được voucher giảm 10k!",
-                  description: "Voucher sẽ được áp dụng khi mua vé trong MiraiSpace",
+                  title: T("voucher.received"),
+                  description: T("voucher.receivedDesc"),
                 });
               }
             }
