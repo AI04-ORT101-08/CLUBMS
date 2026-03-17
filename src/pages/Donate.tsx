@@ -231,7 +231,7 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
       }
       return false;
     } catch (error: any) {
-      if (showToast) toast({ title: "Lỗi xác thực", description: error.message, variant: "destructive" });
+      if (showToast) toast({ title: T("donate.verifyError"), description: error.message, variant: "destructive" });
       return false;
     }
   }, [isExpired, donationId, queryClient, toast, removePayment]);
