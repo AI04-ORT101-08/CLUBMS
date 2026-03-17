@@ -379,7 +379,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
         <div className="space-y-3">
           <div className="flex gap-2">
             <Input
-              placeholder="Nhập tên manga..."
+              placeholder={T("manga.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSearch()}
