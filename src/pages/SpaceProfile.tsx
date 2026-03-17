@@ -436,9 +436,9 @@ const SpaceProfile = () => {
                   }
                   disabled={friendship?.status === "pending" && friendship.direction === "sent"}
                 >
-                  {!friendship && <><UserPlus className="h-4 w-4 mr-1.5" />Kết bạn</>}
-                  {friendship?.status === "pending" && friendship.direction === "sent" && <><Clock className="h-4 w-4 mr-1.5" />Đã gửi</>}
-                  {friendship?.status === "accepted" && <><UserCheck className="h-4 w-4 mr-1.5" />Bạn bè</>}
+                   {!friendship && <><UserPlus className="h-4 w-4 mr-1.5" />{T("profile.addFriend")}</>}
+                   {friendship?.status === "pending" && friendship.direction === "sent" && <><Clock className="h-4 w-4 mr-1.5" />{T("profile.requestSent")}</>}
+                   {friendship?.status === "accepted" && <><UserCheck className="h-4 w-4 mr-1.5" />{T("profile.friends")}</>}
                 </Button>
               )}
             </div>
