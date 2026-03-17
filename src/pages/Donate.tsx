@@ -348,11 +348,11 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
       {!isExpired && <p className={`text-[10px] text-center ${isDark ? "text-gray-500" : "text-gray-400"}`}>🔄 Đang tự động kiểm tra thanh toán...</p>}
 
       <Button
-        onClick={async () => { setIsVerifying(true); const v = await verifyPayment(false); if (!v) toast({ title: "Chưa xác nhận được", description: "Vui lòng thử lại sau khi chuyển khoản", variant: "destructive" }); setIsVerifying(false); }}
+        onClick={async () => { setIsVerifying(true); const v = await verifyPayment(false); if (!v) toast({ title: T("donate.notVerified"), description: T("donate.tryAfterTransfer"), variant: "destructive" }); setIsVerifying(false); }}
         disabled={isVerifying || isExpired}
         className={`w-full h-11 rounded-xl ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
       >
-        {isExpired ? "Hết thời gian" : isVerifying ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Đang xác nhận...</> : "Xác nhận thanh toán"}
+        {isExpired ? T("donate.expiredTime") : isVerifying ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />{T("donate.verifying")}</> : T("donate.verifyPayment")}
       </Button>
       {isExpired && (
         <Button onClick={onBack} variant="outline" className={`w-full h-11 rounded-xl ${isDark ? "border-gray-700 text-gray-300" : ""}`}>
