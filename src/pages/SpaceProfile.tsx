@@ -76,6 +76,9 @@ const SpaceProfile = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
+  const dateLocale = lang === "en" ? enUS : lang === "ja" ? ja : vi;
 
   const [spaceTheme] = useState<"light" | "dark">(() =>
     (localStorage.getItem("space-theme") as "light" | "dark") || "light"
