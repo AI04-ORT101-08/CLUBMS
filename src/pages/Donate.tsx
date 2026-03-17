@@ -195,6 +195,8 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { registerPayment, markActive, markInactive, removePayment } = useBackgroundPayment();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [timeLeft, setTimeLeft] = useState(PAYMENT_TIMEOUT_SECONDS);
   const [isExpired, setIsExpired] = useState(false);
   const [startTime] = useState(() => Date.now());
