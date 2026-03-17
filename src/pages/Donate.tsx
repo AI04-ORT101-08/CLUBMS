@@ -356,7 +356,7 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
       </Button>
       {isExpired && (
         <Button onClick={onBack} variant="outline" className={`w-full h-11 rounded-xl ${isDark ? "border-gray-700 text-gray-300" : ""}`}>
-          Quay lại tạo donate mới
+          {T("misc.goBack")}
         </Button>
       )}
     </div>
