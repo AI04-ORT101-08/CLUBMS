@@ -4,7 +4,6 @@ import { Loader2, Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Time
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { t } from "@/lib/i18n";
-import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import f1Logo from "@/assets/f1-logo.png";
 import F1RaceResults from "@/components/f1/F1RaceResults";
