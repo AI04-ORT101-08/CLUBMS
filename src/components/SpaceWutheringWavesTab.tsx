@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { Loader2, Search, Star, Swords, Shield, ChevronLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 import wuwaLogo from "@/assets/wuthering-waves-logo.png";
 
 const IMG_BASE = "https://wuwa-api.projektcode.com";
@@ -69,6 +71,8 @@ const SKILL_TYPE_COLORS_LIGHT: Record<string, string> = {
 const getElementColor = (el: string) => ELEMENT_COLORS[el?.toLowerCase()] || "#888";
 
 const SpaceWutheringWavesTab = ({ isDark }: { isDark: boolean }) => {
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [activeTab, setActiveTab] = useState<TabType>("characters");
   const [characters, setCharacters] = useState<WuwaCharacter[]>([]);
   const [weapons, setWeapons] = useState<WuwaWeapon[]>([]);
@@ -102,7 +106,7 @@ const SpaceWutheringWavesTab = ({ isDark }: { isDark: boolean }) => {
       setLoadedTabs(prev => new Set(prev).add(tab));
     } catch (err) {
       console.error(`Failed to fetch WuWa ${tab}:`, err);
-      setError("Không thể tải dữ liệu. Vui lòng thử lại.");
+      setError(T("wuwa.cantLoad"));
     }
     setLoading(false);
   }, [loadedTabs]);
@@ -323,8 +327,8 @@ const SpaceWutheringWavesTab = ({ isDark }: { isDark: boolean }) => {
   );
 
   const tabs: { key: TabType; label: string; icon: React.ReactNode }[] = [
-    { key: "characters", label: "Nhân vật", icon: <Swords className="h-3 w-3" /> },
-    { key: "weapons", label: "Vũ khí", icon: <Shield className="h-3 w-3" /> },
+    { key: "characters", label: T("wuwa.characters"), icon: <Swords className="h-3 w-3" /> },
+    { key: "weapons", label: T("wuwa.weapons"), icon: <Shield className="h-3 w-3" /> },
   ];
 
   // If detail is selected, show detail
@@ -366,7 +370,7 @@ const SpaceWutheringWavesTab = ({ isDark }: { isDark: boolean }) => {
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 ${textSecondary}`} />
           <input
             type="text"
-            placeholder="Tìm kiếm..."
+            placeholder={T("wuwa.searchPlaceholder")}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className={`w-full pl-9 pr-3 py-2 rounded-lg text-xs border ${isDark ? "bg-gray-700/50 border-gray-600 text-gray-200 placeholder:text-gray-500" : "bg-gray-50 border-gray-200 text-gray-700 placeholder:text-gray-400"} focus:outline-none focus:ring-1 focus:ring-indigo-500`}

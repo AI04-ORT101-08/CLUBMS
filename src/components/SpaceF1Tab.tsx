@@ -2,6 +2,8 @@ import { f1Fetch } from "@/lib/openf1RateLimiter";
 import { useState, useEffect, useCallback } from "react";
 import { Loader2, Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Timer, Flag, TrendingUp, Hash, Star, X, ExternalLink, Award, Wrench, Building2, User, Activity } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import f1Logo from "@/assets/f1-logo.png";
 import F1RaceResults from "@/components/f1/F1RaceResults";
@@ -127,6 +129,8 @@ interface SpaceF1TabProps { isDark: boolean; }
 
 const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   const { toast } = useToast();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [activeTab, setActiveTab] = useState<TabType>("standings");
   const [loading, setLoading] = useState(true);
   const [initialLoaded, setInitialLoaded] = useState(false);
@@ -204,7 +208,7 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
         if (!data.length) { const r2 = await f1Fetch(`${API}/meetings?year=2025`); if (r2.ok) data = await r2.json(); }
         setMeetings(data);
       }
-    } catch (err) { console.error("F1 API error:", err); toast({ title: "Không thể tải dữ liệu F1", variant: "destructive" }); }
+    } catch (err) { console.error("F1 API error:", err); toast({ title: T("f1.cantLoadData"), variant: "destructive" }); }
   }, [toast, getLatestRaceSessionKey]);
 
   useEffect(() => {
@@ -234,11 +238,11 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   const maxTeamPts = teamStandings.length && teamStandings[0].points_current > 0 ? teamStandings[0].points_current : 1;
 
   const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
-    { id: "standings", label: "BXH", icon: <Trophy className="h-3.5 w-3.5" /> },
-    { id: "results", label: "Kết quả", icon: <Award className="h-3.5 w-3.5" /> },
+    { id: "standings", label: T("f1.standings"), icon: <Trophy className="h-3.5 w-3.5" /> },
+    { id: "results", label: T("f1.results"), icon: <Award className="h-3.5 w-3.5" /> },
     { id: "telemetry", label: "Telemetry", icon: <Activity className="h-3.5 w-3.5" /> },
-    { id: "schedule", label: "Lịch đua", icon: <Calendar className="h-3.5 w-3.5" /> },
-    { id: "drivers", label: "Tay đua", icon: <Users className="h-3.5 w-3.5" /> },
+    { id: "schedule", label: T("f1.schedule"), icon: <Calendar className="h-3.5 w-3.5" /> },
+    { id: "drivers", label: T("f1.drivers"), icon: <Users className="h-3.5 w-3.5" /> },
   ];
 
   return (
@@ -310,7 +314,7 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
                         ? "bg-[#e8102d] text-white shadow-sm"
                         : isDark ? "text-white/30 hover:text-white/50" : "text-gray-400"
                     }`}>
-                    {v === "drivers" ? "🏎️ Tay đua" : "🏢 Đội đua"}
+                    {v === "drivers" ? `🏎️ ${T("f1.drivers")}` : `🏢 ${T("f1.teams")}`}
                   </button>
                 ))}
               </div>
@@ -544,10 +548,10 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
                       {info && (
                         <div className={`rounded-xl overflow-hidden ${isDark ? "bg-white/[0.03] border border-white/[0.05]" : "bg-gray-50 border border-gray-100"}`}>
                           {[
-                            { icon: <User className="h-3.5 w-3.5" />, label: "Đội trưởng", value: info.principal },
-                            { icon: <Building2 className="h-3.5 w-3.5" />, label: "Trụ sở", value: info.base },
-                            { icon: <Wrench className="h-3.5 w-3.5" />, label: "Động cơ", value: info.powerUnit },
-                            { icon: <Flag className="h-3.5 w-3.5" />, label: "Mùa đầu tiên", value: String(info.firstEntry) },
+                            { icon: <User className="h-3.5 w-3.5" />, label: T("f1.teamPrincipal"), value: info.principal },
+                            { icon: <Building2 className="h-3.5 w-3.5" />, label: T("f1.base"), value: info.base },
+                            { icon: <Wrench className="h-3.5 w-3.5" />, label: T("f1.engine"), value: info.powerUnit },
+                            { icon: <Flag className="h-3.5 w-3.5" />, label: T("f1.firstSeason"), value: String(info.firstEntry) },
                           ].map((item, i) => (
                             <div key={i} className={`flex items-center gap-3 px-3.5 py-2.5 ${
                               i > 0 ? (isDark ? "border-t border-white/[0.04]" : "border-t border-gray-100") : ""
@@ -902,7 +906,7 @@ const MeetingCard = ({ meeting: m, isDark, isUpcoming, isNext }: {
           {loadingSessions ? <Loader2 className="h-3 w-3 animate-spin" /> : (
             <>
               <Timer className="h-3 w-3" />
-              {expanded ? "Ẩn lịch phiên đua" : "Xem lịch phiên đua chi tiết"}
+              {expanded ? t("f1.hideSchedule", useLanguage().language) : t("f1.showSchedule", useLanguage().language)}
               <ChevronDown className={`h-3 w-3 transition-transform duration-300 ${expanded ? "rotate-180" : ""}`} />
             </>
           )}

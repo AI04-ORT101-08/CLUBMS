@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { Loader2, Gift, Calendar, Newspaper, Copy, Check, ExternalLink, ChevronDown, Sparkles, Clock, Zap, Users, Search, Star, Swords, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 import genshinImg from "@/assets/genshin-impact.png";
 import starRailImg from "@/assets/honkai-star-rail.png";
 import zenlessImg from "@/assets/zenless-zone-zero.png";
@@ -120,6 +122,8 @@ const THEMIS_CHARACTERS: GameCharacter[] = [
 
 const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
   const { toast } = useToast();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [selectedGame, setSelectedGame] = useState<string>("genshin");
   const [activeTab, setActiveTab] = useState<TabType>("codes");
   const [loading, setLoading] = useState(false);
@@ -269,7 +273,7 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
     } catch (err) {
       console.error("Character fetch error:", err);
       setCharacters([]);
-      toast({ title: "Không thể tải danh sách nhân vật", variant: "destructive" });
+      toast({ title: T("hoyo.cantLoadChars"), variant: "destructive" });
     }
   }, [charsLoaded, toast]);
 
@@ -306,7 +310,7 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
         // Silently set empty data for games without calendar support
         setCalendarData({ events: [], banners: [] });
       } else {
-        toast({ title: "Không thể tải dữ liệu", variant: "destructive" });
+        toast({ title: T("misc.cantLoad"), variant: "destructive" });
       }
     }
     setLoading(false);
@@ -328,7 +332,7 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
 
   const getTimeRemaining = (endTime: number) => {
     const diff = endTime * 1000 - Date.now();
-    if (diff <= 0) return "Đã kết thúc";
+    if (diff <= 0) return T("misc.ended");
     const days = Math.floor(diff / 86400000);
     const hours = Math.floor((diff % 86400000) / 3600000);
     if (days > 0) return `${days} ngày ${hours}h`;
@@ -346,10 +350,10 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
   };
 
   const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
-    { id: "codes", label: "Codes", icon: <Gift className="h-3.5 w-3.5" /> },
-    { id: "calendar", label: "Lịch", icon: <Calendar className="h-3.5 w-3.5" /> },
-    { id: "characters", label: "Nhân vật", icon: <Users className="h-3.5 w-3.5" /> },
-    { id: "news", label: "Tin tức", icon: <Newspaper className="h-3.5 w-3.5" /> },
+    { id: "codes", label: T("hoyo.codes"), icon: <Gift className="h-3.5 w-3.5" /> },
+    { id: "calendar", label: T("hoyo.calendar"), icon: <Calendar className="h-3.5 w-3.5" /> },
+    { id: "characters", label: T("hoyo.characters"), icon: <Users className="h-3.5 w-3.5" /> },
+    { id: "news", label: T("hoyo.news"), icon: <Newspaper className="h-3.5 w-3.5" /> },
   ];
 
   const cardClass = isDark
@@ -658,8 +662,8 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
                   </div>
                   <p className={`text-sm font-medium ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                     {(selectedGame === "zenless" || selectedGame === "honkai" || selectedGame === "themis") 
-                      ? `Lịch sự kiện ${game.shortName} chưa được hỗ trợ`
-                      : "Chưa có dữ liệu lịch"}
+                      ? `${T("hoyo.calendarNotSupported")} (${game.shortName})`
+                      : T("hoyo.noCalendarData")}
                   </p>
                   {(selectedGame === "zenless" || selectedGame === "honkai" || selectedGame === "themis") && (
                     <p className={`text-xs mt-1 ${isDark ? "text-gray-600" : "text-gray-400"}`}>
@@ -682,7 +686,7 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
                     type="text"
                     value={charSearch}
                     onChange={e => setCharSearch(e.target.value)}
-                    placeholder="Tìm nhân vật..."
+                    placeholder={T("hoyo.searchChar")}
                     className={`bg-transparent text-xs w-full outline-none ${isDark ? "text-gray-200 placeholder:text-gray-600" : "text-gray-800 placeholder:text-gray-400"}`}
                   />
                 </div>
@@ -786,9 +790,9 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
             <div className="space-y-3">
               <div className="flex gap-1.5">
                 {([
-                  { id: "events" as const, label: "Sự kiện" },
-                  { id: "notices" as const, label: "Thông báo" },
-                  { id: "info" as const, label: "Thông tin" },
+                  { id: "events" as const, label: T("hoyo.events") },
+                  { id: "notices" as const, label: T("hoyo.notices") },
+                  { id: "info" as const, label: T("hoyo.info") },
                 ]).map(nt => (
                   <button
                     key={nt.id}

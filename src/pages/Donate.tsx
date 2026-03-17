@@ -4,6 +4,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBackgroundPayment } from "@/contexts/BackgroundPaymentContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -19,6 +21,8 @@ const DonatePage = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
 
   const [spaceTheme, setSpaceTheme] = useState<"light" | "dark">(() =>
     (localStorage.getItem("space-theme") as "light" | "dark") || "dark"
@@ -50,7 +54,7 @@ const DonatePage = () => {
       if (error) throw error;
       setCheckoutData({ donationId: data.id, amount: data.amount });
     } catch (err: any) {
-      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+      toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
     } finally {
       setCreating(false);
     }
@@ -60,7 +64,7 @@ const DonatePage = () => {
   if (checkoutData) {
     return (
       <div className={`fixed inset-0 z-50 flex flex-col ${isDark ? "bg-[#18191a]" : "bg-[#f0f2f5]"}`}>
-        <Header isDark={isDark} toggleTheme={toggleTheme} onBack={() => setCheckoutData(null)} title="Thanh toán Donate" />
+        <Header isDark={isDark} toggleTheme={toggleTheme} onBack={() => setCheckoutData(null)} title={T("donate.paymentTitle")} />
         <div className="flex-1 overflow-y-auto pb-20">
           <div className="max-w-lg mx-auto p-4">
             <DonateCheckout isDark={isDark} donationId={checkoutData.donationId} amount={checkoutData.amount} onBack={() => setCheckoutData(null)} />
@@ -72,7 +76,7 @@ const DonatePage = () => {
 
   return (
     <div className={`fixed inset-0 z-50 flex flex-col ${isDark ? "bg-[#18191a]" : "bg-[#f0f2f5]"}`}>
-      <Header isDark={isDark} toggleTheme={toggleTheme} onBack={() => navigate(-1)} title="MiraiKohi" />
+      <Header isDark={isDark} toggleTheme={toggleTheme} onBack={() => navigate(-1)} title={T("donate.title")} />
       <div className="flex-1 overflow-y-auto pb-20">
         <div className="max-w-5xl mx-auto p-4">
           {/* Desktop: side-by-side, Mobile: stacked */}
@@ -86,9 +90,9 @@ const DonatePage = () => {
                     <Coffee className="h-6 w-6 text-pink-500" />
                   </div>
                   <div>
-                    <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Ủng hộ MiraiKohi ☕</h2>
+                    <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>☕ MiraiKohi</h2>
                     <p className={`text-sm mt-1 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                      Mỗi khoản đóng góp giúp MiraiKohi duy trì hoạt động, tổ chức sự kiện và phát triển cộng đồng. Cảm ơn bạn rất nhiều! 💖
+                      {T("donate.support")} 💖
                     </p>
                   </div>
                 </div>
@@ -100,9 +104,9 @@ const DonatePage = () => {
                   <div className={`h-16 w-16 rounded-full flex items-center justify-center mx-auto ${isDark ? "bg-gray-800" : "bg-pink-50"}`}>
                     <LogIn className={`h-7 w-7 ${isDark ? "text-gray-500" : "text-pink-400"}`} />
                   </div>
-                  <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>Vui lòng đăng nhập để donate</p>
+                  <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("donate.loginRequired")}</p>
                   <Button onClick={() => navigate("/space/auth")} className="bg-pink-500 hover:bg-pink-600 text-white px-6">
-                    <LogIn className="h-4 w-4 mr-2" /> Đăng nhập để donate
+                    <LogIn className="h-4 w-4 mr-2" /> {T("menu.login")}
                   </Button>
                 </div>
               ) : (
@@ -132,7 +136,7 @@ const DonatePage = () => {
 
                   {/* Custom input */}
                   <div>
-                    <p className={`text-xs font-semibold mb-1.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>Hoặc nhập số tiền (VNĐ)</p>
+                    <p className={`text-xs font-semibold mb-1.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>{lang === "en" ? "Or enter amount (VND)" : lang === "ja" ? "または金額を入力 (VND)" : "Hoặc nhập số tiền (VNĐ)"}</p>
                     <Input
                       type="number"
                       min={MIN_AMOUNT}
@@ -142,7 +146,7 @@ const DonatePage = () => {
                       className={`h-12 text-base rounded-xl ${isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "bg-gray-50 border-gray-200 text-gray-900"}`}
                     />
                     {amount !== "" && !isValidAmount && (
-                      <p className="text-xs text-red-500 mt-1.5">Số tiền tối thiểu là {MIN_AMOUNT.toLocaleString("vi-VN")} VNĐ</p>
+                      <p className="text-xs text-red-500 mt-1.5">{T("donate.minAmount")} {MIN_AMOUNT.toLocaleString("vi-VN")} VNĐ</p>
                     )}
                   </div>
 
@@ -152,7 +156,7 @@ const DonatePage = () => {
                     className={`w-full h-12 rounded-xl text-base font-bold ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white shadow-lg ${isValidAmount ? (isDark ? "shadow-pink-600/20" : "shadow-pink-500/20") : ""}`}
                   >
                     {creating ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Heart className="h-5 w-5 mr-2" />}
-                    {isValidAmount ? `Donate ${amountNum.toLocaleString("vi-VN")} VNĐ` : "Chọn số tiền để donate"}
+                    {isValidAmount ? `Donate ${amountNum.toLocaleString("vi-VN")} VNĐ` : T("donate.chooseAmount")}
                   </Button>
                 </div>
               )}
@@ -191,6 +195,8 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { registerPayment, markActive, markInactive, removePayment } = useBackgroundPayment();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [timeLeft, setTimeLeft] = useState(PAYMENT_TIMEOUT_SECONDS);
   const [isExpired, setIsExpired] = useState(false);
   const [startTime] = useState(() => Date.now());
@@ -225,7 +231,7 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
       }
       return false;
     } catch (error: any) {
-      if (showToast) toast({ title: "Lỗi xác thực", description: error.message, variant: "destructive" });
+      if (showToast) toast({ title: T("donate.verifyError"), description: error.message, variant: "destructive" });
       return false;
     }
   }, [isExpired, donationId, queryClient, toast, removePayment]);
@@ -254,7 +260,7 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
   }, [verifyPayment, isExpired, paymentSuccess]);
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
-  const copyToClipboard = (text: string, label: string) => { navigator.clipboard.writeText(text); toast({ title: "Đã sao chép", description: `${label} đã được sao chép` }); };
+  const copyToClipboard = (text: string, label: string) => { navigator.clipboard.writeText(text); toast({ title: T("misc.copied"), description: label }); };
 
   if (paymentSuccess) {
     return (
@@ -262,10 +268,10 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
         <div className={`mx-auto h-20 w-20 rounded-full flex items-center justify-center ${isDark ? "bg-green-500/20" : "bg-green-50"}`}>
           <CheckCircle2 className="h-10 w-10 text-green-500" />
         </div>
-        <h2 className={`text-2xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Cảm ơn bạn! 💖</h2>
-        <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>Khoản donate {amount.toLocaleString("vi-VN")} VNĐ đã được xác nhận.</p>
+        <h2 className={`text-2xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>{T("donate.thankYou")}</h2>
+        <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>Donate {amount.toLocaleString("vi-VN")} VNĐ {T("donate.confirmed")}</p>
         <Button onClick={onBack} className={`w-full h-11 rounded-xl ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
-          Quay lại
+          {T("misc.goBack")}
         </Button>
       </div>
     );
@@ -275,7 +281,7 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
     <div className="space-y-4 animate-[slideUp_0.3s_ease-out]">
       <div className="flex items-center justify-between">
         <button onClick={onBack} className={`flex items-center gap-2 text-sm font-medium ${isDark ? "text-pink-400" : "text-pink-500"}`}>
-          <ArrowLeft className="h-4 w-4" /> Quay lại
+          <ArrowLeft className="h-4 w-4" /> {T("misc.goBack")}
         </button>
         <div className={`rounded-full px-3 py-1.5 flex items-center gap-1.5 text-xs font-bold font-mono ${
           isExpired ? (isDark ? "bg-red-500/20 text-red-400" : "bg-red-50 text-red-500")
@@ -283,7 +289,7 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
           : isDark ? "bg-gray-800 text-gray-300" : "bg-gray-100 text-gray-700"
         }`}>
           {isExpired ? <AlertTriangle className="h-3.5 w-3.5" /> : <Clock className={`h-3.5 w-3.5 ${timeLeft <= 60 ? "animate-pulse" : ""}`} />}
-          {isExpired ? "Hết giờ" : formatTime(timeLeft)}
+          {isExpired ? T("donate.expired") : formatTime(timeLeft)}
         </div>
       </div>
 
@@ -310,10 +316,10 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
               <QrCode className="h-3.5 w-3.5" /> Thông tin chuyển khoản
             </h3>
             {[
-              { label: "Ngân hàng", value: sepaySettings.bank_name },
-              { label: "Số TK", value: sepaySettings.account_number },
-              { label: "Chủ TK", value: sepaySettings.account_name },
-              { label: "Số tiền", value: `${amount.toLocaleString("vi-VN")} VNĐ`, raw: amount.toString() },
+              { label: T("donate.bank"), value: sepaySettings.bank_name },
+              { label: T("donate.accountNumber"), value: sepaySettings.account_number },
+              { label: T("donate.accountName"), value: sepaySettings.account_name },
+              { label: T("donate.amount"), value: `${amount.toLocaleString("vi-VN")} VNĐ`, raw: amount.toString() },
             ].map(item => (
               <div key={item.label} className="flex items-center justify-between text-xs">
                 <span className={isDark ? "text-gray-500" : "text-gray-400"}>{item.label}</span>
@@ -326,7 +332,7 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
               </div>
             ))}
             <div className={`flex items-center justify-between text-xs pt-2 border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
-              <span className={isDark ? "text-gray-500" : "text-gray-400"}>Nội dung CK</span>
+              <span className={isDark ? "text-gray-500" : "text-gray-400"}>{T("donate.content")}</span>
               <div className="flex items-center gap-1">
                 <span className="font-medium text-red-400 text-[10px] truncate max-w-[160px]">{donationId}</span>
                 <button onClick={() => copyToClipboard(donationId, "Nội dung")} className={`p-1 rounded ${isDark ? "hover:bg-gray-800 text-gray-500" : "hover:bg-gray-100 text-gray-400"}`}>
@@ -342,15 +348,15 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
       {!isExpired && <p className={`text-[10px] text-center ${isDark ? "text-gray-500" : "text-gray-400"}`}>🔄 Đang tự động kiểm tra thanh toán...</p>}
 
       <Button
-        onClick={async () => { setIsVerifying(true); const v = await verifyPayment(false); if (!v) toast({ title: "Chưa xác nhận được", description: "Vui lòng thử lại sau khi chuyển khoản", variant: "destructive" }); setIsVerifying(false); }}
+        onClick={async () => { setIsVerifying(true); const v = await verifyPayment(false); if (!v) toast({ title: T("donate.notVerified"), description: T("donate.tryAfterTransfer"), variant: "destructive" }); setIsVerifying(false); }}
         disabled={isVerifying || isExpired}
         className={`w-full h-11 rounded-xl ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
       >
-        {isExpired ? "Hết thời gian" : isVerifying ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Đang xác nhận...</> : "Xác nhận thanh toán"}
+        {isExpired ? T("donate.expiredTime") : isVerifying ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />{T("donate.verifying")}</> : T("donate.verifyPayment")}
       </Button>
       {isExpired && (
         <Button onClick={onBack} variant="outline" className={`w-full h-11 rounded-xl ${isDark ? "border-gray-700 text-gray-300" : ""}`}>
-          Quay lại tạo donate mới
+          {T("misc.goBack")}
         </Button>
       )}
     </div>
@@ -359,6 +365,8 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
 
 // ─── Leaderboard ───
 const DonateLeaderboard = ({ isDark }: { isDark: boolean }) => {
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const { data: leaderboard, isLoading } = useQuery({
     queryKey: ["donate-leaderboard"],
     queryFn: async () => {
@@ -416,7 +424,7 @@ const DonateLeaderboard = ({ isDark }: { isDark: boolean }) => {
     <div className={`rounded-2xl overflow-hidden ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
       <div className={`px-4 py-3.5 flex items-center gap-2 ${isDark ? "bg-gradient-to-r from-yellow-900/30 to-gray-900 border-b border-gray-800" : "bg-gradient-to-r from-yellow-50 to-pink-50 border-b border-pink-100"}`}>
         <Trophy className="h-5 w-5 text-yellow-500" />
-        <h3 className={`text-sm font-bold ${isDark ? "text-gray-200" : "text-gray-800"}`}>Bảng xếp hạng Donate</h3>
+        <h3 className={`text-sm font-bold ${isDark ? "text-gray-200" : "text-gray-800"}`}>{T("donate.leaderboard")}</h3>
       </div>
       <div className={`max-h-[500px] lg:max-h-[calc(100vh-200px)] overflow-y-auto ${isDark ? "divide-gray-800" : "divide-gray-100"} divide-y`}>
         {leaderboard.map((item, idx) => (
@@ -432,7 +440,7 @@ const DonateLeaderboard = ({ isDark }: { isDark: boolean }) => {
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className={`text-sm font-semibold truncate ${isDark ? "text-gray-200" : "text-gray-800"}`}>
-                {item.profile?.full_name || "Người dùng"}
+                {item.profile?.full_name || T("misc.user")}
               </p>
             </div>
             <span className={`text-sm font-bold shrink-0 ${idx === 0 ? "text-yellow-500" : isDark ? "text-pink-400" : "text-pink-600"}`}>

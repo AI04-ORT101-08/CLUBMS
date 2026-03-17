@@ -3,6 +3,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, Loader2, BookOpen, Star, RefreshCw, ImageIcon, Upload, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
@@ -64,6 +66,8 @@ interface Props {
 }
 
 const SpaceMangaTab = ({ isDark }: Props) => {
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [activeSection, setActiveSection] = useState<"daily" | "search" | "sauce">("daily");
   const [dailyManga, setDailyManga] = useState<MangaData | null>(null);
   const [dailyLoading, setDailyLoading] = useState(false);
@@ -236,7 +240,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
       setSauceResults(results);
     } catch (err) {
       console.error("SauceNAO search failed:", err);
-      setSauceError("Không thể kết nối đến SauceNAO. Vui lòng thử lại sau.");
+      setSauceError(T("manga.sauceError"));
     } finally {
       setSauceLoading(false);
     }
@@ -307,8 +311,8 @@ const SpaceMangaTab = ({ isDark }: Props) => {
 
   const tabs = [
     { key: "daily" as const, icon: Star, label: "Manga of the Day" },
-    { key: "search" as const, icon: Search, label: "Tìm kiếm" },
-    { key: "sauce" as const, icon: ImageIcon, label: "Tìm nguồn ảnh" },
+    { key: "search" as const, icon: Search, label: T("manga.search") },
+    { key: "sauce" as const, icon: ImageIcon, label: T("manga.findSource") },
   ];
 
   return (
@@ -375,7 +379,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
         <div className="space-y-3">
           <div className="flex gap-2">
             <Input
-              placeholder="Nhập tên manga..."
+              placeholder={T("manga.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -454,7 +458,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
           
           <div className="space-y-2">
             <Input
-              placeholder="Dán URL ảnh manga..."
+              placeholder={T("manga.pasteUrl")}
               value={sauceUrl}
               onChange={(e) => { setSauceUrl(e.target.value); setSauceFile(null); }}
               onKeyDown={(e) => e.key === "Enter" && handleSauceSearch()}
@@ -468,7 +472,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
                   : isDark ? "border-gray-600 text-gray-400 hover:border-gray-500" : "border-gray-300 text-gray-500 hover:border-gray-400"
               }`}>
                 <Upload className="h-3.5 w-3.5" />
-                {sauceFile ? sauceFile.name : "Hoặc tải ảnh lên"}
+                {sauceFile ? sauceFile.name : T("manga.uploadImage")}
                 <input
                   type="file"
                   accept="image/*"
