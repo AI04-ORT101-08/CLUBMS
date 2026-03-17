@@ -210,7 +210,7 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
         return (
           <Button size="sm" onClick={() => sendFriendRequest(result.id)}
             className={`h-8 text-xs ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"}`}>
-            <UserPlus className="h-3.5 w-3.5 mr-1" /> Kết bạn
+            <UserPlus className="h-3.5 w-3.5 mr-1" /> {T("friendSearch.addFriend")}
           </Button>
         );
       case "pending_sent":
