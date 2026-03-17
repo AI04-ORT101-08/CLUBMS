@@ -400,7 +400,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
       await supabase.from("space_messages").insert({
         sender_id: userId,
         receiver_id: friend.id,
-        content: `__SYSTEM__ ${name} đã đặt biệt danh của ${targetName} thành ${newValue}.`,
+        content: `__SYSTEM__ ${name} ${T("chat.setNickname")} ${targetName} ${T("chat.to")} ${newValue}.`,
       });
     }
     setSavingNickname(false);
