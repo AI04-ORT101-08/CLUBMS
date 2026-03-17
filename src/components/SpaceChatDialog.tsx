@@ -736,7 +736,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
                     onChange={(e) => setEditingNicknameValue(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleSaveNickname("me")}
                     onBlur={() => handleSaveNickname("me")}
-                    placeholder={myProfile?.full_name || "Bạn"}
+                    placeholder={myProfile?.full_name || T("chat.you")}
                   />
                 ) : (
                   <>
