@@ -86,9 +86,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatDistanceToNow } from "date-fns";
-import { vi } from "date-fns/locale";
+import { vi, enUS, ja } from "date-fns/locale";
 import { getTagByValue } from "@/lib/postTags";
 import { usePostTags } from "@/hooks/usePostTags";
+import { t } from "@/lib/i18n";
 
 interface Post {
   id: string;
@@ -141,6 +142,8 @@ const MiraiSpace = () => {
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const { language: systemLang, setLanguage } = useLanguage();
+  const T = (key: string) => t(key, systemLang);
+  const dateLocale = systemLang === "en" ? enUS : systemLang === "ja" ? ja : vi;
   const { tags: POST_TAGS } = usePostTags();
   const [posts, setPosts] = useState<Post[]>([]);
   const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
@@ -529,7 +532,7 @@ const MiraiSpace = () => {
                 Trả lời
               </button>
               <span className={`text-[9px] ${isDark ? "text-gray-600" : "text-gray-300"}`}>
-                {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: vi })}
+                {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: dateLocale })}
               </span>
             </div>
 
@@ -1677,20 +1680,38 @@ const MiraiSpace = () => {
       setShowTranslation(prev => { const n = new Set(prev); n.delete(postId); return n; });
       return;
     }
-    if (translatedPosts[postId]) {
+    // Clear cache when language changes
+    if (translatedPosts[postId] && translatedPosts[`${postId}_lang`] === systemLang) {
       setShowTranslation(prev => new Set(prev).add(postId));
       return;
     }
     setTranslatingPosts(prev => new Set(prev).add(postId));
     try {
-      const { data, error } = await supabase.functions.invoke("translate-post", {
-        body: { content, targetLang: systemLang },
-      });
-      if (error) throw error;
-      setTranslatedPosts(prev => ({ ...prev, [postId]: data.translated }));
-      setShowTranslation(prev => new Set(prev).add(postId));
-    } catch {
-      toast({ title: "Không thể dịch bài viết", variant: "destructive" });
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/translate-post`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({ content, targetLang: systemLang }),
+        }
+      );
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.error || "Translation failed");
+      }
+      const result = await response.json();
+      if (result.translated) {
+        setTranslatedPosts(prev => ({ ...prev, [postId]: result.translated, [`${postId}_lang`]: systemLang }));
+        setShowTranslation(prev => new Set(prev).add(postId));
+      } else {
+        throw new Error("No translation returned");
+      }
+    } catch (err: any) {
+      console.error("Translation error:", err);
+      toast({ title: T("misc.error"), description: err?.message, variant: "destructive" });
     } finally {
       setTranslatingPosts(prev => { const n = new Set(prev); n.delete(postId); return n; });
     }
@@ -2236,7 +2257,7 @@ const MiraiSpace = () => {
                           </div>
                           {friend.last_message_at && (
                             <span className={`text-[10px] shrink-0 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
-                              {formatDistanceToNow(new Date(friend.last_message_at), { addSuffix: false, locale: vi })}
+                              {formatDistanceToNow(new Date(friend.last_message_at), { addSuffix: false, locale: dateLocale })}
                             </span>
                           )}
                         </button>
@@ -2311,7 +2332,7 @@ const MiraiSpace = () => {
                           </p>
                           <div className="flex items-center justify-between mt-1">
                             <p className={`text-[10px] ${isDark ? "text-gray-600" : "text-gray-400"}`}>
-                              {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: vi })}
+                               {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: dateLocale })}
                             </p>
                             {notif.type === "friend_request" && notif.actor_id && (
                               <Button
@@ -2378,14 +2399,14 @@ const MiraiSpace = () => {
                         onClick={() => navigate("/admin")}
                         className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}
                       >
-                        <ArrowRightLeft className="h-4 w-4 mr-2" /> Tài khoản nội bộ
+                        <ArrowRightLeft className="h-4 w-4 mr-2" /> {T("menu.internalAccount")}
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem
                       onClick={handleSignOut}
                       className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}
                     >
-                      <LogOut className="h-4 w-4 mr-2" /> Đăng xuất
+                      <LogOut className="h-4 w-4 mr-2" /> {T("menu.logout")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -2407,7 +2428,7 @@ const MiraiSpace = () => {
               onClick={() => navigate("/space/auth")}
               className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
             >
-              <LogIn className="h-4 w-4 mr-1.5" /> Đăng nhập
+              <LogIn className="h-4 w-4 mr-1.5" /> {T("menu.login")}
             </Button>
           )}
         </div>
@@ -2415,18 +2436,18 @@ const MiraiSpace = () => {
         {/* Row 2: Mobile Tab Bar (Facebook-style) */}
         {user &&
           (() => {
-            const allTabs = [
-              { id: "home" as const, icon: Home, label: "Trang chủ" },
-              ...(isEventActive ? [{ id: "event" as const, icon: Calendar, label: "Event" }] : []),
-              { id: "manga" as const, icon: BookOpen, label: "Manga" },
-              { id: "notifications" as const, icon: Bell, label: "Thông báo"},
-              {
-                id: "menu" as const,
-                icon: User,
-                label: "Menu",
-                avatar: true,
-              },
-            ];
+              const allTabs = [
+                { id: "home" as const, icon: Home, label: T("nav.home") },
+                ...(isEventActive ? [{ id: "event" as const, icon: Calendar, label: T("nav.event") }] : []),
+                { id: "manga" as const, icon: BookOpen, label: T("nav.manga") },
+                { id: "notifications" as const, icon: Bell, label: T("nav.notifications")},
+                {
+                  id: "menu" as const,
+                  icon: User,
+                  label: T("nav.menu"),
+                  avatar: true,
+                },
+              ];
             // On tablet (md+), show all tabs except friends (friends go into menu)
             // On mobile, show all tabs
             const visibleTabs = isMobile
@@ -2848,7 +2869,7 @@ const MiraiSpace = () => {
                     {notif.content}
                   </p>
                   <p className={`text-xs mt-1 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                    {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: vi })}
+                    {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: dateLocale })}
                   </p>
                 </div>
                 {!notif.is_read && <div className="h-3 w-3 rounded-full bg-pink-500 shrink-0 mt-1.5" />}
@@ -2878,7 +2899,7 @@ const MiraiSpace = () => {
                 <p className={`font-bold text-base truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
                   {userProfile.full_name || user.email?.split("@")[0]}
                 </p>
-                <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Xem trang cá nhân</p>
+                <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>{T("menu.profile")}</p>
               </div>
               <div className="flex items-center gap-1.5">
                 {isClubMember && (
@@ -2896,17 +2917,17 @@ const MiraiSpace = () => {
           )}
           <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
             {[
-              { icon: User, label: "Profile", onClick: () => handleShowProfile() },
+              { icon: User, label: T("menu.profile"), onClick: () => handleShowProfile() },
               { 
                 icon: UserCheck, 
-                label: "Bạn bè", 
+                label: T("menu.friends"), 
                 onClick: () => setMobileTab("friends"),
                 showBadge: friendRequests.length > 0
               },
-              { icon: Search, label: "Tìm bạn bè", onClick: () => setFriendSearchOpen(true) },
-              { icon: ShoppingCart, label: "Mua vé", onClick: () => navigate("/space/buy-tickets") },
-              { icon: Ticket, label: "Vé của bạn", onClick: () => navigate("/space/my-tickets") },
-              { icon: Heart, label: "Donate", onClick: () => navigate("/donate") },
+              { icon: Search, label: T("menu.findFriends"), onClick: () => setFriendSearchOpen(true) },
+              { icon: ShoppingCart, label: T("menu.buyTickets"), onClick: () => navigate("/space/buy-tickets") },
+              { icon: Ticket, label: T("menu.myTickets"), onClick: () => navigate("/space/my-tickets") },
+              { icon: Heart, label: T("menu.donate"), onClick: () => navigate("/donate") },
               { 
                 customIcon: hoyoverseLogo, 
                 label: "HoYoverse", 
@@ -2932,9 +2953,9 @@ const MiraiSpace = () => {
                 }
               },
               ...(isClubMember
-                ? [{ icon: ArrowRightLeft, label: "Tài khoản nội bộ", onClick: () => navigate("/admin") }]
+                ? [{ icon: ArrowRightLeft, label: T("menu.internalAccount"), onClick: () => navigate("/admin") }]
                 : []),
-              { icon: Home, label: "Trang chủ", onClick: () => navigate("/?from=space") },
+              { icon: Home, label: T("menu.homepage"), onClick: () => navigate("/?from=space") },
             ].map((item, i) => (
               <button
                 key={i}
@@ -2967,7 +2988,7 @@ const MiraiSpace = () => {
               >
                 {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </div>
-              <span className="text-sm font-medium">{isDark ? "Chế độ sáng" : "Chế độ tối"}</span>
+              <span className="text-sm font-medium">{isDark ? T("menu.lightMode") : T("menu.darkMode")}</span>
             </button>
             {/* Language selector */}
             <div className={`w-full px-4 py-3.5 transition-colors ${isDark ? "text-gray-200 border-b border-gray-800" : "text-gray-700 border-b border-gray-100"}`}>
@@ -2975,7 +2996,7 @@ const MiraiSpace = () => {
                 <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
                   <Languages className="h-4 w-4" />
                 </div>
-                <span className="text-sm font-medium">Ngôn ngữ / Language</span>
+                <span className="text-sm font-medium">{T("menu.language")}</span>
               </div>
               <div className="flex gap-2 ml-11">
                 {([["vi", "🇻🇳"], ["en", "🇬🇧"], ["ja", "🇯🇵"]] as const).map(([code, flag]) => (
@@ -3002,7 +3023,7 @@ const MiraiSpace = () => {
               >
                 <LogOut className="h-4 w-4" />
               </div>
-              <span className="text-sm font-medium">Đăng xuất</span>
+              <span className="text-sm font-medium">{T("menu.logout")}</span>
             </button>
           </div>
         </div>
@@ -3084,19 +3105,19 @@ const MiraiSpace = () => {
                     onClick={() => setFriendSearchOpen(true)}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
                   >
-                    <Search className="h-4 w-4" /> Tìm bạn bè
+                    <Search className="h-4 w-4" /> {T("menu.findFriends")}
                   </button>
                   <button
                     onClick={() => navigate("/space/buy-tickets")}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
                   >
-                    <ShoppingCart className="h-4 w-4" /> Mua vé
+                    <ShoppingCart className="h-4 w-4" /> {T("menu.buyTickets")}
                   </button>
                   <button
                     onClick={() => navigate("/space/my-tickets")}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
                   >
-                    <Ticket className="h-4 w-4" /> Vé của bạn
+                    <Ticket className="h-4 w-4" /> {T("menu.myTickets")}
                   </button>
                   <button
                     onClick={() => navigate("/donate")}
@@ -3141,14 +3162,14 @@ const MiraiSpace = () => {
                       onClick={() => navigate("/admin")}
                       className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-black hover:bg-pink-50"}`}
                     >
-                      <ArrowRightLeft className="h-4 w-4" /> Tài khoản nội bộ
+                      <ArrowRightLeft className="h-4 w-4" /> {T("menu.internalAccount")}
                     </button>
                   )}
                   <button
                     onClick={handleSignOut}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800 text-red-400" : "text-red-500 hover:bg-red-50"}`}
                   >
-                    <LogOut className="h-4 w-4" /> Đăng xuất
+                    <LogOut className="h-4 w-4" /> {T("menu.logout")}
                   </button>
                 </div>
 
@@ -3157,7 +3178,7 @@ const MiraiSpace = () => {
                   className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
                 >
                   <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                    🏷️ Lọc theo tag
+                    🏷️ {T("sidebar.filter")}
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
                     <button
@@ -3172,7 +3193,7 @@ const MiraiSpace = () => {
                             : "bg-gray-100 text-gray-500 hover:bg-gray-200"
                       }`}
                     >
-                      Tất cả
+                      {T("sidebar.allTags")}
                     </button>
                     {POST_TAGS.map((tag) => (
                       <button
@@ -3280,8 +3301,10 @@ const MiraiSpace = () => {
                             className={`flex-1 rounded-full border px-4 py-2 text-sm ${isDark ? "border-gray-700 text-gray-500" : "border-gray-200 text-gray-400"}`}
                           >
                             {userProfile?.full_name
-                              ? `${userProfile.full_name} ơi, bạn đang nghĩ gì?`
-                              : "Bạn đang nghĩ gì?"}
+                              ? systemLang === "en" ? `What's on your mind, ${userProfile.full_name}?`
+                              : systemLang === "ja" ? `${userProfile.full_name}さん、何を考えていますか？`
+                              : `${userProfile.full_name} ơi, bạn đang nghĩ gì?`
+                              : T("post.whatsOnYourMind")}
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
                             <div className={`p-1.5 rounded ${isDark ? "text-green-400" : "text-green-500"}`}>
@@ -3311,8 +3334,7 @@ const MiraiSpace = () => {
                       </div>
                     ) : posts.length === 0 ? (
                       <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                        <p className="text-lg font-medium">Chưa có bài viết nào</p>
-                        <p className="text-sm">Hãy là người đầu tiên chia sẻ!</p>
+                        <p className="text-lg font-medium">{T("post.noPostsYet")}</p>
                       </div>
                     ) : (
                       posts
@@ -3344,7 +3366,7 @@ const MiraiSpace = () => {
                                     className="cursor-pointer text-left"
                                   >
                                     <span className="font-semibold text-sm flex items-center gap-1.5">
-                                      {post.profiles?.full_name || "Người dùng"}
+                                      {post.profiles?.full_name || T("post.user")}
                                       {post.is_member && (
                                         <span
                                           className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}
@@ -3392,7 +3414,7 @@ const MiraiSpace = () => {
                                   )}
                                 </div>
                                 <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                                  {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}
+                                  {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: dateLocale })}
                                 </p>
                               </div>
                               {user && (
@@ -3418,7 +3440,7 @@ const MiraiSpace = () => {
                                         className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}
                                       >
                                         <Flag className="h-3.5 w-3.5 text-orange-400" />
-                                        Báo cáo bài viết
+                                        {T("post.report")}
                                       </DropdownMenuItem>
                                     )}
                                     {user.id === post.user_id && !post.repost_of && (
@@ -3427,7 +3449,7 @@ const MiraiSpace = () => {
                                         className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}
                                       >
                                         <Pencil className="h-3.5 w-3.5 text-blue-400" />
-                                        Chỉnh sửa bài viết
+                                        {T("post.editPost")}
                                       </DropdownMenuItem>
                                     )}
                                     {(user.id === post.user_id || isCurrentUserMod) && (
@@ -3436,7 +3458,7 @@ const MiraiSpace = () => {
                                         className={`cursor-pointer gap-2 text-red-400 ${isDark ? "focus:bg-gray-800" : "focus:bg-pink-50"}`}
                                       >
                                         <Trash2 className="h-3.5 w-3.5" />
-                                        Xóa bài viết
+                                        {T("post.deletePost")}
                                       </DropdownMenuItem>
                                     )}
                                   </DropdownMenuContent>
@@ -3449,7 +3471,7 @@ const MiraiSpace = () => {
                               <div
                                 className={`px-3 pb-1 text-xs flex items-center gap-1 ${isDark ? "text-green-400" : "text-green-600"}`}
                               >
-                                <Repeat2 className="h-3 w-3" /> Đã repost
+                                <Repeat2 className="h-3 w-3" /> {T("post.reposted")}
                               </div>
                             )}
 
@@ -3499,7 +3521,7 @@ const MiraiSpace = () => {
                                     <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                                       {formatDistanceToNow(new Date(post.repost_of.created_at), {
                                         addSuffix: true,
-                                        locale: vi,
+                                        locale: dateLocale,
                                       })}
                                     </p>
                                   </div>
@@ -3522,7 +3544,7 @@ const MiraiSpace = () => {
                                     <p
                                       className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}
                                     >
-                                      Nội dung nhạy cảm
+                                      {T("sensitive.title")}
                                     </p>
                                     <Button
                                       size="sm"
@@ -3536,7 +3558,7 @@ const MiraiSpace = () => {
                                       }
                                       className={`text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}
                                     >
-                                      <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
+                                      <Eye className="h-3.5 w-3.5 mr-1" /> {T("sensitive.view")}
                                     </Button>
                                   </div>
                                 ) : (
@@ -3563,7 +3585,7 @@ const MiraiSpace = () => {
                                         className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-gray-600 hover:bg-white"}`}
                                       >
                                         <EyeOff className="h-3 w-3 inline mr-1" />
-                                        Làm mờ
+                                        {T("sensitive.blur")}
                                       </button>
                                     )}
                                   </div>
@@ -3600,7 +3622,7 @@ const MiraiSpace = () => {
                                             onClick={toggleExpand}
                                             className={`text-sm font-medium mt-1 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
                                           >
-                                            {isExpanded ? "Thu gọn" : "Xem thêm"}
+                                            {isExpanded ? T("post.collapse") : T("post.expandMore")}
                                           </button>
                                         )}
                                         {/* Translate button */}
@@ -3611,10 +3633,10 @@ const MiraiSpace = () => {
                                         >
                                           <Languages className="h-3 w-3" />
                                           {translatingPosts.has(post.id)
-                                            ? "Đang dịch..."
+                                            ? T("post.translating")
                                             : showTranslation.has(post.id)
-                                              ? "Xem nội dung gốc"
-                                              : `Dịch sang ${LANG_LABELS[systemLang] || "Tiếng Việt"}`}
+                                              ? T("post.showOriginal")
+                                              : `${T("post.translateTo")} ${LANG_LABELS[systemLang] || "Tiếng Việt"}`}
                                         </button>
                                       </div>
                                     );
@@ -3626,7 +3648,7 @@ const MiraiSpace = () => {
                                   <div
                                     className={`px-3 pb-1.5 text-xs italic ${isDark ? "text-purple-400" : "text-purple-500"}`}
                                   >
-                                    (bài viết có nội dung tạo bởi AI)
+                                    {T("post.aiContent")}
                                   </div>
                                 )}
                                 {/* Post Tags */}
@@ -3655,10 +3677,10 @@ const MiraiSpace = () => {
                                     <p
                                       className={`text-sm font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}
                                     >
-                                      Nội dung nhạy cảm
+                                      {T("sensitive.title")}
                                     </p>
                                     <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                                      Cân nhắc trước khi xem
+                                      {T("sensitive.warning")}
                                     </p>
                                     <Button
                                       size="sm"
@@ -3672,7 +3694,7 @@ const MiraiSpace = () => {
                                       }
                                       className={`mt-1 text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}
                                     >
-                                      <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
+                                      <Eye className="h-3.5 w-3.5 mr-1" /> {T("sensitive.view")}
                                     </Button>
                                   </div>
                                 ) : (
@@ -3699,7 +3721,7 @@ const MiraiSpace = () => {
                                         className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-gray-600 hover:bg-white"}`}
                                       >
                                         <EyeOff className="h-3 w-3 inline mr-1" />
-                                        Làm mờ
+                                        {T("sensitive.blur")}
                                       </button>
                                     )}
                                   </div>
@@ -3780,7 +3802,7 @@ const MiraiSpace = () => {
                       )}
                       {!hasMore && posts.length > 0 && (
                         <p className={`text-xs ${isDark ? "text-gray-600" : "text-gray-400"}`}>
-                          Đã hiển thị tất cả bài viết
+                          {T("post.allPostsShown")}
                         </p>
                       )}
                     </div>
@@ -3828,11 +3850,11 @@ const MiraiSpace = () => {
                 >
                   <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
                     <MessageSquare className="h-3.5 w-3.5 inline mr-1" />
-                    Liên hệ
+                    {T("sidebar.contacts")}
                   </h3>
                   {msgFriends.length === 0 ? (
                     <div>
-                      <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có tin nhắn</p>
+                      <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>{T("sidebar.noMessages")}</p>
                     </div>
                   ) : (
                     <div className="space-y-1">
@@ -4455,7 +4477,7 @@ const MiraiSpace = () => {
                     <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                       {formatDistanceToNow(new Date((repostingPost.repost_of || repostingPost).created_at), {
                         addSuffix: true,
-                        locale: vi,
+                        locale: dateLocale,
                       })}
                     </p>
                   </div>
