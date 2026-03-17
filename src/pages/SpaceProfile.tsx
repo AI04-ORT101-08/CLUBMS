@@ -702,7 +702,7 @@ const SpaceProfile = () => {
                   <div className={`flex items-center gap-4 text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                     <span className="flex items-center gap-1"><Heart className="h-3 w-3" /> {post.likes_count}</span>
                     <span className="flex items-center gap-1"><MessageCircle className="h-3 w-3" /> {post.comments_count}</span>
-                    <span>{formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}</span>
+                    <span>{formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: dateLocale })}</span>
                   </div>
                 </div>
               ))}
