@@ -549,7 +549,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                           size="icon" 
                           variant="ghost" 
                           onClick={(e) => { e.stopPropagation(); removeFromPlaylist(i); }} 
-                          className={`h-7 w-7 ${isDark ? "text-gray-600 hover:text-red-400 hover:bg-gray-700" : "text-gray-400 hover:text-red-500 hover:bg-red-50"}`}
+                          className={`h-7 w-7 ${isDark ? "text-gray-400 hover:text-red-400 hover:bg-red-500/10" : "text-gray-500 hover:text-red-500 hover:bg-red-50"}`}
                           title={T("music.removeFromQueue")}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
