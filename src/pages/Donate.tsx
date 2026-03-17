@@ -260,7 +260,7 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
   }, [verifyPayment, isExpired, paymentSuccess]);
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
-  const copyToClipboard = (text: string, label: string) => { navigator.clipboard.writeText(text); toast({ title: "Đã sao chép", description: `${label} đã được sao chép` }); };
+  const copyToClipboard = (text: string, label: string) => { navigator.clipboard.writeText(text); toast({ title: T("misc.copied"), description: label }); };
 
   if (paymentSuccess) {
     return (
