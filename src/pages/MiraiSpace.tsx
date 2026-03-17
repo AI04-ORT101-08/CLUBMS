@@ -2978,7 +2978,7 @@ const MiraiSpace = () => {
                 <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
                   <Languages className="h-4 w-4" />
                 </div>
-                <span className="text-sm font-medium">Ngôn ngữ / Language</span>
+                <span className="text-sm font-medium">{T("menu.language")}</span>
               </div>
               <div className="flex gap-2 ml-11">
                 {([["vi", "🇻🇳"], ["en", "🇬🇧"], ["ja", "🇯🇵"]] as const).map(([code, flag]) => (
