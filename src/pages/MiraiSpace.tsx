@@ -4106,7 +4106,7 @@ const MiraiSpace = () => {
                       {T("friends.suggestions")}
                     </h3>
                     <p className={`text-[10px] text-center py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                      Không có gợi ý nào
+                      {T("friends.noSuggestions")}
                     </p>
                   </div>
                 )}
