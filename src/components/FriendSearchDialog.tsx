@@ -224,7 +224,7 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
         return (
           <Button size="sm" onClick={() => acceptFriendRequest(result.friendship_id!, result.id)}
             className={`h-8 text-xs ${isDark ? "bg-green-600 hover:bg-green-700 text-white" : "bg-green-500 hover:bg-green-600 text-white"}`}>
-            <Check className="h-3.5 w-3.5 mr-1" /> Chấp nhận
+            <Check className="h-3.5 w-3.5 mr-1" /> {T("friendSearch.accept")}
           </Button>
         );
       case "accepted":
