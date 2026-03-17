@@ -2624,7 +2624,7 @@ const MiraiSpace = () => {
           className={`px-4 md:px-6 py-3 space-y-1 max-w-2xl mx-auto ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}
         >
           <div className="flex items-center justify-between mb-3">
-            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Bạn bè</h2>
+            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>{T("friends.title")}</h2>
             <Button
               variant="ghost"
               size="sm"
