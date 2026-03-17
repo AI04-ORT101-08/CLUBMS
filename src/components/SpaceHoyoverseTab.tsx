@@ -273,7 +273,7 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
     } catch (err) {
       console.error("Character fetch error:", err);
       setCharacters([]);
-      toast({ title: "Không thể tải danh sách nhân vật", variant: "destructive" });
+      toast({ title: T("hoyo.cantLoadChars"), variant: "destructive" });
     }
   }, [charsLoaded, toast]);
 
