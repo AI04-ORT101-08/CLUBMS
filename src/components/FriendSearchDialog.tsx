@@ -191,9 +191,9 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
       setResults(prev => prev.map(r =>
         r.id === targetId ? { ...r, friendship_status: "none" as const, friendship_id: undefined } : r
       ));
-      toast({ title: "Đã hủy kết bạn" });
+      toast({ title: T("friendSearch.unfriended") });
     } catch (err: any) {
-      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+      toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
     }
     setActionLoading(null);
   };
