@@ -3103,8 +3103,8 @@ const MiraiSpace = () => {
                   </button>
                   {isEventActive && (
                     <button
-                      onClick={() => setActiveView(activeView === "event" ? "feed" : "event")}
-                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "event" ? (isDark ? "bg-orange-500/20 text-orange-300" : "bg-orange-100 text-orange-700") : isDark ? "text-orange-400 hover:bg-gray-800" : "text-orange-500 hover:bg-orange-50"}`}
+                      onClick={() => setActiveView((activeView as string) === "event" ? "feed" : "event")}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${(activeView as string) === "event" ? (isDark ? "bg-orange-500/20 text-orange-300" : "bg-orange-100 text-orange-700") : isDark ? "text-orange-400 hover:bg-gray-800" : "text-orange-500 hover:bg-orange-50"}`}
                     >
                       <Calendar className="h-4 w-4" /> 🏁 Mirai Grand Prix
                     </button>
@@ -3809,7 +3809,7 @@ const MiraiSpace = () => {
                   </div>
                 )}
 
-                {activeView === "event" && user && (
+                {(activeView as string) === "event" && user && (
                   <div className="hidden lg:block">
                     <SpaceEventTab isDark={isDark} userId={user.id} />
                   </div>
