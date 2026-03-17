@@ -204,6 +204,8 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
   onViewProfile?: () => void;
 }) => {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
 
   return (
     <div className={`flex items-center gap-2 px-3 py-2 border-b shrink-0 sticky top-0 z-10 ${isDark ? "border-gray-800 bg-gray-900" : "border-gray-100 bg-white"}`}>
