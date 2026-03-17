@@ -759,9 +759,9 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
       </Dialog>
       <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1.5 min-h-0">
         {messages.length === 0 && (
-          <p className={`text-xs text-center py-8 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
-            Hãy gửi tin nhắn đầu tiên!
-          </p>
+           <p className={`text-xs text-center py-8 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+             {T("chat.sendFirst")}
+           </p>
         )}
         {messages.map((msg) => {
           // System messages (nickname/emoji changes) → centered notice
