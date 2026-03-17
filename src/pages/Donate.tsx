@@ -289,7 +289,7 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
           : isDark ? "bg-gray-800 text-gray-300" : "bg-gray-100 text-gray-700"
         }`}>
           {isExpired ? <AlertTriangle className="h-3.5 w-3.5" /> : <Clock className={`h-3.5 w-3.5 ${timeLeft <= 60 ? "animate-pulse" : ""}`} />}
-          {isExpired ? "Hết giờ" : formatTime(timeLeft)}
+          {isExpired ? T("donate.expired") : formatTime(timeLeft)}
         </div>
       </div>
 
