@@ -3630,7 +3630,7 @@ const MiraiSpace = () => {
                                   <div
                                     className={`px-3 pb-1.5 text-xs italic ${isDark ? "text-purple-400" : "text-purple-500"}`}
                                   >
-                                    (bài viết có nội dung tạo bởi AI)
+                                    {T("post.aiContent")}
                                   </div>
                                 )}
                                 {/* Post Tags */}
