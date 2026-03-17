@@ -2970,7 +2970,7 @@ const MiraiSpace = () => {
               >
                 {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </div>
-              <span className="text-sm font-medium">{isDark ? "Chế độ sáng" : "Chế độ tối"}</span>
+              <span className="text-sm font-medium">{isDark ? T("menu.lightMode") : T("menu.darkMode")}</span>
             </button>
             {/* Language selector */}
             <div className={`w-full px-4 py-3.5 transition-colors ${isDark ? "text-gray-200 border-b border-gray-800" : "text-gray-700 border-b border-gray-100"}`}>
