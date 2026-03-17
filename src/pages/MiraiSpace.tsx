@@ -790,16 +790,16 @@ const MiraiSpace = () => {
       if (error) throw error;
       const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user!.id).single();
       await supabase.from("space_notifications").insert({
-        title: "Lời mời kết bạn được chấp nhận",
-        content: `${profile?.full_name || "Ai đó"} đã chấp nhận lời mời kết bạn của bạn.`,
+        title: T("notifContent.friendAcceptedTitle"),
+        content: `${profile?.full_name || T("notifContent.someone")} ${T("notifContent.friendAccepted")}`,
         user_id: requesterId,
         actor_id: user!.id,
         type: "friend_accepted",
       });
-      toast({ title: "Đã chấp nhận lời mời kết bạn!" });
+      toast({ title: T("friends.accepted") });
       fetchFriendsData();
     } catch (err: any) {
-      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+      toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
     }
     setFriendActionLoading(null);
   };
@@ -809,10 +809,10 @@ const MiraiSpace = () => {
     try {
       const { error } = await supabase.from("friendships").delete().eq("id", friendshipId);
       if (error) throw error;
-      toast({ title: "Đã từ chối lời mời kết bạn" });
+      toast({ title: T("friends.declined") });
       fetchFriendsData();
     } catch (err: any) {
-      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+      toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
     }
     setFriendActionLoading(null);
   };
@@ -822,10 +822,10 @@ const MiraiSpace = () => {
     try {
       const { error } = await supabase.from("friendships").delete().eq("id", friendshipId);
       if (error) throw error;
-      toast({ title: "Đã hủy kết bạn" });
+      toast({ title: T("friends.removed") });
       fetchFriendsData();
     } catch (err: any) {
-      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+      toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
     }
     setFriendActionLoading(null);
   };
@@ -1075,7 +1075,7 @@ const MiraiSpace = () => {
       // Send request
       await supabase.from("friendships").insert({ requester_id: user.id, addressee_id: viewProfileUser.id });
       setViewProfileFriendship({ status: "pending", direction: "sent" });
-      toast({ title: "Đã gửi lời mời kết bạn" });
+      toast({ title: T("friends.requestSentShort") });
     } else if (viewProfileFriendship.status === "pending" && viewProfileFriendship.direction === "received") {
       // Accept
       await supabase
@@ -1083,7 +1083,7 @@ const MiraiSpace = () => {
         .update({ status: "accepted" })
         .or(`and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`);
       setViewProfileFriendship({ status: "accepted", direction: "received" });
-      toast({ title: "Đã chấp nhận lời mời kết bạn" });
+      toast({ title: T("friends.accepted") });
     } else if (viewProfileFriendship.status === "accepted") {
       // Unfriend
       await supabase
@@ -1093,7 +1093,7 @@ const MiraiSpace = () => {
           `and(requester_id.eq.${user.id},addressee_id.eq.${viewProfileUser.id}),and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`,
         );
       setViewProfileFriendship(null);
-      toast({ title: "Đã hủy kết bạn" });
+      toast({ title: T("friends.removed") });
     }
   };
 
@@ -2207,7 +2207,7 @@ const MiraiSpace = () => {
                   <div
                     className={`px-4 py-2.5 border-b font-bold text-sm ${isDark ? "border-gray-800" : "border-gray-100 text-black"}`}
                   >
-                    Tin nhắn
+                    {T("msg.title")}
                   </div>
                   <div className="flex-1 overflow-y-auto">
                     {msgFriendsLoading ? (
@@ -2217,7 +2217,7 @@ const MiraiSpace = () => {
                     ) : msgFriends.length === 0 ? (
                       <div className={`text-center py-8 px-4 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                         <MessageSquare className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                        <p className="text-sm">Chưa có bạn bè nào</p>
+                        <p className="text-sm">{T("msg.noFriends")}</p>
                       </div>
                     ) : (
                       msgFriends.map((friend) => (
@@ -2289,7 +2289,7 @@ const MiraiSpace = () => {
                   <div
                     className={`flex items-center justify-between px-4 py-3 border-b shrink-0 ${isDark ? "border-gray-700" : "border-gray-100"}`}
                   >
-                    <h3 className={`font-semibold text-sm ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h3>
+                    <h3 className={`font-semibold text-sm ${isDark ? "text-gray-100" : "text-gray-900"}`}>{T("notif.title")}</h3>
                     {unreadCount > 0 && (
                       <Button
                         variant="ghost"
@@ -2297,14 +2297,14 @@ const MiraiSpace = () => {
                         onClick={markAllRead}
                         className={`text-xs h-7 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
                       >
-                        Đọc tất cả
+                        {T("notif.readAll")}
                       </Button>
                     )}
                   </div>
                   <ScrollArea className="flex-1 overflow-y-auto">
                     {notifications.length === 0 ? (
                       <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                        Chưa có thông báo
+                        {T("notif.noNotifications")}
                       </p>
                     ) : (
                       notifications.map((notif) => (
@@ -2624,14 +2624,14 @@ const MiraiSpace = () => {
           className={`px-4 md:px-6 py-3 space-y-1 max-w-2xl mx-auto ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}
         >
           <div className="flex items-center justify-between mb-3">
-            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Bạn bè</h2>
+            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>{T("friends.title")}</h2>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setFriendSearchOpen(true)}
               className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}
             >
-              <Search className="h-3.5 w-3.5 mr-1" /> Tìm bạn
+              <Search className="h-3.5 w-3.5 mr-1" /> {T("friends.findShort")}
             </Button>
           </div>
           {/* Sub-tabs with sliding indicator */}
@@ -2645,13 +2645,13 @@ const MiraiSpace = () => {
               onClick={() => setFriendsSubTab("list")}
               className={`flex-1 py-2 text-sm font-medium transition-colors duration-200 relative z-10 ${friendsSubTab === "list" ? "text-white" : isDark ? "text-gray-400" : "text-gray-500"}`}
             >
-              Bạn bè ({friendsList.length})
+              {T("friends.count")} ({friendsList.length})
             </button>
             <button
               onClick={() => setFriendsSubTab("requests")}
               className={`flex-1 py-2 text-sm font-medium transition-colors duration-200 relative z-10 ${friendsSubTab === "requests" ? "text-white" : isDark ? "text-gray-400" : "text-gray-500"}`}
             >
-              Yêu cầu kết bạn{" "}
+              {T("friends.requestsShort")}{" "}
               {friendRequests.length > 0 && (
                 <span className="ml-1 inline-flex items-center justify-center h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[9px] font-bold px-1">
                   {friendRequests.length}
@@ -2670,14 +2670,14 @@ const MiraiSpace = () => {
               friendsList.length === 0 ? (
                 <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                   <UserCheck className="h-12 w-12 mx-auto mb-3 opacity-30" />
-                  <p className="text-sm">Chưa có bạn bè nào</p>
+                  <p className="text-sm">{T("friends.noFriends")}</p>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setFriendSearchOpen(true)}
                     className={`mt-2 text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}
                   >
-                    <Search className="h-3.5 w-3.5 mr-1" /> Tìm bạn bè
+                    <Search className="h-3.5 w-3.5 mr-1" /> {T("friends.findFriends")}
                   </Button>
                 </div>
               ) : (
@@ -2756,7 +2756,7 @@ const MiraiSpace = () => {
             ) : friendRequests.length === 0 ? (
               <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                 <UserPlus className="h-12 w-12 mx-auto mb-3 opacity-30" />
-                <p className="text-sm">Không có yêu cầu kết bạn nào</p>
+                <p className="text-sm">{T("friends.noRequestsFull")}</p>
               </div>
             ) : (
               friendRequests.map((req, idx) => (
@@ -2803,7 +2803,7 @@ const MiraiSpace = () => {
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
                         <>
-                          <Check className="h-3.5 w-3.5 mr-1" /> Chấp nhận
+                          <Check className="h-3.5 w-3.5 mr-1" /> {T("friends.accept")}
                         </>
                       )}
                     </Button>
@@ -2829,7 +2829,7 @@ const MiraiSpace = () => {
           style={{ maxHeight: "calc(100vh - 140px)" }}
         >
           <div className="flex items-center justify-between mb-3">
-            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h2>
+            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>{T("notif.title")}</h2>
             {unreadCount > 0 && (
               <Button
                 variant="ghost"
@@ -2837,14 +2837,14 @@ const MiraiSpace = () => {
                 onClick={markAllRead}
                 className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}
               >
-                Đọc tất cả
+                {T("notif.readAll")}
               </Button>
             )}
           </div>
           {notifications.length === 0 ? (
             <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
               <Bell className="h-12 w-12 mx-auto mb-3 opacity-30" />
-              <p className="text-sm">Chưa có thông báo</p>
+              <p className="text-sm">{T("notif.noNotifications")}</p>
             </div>
           ) : (
             notifications.map((notif) => (
@@ -3277,15 +3277,15 @@ const MiraiSpace = () => {
                               </span>
                             </div>
                             <p className={`text-[10px] mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                              Mã: {v.code} • HSD:{" "}
-                              {v.expires_at ? new Date(v.expires_at).toLocaleDateString("vi-VN") : "Không giới hạn"}
+                              {T("voucher.code")}: {v.code} • {T("voucher.expiry")}:{" "}
+                              {v.expires_at ? new Date(v.expires_at).toLocaleDateString(systemLang === "ja" ? "ja-JP" : systemLang === "en" ? "en-US" : "vi-VN") : T("voucher.unlimited")}
                             </p>
                           </div>
                         ))}
                       </div>
                     ) : (
                       <p className={`text-[10px] text-center py-2 ${isDark ? "text-gray-600" : "text-gray-400"}`}>
-                        Chưa có voucher nào
+                        {T("voucher.noVouchers")}
                       </p>
                     )}
                   </div>
@@ -3918,7 +3918,7 @@ const MiraiSpace = () => {
                 >
                   <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
                     <UserCheck className="h-3.5 w-3.5 inline mr-1" />
-                    Bạn bè ({friendsList.length})
+                    {T("friends.count")} ({friendsList.length})
                   </h3>
 
                   {/* Friend Requests sub-section */}
@@ -3928,7 +3928,7 @@ const MiraiSpace = () => {
                         className={`text-[10px] font-semibold uppercase tracking-wide mb-1.5 ${isDark ? "text-yellow-400" : "text-orange-500"}`}
                       >
                         <UserPlus className="h-3 w-3 inline mr-0.5" />
-                        Yêu cầu ({friendRequests.length})
+                        {T("friends.requestCount")} ({friendRequests.length})
                       </p>
                       <div className="space-y-2">
                         {friendRequests.slice(0, 5).map((req) => (
@@ -3983,7 +3983,7 @@ const MiraiSpace = () => {
                   {/* Friends list */}
                   {friendsList.length === 0 ? (
                     <p className={`text-xs text-center py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                      Chưa có bạn bè
+                      {T("friends.noFriendsShort")}
                     </p>
                   ) : (
                     <div className="space-y-1">
@@ -4042,7 +4042,7 @@ const MiraiSpace = () => {
                   >
                     <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
                       <UserPlus className="h-3.5 w-3.5 inline mr-1" />
-                      Gợi ý kết bạn
+                       {T("friends.suggestions")}
                     </h3>
                     <div className="space-y-2">
                       {suggestedFriends.map((sf) => {
@@ -4103,10 +4103,10 @@ const MiraiSpace = () => {
                   >
                     <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
                       <UserPlus className="h-3.5 w-3.5 inline mr-1" />
-                      Gợi ý kết bạn
+                      {T("friends.suggestions")}
                     </h3>
                     <p className={`text-[10px] text-center py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                      Không có gợi ý nào
+                      {T("friends.noSuggestions")}
                     </p>
                   </div>
                 )}
@@ -4115,11 +4115,11 @@ const MiraiSpace = () => {
                   className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
                 >
                   <h3 className={`text-xs font-semibold mb-1.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                    📊 Thống kê
+                    📊 {T("stats.title")}
                   </h3>
                   <div className="space-y-2">
                     <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                      <span>Bài viết hôm nay</span>
+                      <span>{T("stats.postsToday")}</span>
                       <span className="font-semibold">
                         {
                           posts.filter((p) => {
@@ -4131,7 +4131,7 @@ const MiraiSpace = () => {
                       </span>
                     </div>
                     <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                      <span>Tổng bài viết</span>
+                      <span>{T("stats.totalPosts")}</span>
                       <span className="font-semibold">{posts.length}</span>
                     </div>
                   </div>

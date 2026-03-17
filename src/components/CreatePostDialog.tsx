@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -34,6 +36,8 @@ interface CreatePostDialogProps {
 
 const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onPostCreated }: CreatePostDialogProps) => {
   const { toast } = useToast();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [content, setContent] = useState("");
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
   const [mediaPreviews, setMediaPreviews] = useState<{ url: string; type: 'image' | 'video' }[]>([]);
@@ -338,7 +342,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
 
           {compressionProgress !== null && (
             <div className="space-y-1">
-              <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Đang nén video... {compressionProgress}%</p>
+              <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("createPost.compressing")}... {compressionProgress}%</p>
               <Progress value={compressionProgress} className="h-1.5" />
             </div>
           )}
@@ -347,13 +351,13 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
           {showTagPicker && (
             <div className={`rounded-lg border p-2 space-y-2 ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`}>
               <div className="flex items-center justify-between">
-                <p className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>Gắn thẻ bạn bè</p>
+                <p className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>{T("createPost.tagFriends")}</p>
                 <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setShowTagPicker(false)}>
                   <X className="h-3.5 w-3.5" />
                 </Button>
               </div>
               <Input
-                placeholder="Tìm bạn bè..."
+                placeholder={T("createPost.searchFriends")}
                 value={tagSearch}
                 onChange={(e) => setTagSearch(e.target.value)}
                 className={`h-8 text-xs ${isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"}`}
@@ -363,7 +367,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
                   <div className="flex justify-center py-3"><Loader2 className="h-4 w-4 animate-spin" /></div>
                 ) : filteredFriends.length === 0 ? (
                   <p className={`text-xs text-center py-3 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                    {friends.length === 0 ? "Chưa có bạn bè" : "Không tìm thấy"}
+                    {friends.length === 0 ? T("createPost.noFriends") : T("createPost.notFound")}
                   </p>
                 ) : (
                   <div className="space-y-0.5">
