@@ -549,8 +549,8 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                           variant="ghost" 
                           onClick={(e) => { e.stopPropagation(); setCurrentIndex(i); setIsPlaying(true); }} 
                           className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-pink-400 hover:bg-gray-700" : "text-gray-500 hover:text-pink-500 hover:bg-pink-100"}`}
-                          title="Chơi ngay"
-                        >
+                           title={T("music.playNow")}
+                         >
                           <Play className="h-4 w-4" />
                         </Button>
                       )}
