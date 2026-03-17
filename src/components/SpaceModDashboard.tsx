@@ -343,6 +343,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     finally { setDeletingTag(null); }
   };
 
+  const fetchEvents = useCallback(async () => {
     setEventsLoading(true);
     try {
       const { data, error } = await supabase.from("system_settings").select("value").eq("key", "space_events").single();
