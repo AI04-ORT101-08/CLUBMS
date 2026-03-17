@@ -21,6 +21,8 @@ const DonatePage = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
 
   const [spaceTheme, setSpaceTheme] = useState<"light" | "dark">(() =>
     (localStorage.getItem("space-theme") as "light" | "dark") || "dark"
