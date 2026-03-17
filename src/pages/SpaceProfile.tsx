@@ -658,7 +658,7 @@ const SpaceProfile = () => {
                               onClick={() => setExpandedPosts(prev => { const n = new Set(prev); n.delete(post.id); return n; })}
                               className={`ml-1 font-semibold ${isDark ? "text-pink-400" : "text-pink-500"}`}
                             >
-                              Thu gọn
+                              {T("post.collapse")}
                             </button>
                           )}
                         </>
