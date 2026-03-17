@@ -353,7 +353,7 @@ const SpaceProfile = () => {
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="font-semibold text-base">Profile</h1>
+          <h1 className="font-semibold text-base">{T("profile.title")}</h1>
         </div>
       </div>
 
