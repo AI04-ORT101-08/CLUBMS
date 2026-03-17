@@ -500,66 +500,64 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                 <p className="text-sm">{T("music.emptyPlaylist")}</p>
               </div>
             ) : (
-              <div className="space-y-1 pr-2">
-                {playlist.map((track, i) => (
-                  <div
-                    key={`${track.videoId}-${i}`}
-                    className={`flex items-center gap-2 p-1.5 rounded-lg cursor-pointer transition-colors group ${
-                      i === currentIndex
-                        ? (isDark ? "bg-pink-900/30 border border-pink-500/30" : "bg-pink-50 border border-pink-200")
-                        : (isDark ? "hover:bg-gray-800" : "hover:bg-gray-50")
-                    }`}
-                    onClick={() => setCurrentIndex(i)}
-                  >
-                    <div className="relative w-10 h-10 shrink-0">
-                      <img src={track.thumbnail} alt="" className="w-10 h-10 rounded object-cover" />
-                      {i === currentIndex && isPlaying && (
-                        <div className="absolute inset-0 bg-black/40 rounded flex items-center justify-center">
-                          <div className="flex gap-0.5">
-                            {[0, 150, 300].map(d => <div key={d} className="w-0.5 h-3 bg-pink-400 animate-pulse" style={{ animationDelay: `${d}ms` }} />)}
+              <div className="space-y-0.5 pr-2">
+                {playlist.map((track, i) => {
+                  const isActive = i === currentIndex;
+                  return (
+                    <div
+                      key={`${track.videoId}-${i}`}
+                      className={`flex items-center gap-2 p-1.5 rounded-lg cursor-pointer transition-colors group ${
+                        isActive
+                          ? (isDark ? "bg-pink-500/15 ring-1 ring-pink-500/30" : "bg-pink-50 ring-1 ring-pink-200")
+                          : (isDark ? "hover:bg-gray-800/70" : "hover:bg-gray-50")
+                      }`}
+                      onClick={() => setCurrentIndex(i)}
+                    >
+                      <div className="relative w-10 h-10 shrink-0 rounded overflow-hidden">
+                        <img src={track.thumbnail} alt="" className="w-10 h-10 object-cover" />
+                        {isActive && isPlaying && (
+                          <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                            <div className="flex gap-0.5">
+                              {[0, 150, 300].map(d => <div key={d} className="w-0.5 h-3 bg-pink-400 animate-pulse" style={{ animationDelay: `${d}ms` }} />)}
+                            </div>
                           </div>
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0 overflow-hidden">
-                      <div className="relative overflow-hidden track-title-container">
-                        <p className={`track-title-text text-sm font-medium whitespace-nowrap ${
-                          i === currentIndex ? "text-pink-500" : (isDark ? "text-gray-100" : "text-gray-900")
-                        }`}>
-                          {track.title}
-                        </p>
-                        <div className={`absolute top-0 right-0 w-12 h-full pointer-events-none bg-gradient-to-l ${
-                          i === currentIndex 
-                            ? (isDark ? "from-pink-900/30 via-pink-900/20" : "from-pink-50 via-pink-50/80")
-                            : (isDark ? "from-gray-900 via-gray-900/80 group-hover:from-gray-800 group-hover:via-gray-800/80" : "from-white via-white/80 group-hover:from-gray-50 group-hover:via-gray-50/80")
-                        } to-transparent`} />
+                        )}
                       </div>
-                      <p className={`text-xs truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{track.artist}</p>
-                    </div>
-                    <div className="flex items-center gap-0.5 shrink-0">
-                      {i !== currentIndex && (
+                      <div className="flex-1 min-w-0 overflow-hidden">
+                        <div className="relative overflow-hidden track-title-container">
+                          <p className={`track-title-text text-sm font-medium whitespace-nowrap ${
+                            isActive ? "text-pink-400" : (isDark ? "text-gray-100" : "text-gray-900")
+                          }`}>
+                            {track.title}
+                          </p>
+                        </div>
+                        <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{track.artist}</p>
+                      </div>
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        {!isActive && (
+                          <Button 
+                            size="icon" 
+                            variant="ghost" 
+                            onClick={(e) => { e.stopPropagation(); setCurrentIndex(i); setIsPlaying(true); }} 
+                            className={`h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity ${isDark ? "text-gray-400 hover:text-pink-400 hover:bg-gray-700" : "text-gray-500 hover:text-pink-500 hover:bg-pink-100"}`}
+                            title={T("music.playNow")}
+                          >
+                            <Play className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
                         <Button 
                           size="icon" 
                           variant="ghost" 
-                          onClick={(e) => { e.stopPropagation(); setCurrentIndex(i); setIsPlaying(true); }} 
-                          className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-pink-400 hover:bg-gray-700" : "text-gray-500 hover:text-pink-500 hover:bg-pink-100"}`}
-                           title={T("music.playNow")}
-                         >
-                          <Play className="h-4 w-4" />
+                          onClick={(e) => { e.stopPropagation(); removeFromPlaylist(i); }} 
+                          className={`h-7 w-7 ${isDark ? "text-gray-600 hover:text-red-400 hover:bg-gray-700" : "text-gray-400 hover:text-red-500 hover:bg-red-50"}`}
+                          title={T("music.removeFromQueue")}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
                         </Button>
-                      )}
-                      <Button 
-                        size="icon" 
-                        variant="ghost" 
-                        onClick={(e) => { e.stopPropagation(); removeFromPlaylist(i); }} 
-                        className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-red-400 hover:bg-gray-700" : "text-gray-500 hover:text-red-500 hover:bg-red-100"}`}
-                         title={T("music.removeFromQueue")}
-                       >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </ScrollArea>
