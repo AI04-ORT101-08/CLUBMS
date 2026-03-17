@@ -222,11 +222,11 @@ const SpaceProfile = () => {
     } else if (friendship.status === "pending" && friendship.direction === "received") {
       await supabase.from("friendships").update({ status: "accepted" }).or(`and(requester_id.eq.${profileUser.id},addressee_id.eq.${user.id})`);
       setFriendship({ status: "accepted", direction: "received" });
-      toast({ title: "Đã chấp nhận lời mời kết bạn" });
+      toast({ title: T("profile.acceptedRequest") });
     } else if (friendship.status === "accepted") {
       await supabase.from("friendships").delete().or(`and(requester_id.eq.${user.id},addressee_id.eq.${profileUser.id}),and(requester_id.eq.${profileUser.id},addressee_id.eq.${user.id})`);
       setFriendship(null);
-      toast({ title: "Đã hủy kết bạn" });
+      toast({ title: T("profile.unfriended") });
     }
   };
 
