@@ -3832,7 +3832,7 @@ const MiraiSpace = () => {
                 >
                   <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
                     <MessageSquare className="h-3.5 w-3.5 inline mr-1" />
-                    Liên hệ
+                    {T("sidebar.contacts")}
                   </h3>
                   {msgFriends.length === 0 ? (
                     <div>
