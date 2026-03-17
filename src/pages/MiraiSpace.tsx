@@ -2332,7 +2332,7 @@ const MiraiSpace = () => {
                           </p>
                           <div className="flex items-center justify-between mt-1">
                             <p className={`text-[10px] ${isDark ? "text-gray-600" : "text-gray-400"}`}>
-                              {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: vi })}
+                               {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: dateLocale })}
                             </p>
                             {notif.type === "friend_request" && notif.actor_id && (
                               <Button
