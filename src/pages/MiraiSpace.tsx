@@ -3274,7 +3274,7 @@ const MiraiSpace = () => {
                               <span
                                 className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-600"}`}
                               >
-                                Mua vé
+                                {T("voucher.buyTicket")}
                               </span>
                             </div>
                             <p className={`text-[10px] mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>

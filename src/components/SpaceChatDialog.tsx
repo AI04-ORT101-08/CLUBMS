@@ -971,7 +971,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
         <input
           ref={inputRef}
           className={`flex-1 rounded-full px-3 py-1.5 text-sm outline-none ${isDark ? "bg-gray-800 text-gray-100 placeholder:text-gray-500" : "bg-gray-100 text-gray-900 placeholder:text-gray-400"}`}
-          placeholder="Aa"
+          placeholder={T("chat.placeholder")}
           value={input}
           onChange={(e) => { setInput(e.target.value); broadcastTyping(); }}
           onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
