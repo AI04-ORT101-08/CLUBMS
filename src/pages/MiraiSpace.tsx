@@ -3659,7 +3659,7 @@ const MiraiSpace = () => {
                                     <p
                                       className={`text-sm font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}
                                     >
-                                      Nội dung nhạy cảm
+                                      {T("sensitive.title")}
                                     </p>
                                     <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                                       Cân nhắc trước khi xem
