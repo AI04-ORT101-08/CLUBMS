@@ -235,24 +235,24 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
                 onClick={onViewProfile}
                 className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
               >
-                <User className="h-4 w-4" />
-                Xem trang cá nhân
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuItem
-              onClick={() => setShowEmojiPicker(true)}
-              className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
-            >
-              <Heart className="h-4 w-4" />
-              Đổi emoji nhanh
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={onOpenNicknameDialog}
-              className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
-            >
-              <PenLine className="h-4 w-4" />
-              Đổi biệt danh
-            </DropdownMenuItem>
+               <User className="h-4 w-4" />
+237:                 Xem trang cá nhân
+238:               </DropdownMenuItem>
+239:             )}
+240:             <DropdownMenuItem
+241:               onClick={() => setShowEmojiPicker(true)}
+242:               className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
+243:             >
+244:               <Heart className="h-4 w-4" />
+245:               Đổi emoji nhanh
+246:             </DropdownMenuItem>
+247:             <DropdownMenuItem
+248:               onClick={onOpenNicknameDialog}
+249:               className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
+250:             >
+251:               <PenLine className="h-4 w-4" />
+252:               Đổi biệt danh
+253:             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
