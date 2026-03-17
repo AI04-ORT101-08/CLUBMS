@@ -203,10 +203,11 @@ const MiraiSpace = () => {
     { id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]
   >([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
-  const [activeView, setActiveView] = useState<"feed" | "dashboard" | "hoyoverse" | "f1" | "manga" | "wuwa">("feed");
+  const [activeView, setActiveView] = useState<"feed" | "dashboard" | "hoyoverse" | "f1" | "manga" | "wuwa" | "event">("feed");
   const [mobileTab, setMobileTab] = useState<
     "home" | "search" | "friends" | "notifications" | "menu" | "event" | "hoyoverse" | "f1" | "manga" | "wuwa"
   >("home");
+  const [isEventActive, setIsEventActive] = useState(false);
   const [friendsList, setFriendsList] = useState<
     {
       id: string;
@@ -1495,6 +1496,26 @@ const MiraiSpace = () => {
     }
   };
 
+  // Check if event is active
+  useEffect(() => {
+    const checkEvent = async () => {
+      const { data: settings } = await supabase
+        .from("system_settings")
+        .select("value")
+        .eq("key", "space_events")
+        .single();
+      if (!settings) { setIsEventActive(false); return; }
+      const val = settings.value as unknown as { events: { id: string; is_active: boolean; expires_at?: string }[] };
+      const f2w = val.events?.find((e) => e.id === "first-2-weeks");
+      if (f2w && f2w.is_active && (!f2w.expires_at || new Date(f2w.expires_at) > new Date())) {
+        setIsEventActive(true);
+      } else {
+        setIsEventActive(false);
+      }
+    };
+    checkEvent();
+  }, []);
+
   useEffect(() => {
     fetchPosts(0, false);
 
@@ -2394,7 +2415,7 @@ const MiraiSpace = () => {
           (() => {
             const allTabs = [
               { id: "home" as const, icon: Home, label: "Trang chủ" },
-              { id: "event" as const, icon: Calendar, label: "Event" },
+              ...(isEventActive ? [{ id: "event" as const, icon: Calendar, label: "Event" }] : []),
               { id: "manga" as const, icon: BookOpen, label: "Manga" },
               { id: "notifications" as const, icon: Bell, label: "Thông báo"},
               {
@@ -3080,6 +3101,14 @@ const MiraiSpace = () => {
                   >
                     <Heart className="h-4 w-4" /> Donate
                   </button>
+                  {isEventActive && (
+                    <button
+                      onClick={() => setActiveView(activeView === "event" ? "feed" : "event")}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "event" ? (isDark ? "bg-orange-500/20 text-orange-300" : "bg-orange-100 text-orange-700") : isDark ? "text-orange-400 hover:bg-gray-800" : "text-orange-500 hover:bg-orange-50"}`}
+                    >
+                      <Calendar className="h-4 w-4" /> 🏁 Mirai Grand Prix
+                    </button>
+                  )}
                   <button
                     onClick={() => setActiveView(activeView === "hoyoverse" ? "feed" : "hoyoverse")}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "hoyoverse" ? (isDark ? "bg-purple-500/20 text-purple-300" : "bg-purple-100 text-purple-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
@@ -3777,6 +3806,12 @@ const MiraiSpace = () => {
                 {activeView === "wuwa" && (
                   <div className="hidden lg:block">
                     <SpaceWutheringWavesTab isDark={isDark} />
+                  </div>
+                )}
+
+                {activeView === "event" && user && (
+                  <div className="hidden lg:block">
+                    <SpaceEventTab isDark={isDark} userId={user.id} />
                   </div>
                 )}
               </div>
