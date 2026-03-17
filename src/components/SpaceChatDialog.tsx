@@ -238,7 +238,7 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
                 className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
               >
                <User className="h-4 w-4" />
-                Xem trang cá nhân
+                {T("chat.viewProfile")}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem
