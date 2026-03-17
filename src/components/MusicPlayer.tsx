@@ -415,7 +415,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
         <DialogContent className={`max-w-md w-[95vw] md:max-w-lg max-h-[80vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
           <DialogHeader>
-            <DialogTitle className={isDark ? "text-gray-100" : "text-black"}>Tìm kiếm nhạc</DialogTitle>
+            <DialogTitle className={isDark ? "text-gray-100" : "text-black"}>{T("music.searchTitle")}</DialogTitle>
           </DialogHeader>
           <div className="flex gap-2">
             <Input
