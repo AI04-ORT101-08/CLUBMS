@@ -3521,7 +3521,7 @@ const MiraiSpace = () => {
                                     <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                                       {formatDistanceToNow(new Date(post.repost_of.created_at), {
                                         addSuffix: true,
-                                        locale: vi,
+                                        locale: dateLocale,
                                       })}
                                     </p>
                                   </div>
