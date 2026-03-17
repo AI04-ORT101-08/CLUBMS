@@ -122,6 +122,8 @@ const THEMIS_CHARACTERS: GameCharacter[] = [
 
 const SpaceHoyoverseTab = ({ isDark }: SpaceHoyoverseTabProps) => {
   const { toast } = useToast();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [selectedGame, setSelectedGame] = useState<string>("genshin");
   const [activeTab, setActiveTab] = useState<TabType>("codes");
   const [loading, setLoading] = useState(false);

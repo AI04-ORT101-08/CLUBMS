@@ -66,6 +66,8 @@ interface Props {
 }
 
 const SpaceMangaTab = ({ isDark }: Props) => {
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [activeSection, setActiveSection] = useState<"daily" | "search" | "sauce">("daily");
   const [dailyManga, setDailyManga] = useState<MangaData | null>(null);
   const [dailyLoading, setDailyLoading] = useState(false);

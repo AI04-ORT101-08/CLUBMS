@@ -71,6 +71,8 @@ const SKILL_TYPE_COLORS_LIGHT: Record<string, string> = {
 const getElementColor = (el: string) => ELEMENT_COLORS[el?.toLowerCase()] || "#888";
 
 const SpaceWutheringWavesTab = ({ isDark }: { isDark: boolean }) => {
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [activeTab, setActiveTab] = useState<TabType>("characters");
   const [characters, setCharacters] = useState<WuwaCharacter[]>([]);
   const [weapons, setWeapons] = useState<WuwaWeapon[]>([]);
