@@ -532,7 +532,7 @@ const MiraiSpace = () => {
                 Trả lời
               </button>
               <span className={`text-[9px] ${isDark ? "text-gray-600" : "text-gray-300"}`}>
-                {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: vi })}
+                {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: dateLocale })}
               </span>
             </div>
 
