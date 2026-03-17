@@ -557,7 +557,7 @@ const SpaceProfile = () => {
                 <InfoRow icon={<Cake className="h-4 w-4" />} label={T("profile.dob")} value={format(new Date(profileUser.date_of_birth), "dd/MM/yyyy")} isDark={isDark} />
               )}
               {profileUser.gender && profileUser.gender !== "prefer_not_to_say" && (
-                <InfoRow icon={<User2 className="h-4 w-4" />} label="Giới tính" value={getGenderLabel(profileUser.gender) || ""} isDark={isDark} />
+                <InfoRow icon={<User2 className="h-4 w-4" />} label={T("profile.gender")} value={getGenderLabel(profileUser.gender) || ""} isDark={isDark} />
               )}
               {profileUser.relationship_status && profileUser.relationship_status !== "prefer_not_to_say" && (
                 <InfoRow icon={<HeartHandshake className="h-4 w-4" />} label="Mối quan hệ" value={getRelationshipLabel(profileUser.relationship_status) || ""} isDark={isDark} />
