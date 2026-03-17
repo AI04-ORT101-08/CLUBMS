@@ -679,7 +679,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
       <Dialog open={nicknameDialogOpen} onOpenChange={(open) => { setNicknameDialogOpen(open); if (!open) { setEditingNicknameFor(null); setEditingNicknameValue(""); } }}>
         <DialogContent className={`max-w-[340px] p-0 ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}>
           <DialogHeader className="px-4 pt-4 pb-2">
-            <DialogTitle className="text-center text-base font-bold">Biệt danh</DialogTitle>
+            <DialogTitle className="text-center text-base font-bold">{T("chat.nickname")}</DialogTitle>
           </DialogHeader>
           <div className="pb-3">
             {/* Friend row */}
