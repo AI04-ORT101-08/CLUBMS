@@ -3784,7 +3784,7 @@ const MiraiSpace = () => {
                       )}
                       {!hasMore && posts.length > 0 && (
                         <p className={`text-xs ${isDark ? "text-gray-600" : "text-gray-400"}`}>
-                          Đã hiển thị tất cả bài viết
+                          {T("post.allPostsShown")}
                         </p>
                       )}
                     </div>
