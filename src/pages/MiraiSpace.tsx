@@ -3662,7 +3662,7 @@ const MiraiSpace = () => {
                                       {T("sensitive.title")}
                                     </p>
                                     <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                                      Cân nhắc trước khi xem
+                                      {T("sensitive.warning")}
                                     </p>
                                     <Button
                                       size="sm"
