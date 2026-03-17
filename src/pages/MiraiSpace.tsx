@@ -3269,7 +3269,7 @@ const MiraiSpace = () => {
                           >
                             <div className="flex items-center justify-between">
                               <span className={`font-bold ${isDark ? "text-green-400" : "text-green-700"}`}>
-                                Giảm {Number(v.discount_amount).toLocaleString("vi-VN")}đ
+                                {T("voucher.discount").replace("{0}", Number(v.discount_amount).toLocaleString(systemLang === "ja" ? "ja-JP" : systemLang === "en" ? "en-US" : "vi-VN"))}
                               </span>
                               <span
                                 className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-600"}`}
