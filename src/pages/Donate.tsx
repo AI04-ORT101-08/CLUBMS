@@ -424,7 +424,7 @@ const DonateLeaderboard = ({ isDark }: { isDark: boolean }) => {
     <div className={`rounded-2xl overflow-hidden ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
       <div className={`px-4 py-3.5 flex items-center gap-2 ${isDark ? "bg-gradient-to-r from-yellow-900/30 to-gray-900 border-b border-gray-800" : "bg-gradient-to-r from-yellow-50 to-pink-50 border-b border-pink-100"}`}>
         <Trophy className="h-5 w-5 text-yellow-500" />
-        <h3 className={`text-sm font-bold ${isDark ? "text-gray-200" : "text-gray-800"}`}>Bảng xếp hạng Donate</h3>
+        <h3 className={`text-sm font-bold ${isDark ? "text-gray-200" : "text-gray-800"}`}>{T("donate.leaderboard")}</h3>
       </div>
       <div className={`max-h-[500px] lg:max-h-[calc(100vh-200px)] overflow-y-auto ${isDark ? "divide-gray-800" : "divide-gray-100"} divide-y`}>
         {leaderboard.map((item, idx) => (
