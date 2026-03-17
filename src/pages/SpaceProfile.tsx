@@ -629,12 +629,12 @@ const SpaceProfile = () => {
 
         {/* Posts */}
         <div className={`border-t pt-4 ${isDark ? "border-gray-800" : "border-pink-100"}`}>
-          <h3 className={`text-sm font-semibold mb-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-            Bài viết ({posts.length})
-          </h3>
-          {posts.length === 0 ? (
-            <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có bài viết nào</p>
-          ) : (
+           <h3 className={`text-sm font-semibold mb-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+             {T("profile.posts")} ({posts.length})
+           </h3>
+           {posts.length === 0 ? (
+             <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>{T("post.noPostsYet")}</p>
+           ) : (
             <div className="space-y-3">
               {posts.map((post) => (
                 <div key={post.id} className={`rounded-xl p-3 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
