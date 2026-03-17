@@ -2415,7 +2415,7 @@ const MiraiSpace = () => {
           (() => {
             const allTabs = [
               { id: "home" as const, icon: Home, label: "Trang chủ" },
-              { id: "event" as const, icon: Calendar, label: "Event" },
+              ...(isEventActive ? [{ id: "event" as const, icon: Calendar, label: "Event" }] : []),
               { id: "manga" as const, icon: BookOpen, label: "Manga" },
               { id: "notifications" as const, icon: Bell, label: "Thông báo"},
               {
