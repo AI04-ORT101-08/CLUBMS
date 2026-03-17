@@ -332,7 +332,7 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
               </div>
             ))}
             <div className={`flex items-center justify-between text-xs pt-2 border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
-              <span className={isDark ? "text-gray-500" : "text-gray-400"}>Nội dung CK</span>
+              <span className={isDark ? "text-gray-500" : "text-gray-400"}>{T("donate.content")}</span>
               <div className="flex items-center gap-1">
                 <span className="font-medium text-red-400 text-[10px] truncate max-w-[160px]">{donationId}</span>
                 <button onClick={() => copyToClipboard(donationId, "Nội dung")} className={`p-1 rounded ${isDark ? "hover:bg-gray-800 text-gray-500" : "hover:bg-gray-100 text-gray-400"}`}>
