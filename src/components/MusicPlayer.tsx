@@ -130,44 +130,38 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
   // Detect overflow titles to apply marquee only when needed
   useEffect(() => {
     const detectOverflow = () => {
-      const containers = document.querySelectorAll(".track-title-container");
-      containers.forEach((container: any) => {
-        const textEl = container.querySelector(".track-title-text");
-        if (textEl && container) {
-          // Reset animation first
+      // Handle both playlist dialog (.track-title-container / .track-title-text)
+      // and search/player bar (.track-title / .track-title__inner)
+      const pairs: [string, string][] = [
+        [".track-title-container", ".track-title-text"],
+        [".track-title", ".track-title__inner"],
+      ];
+      pairs.forEach(([containerSel, textSel]) => {
+        document.querySelectorAll(containerSel).forEach((container: any) => {
+          const textEl = container.querySelector(textSel) as HTMLElement | null;
+          if (!textEl) return;
           textEl.classList.remove("is-overflow");
-          
-          // Force reflow
+          textEl.style.removeProperty("--marquee-distance");
           void textEl.offsetWidth;
-          
-          // Check if text is overflowing (add some buffer for safety)
-          const containerWidth = container.clientWidth - 48; // subtract gradient width
-          const textWidth = textEl.scrollWidth;
-          const isOverflowing = textWidth > containerWidth;
-          
-          if (isOverflowing) {
+          const cw = container.clientWidth - 16;
+          const tw = textEl.scrollWidth;
+          if (tw > cw) {
             textEl.classList.add("is-overflow");
-            // Set CSS variable for animation distance
-            textEl.style.setProperty('--marquee-distance', `-${textWidth - containerWidth + 20}px`);
+            textEl.style.setProperty("--marquee-distance", `-${tw - cw + 24}px`);
           }
-        }
+        });
       });
     };
 
-    // Run multiple times to ensure DOM is ready
-    const timer1 = setTimeout(detectOverflow, 100);
-    const timer2 = setTimeout(detectOverflow, 300);
-    const timer3 = setTimeout(detectOverflow, 500);
-    
+    const t1 = setTimeout(detectOverflow, 150);
+    const t2 = setTimeout(detectOverflow, 400);
     window.addEventListener("resize", detectOverflow);
-
     return () => {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-      clearTimeout(timer3);
+      clearTimeout(t1);
+      clearTimeout(t2);
       window.removeEventListener("resize", detectOverflow);
     };
-  }, [playlist, searchResults, searchOpen, playlistOpen]);
+  }, [playlist, searchResults, searchOpen, playlistOpen, currentIndex]);
 
   const currentTrack = currentIndex >= 0 && currentIndex < playlist.length ? playlist[currentIndex] : null;
 
