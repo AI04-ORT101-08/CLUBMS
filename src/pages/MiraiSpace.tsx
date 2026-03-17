@@ -3676,7 +3676,7 @@ const MiraiSpace = () => {
                                       }
                                       className={`mt-1 text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}
                                     >
-                                      <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
+                                      <Eye className="h-3.5 w-3.5 mr-1" /> {T("sensitive.view")}
                                     </Button>
                                   </div>
                                 ) : (
