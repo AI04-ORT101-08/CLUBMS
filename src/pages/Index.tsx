@@ -157,32 +157,14 @@ const Index = () => {
               MiraiSpace
             </Button>
           ) : (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  size="lg"
-                  className="h-12 sm:h-[52px] text-sm sm:text-base px-5 sm:px-7 shadow-lg hover:shadow-xl transition-all bg-[hsla(330,60%,55%,0.25)] text-white hover:bg-[hsla(330,60%,55%,0.4)] backdrop-blur-md border border-[hsla(330,60%,70%,0.3)] rounded-xl"
-                >
-                  <Sparkles className="h-4 w-4 mr-1.5 sm:mr-2" />
-                  MiraiSpace
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent className="bg-[hsla(0,0%,10%,0.8)] backdrop-blur-xl border border-white/20 text-white rounded-2xl">
-                <AlertDialogHeader>
-                  <AlertDialogTitle className="text-white text-xl">MiraiSpace</AlertDialogTitle>
-                  <AlertDialogDescription className="text-white/70 text-base">
-                    {T("hero.spaceLaunch")}
-                  </AlertDialogDescription>
-                  <CountdownTimer targetDate={new Date("2026-03-18T00:00:00+07:00")} />
-                </AlertDialogHeader>
-                <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-                  <AlertDialogCancel className="bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white rounded-xl">{T("hero.close")}</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => navigate("/space/auth")} className="bg-[hsla(330,60%,55%,0.6)] border border-[hsla(330,60%,70%,0.3)] text-white hover:bg-[hsla(330,60%,55%,0.8)] rounded-xl">
-                    {T("hero.preRegister")}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <Button
+              size="lg"
+              onClick={() => navigate("/space/auth")}
+              className="h-12 sm:h-[52px] text-sm sm:text-base px-5 sm:px-7 shadow-lg hover:shadow-xl transition-all bg-[hsla(330,60%,55%,0.25)] text-white hover:bg-[hsla(330,60%,55%,0.4)] backdrop-blur-md border border-[hsla(330,60%,70%,0.3)] rounded-xl"
+            >
+              <Sparkles className="h-4 w-4 mr-1.5 sm:mr-2" />
+              MiraiSpace
+            </Button>
           )}
 
           <Button
