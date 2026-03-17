@@ -3422,7 +3422,7 @@ const MiraiSpace = () => {
                                         className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}
                                       >
                                         <Flag className="h-3.5 w-3.5 text-orange-400" />
-                                        Báo cáo bài viết
+                                        {T("post.report")}
                                       </DropdownMenuItem>
                                     )}
                                     {user.id === post.user_id && !post.repost_of && (
