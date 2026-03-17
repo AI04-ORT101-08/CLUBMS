@@ -2631,7 +2631,7 @@ const MiraiSpace = () => {
               onClick={() => setFriendSearchOpen(true)}
               className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}
             >
-              <Search className="h-3.5 w-3.5 mr-1" /> Tìm bạn
+              <Search className="h-3.5 w-3.5 mr-1" /> {T("friends.findShort")}
             </Button>
           </div>
           {/* Sub-tabs with sliding indicator */}
