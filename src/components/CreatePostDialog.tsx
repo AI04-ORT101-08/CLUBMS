@@ -36,6 +36,8 @@ interface CreatePostDialogProps {
 
 const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onPostCreated }: CreatePostDialogProps) => {
   const { toast } = useToast();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [content, setContent] = useState("");
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
   const [mediaPreviews, setMediaPreviews] = useState<{ url: string; type: 'image' | 'video' }[]>([]);
