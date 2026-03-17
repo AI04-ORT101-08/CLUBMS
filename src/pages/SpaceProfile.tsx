@@ -563,7 +563,7 @@ const SpaceProfile = () => {
                 <InfoRow icon={<HeartHandshake className="h-4 w-4" />} label={T("profile.relationship")} value={getRelationshipLabel(profileUser.relationship_status) || ""} isDark={isDark} />
               )}
               {profileUser.hometown && (
-                <InfoRow icon={<MapPin className="h-4 w-4" />} label="Quê quán" value={profileUser.hometown} isDark={isDark} />
+                <InfoRow icon={<MapPin className="h-4 w-4" />} label={T("profile.hometown")} value={profileUser.hometown} isDark={isDark} />
               )}
               {profileUser.education && (
                 <InfoRow icon={<GraduationCap className="h-4 w-4" />} label="Học tại" value={profileUser.education} isDark={isDark} />
