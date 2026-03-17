@@ -3258,7 +3258,7 @@ const MiraiSpace = () => {
                     className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
                   >
                     <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                      🎟️ Voucher của bạn
+                      🎟️ {T("voucher.yourVouchers")}
                     </h3>
                     {userVouchers.length > 0 ? (
                       <div className="space-y-1.5">
