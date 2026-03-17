@@ -479,7 +479,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                             <Plus className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent side="top">Thêm vào queue</TooltipContent>
+                        <TooltipContent side="top">{T("music.addToQueue")}</TooltipContent>
                       </Tooltip>
                     </div>
                   </div>
