@@ -3144,7 +3144,7 @@ const MiraiSpace = () => {
                       onClick={() => navigate("/admin")}
                       className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-black hover:bg-pink-50"}`}
                     >
-                      <ArrowRightLeft className="h-4 w-4" /> Tài khoản nội bộ
+                      <ArrowRightLeft className="h-4 w-4" /> {T("menu.internalAccount")}
                     </button>
                   )}
                   <button
