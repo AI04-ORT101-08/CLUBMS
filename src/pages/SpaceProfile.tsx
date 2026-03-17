@@ -587,7 +587,7 @@ const SpaceProfile = () => {
               className={`w-full justify-start gap-2 ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-900 hover:bg-pink-50"}`}
             >
               <Settings className="h-4 w-4" />
-              Cài đặt tài khoản
+              {T("profile.accountSettings")}
             </Button>
             {showSettings && (
               <div className={`mt-3 space-y-4 rounded-lg p-3 ${isDark ? "bg-gray-900/50" : "bg-pink-50/50"}`}>
