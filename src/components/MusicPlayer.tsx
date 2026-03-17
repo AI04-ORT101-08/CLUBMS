@@ -626,8 +626,8 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                     </div>
                   </>
                 ) : (
-                  <div className={`text-xs md:text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                    Chưa có bài hát nào
+                   <div className={`text-xs md:text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                     {T("music.noTrack")}
                   </div>
                 )}
               </div>
