@@ -526,14 +526,14 @@ const SpaceProfile = () => {
                  />
               </div>
               <div className="space-y-1.5">
-                <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Nơi làm việc</Label>
-                <Input
-                  value={infoForm.workplace}
-                  onChange={(e) => setInfoForm(f => ({ ...f, workplace: e.target.value }))}
-                  placeholder="Công ty, tổ chức..."
-                  maxLength={100}
-                  className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
-                />
+                 <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.workplace")}</Label>
+                 <Input
+                   value={infoForm.workplace}
+                   onChange={(e) => setInfoForm(f => ({ ...f, workplace: e.target.value }))}
+                   placeholder={T("profile.workplacePlaceholder")}
+                   maxLength={100}
+                   className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
+                 />
               </div>
               <div className="flex gap-2 pt-1">
                 <Button size="sm" onClick={handleSaveInfo} disabled={savingInfo}
