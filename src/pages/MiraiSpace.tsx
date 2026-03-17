@@ -799,7 +799,7 @@ const MiraiSpace = () => {
       toast({ title: T("friends.accepted") });
       fetchFriendsData();
     } catch (err: any) {
-      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+      toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
     }
     setFriendActionLoading(null);
   };
