@@ -267,9 +267,9 @@ const SpaceProfile = () => {
       const { error: updateError } = await supabase.from("profiles").update({ avatar_url: publicUrl }).eq("id", user.id);
       if (updateError) throw updateError;
       setProfileUser((prev) => prev ? { ...prev, avatar_url: publicUrl } : prev);
-      toast({ title: "Đã cập nhật ảnh đại diện" });
+      toast({ title: T("profile.avatarUpdated") });
     } catch {
-      toast({ title: "Lỗi", description: "Không thể tải lên ảnh", variant: "destructive" });
+      toast({ title: T("misc.error"), description: T("profile.avatarUploadError"), variant: "destructive" });
     } finally {
       setUploadingAvatar(false);
     }
