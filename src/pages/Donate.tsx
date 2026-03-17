@@ -156,7 +156,7 @@ const DonatePage = () => {
                     className={`w-full h-12 rounded-xl text-base font-bold ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white shadow-lg ${isValidAmount ? (isDark ? "shadow-pink-600/20" : "shadow-pink-500/20") : ""}`}
                   >
                     {creating ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Heart className="h-5 w-5 mr-2" />}
-                    {isValidAmount ? `Donate ${amountNum.toLocaleString("vi-VN")} VNĐ` : "Chọn số tiền để donate"}
+                    {isValidAmount ? `Donate ${amountNum.toLocaleString("vi-VN")} VNĐ` : T("donate.chooseAmount")}
                   </Button>
                 </div>
               )}
