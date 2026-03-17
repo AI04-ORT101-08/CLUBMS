@@ -36,6 +36,8 @@ declare global {
 
 const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) => {
   const { toast } = useToast();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<Track[]>([]);
