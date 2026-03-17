@@ -566,7 +566,7 @@ const SpaceProfile = () => {
                 <InfoRow icon={<MapPin className="h-4 w-4" />} label={T("profile.hometown")} value={profileUser.hometown} isDark={isDark} />
               )}
               {profileUser.education && (
-                <InfoRow icon={<GraduationCap className="h-4 w-4" />} label="Học tại" value={profileUser.education} isDark={isDark} />
+                <InfoRow icon={<GraduationCap className="h-4 w-4" />} label={T("profile.education")} value={profileUser.education} isDark={isDark} />
               )}
               {profileUser.workplace && (
                 <InfoRow icon={<Briefcase className="h-4 w-4" />} label="Làm việc tại" value={profileUser.workplace} isDark={isDark} />
