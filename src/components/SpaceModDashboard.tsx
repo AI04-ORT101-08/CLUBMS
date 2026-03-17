@@ -100,6 +100,8 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [showCreateTag, setShowCreateTag] = useState(false);
   const [newTagName, setNewTagName] = useState("");
   const [creatingTag, setCreatingTag] = useState(false);
+  const [deletingTag, setDeletingTag] = useState<string | null>(null);
+  const [confirmDeleteTag, setConfirmDeleteTag] = useState<string | null>(null);
   // User management
   const [userActionDialog, setUserActionDialog] = useState<SpaceUser | null>(null);
   const [userActionType, setUserActionType] = useState<"warn" | "post_ban" | "ban" | null>(null);
