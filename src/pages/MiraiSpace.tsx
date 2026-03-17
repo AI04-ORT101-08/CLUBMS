@@ -2645,7 +2645,7 @@ const MiraiSpace = () => {
               onClick={() => setFriendsSubTab("list")}
               className={`flex-1 py-2 text-sm font-medium transition-colors duration-200 relative z-10 ${friendsSubTab === "list" ? "text-white" : isDark ? "text-gray-400" : "text-gray-500"}`}
             >
-              Bạn bè ({friendsList.length})
+              {T("friends.count")} ({friendsList.length})
             </button>
             <button
               onClick={() => setFriendsSubTab("requests")}
