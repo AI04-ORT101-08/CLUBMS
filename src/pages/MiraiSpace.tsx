@@ -4131,7 +4131,7 @@ const MiraiSpace = () => {
                       </span>
                     </div>
                     <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                      <span>Tổng bài viết</span>
+                      <span>{T("stats.totalPosts")}</span>
                       <span className="font-semibold">{posts.length}</span>
                     </div>
                   </div>
