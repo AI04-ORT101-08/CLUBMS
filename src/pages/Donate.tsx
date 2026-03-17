@@ -76,7 +76,7 @@ const DonatePage = () => {
 
   return (
     <div className={`fixed inset-0 z-50 flex flex-col ${isDark ? "bg-[#18191a]" : "bg-[#f0f2f5]"}`}>
-      <Header isDark={isDark} toggleTheme={toggleTheme} onBack={() => navigate(-1)} title="MiraiKohi" />
+      <Header isDark={isDark} toggleTheme={toggleTheme} onBack={() => navigate(-1)} title={T("donate.title")} />
       <div className="flex-1 overflow-y-auto pb-20">
         <div className="max-w-5xl mx-auto p-4">
           {/* Desktop: side-by-side, Mobile: stacked */}
