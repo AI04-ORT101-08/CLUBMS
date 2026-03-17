@@ -3809,7 +3809,7 @@ const MiraiSpace = () => {
                   </div>
                 )}
 
-                {activeView === "event" && user && (
+                {(activeView as string) === "event" && user && (
                   <div className="hidden lg:block">
                     <SpaceEventTab isDark={isDark} userId={user.id} />
                   </div>
