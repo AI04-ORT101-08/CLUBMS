@@ -906,7 +906,7 @@ const MeetingCard = ({ meeting: m, isDark, isUpcoming, isNext }: {
           {loadingSessions ? <Loader2 className="h-3 w-3 animate-spin" /> : (
             <>
               <Timer className="h-3 w-3" />
-              {expanded ? T("f1.hideSchedule") : T("f1.showSchedule")}
+              {expanded ? t("f1.hideSchedule", useLanguage().language) : t("f1.showSchedule", useLanguage().language)}
               <ChevronDown className={`h-3 w-3 transition-transform duration-300 ${expanded ? "rotate-180" : ""}`} />
             </>
           )}
