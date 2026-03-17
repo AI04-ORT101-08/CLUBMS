@@ -28,6 +28,8 @@ interface SearchResult {
 
 const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearchDialogProps) => {
   const { toast } = useToast();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
