@@ -2803,7 +2803,7 @@ const MiraiSpace = () => {
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
                         <>
-                          <Check className="h-3.5 w-3.5 mr-1" /> Chấp nhận
+                          <Check className="h-3.5 w-3.5 mr-1" /> {T("friends.accept")}
                         </>
                       )}
                     </Button>
