@@ -693,8 +693,8 @@ const SpaceProfile = () => {
                             onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.delete(post.id); return n; })}
                             className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-black hover:bg-white"}`}
                           >
-                            <EyeOff className="h-3 w-3 inline mr-1" />Làm mờ
-                          </button>
+                             <EyeOff className="h-3 w-3 inline mr-1" />{T("sensitive.blur")}
+                           </button>
                         )}
                       </div>
                     )}
