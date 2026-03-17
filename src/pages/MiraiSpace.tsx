@@ -1075,7 +1075,7 @@ const MiraiSpace = () => {
       // Send request
       await supabase.from("friendships").insert({ requester_id: user.id, addressee_id: viewProfileUser.id });
       setViewProfileFriendship({ status: "pending", direction: "sent" });
-      toast({ title: "Đã gửi lời mời kết bạn" });
+      toast({ title: T("friends.requestSentShort") });
     } else if (viewProfileFriendship.status === "pending" && viewProfileFriendship.direction === "received") {
       // Accept
       await supabase
