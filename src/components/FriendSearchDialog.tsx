@@ -246,7 +246,7 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
         <div className="relative">
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 ${isDark ? "text-gray-500" : "text-gray-400"}`} />
           <Input
-            placeholder="Tìm theo tên hoặc email..."
+            placeholder={T("friendSearch.placeholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className={`pl-9 ${isDark ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500" : "bg-pink-50/50 border-pink-100 text-gray-900 placeholder:text-gray-400"}`}
