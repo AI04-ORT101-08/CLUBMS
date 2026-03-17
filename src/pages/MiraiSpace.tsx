@@ -790,13 +790,13 @@ const MiraiSpace = () => {
       if (error) throw error;
       const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user!.id).single();
       await supabase.from("space_notifications").insert({
-        title: "Lời mời kết bạn được chấp nhận",
-        content: `${profile?.full_name || "Ai đó"} đã chấp nhận lời mời kết bạn của bạn.`,
+        title: T("notifContent.friendAcceptedTitle"),
+        content: `${profile?.full_name || T("notifContent.someone")} ${T("notifContent.friendAccepted")}`,
         user_id: requesterId,
         actor_id: user!.id,
         type: "friend_accepted",
       });
-      toast({ title: "Đã chấp nhận lời mời kết bạn!" });
+      toast({ title: T("friends.accepted") });
       fetchFriendsData();
     } catch (err: any) {
       toast({ title: "Lỗi", description: err.message, variant: "destructive" });
