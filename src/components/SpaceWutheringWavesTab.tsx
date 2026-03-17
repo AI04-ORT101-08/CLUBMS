@@ -106,7 +106,7 @@ const SpaceWutheringWavesTab = ({ isDark }: { isDark: boolean }) => {
       setLoadedTabs(prev => new Set(prev).add(tab));
     } catch (err) {
       console.error(`Failed to fetch WuWa ${tab}:`, err);
-      setError("Không thể tải dữ liệu. Vui lòng thử lại.");
+      setError(T("wuwa.cantLoad"));
     }
     setLoading(false);
   }, [loadedTabs]);
