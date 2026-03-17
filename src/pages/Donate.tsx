@@ -64,7 +64,7 @@ const DonatePage = () => {
   if (checkoutData) {
     return (
       <div className={`fixed inset-0 z-50 flex flex-col ${isDark ? "bg-[#18191a]" : "bg-[#f0f2f5]"}`}>
-        <Header isDark={isDark} toggleTheme={toggleTheme} onBack={() => setCheckoutData(null)} title="Thanh toán Donate" />
+        <Header isDark={isDark} toggleTheme={toggleTheme} onBack={() => setCheckoutData(null)} title={T("donate.paymentTitle")} />
         <div className="flex-1 overflow-y-auto pb-20">
           <div className="max-w-lg mx-auto p-4">
             <DonateCheckout isDark={isDark} donationId={checkoutData.donationId} amount={checkoutData.amount} onBack={() => setCheckoutData(null)} />
