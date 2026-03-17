@@ -822,7 +822,7 @@ const MiraiSpace = () => {
     try {
       const { error } = await supabase.from("friendships").delete().eq("id", friendshipId);
       if (error) throw error;
-      toast({ title: "Đã hủy kết bạn" });
+      toast({ title: T("friends.removed") });
       fetchFriendsData();
     } catch (err: any) {
       toast({ title: "Lỗi", description: err.message, variant: "destructive" });
