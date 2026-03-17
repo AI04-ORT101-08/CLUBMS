@@ -258,8 +258,8 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
               <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
             </div>
           ) : results.length === 0 && query.trim() ? (
-            <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-              Không tìm thấy người dùng nào
+             <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+               {T("friendSearch.noResults")}
             </p>
           ) : (
             results.map((r) => (
