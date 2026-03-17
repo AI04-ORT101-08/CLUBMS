@@ -420,7 +420,7 @@ const SpaceProfile = () => {
                     }}
                     className={isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}
                   >
-                    <X className="h-4 w-4 mr-1.5" />Từ chối
+                    <X className="h-4 w-4 mr-1.5" />{T("profile.decline")}
                   </Button>
                 </>
               ) : (
