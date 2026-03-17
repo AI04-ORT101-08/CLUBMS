@@ -592,7 +592,7 @@ const SpaceProfile = () => {
             {showSettings && (
               <div className={`mt-3 space-y-4 rounded-lg p-3 ${isDark ? "bg-gray-900/50" : "bg-pink-50/50"}`}>
                 <div className="space-y-2">
-                  <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-black"}`}>Tên hiển thị</Label>
+                  <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-black"}`}>{T("profile.displayName")}</Label>
                   {editingName ? (
                     <div className="flex gap-2">
                       <Input value={newName} onChange={(e) => setNewName(e.target.value)}
