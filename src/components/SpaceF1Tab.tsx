@@ -129,6 +129,8 @@ interface SpaceF1TabProps { isDark: boolean; }
 
 const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   const { toast } = useToast();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [activeTab, setActiveTab] = useState<TabType>("standings");
   const [loading, setLoading] = useState(true);
   const [initialLoaded, setInitialLoaded] = useState(false);
