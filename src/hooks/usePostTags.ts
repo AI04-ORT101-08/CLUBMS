@@ -86,3 +86,29 @@ export async function addCustomTag(tagName: string): Promise<boolean> {
     return !error;
   }
 }
+
+/** Remove a custom tag from DB (cannot remove default tags) */
+export async function removeCustomTag(tagValue: string): Promise<boolean> {
+  // Don't allow removing default tags
+  if (DEFAULT_TAGS.some(t => t.value === tagValue)) {
+    return false;
+  }
+
+  const { data } = await supabase
+    .from("system_settings")
+    .select("value")
+    .eq("key", "custom_tags")
+    .maybeSingle();
+
+  if (!data) return false;
+
+  const existingTags = (data.value as unknown as { tags: { value: string; label: string }[] })?.tags || [];
+  const newTags = existingTags.filter(t => t.value !== tagValue);
+
+  const { error } = await supabase
+    .from("system_settings")
+    .update({ value: { tags: newTags } as any })
+    .eq("key", "custom_tags");
+
+  return !error;
+}
