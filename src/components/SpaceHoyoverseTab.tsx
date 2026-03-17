@@ -350,10 +350,10 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
   };
 
   const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
-    { id: "codes", label: "Codes", icon: <Gift className="h-3.5 w-3.5" /> },
-    { id: "calendar", label: "Lịch", icon: <Calendar className="h-3.5 w-3.5" /> },
-    { id: "characters", label: "Nhân vật", icon: <Users className="h-3.5 w-3.5" /> },
-    { id: "news", label: "Tin tức", icon: <Newspaper className="h-3.5 w-3.5" /> },
+    { id: "codes", label: T("hoyo.codes"), icon: <Gift className="h-3.5 w-3.5" /> },
+    { id: "calendar", label: T("hoyo.calendar"), icon: <Calendar className="h-3.5 w-3.5" /> },
+    { id: "characters", label: T("hoyo.characters"), icon: <Users className="h-3.5 w-3.5" /> },
+    { id: "news", label: T("hoyo.news"), icon: <Newspaper className="h-3.5 w-3.5" /> },
   ];
 
   const cardClass = isDark
