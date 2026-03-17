@@ -409,7 +409,7 @@ const SpaceProfile = () => {
               {friendship?.status === "pending" && friendship.direction === "received" ? (
                 <>
                   <Button size="sm" onClick={handleFriendAction} className={`${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`}>
-                    <UserCheck className="h-4 w-4 mr-1.5" />Chấp nhận
+                    <UserCheck className="h-4 w-4 mr-1.5" />{T("profile.accept")}
                   </Button>
                   <Button
                     size="sm" variant="outline"
