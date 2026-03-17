@@ -554,7 +554,7 @@ const SpaceProfile = () => {
                 </p>
               )}
               {profileUser.date_of_birth && (
-                <InfoRow icon={<Cake className="h-4 w-4" />} label="Ngày sinh" value={format(new Date(profileUser.date_of_birth), "dd/MM/yyyy")} isDark={isDark} />
+                <InfoRow icon={<Cake className="h-4 w-4" />} label={T("profile.dob")} value={format(new Date(profileUser.date_of_birth), "dd/MM/yyyy")} isDark={isDark} />
               )}
               {profileUser.gender && profileUser.gender !== "prefer_not_to_say" && (
                 <InfoRow icon={<User2 className="h-4 w-4" />} label="Giới tính" value={getGenderLabel(profileUser.gender) || ""} isDark={isDark} />
