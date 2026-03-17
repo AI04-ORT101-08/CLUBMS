@@ -306,9 +306,9 @@ const SpaceProfile = () => {
       if (error) throw error;
       setProfileUser((prev) => prev ? { ...prev, ...updateData } : prev);
       setEditingInfo(false);
-      toast({ title: "Đã cập nhật thông tin cá nhân" });
+      toast({ title: T("profile.infoUpdated") });
     } catch {
-      toast({ title: "Lỗi", description: "Không thể cập nhật thông tin", variant: "destructive" });
+      toast({ title: T("misc.error"), description: T("profile.infoUpdateError"), variant: "destructive" });
     } finally {
       setSavingInfo(false);
     }
