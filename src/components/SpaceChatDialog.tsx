@@ -986,7 +986,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
               theme={isDark ? Theme.DARK : Theme.LIGHT}
               width={280}
               height={350}
-              searchPlaceHolder="Tìm emoji..."
+              searchPlaceHolder={T("chat.searchEmoji")}
               previewConfig={{ showPreview: false }}
               lazyLoadEmojis
             />
