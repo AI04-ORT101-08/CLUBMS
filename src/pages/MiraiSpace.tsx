@@ -2388,7 +2388,7 @@ const MiraiSpace = () => {
                       onClick={handleSignOut}
                       className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}
                     >
-                      <LogOut className="h-4 w-4 mr-2" /> Đăng xuất
+                      <LogOut className="h-4 w-4 mr-2" /> {T("menu.logout")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
