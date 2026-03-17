@@ -1496,6 +1496,26 @@ const MiraiSpace = () => {
     }
   };
 
+  // Check if event is active
+  useEffect(() => {
+    const checkEvent = async () => {
+      const { data: settings } = await supabase
+        .from("system_settings")
+        .select("value")
+        .eq("key", "space_events")
+        .single();
+      if (!settings) { setIsEventActive(false); return; }
+      const val = settings.value as unknown as { events: { id: string; is_active: boolean; expires_at?: string }[] };
+      const f2w = val.events?.find((e) => e.id === "first-2-weeks");
+      if (f2w && f2w.is_active && (!f2w.expires_at || new Date(f2w.expires_at) > new Date())) {
+        setIsEventActive(true);
+      } else {
+        setIsEventActive(false);
+      }
+    };
+    checkEvent();
+  }, []);
+
   useEffect(() => {
     fetchPosts(0, false);
 
