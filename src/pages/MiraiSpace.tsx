@@ -4119,7 +4119,7 @@ const MiraiSpace = () => {
                   </h3>
                   <div className="space-y-2">
                     <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                      <span>Bài viết hôm nay</span>
+                      <span>{T("stats.postsToday")}</span>
                       <span className="font-semibold">
                         {
                           posts.filter((p) => {
