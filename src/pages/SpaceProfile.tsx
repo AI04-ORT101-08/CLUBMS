@@ -462,15 +462,15 @@ const SpaceProfile = () => {
           {editingInfo && isOwnProfile ? (
             <div className={`rounded-lg p-3 space-y-3 ${isDark ? "bg-gray-900/50" : "bg-pink-50/50"}`}>
               <div className="space-y-1.5">
-                <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Tiểu sử</Label>
-                <Textarea
-                  value={infoForm.bio}
-                  onChange={(e) => setInfoForm(f => ({ ...f, bio: e.target.value }))}
-                  placeholder="Giới thiệu về bạn..."
-                  maxLength={200}
-                  rows={2}
-                  className={`text-sm resize-none ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
-                />
+                 <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.bio")}</Label>
+                 <Textarea
+                   value={infoForm.bio}
+                   onChange={(e) => setInfoForm(f => ({ ...f, bio: e.target.value }))}
+                   placeholder={T("profile.bioPlaceholder")}
+                   maxLength={200}
+                   rows={2}
+                   className={`text-sm resize-none ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
+                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
