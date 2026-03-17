@@ -549,8 +549,8 @@ const SpaceProfile = () => {
           ) : (
             <div className={`space-y-2 ${!hasAnyInfo && !isOwnProfile ? "hidden" : ""}`}>
               {!hasAnyInfo && isOwnProfile && (
-                <p className={`text-sm py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                  Chưa có thông tin. Nhấn "Chỉnh sửa" để thêm.
+                 <p className={`text-sm py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                   {T("profile.noInfo")}
                 </p>
               )}
               {profileUser.date_of_birth && (
