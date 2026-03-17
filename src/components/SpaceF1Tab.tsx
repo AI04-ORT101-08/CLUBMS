@@ -238,11 +238,11 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
   const maxTeamPts = teamStandings.length && teamStandings[0].points_current > 0 ? teamStandings[0].points_current : 1;
 
   const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
-    { id: "standings", label: "BXH", icon: <Trophy className="h-3.5 w-3.5" /> },
-    { id: "results", label: "Kết quả", icon: <Award className="h-3.5 w-3.5" /> },
+    { id: "standings", label: T("f1.standings"), icon: <Trophy className="h-3.5 w-3.5" /> },
+    { id: "results", label: T("f1.results"), icon: <Award className="h-3.5 w-3.5" /> },
     { id: "telemetry", label: "Telemetry", icon: <Activity className="h-3.5 w-3.5" /> },
-    { id: "schedule", label: "Lịch đua", icon: <Calendar className="h-3.5 w-3.5" /> },
-    { id: "drivers", label: "Tay đua", icon: <Users className="h-3.5 w-3.5" /> },
+    { id: "schedule", label: T("f1.schedule"), icon: <Calendar className="h-3.5 w-3.5" /> },
+    { id: "drivers", label: T("f1.drivers"), icon: <Users className="h-3.5 w-3.5" /> },
   ];
 
   return (
