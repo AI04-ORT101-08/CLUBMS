@@ -310,7 +310,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       if (error) throw error;
       setSearchResults(data.results || []);
     } catch (err: any) {
-      toast({ title: "Lỗi tìm kiếm", description: err.message, variant: "destructive" });
+      toast({ title: T("music.searchError"), description: err.message, variant: "destructive" });
     } finally {
       setSearching(false);
     }
