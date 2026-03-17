@@ -416,7 +416,7 @@ const SpaceProfile = () => {
                     onClick={async () => {
                       await supabase.from("friendships").delete().or(`and(requester_id.eq.${profileUser.id},addressee_id.eq.${user.id})`);
                       setFriendship(null);
-                      toast({ title: "Đã từ chối lời mời kết bạn" });
+                       toast({ title: T("profile.declinedRequest") });
                     }}
                     className={isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}
                   >
