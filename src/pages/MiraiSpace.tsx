@@ -3087,7 +3087,7 @@ const MiraiSpace = () => {
                     onClick={() => setFriendSearchOpen(true)}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
                   >
-                    <Search className="h-4 w-4" /> Tìm bạn bè
+                    <Search className="h-4 w-4" /> {T("menu.findFriends")}
                   </button>
                   <button
                     onClick={() => navigate("/space/buy-tickets")}
