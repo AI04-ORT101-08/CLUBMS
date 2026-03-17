@@ -166,8 +166,8 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
         .single();
 
       await supabase.from("space_notifications").insert({
-        title: "Lời mời kết bạn được chấp nhận",
-        content: `${profile?.full_name || "Ai đó"} đã chấp nhận lời mời kết bạn của bạn.`,
+        title: T("friendSearch.requestAcceptedTitle"),
+        content: `${profile?.full_name || "?"} ${lang === "en" ? "accepted your friend request." : lang === "ja" ? "があなたの友達リクエストを承認しました。" : "đã chấp nhận lời mời kết bạn của bạn."}`,
         user_id: requesterId,
         actor_id: userId,
         type: "friend_accepted",
