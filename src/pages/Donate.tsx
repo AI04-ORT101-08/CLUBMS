@@ -90,9 +90,9 @@ const DonatePage = () => {
                     <Coffee className="h-6 w-6 text-pink-500" />
                   </div>
                   <div>
-                    <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Ủng hộ MiraiKohi ☕</h2>
+                    <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>☕ MiraiKohi</h2>
                     <p className={`text-sm mt-1 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                      Mỗi khoản đóng góp giúp MiraiKohi duy trì hoạt động, tổ chức sự kiện và phát triển cộng đồng. Cảm ơn bạn rất nhiều! 💖
+                      {T("donate.support")} 💖
                     </p>
                   </div>
                 </div>
