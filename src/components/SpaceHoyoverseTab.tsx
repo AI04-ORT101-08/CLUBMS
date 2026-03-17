@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { Loader2, Gift, Calendar, Newspaper, Copy, Check, ExternalLink, ChevronDown, Sparkles, Clock, Zap, Users, Search, Star, Swords, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 import genshinImg from "@/assets/genshin-impact.png";
 import starRailImg from "@/assets/honkai-star-rail.png";
 import zenlessImg from "@/assets/zenless-zone-zero.png";
