@@ -322,7 +322,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     if (existing && existing.length > 0) return existing[0].id;
     const { data: newPl, error } = await supabase
       .from("user_playlists").insert({ user_id: userId, name: "Mặc định" }).select("id").single();
-    if (error || !newPl) { toast({ title: "Lỗi tạo playlist", variant: "destructive" }); return null; }
+    if (error || !newPl) { toast({ title: T("music.createPlaylistError"), variant: "destructive" }); return null; }
     return newPl.id;
   };
 
