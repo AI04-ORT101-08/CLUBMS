@@ -2418,18 +2418,18 @@ const MiraiSpace = () => {
         {/* Row 2: Mobile Tab Bar (Facebook-style) */}
         {user &&
           (() => {
-            const allTabs = [
-              { id: "home" as const, icon: Home, label: "Trang chủ" },
-              ...(isEventActive ? [{ id: "event" as const, icon: Calendar, label: "Event" }] : []),
-              { id: "manga" as const, icon: BookOpen, label: "Manga" },
-              { id: "notifications" as const, icon: Bell, label: "Thông báo"},
-              {
-                id: "menu" as const,
-                icon: User,
-                label: "Menu",
-                avatar: true,
-              },
-            ];
+              const allTabs = [
+                { id: "home" as const, icon: Home, label: T("nav.home") },
+                ...(isEventActive ? [{ id: "event" as const, icon: Calendar, label: T("nav.event") }] : []),
+                { id: "manga" as const, icon: BookOpen, label: T("nav.manga") },
+                { id: "notifications" as const, icon: Bell, label: T("nav.notifications")},
+                {
+                  id: "menu" as const,
+                  icon: User,
+                  label: T("nav.menu"),
+                  avatar: true,
+                },
+              ];
             // On tablet (md+), show all tabs except friends (friends go into menu)
             // On mobile, show all tabs
             const visibleTabs = isMobile
