@@ -419,7 +419,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
           </DialogHeader>
           <div className="flex gap-2">
             <Input
-              placeholder="Tìm bài hát, nghệ sĩ..."
+              placeholder={T("music.searchPlaceholder")}
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => e.key === "Enter" && searchYouTube()}
