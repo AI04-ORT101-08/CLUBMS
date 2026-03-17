@@ -608,7 +608,7 @@ const SpaceProfile = () => {
                   ) : (
                     <div className="flex items-center justify-between">
                       <span className={`text-sm ${isDark ? "text-gray-200" : "text-gray-800"}`}>
-                        {profileUser.full_name || "Chưa đặt tên"}
+                        {profileUser.full_name || T("profile.noName")}
                       </span>
                       <Button size="sm" variant="ghost" className={`h-7 px-2 ${isDark ? "text-pink-400 hover:bg-gray-700" : "text-pink-500 hover:bg-pink-100"}`} onClick={() => { setNewName(profileUser.full_name || ""); setEditingName(true); }}>
                         <Pencil className="h-3.5 w-3.5" />
