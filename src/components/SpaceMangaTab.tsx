@@ -458,7 +458,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
           
           <div className="space-y-2">
             <Input
-              placeholder="Dán URL ảnh manga..."
+              placeholder={T("manga.pasteUrl")}
               value={sauceUrl}
               onChange={(e) => { setSauceUrl(e.target.value); setSauceFile(null); }}
               onKeyDown={(e) => e.key === "Enter" && handleSauceSearch()}
