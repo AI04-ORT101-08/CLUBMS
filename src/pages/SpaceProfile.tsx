@@ -316,8 +316,8 @@ const SpaceProfile = () => {
 
   const isOwnProfile = user && profileUser && profileUser.id === user.id;
 
-  const getGenderLabel = (v: string | null) => GENDER_OPTIONS.find(o => o.value === v)?.label || v;
-  const getRelationshipLabel = (v: string | null) => RELATIONSHIP_OPTIONS.find(o => o.value === v)?.label || v;
+  const getGenderLabel = (v: string | null) => { const k = GENDER_KEYS.find(o => o.value === v); return k ? T(k.key) : v; };
+  const getRelationshipLabel = (v: string | null) => { const k = RELATIONSHIP_KEYS.find(o => o.value === v); return k ? T(k.key) : v; };
 
   if (loading) {
     return (
