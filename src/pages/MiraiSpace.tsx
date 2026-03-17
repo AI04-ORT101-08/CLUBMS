@@ -3836,7 +3836,7 @@ const MiraiSpace = () => {
                   </h3>
                   {msgFriends.length === 0 ? (
                     <div>
-                      <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có tin nhắn</p>
+                      <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>{T("sidebar.noMessages")}</p>
                     </div>
                   ) : (
                     <div className="space-y-1">
