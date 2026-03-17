@@ -22,6 +22,8 @@ interface SignupEmailProps {
   confirmationUrl: string
 }
 
+const LOGO_URL = 'https://dzvfqvfqndajavhgyzod.supabase.co/storage/v1/object/public/email-assets/mirai-logo.jpg'
+
 export const SignupEmail = ({
   siteName,
   siteUrl,
@@ -30,15 +32,15 @@ export const SignupEmail = ({
 }: SignupEmailProps) => (
   <Html lang="vi" dir="ltr">
     <Head />
-    <Preview>Xác nhận email cho MyMirai</Preview>
+    <Preview>Xác nhận email của bạn cho {siteName}</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Img src="https://dzvfqvfqndajavhgyzod.supabase.co/storage/v1/object/public/email-assets/mirai-logo.jpg" width="80" height="80" alt="MyMirai" style={logo} />
+        <Img src={LOGO_URL} width="64" height="64" alt={siteName} style={logo} />
         <Heading style={h1}>Xác nhận email của bạn</Heading>
         <Text style={text}>
           Cảm ơn bạn đã đăng ký{' '}
           <Link href={siteUrl} style={link}>
-            <strong>MyMirai</strong>
+            <strong>{siteName}</strong>
           </Link>
           !
         </Text>
@@ -53,7 +55,7 @@ export const SignupEmail = ({
           Xác nhận Email
         </Button>
         <Text style={footer}>
-          Nếu bạn không tạo tài khoản, vui lòng bỏ qua email này.
+          Nếu bạn không tạo tài khoản, bạn có thể bỏ qua email này.
         </Text>
       </Container>
     </Body>
@@ -62,28 +64,11 @@ export const SignupEmail = ({
 
 export default SignupEmail
 
-const main = { backgroundColor: '#ffffff', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }
+const main = { backgroundColor: '#ffffff', fontFamily: "'Be Vietnam Pro', Arial, sans-serif" }
 const container = { padding: '20px 25px' }
-const logo = { borderRadius: '12px', marginBottom: '20px' }
-const h1 = {
-  fontSize: '22px',
-  fontWeight: 'bold' as const,
-  color: '#1a1a1a',
-  margin: '0 0 20px',
-}
-const text = {
-  fontSize: '14px',
-  color: '#666666',
-  lineHeight: '1.5',
-  margin: '0 0 25px',
-}
-const link = { color: 'hsl(0, 73%, 70%)', textDecoration: 'underline' }
-const button = {
-  backgroundColor: 'hsl(0, 73%, 70%)',
-  color: '#ffffff',
-  fontSize: '14px',
-  borderRadius: '12px',
-  padding: '12px 24px',
-  textDecoration: 'none',
-}
+const logo = { borderRadius: '50%', marginBottom: '16px' }
+const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#1a1a1a', margin: '0 0 20px' }
+const text = { fontSize: '14px', color: '#666666', lineHeight: '1.6', margin: '0 0 25px' }
+const link = { color: '#d94f4f', textDecoration: 'underline' }
+const button = { backgroundColor: '#d94f4f', color: '#ffffff', fontSize: '14px', borderRadius: '12px', padding: '12px 24px', textDecoration: 'none' }
 const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }

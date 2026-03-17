@@ -22,33 +22,23 @@ interface EmailChangeEmailProps {
   confirmationUrl: string
 }
 
-export const EmailChangeEmail = ({
-  siteName,
-  email,
-  newEmail,
-  confirmationUrl,
-}: EmailChangeEmailProps) => (
+const LOGO_URL = 'https://dzvfqvfqndajavhgyzod.supabase.co/storage/v1/object/public/email-assets/mirai-logo.jpg'
+
+export const EmailChangeEmail = ({ siteName, email, newEmail, confirmationUrl }: EmailChangeEmailProps) => (
   <Html lang="vi" dir="ltr">
     <Head />
-    <Preview>Xác nhận thay đổi email cho MyMirai</Preview>
+    <Preview>Xác nhận thay đổi email cho {siteName}</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Img src="https://dzvfqvfqndajavhgyzod.supabase.co/storage/v1/object/public/email-assets/mirai-logo.jpg" width="80" height="80" alt="MyMirai" style={logo} />
+        <Img src={LOGO_URL} width="64" height="64" alt={siteName} style={logo} />
         <Heading style={h1}>Xác nhận thay đổi email</Heading>
         <Text style={text}>
-          Bạn đã yêu cầu thay đổi email cho tài khoản MyMirai từ{' '}
-          <Link href={`mailto:${email}`} style={link}>
-            {email}
-          </Link>{' '}
+          Bạn đã yêu cầu thay đổi địa chỉ email cho {siteName} từ{' '}
+          <Link href={`mailto:${email}`} style={link}>{email}</Link>{' '}
           sang{' '}
-          <Link href={`mailto:${newEmail}`} style={link}>
-            {newEmail}
-          </Link>
-          .
+          <Link href={`mailto:${newEmail}`} style={link}>{newEmail}</Link>.
         </Text>
-        <Text style={text}>
-          Nhấn nút bên dưới để xác nhận thay đổi:
-        </Text>
+        <Text style={text}>Nhấn nút bên dưới để xác nhận thay đổi:</Text>
         <Button style={button} href={confirmationUrl}>
           Xác nhận thay đổi Email
         </Button>
@@ -62,28 +52,11 @@ export const EmailChangeEmail = ({
 
 export default EmailChangeEmail
 
-const main = { backgroundColor: '#ffffff', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }
+const main = { backgroundColor: '#ffffff', fontFamily: "'Be Vietnam Pro', Arial, sans-serif" }
 const container = { padding: '20px 25px' }
-const logo = { borderRadius: '12px', marginBottom: '20px' }
-const h1 = {
-  fontSize: '22px',
-  fontWeight: 'bold' as const,
-  color: '#1a1a1a',
-  margin: '0 0 20px',
-}
-const text = {
-  fontSize: '14px',
-  color: '#666666',
-  lineHeight: '1.5',
-  margin: '0 0 25px',
-}
-const link = { color: 'hsl(0, 73%, 70%)', textDecoration: 'underline' }
-const button = {
-  backgroundColor: 'hsl(0, 73%, 70%)',
-  color: '#ffffff',
-  fontSize: '14px',
-  borderRadius: '12px',
-  padding: '12px 24px',
-  textDecoration: 'none',
-}
+const logo = { borderRadius: '50%', marginBottom: '16px' }
+const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#1a1a1a', margin: '0 0 20px' }
+const text = { fontSize: '14px', color: '#666666', lineHeight: '1.6', margin: '0 0 25px' }
+const link = { color: '#d94f4f', textDecoration: 'underline' }
+const button = { backgroundColor: '#d94f4f', color: '#ffffff', fontSize: '14px', borderRadius: '12px', padding: '12px 24px', textDecoration: 'none' }
 const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
