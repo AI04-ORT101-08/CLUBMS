@@ -668,7 +668,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent className={isDark ? "bg-gray-800 text-gray-100 border-gray-700" : "bg-white text-gray-900 border-gray-200"}>
-                      <p className="text-xs max-w-[200px]">Miraify hiện tại đang trong quá trình phát triển và có thể gặp một số vấn đề về kĩ thuật</p>
+                      <p className="text-xs max-w-[200px]">{T("music.devNote")}</p>
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>

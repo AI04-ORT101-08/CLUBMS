@@ -286,8 +286,8 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
             ))
           )}
           {!query.trim() && results.length === 0 && (
-            <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-              Nhập tên hoặc email để tìm kiếm
+             <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+               {T("friendSearch.hint")}
             </p>
           )}
         </div>
