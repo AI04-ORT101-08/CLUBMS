@@ -311,8 +311,8 @@ const SpaceMangaTab = ({ isDark }: Props) => {
 
   const tabs = [
     { key: "daily" as const, icon: Star, label: "Manga of the Day" },
-    { key: "search" as const, icon: Search, label: "Tìm kiếm" },
-    { key: "sauce" as const, icon: ImageIcon, label: "Tìm nguồn ảnh" },
+    { key: "search" as const, icon: Search, label: T("manga.search") },
+    { key: "sauce" as const, icon: ImageIcon, label: T("manga.findSource") },
   ];
 
   return (
