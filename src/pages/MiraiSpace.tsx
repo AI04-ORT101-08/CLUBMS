@@ -3277,8 +3277,8 @@ const MiraiSpace = () => {
                               </span>
                             </div>
                             <p className={`text-[10px] mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                              Mã: {v.code} • HSD:{" "}
-                              {v.expires_at ? new Date(v.expires_at).toLocaleDateString("vi-VN") : "Không giới hạn"}
+                              {T("voucher.code")}: {v.code} • {T("voucher.expiry")}:{" "}
+                              {v.expires_at ? new Date(v.expires_at).toLocaleDateString(systemLang === "ja" ? "ja-JP" : systemLang === "en" ? "en-US" : "vi-VN") : T("voucher.unlimited")}
                             </p>
                           </div>
                         ))}
