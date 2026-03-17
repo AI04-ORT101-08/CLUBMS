@@ -3615,10 +3615,10 @@ const MiraiSpace = () => {
                                         >
                                           <Languages className="h-3 w-3" />
                                           {translatingPosts.has(post.id)
-                                            ? "Đang dịch..."
+                                            ? T("post.translating")
                                             : showTranslation.has(post.id)
-                                              ? "Xem nội dung gốc"
-                                              : `Dịch sang ${LANG_LABELS[systemLang] || "Tiếng Việt"}`}
+                                              ? T("post.showOriginal")
+                                              : `${T("post.translateTo")} ${LANG_LABELS[systemLang] || "Tiếng Việt"}`}
                                         </button>
                                       </div>
                                     );
