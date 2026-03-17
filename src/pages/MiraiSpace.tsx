@@ -3175,7 +3175,7 @@ const MiraiSpace = () => {
                             : "bg-gray-100 text-gray-500 hover:bg-gray-200"
                       }`}
                     >
-                      Tất cả
+                      {T("sidebar.allTags")}
                     </button>
                     {POST_TAGS.map((tag) => (
                       <button
