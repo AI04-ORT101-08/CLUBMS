@@ -2304,7 +2304,7 @@ const MiraiSpace = () => {
                   <ScrollArea className="flex-1 overflow-y-auto">
                     {notifications.length === 0 ? (
                       <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                        Chưa có thông báo
+                        {T("notif.noNotifications")}
                       </p>
                     ) : (
                       notifications.map((notif) => (
