@@ -2756,7 +2756,7 @@ const MiraiSpace = () => {
             ) : friendRequests.length === 0 ? (
               <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                 <UserPlus className="h-12 w-12 mx-auto mb-3 opacity-30" />
-                <p className="text-sm">Không có yêu cầu kết bạn nào</p>
+                <p className="text-sm">{T("friends.noRequestsFull")}</p>
               </div>
             ) : (
               friendRequests.map((req, idx) => (
