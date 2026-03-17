@@ -421,11 +421,11 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
         { user_id: userId, friend_id: friend.id, quick_emoji: emoji, updated_at: new Date().toISOString() },
         { onConflict: "user_id,friend_id" }
       );
-    const name = myProfile?.full_name || "Bạn";
+    const name = myProfile?.full_name || T("chat.you");
     await supabase.from("space_messages").insert({
       sender_id: userId,
       receiver_id: friend.id,
-      content: `__SYSTEM__ ${name} đã đổi biểu tượng thành ${emoji}`,
+      content: `__SYSTEM__ ${name} ${T("chat.changedEmoji")} ${emoji}`,
     });
   };
 
