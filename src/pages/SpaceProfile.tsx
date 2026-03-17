@@ -617,10 +617,10 @@ const SpaceProfile = () => {
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>Ảnh đại diện</Label>
-                  <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                    Nhấn vào biểu tượng camera trên avatar để đổi ảnh (tối đa 2MB)
-                  </p>
+                   <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.avatar")}</Label>
+                   <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                     {T("profile.avatarHint")}
+                   </p>
                 </div>
               </div>
             )}
