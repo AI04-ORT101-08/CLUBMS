@@ -875,8 +875,8 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
                       <PopoverTrigger asChild>
                         <button
                           className={`p-1 rounded-full transition-colors ${isDark ? "hover:bg-gray-700 text-gray-400" : "hover:bg-gray-200 text-gray-500"}`}
-                          title="Thả cảm xúc"
-                        >
+                           title={T("chat.react")}
+                         >
                           <Smile className="h-3.5 w-3.5" />
                         </button>
                       </PopoverTrigger>
