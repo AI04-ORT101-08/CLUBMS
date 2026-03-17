@@ -539,11 +539,11 @@ const SpaceProfile = () => {
                 <Button size="sm" onClick={handleSaveInfo} disabled={savingInfo}
                   className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
                   {savingInfo ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : <Check className="h-3.5 w-3.5 mr-1" />}
-                  Lưu
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => setEditingInfo(false)} disabled={savingInfo}>
-                  Hủy
-                </Button>
+                   {T("misc.save")}
+                 </Button>
+                 <Button size="sm" variant="ghost" onClick={() => setEditingInfo(false)} disabled={savingInfo}>
+                   {T("misc.cancel")}
+                 </Button>
               </div>
             </div>
           ) : (
