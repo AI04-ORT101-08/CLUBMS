@@ -2207,7 +2207,7 @@ const MiraiSpace = () => {
                   <div
                     className={`px-4 py-2.5 border-b font-bold text-sm ${isDark ? "border-gray-800" : "border-gray-100 text-black"}`}
                   >
-                    Tin nhắn
+                    {T("msg.title")}
                   </div>
                   <div className="flex-1 overflow-y-auto">
                     {msgFriendsLoading ? (
