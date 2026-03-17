@@ -3005,7 +3005,7 @@ const MiraiSpace = () => {
               >
                 <LogOut className="h-4 w-4" />
               </div>
-              <span className="text-sm font-medium">Đăng xuất</span>
+              <span className="text-sm font-medium">{T("menu.logout")}</span>
             </button>
           </div>
         </div>
