@@ -3316,8 +3316,7 @@ const MiraiSpace = () => {
                       </div>
                     ) : posts.length === 0 ? (
                       <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                        <p className="text-lg font-medium">Chưa có bài viết nào</p>
-                        <p className="text-sm">Hãy là người đầu tiên chia sẻ!</p>
+                        <p className="text-lg font-medium">{T("post.noPostsYet")}</p>
                       </div>
                     ) : (
                       posts
