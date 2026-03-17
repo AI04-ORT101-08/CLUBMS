@@ -292,6 +292,8 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
   isOnline: boolean;
 }) => {
   const navigate = useNavigate();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [messages, setMessages] = useState<Message[]>([]);
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [input, setInput] = useState("");
