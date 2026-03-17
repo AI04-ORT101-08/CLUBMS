@@ -176,9 +176,9 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
       setResults(prev => prev.map(r =>
         r.id === requesterId ? { ...r, friendship_status: "accepted" as const } : r
       ));
-      toast({ title: "Đã chấp nhận lời mời kết bạn!" });
+      toast({ title: T("friendSearch.requestAccepted") });
     } catch (err: any) {
-      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+      toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
     }
     setActionLoading(null);
   };
