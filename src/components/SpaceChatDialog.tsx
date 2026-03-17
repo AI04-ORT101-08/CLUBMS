@@ -832,7 +832,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
                       {msg.content && <p className={`whitespace-pre-wrap break-words ${isEmojiOnly ? "text-3xl leading-relaxed" : "text-sm"}`}>{msg.content}</p>}
                   <div className="flex items-center gap-1 mt-0.5">
                     <p className={`text-[9px] ${isMine ? "text-white/60" : (isDark ? "text-gray-500" : "text-gray-400")}`}>
-                      {new Date(msg.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
+                      {new Date(msg.created_at).toLocaleTimeString(lang === "ja" ? "ja-JP" : lang === "en" ? "en-US" : "vi-VN", { hour: "2-digit", minute: "2-digit" })}
                     </p>
                     {isMine && (
                       msg.is_read
