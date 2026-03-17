@@ -203,10 +203,11 @@ const MiraiSpace = () => {
     { id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]
   >([]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
-  const [activeView, setActiveView] = useState<"feed" | "dashboard" | "hoyoverse" | "f1" | "manga" | "wuwa">("feed");
+  const [activeView, setActiveView] = useState<"feed" | "dashboard" | "hoyoverse" | "f1" | "manga" | "wuwa" | "event">("feed");
   const [mobileTab, setMobileTab] = useState<
     "home" | "search" | "friends" | "notifications" | "menu" | "event" | "hoyoverse" | "f1" | "manga" | "wuwa"
   >("home");
+  const [isEventActive, setIsEventActive] = useState(false);
   const [friendsList, setFriendsList] = useState<
     {
       id: string;
