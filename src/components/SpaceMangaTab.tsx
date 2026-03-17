@@ -240,7 +240,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
       setSauceResults(results);
     } catch (err) {
       console.error("SauceNAO search failed:", err);
-      setSauceError("Không thể kết nối đến SauceNAO. Vui lòng thử lại sau.");
+      setSauceError(T("manga.sauceError"));
     } finally {
       setSauceLoading(false);
     }
