@@ -266,7 +266,7 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
       <Dialog open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
         <DialogContent className={`p-0 w-auto max-w-[320px] border-none ${isDark ? "bg-gray-900" : "bg-white"}`}>
           <DialogHeader className="sr-only">
-            <DialogTitle>Chọn emoji nhanh</DialogTitle>
+            <DialogTitle>{T("chat.selectEmoji")}</DialogTitle>
           </DialogHeader>
           <EmojiPicker
             onEmojiClick={(emojiData: EmojiClickData) => {
