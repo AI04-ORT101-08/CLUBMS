@@ -3453,7 +3453,7 @@ const MiraiSpace = () => {
                               <div
                                 className={`px-3 pb-1 text-xs flex items-center gap-1 ${isDark ? "text-green-400" : "text-green-600"}`}
                               >
-                                <Repeat2 className="h-3 w-3" /> Đã repost
+                                <Repeat2 className="h-3 w-3" /> {T("post.reposted")}
                               </div>
                             )}
 
