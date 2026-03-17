@@ -36,7 +36,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "miraijc"
+const SITE_NAME = "MyMirai"
 const SENDER_DOMAIN = "notify.miraijc.id.vn"
 const ROOT_DOMAIN = "miraijc.id.vn"
 const FROM_DOMAIN = "miraijc.id.vn" // Domain shown in From address (may be root or sender subdomain)
