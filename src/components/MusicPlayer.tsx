@@ -130,10 +130,12 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     localStorage.setItem(`music_session_${userId}`, JSON.stringify({
       currentIndex,
       volume,
+      isMuted,
       loopMode,
       progress,
+      isPlaying,
     }));
-  }, [currentIndex, volume, loopMode, progress, userId]);
+  }, [currentIndex, volume, isMuted, loopMode, progress, isPlaying, userId]);
 
   // Detect overflow titles to apply marquee only when needed
   useEffect(() => {
