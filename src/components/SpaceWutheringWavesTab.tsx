@@ -327,8 +327,8 @@ const SpaceWutheringWavesTab = ({ isDark }: { isDark: boolean }) => {
   );
 
   const tabs: { key: TabType; label: string; icon: React.ReactNode }[] = [
-    { key: "characters", label: "Nhân vật", icon: <Swords className="h-3 w-3" /> },
-    { key: "weapons", label: "Vũ khí", icon: <Shield className="h-3 w-3" /> },
+    { key: "characters", label: T("wuwa.characters"), icon: <Swords className="h-3 w-3" /> },
+    { key: "weapons", label: T("wuwa.weapons"), icon: <Shield className="h-3 w-3" /> },
   ];
 
   // If detail is selected, show detail
