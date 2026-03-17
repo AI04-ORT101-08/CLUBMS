@@ -146,7 +146,7 @@ const DonatePage = () => {
                       className={`h-12 text-base rounded-xl ${isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "bg-gray-50 border-gray-200 text-gray-900"}`}
                     />
                     {amount !== "" && !isValidAmount && (
-                      <p className="text-xs text-red-500 mt-1.5">Số tiền tối thiểu là {MIN_AMOUNT.toLocaleString("vi-VN")} VNĐ</p>
+                      <p className="text-xs text-red-500 mt-1.5">{T("donate.minAmount")} {MIN_AMOUNT.toLocaleString("vi-VN")} VNĐ</p>
                     )}
                   </div>
 
