@@ -87,7 +87,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
-import { getTagByValue, POST_TAGS } from "@/lib/postTags";
+import { getTagByValue } from "@/lib/postTags";
+import { usePostTags } from "@/hooks/usePostTags";
 
 interface Post {
   id: string;
@@ -140,6 +141,7 @@ const MiraiSpace = () => {
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const { language: systemLang, setLanguage } = useLanguage();
+  const { tags: POST_TAGS } = usePostTags();
   const [posts, setPosts] = useState<Post[]>([]);
   const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
   const [translatedPosts, setTranslatedPosts] = useState<Record<string, string>>({});

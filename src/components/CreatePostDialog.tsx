@@ -10,7 +10,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { ImageIcon, Video, X, Loader2, Film, UserPlus, Check, Hash, Plus } from "lucide-react";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import { useToast } from "@/hooks/use-toast";
-import { POST_TAGS, type PostTag } from "@/lib/postTags";
+import { type PostTag } from "@/lib/postTags";
+import { usePostTags } from "@/hooks/usePostTags";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import SuggestTagDialog from "@/components/SuggestTagDialog";
 import LinkPreviewCard from "@/components/LinkPreviewCard";
@@ -46,6 +47,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
   const [friendsLoading, setFriendsLoading] = useState(false);
   const [taggedFriends, setTaggedFriends] = useState<TaggableFriend[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const { tags: POST_TAGS } = usePostTags();
   const [showSuggestTagInCreate, setShowSuggestTagInCreate] = useState(false);
 
   // Fetch friends for tagging
