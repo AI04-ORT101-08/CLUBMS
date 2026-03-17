@@ -483,7 +483,7 @@ const SpaceProfile = () => {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Giới tính</Label>
+                  <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.gender")}</Label>
                   <Select value={infoForm.gender} onValueChange={(v) => setInfoForm(f => ({ ...f, gender: v }))}>
                     <SelectTrigger className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}>
                       <SelectValue placeholder="Chọn" />
