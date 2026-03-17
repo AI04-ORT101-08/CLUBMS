@@ -675,12 +675,12 @@ const SpaceProfile = () => {
                     {post.is_sensitive && !revealedSensitive.has(post.id) ? (
                       <div className={`rounded-lg flex flex-col items-center justify-center gap-2 py-8 ${isDark ? "bg-gray-800/80" : "bg-gray-100"}`}>
                         <EyeOff className={`h-6 w-6 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
-                        <p className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>Nội dung nhạy cảm</p>
-                        <Button size="sm" variant="outline"
-                          onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.add(post.id); return n; })}
-                          className={`text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}>
-                          <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
-                        </Button>
+                         <p className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>{T("sensitive.title")}</p>
+                         <Button size="sm" variant="outline"
+                           onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.add(post.id); return n; })}
+                           className={`text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}>
+                           <Eye className="h-3.5 w-3.5 mr-1" /> {T("sensitive.view")}
+                         </Button>
                       </div>
                     ) : (
                       <div className="relative">
