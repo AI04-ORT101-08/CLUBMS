@@ -219,8 +219,23 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
   useEffect(() => {
     if (!currentTrack || !ytReady) return;
 
+    // Read saved session to determine if we should auto-play
+    const savedSession = localStorage.getItem(`music_session_${userId}`);
+    let savedIsPlaying = false;
+    let savedIsMuted = false;
+    try {
+      const parsed = savedSession ? JSON.parse(savedSession) : {};
+      savedIsPlaying = parsed.isPlaying ?? false;
+      savedIsMuted = parsed.isMuted ?? false;
+    } catch {}
+
     if (playerRef.current && playerRef.current.loadVideoById) {
-      playerRef.current.loadVideoById(currentTrack.videoId);
+      if (savedIsPlaying) {
+        playerRef.current.loadVideoById(currentTrack.videoId);
+      } else {
+        playerRef.current.cueVideoById(currentTrack.videoId);
+      }
+      if (savedIsMuted) playerRef.current.mute(); else playerRef.current.unMute();
       return;
     }
 
@@ -233,9 +248,14 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       events: {
         onReady: (event: any) => {
           event.target.setVolume(volume);
-          // Seek to saved progress but don't auto-play
+          if (savedIsMuted) event.target.mute(); else event.target.unMute();
+          // Seek to saved progress
           if (progress > 0) {
             event.target.seekTo(progress, true);
+          }
+          // Only play if was playing before refresh
+          if (!savedIsPlaying) {
+            event.target.pauseVideo();
           }
         },
         onStateChange: (event: any) => {
