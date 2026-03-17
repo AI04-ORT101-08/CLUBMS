@@ -3604,7 +3604,7 @@ const MiraiSpace = () => {
                                             onClick={toggleExpand}
                                             className={`text-sm font-medium mt-1 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
                                           >
-                                            {isExpanded ? "Thu gọn" : "Xem thêm"}
+                                            {isExpanded ? T("post.collapse") : T("post.expandMore")}
                                           </button>
                                         )}
                                         {/* Translate button */}
