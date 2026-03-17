@@ -486,11 +486,11 @@ const SpaceProfile = () => {
                   <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.gender")}</Label>
                   <Select value={infoForm.gender} onValueChange={(v) => setInfoForm(f => ({ ...f, gender: v }))}>
                     <SelectTrigger className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}>
-                      <SelectValue placeholder="Chọn" />
-                    </SelectTrigger>
-                    <SelectContent className={isDark ? "" : "bg-white border-pink-200 text-gray-900"}>
-                      {GENDER_OPTIONS.map(o => <SelectItem key={o.value} value={o.value} className={isDark ? "" : "text-gray-900 focus:bg-pink-50 focus:text-gray-900"}>{o.label}</SelectItem>)}
-                    </SelectContent>
+                       <SelectValue placeholder={T("profile.select")} />
+                     </SelectTrigger>
+                     <SelectContent className={isDark ? "" : "bg-white border-pink-200 text-gray-900"}>
+                       {GENDER_KEYS.map(o => <SelectItem key={o.value} value={o.value} className={isDark ? "" : "text-gray-900 focus:bg-pink-50 focus:text-gray-900"}>{T(o.key)}</SelectItem>)}
+                     </SelectContent>
                   </Select>
                 </div>
               </div>
