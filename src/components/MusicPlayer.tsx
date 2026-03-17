@@ -431,8 +431,8 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
           </div>
           <ScrollArea className="flex-1 max-h-[50vh]">
             {searchResults.length === 0 && !searching && (
-              <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                Nhập tên bài hát để tìm kiếm
+               <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                 {T("music.searchHint")}
               </p>
             )}
                 {searchResults.map((track) => (
