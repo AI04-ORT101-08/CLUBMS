@@ -281,7 +281,7 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
     <div className="space-y-4 animate-[slideUp_0.3s_ease-out]">
       <div className="flex items-center justify-between">
         <button onClick={onBack} className={`flex items-center gap-2 text-sm font-medium ${isDark ? "text-pink-400" : "text-pink-500"}`}>
-          <ArrowLeft className="h-4 w-4" /> Quay lại
+          <ArrowLeft className="h-4 w-4" /> {T("misc.goBack")}
         </button>
         <div className={`rounded-full px-3 py-1.5 flex items-center gap-1.5 text-xs font-bold font-mono ${
           isExpired ? (isDark ? "bg-red-500/20 text-red-400" : "bg-red-50 text-red-500")
