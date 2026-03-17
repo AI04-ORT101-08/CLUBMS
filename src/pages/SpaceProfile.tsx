@@ -54,20 +54,21 @@ interface ProfileInfo {
   hometown: string | null;
 }
 
-const GENDER_OPTIONS = [
-  { value: "male", label: "Nam" },
-  { value: "female", label: "Nữ" },
-  { value: "other", label: "Khác" },
-  { value: "prefer_not_to_say", label: "Không muốn chia sẻ" },
+// Gender and relationship options will use i18n keys
+const GENDER_KEYS: { value: string; key: string }[] = [
+  { value: "male", key: "gender.male" },
+  { value: "female", key: "gender.female" },
+  { value: "other", key: "gender.other" },
+  { value: "prefer_not_to_say", key: "gender.preferNot" },
 ];
 
-const RELATIONSHIP_OPTIONS = [
-  { value: "single", label: "Độc thân" },
-  { value: "in_relationship", label: "Đang hẹn hò" },
-  { value: "engaged", label: "Đã đính hôn" },
-  { value: "married", label: "Đã kết hôn" },
-  { value: "complicated", label: "Phức tạp" },
-  { value: "prefer_not_to_say", label: "Không muốn chia sẻ" },
+const RELATIONSHIP_KEYS: { value: string; key: string }[] = [
+  { value: "single", key: "rel.single" },
+  { value: "in_relationship", key: "rel.inRelationship" },
+  { value: "engaged", key: "rel.engaged" },
+  { value: "married", key: "rel.married" },
+  { value: "complicated", key: "rel.complicated" },
+  { value: "prefer_not_to_say", key: "rel.preferNot" },
 ];
 
 const SpaceProfile = () => {
