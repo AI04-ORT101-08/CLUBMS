@@ -217,7 +217,7 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
         return (
           <Button size="sm" variant="outline" disabled
             className={`h-8 text-xs ${isDark ? "border-gray-700 text-gray-400" : "border-pink-200 text-gray-500"}`}>
-            <Clock className="h-3.5 w-3.5 mr-1" /> Đã gửi
+            <Clock className="h-3.5 w-3.5 mr-1" /> {T("friendSearch.sent")}
           </Button>
         );
       case "pending_received":
