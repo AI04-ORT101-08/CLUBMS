@@ -793,9 +793,9 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
                   <div className={`text-[10px] rounded-t-lg px-2.5 py-1 mb-[-2px] ${
                     isDark ? "bg-gray-800/70 text-gray-400" : "bg-gray-200/70 text-gray-500"
                   }`}>
-                    <span className="font-medium">
-                      {repliedMsg.sender_id === userId ? "Bạn" : (friend.full_name?.split(" ").pop() || "?")}
-                    </span>
+                     <span className="font-medium">
+                       {repliedMsg.sender_id === userId ? T("chat.you") : (friend.full_name?.split(" ").pop() || "?")}
+                     </span>
                     <p className="truncate">{repliedMsg.content}</p>
                   </div>
                 )}
