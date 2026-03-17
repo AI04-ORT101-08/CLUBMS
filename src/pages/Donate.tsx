@@ -136,7 +136,7 @@ const DonatePage = () => {
 
                   {/* Custom input */}
                   <div>
-                    <p className={`text-xs font-semibold mb-1.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>Hoặc nhập số tiền (VNĐ)</p>
+                    <p className={`text-xs font-semibold mb-1.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>{lang === "en" ? "Or enter amount (VND)" : lang === "ja" ? "または金額を入力 (VND)" : "Hoặc nhập số tiền (VNĐ)"}</p>
                     <Input
                       type="number"
                       min={MIN_AMOUNT}
