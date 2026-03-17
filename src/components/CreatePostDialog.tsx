@@ -342,7 +342,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
 
           {compressionProgress !== null && (
             <div className="space-y-1">
-              <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Đang nén video... {compressionProgress}%</p>
+              <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("createPost.compressing")}... {compressionProgress}%</p>
               <Progress value={compressionProgress} className="h-1.5" />
             </div>
           )}
