@@ -208,7 +208,7 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
         if (!data.length) { const r2 = await f1Fetch(`${API}/meetings?year=2025`); if (r2.ok) data = await r2.json(); }
         setMeetings(data);
       }
-    } catch (err) { console.error("F1 API error:", err); toast({ title: "Không thể tải dữ liệu F1", variant: "destructive" }); }
+    } catch (err) { console.error("F1 API error:", err); toast({ title: T("f1.cantLoadData"), variant: "destructive" }); }
   }, [toast, getLatestRaceSessionKey]);
 
   useEffect(() => {
