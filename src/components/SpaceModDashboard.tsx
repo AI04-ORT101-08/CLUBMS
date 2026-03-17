@@ -329,7 +329,20 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     finally { setCreatingTag(false); }
   };
 
-  const fetchEvents = useCallback(async () => {
+  const handleDeleteTag = async (tagValue: string) => {
+    setDeletingTag(tagValue);
+    try {
+      const removed = await removeCustomTag(tagValue);
+      if (!removed) {
+        toast({ title: "Không thể xóa tag mặc định", variant: "destructive" });
+      } else {
+        toast({ title: `Đã xóa tag "${tagValue}"` });
+      }
+      setConfirmDeleteTag(null);
+    } catch { toast({ title: "Lỗi", variant: "destructive" }); }
+    finally { setDeletingTag(null); }
+  };
+
     setEventsLoading(true);
     try {
       const { data, error } = await supabase.from("system_settings").select("value").eq("key", "space_events").single();
