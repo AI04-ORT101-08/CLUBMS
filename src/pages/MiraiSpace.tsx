@@ -1093,7 +1093,7 @@ const MiraiSpace = () => {
           `and(requester_id.eq.${user.id},addressee_id.eq.${viewProfileUser.id}),and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`,
         );
       setViewProfileFriendship(null);
-      toast({ title: "Đã hủy kết bạn" });
+      toast({ title: T("friends.removed") });
     }
   };
 
