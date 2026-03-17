@@ -429,35 +429,37 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                  {T("music.searchHint")}
               </p>
             )}
-                {searchResults.map((track) => (
+                {searchResults.map((track) => {
+                  const alreadyInQueue = !!playlist.find(t => t.videoId === track.videoId);
+                  return (
                   <div
                     key={track.videoId}
-                    className={`flex items-center gap-3 p-2.5 rounded-lg transition-colors group ${isDark ? "hover:bg-gray-800" : "hover:bg-gray-50"}`}
+                    className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-2.5 rounded-lg transition-colors group ${isDark ? "hover:bg-gray-800" : "hover:bg-gray-50"}`}
                   >
                     <div 
-                      className="relative w-12 h-12 shrink-0 cursor-pointer"
+                      className="relative w-12 h-12 shrink-0 cursor-pointer rounded overflow-hidden"
                       onClick={() => playTrackFromSearch(track)}
                     >
-                      <img src={track.thumbnail} alt="" className="w-12 h-12 rounded object-cover" />
-                      <div className={`absolute inset-0 rounded flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity ${isDark ? "bg-black/50" : "bg-black/30"}`}>
+                      <img src={track.thumbnail} alt="" className="w-12 h-12 object-cover" />
+                      <div className={`absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity ${isDark ? "bg-black/50" : "bg-black/30"}`}>
                         <Play className="h-5 w-5 text-white" />
                       </div>
                     </div>
-                    <div className="flex-1 min-w-0 track-title">
-                      <span className={`track-title__inner text-sm font-medium ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                    <div className="min-w-0 overflow-hidden track-title">
+                      <span className={`track-title__inner text-sm font-medium whitespace-nowrap ${isDark ? "text-gray-100" : "text-gray-900"}`}>
                         {track.title}
                       </span>
                       <p className={`text-xs truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{track.artist} • {track.duration}</p>
                     </div>
-                    <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="relative z-10 flex items-center gap-0.5 shrink-0 pl-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <Button
                             size="icon" variant="ghost"
                             onClick={(e) => { e.stopPropagation(); playTrackFromSearch(track); }}
-                            className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-500 hover:text-pink-500"}`}
+                            className={`h-7 w-7 ${isDark ? "text-gray-400 hover:text-pink-400 hover:bg-gray-700" : "text-gray-500 hover:text-pink-500 hover:bg-pink-100"}`}
                           >
-                            <Play className="h-4 w-4" />
+                            <Play className="h-3.5 w-3.5" />
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent side="top">{T("music.playNow")}</TooltipContent>
@@ -467,17 +469,18 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                           <Button
                             size="icon" variant="ghost"
                             onClick={(e) => { e.stopPropagation(); addToPlaylist(track); toast({ title: T("music.addedToPlaylist") }); }}
-                            className={`h-8 w-8 ${playlist.find(t => t.videoId === track.videoId) ? "text-green-500" : (isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-500 hover:text-pink-500")}`}
-                            disabled={!!playlist.find(t => t.videoId === track.videoId)}
+                            className={`h-7 w-7 ${alreadyInQueue ? "text-green-500" : (isDark ? "text-gray-400 hover:text-pink-400 hover:bg-gray-700" : "text-gray-500 hover:text-pink-500 hover:bg-pink-100")}`}
+                            disabled={alreadyInQueue}
                           >
-                            <Plus className="h-4 w-4" />
+                            <Plus className="h-3.5 w-3.5" />
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent side="top">{T("music.addToQueue")}</TooltipContent>
                       </Tooltip>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
           </ScrollArea>
         </DialogContent>
       </Dialog>
