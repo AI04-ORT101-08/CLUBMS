@@ -3983,7 +3983,7 @@ const MiraiSpace = () => {
                   {/* Friends list */}
                   {friendsList.length === 0 ? (
                     <p className={`text-xs text-center py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                      Chưa có bạn bè
+                      {T("friends.noFriendsShort")}
                     </p>
                   ) : (
                     <div className="space-y-1">
