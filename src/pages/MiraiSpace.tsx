@@ -3101,6 +3101,14 @@ const MiraiSpace = () => {
                   >
                     <Heart className="h-4 w-4" /> Donate
                   </button>
+                  {isEventActive && (
+                    <button
+                      onClick={() => setActiveView(activeView === "event" ? "feed" : "event")}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "event" ? (isDark ? "bg-orange-500/20 text-orange-300" : "bg-orange-100 text-orange-700") : isDark ? "text-orange-400 hover:bg-gray-800" : "text-orange-500 hover:bg-orange-50"}`}
+                    >
+                      <Calendar className="h-4 w-4" /> 🏁 Mirai Grand Prix
+                    </button>
+                  )}
                   <button
                     onClick={() => setActiveView(activeView === "hoyoverse" ? "feed" : "hoyoverse")}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "hoyoverse" ? (isDark ? "bg-purple-500/20 text-purple-300" : "bg-purple-100 text-purple-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
