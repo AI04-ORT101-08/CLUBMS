@@ -1006,31 +1006,88 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
 
           {/* ── Tag Suggestions Section ──────────── */}
           {activeSection === "tags" && (
-            <motion.div key="tags" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-2">
-              {/* Create tag button */}
-              {showCreateTag ? (
-                <div className={`p-3 rounded-2xl space-y-2 ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
-                  <Input
-                    value={newTagName}
-                    onChange={(e) => setNewTagName(e.target.value)}
-                    placeholder="Tên tag mới..."
-                    maxLength={30}
-                    className={`h-8 text-sm rounded-xl ${isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "bg-gray-50 border-gray-200"}`}
-                  />
-                  <div className="flex gap-2">
-                    <Button size="sm" className={`text-xs h-7 rounded-lg ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
-                      onClick={handleCreateTag} disabled={creatingTag || !newTagName.trim()}>
-                      {creatingTag ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Check className="h-3 w-3 mr-1" />} Tạo
-                    </Button>
-                    <Button size="sm" variant="ghost" className="text-xs h-7" onClick={() => { setShowCreateTag(false); setNewTagName(""); }}>Hủy</Button>
-                  </div>
+            <motion.div key="tags" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-3">
+              {/* ── Tag Management ── */}
+              <div className={`p-3 rounded-2xl ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-white border border-gray-100 shadow-sm"}`}>
+                <h4 className={`text-xs font-semibold mb-2 flex items-center gap-1.5 ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                  <TagIcon className="h-3.5 w-3.5" /> Quản lý tag ({POST_TAGS.length})
+                </h4>
+                <div className="flex flex-wrap gap-1.5 mb-3">
+                  {POST_TAGS.map(tag => {
+                    const isDefault = DEFAULT_TAGS.some(dt => dt.value === tag.value);
+                    const isConfirming = confirmDeleteTag === tag.value;
+                    return (
+                      <div key={tag.value} className={`group inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-medium transition-all ${isDark ? tag.darkColor + " " + tag.darkTextColor : tag.color + " " + tag.textColor}`}>
+                        <span>{tag.label}</span>
+                        {!isDefault && (
+                          isConfirming ? (
+                            <span className="flex items-center gap-0.5 ml-0.5">
+                              <button
+                                onClick={() => handleDeleteTag(tag.value)}
+                                disabled={deletingTag === tag.value}
+                                className={`p-0.5 rounded-full ${isDark ? "bg-red-500/30 text-red-300 hover:bg-red-500/50" : "bg-red-200 text-red-600 hover:bg-red-300"}`}
+                              >
+                                {deletingTag === tag.value ? <Loader2 className="h-2.5 w-2.5 animate-spin" /> : <Check className="h-2.5 w-2.5" />}
+                              </button>
+                              <button
+                                onClick={() => setConfirmDeleteTag(null)}
+                                className={`p-0.5 rounded-full ${isDark ? "bg-gray-700 text-gray-400 hover:bg-gray-600" : "bg-gray-200 text-gray-500 hover:bg-gray-300"}`}
+                              >
+                                <X className="h-2.5 w-2.5" />
+                              </button>
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => setConfirmDeleteTag(tag.value)}
+                              className={`p-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity ${isDark ? "hover:bg-red-500/30 text-red-400" : "hover:bg-red-200 text-red-500"}`}
+                            >
+                              <Trash2 className="h-2.5 w-2.5" />
+                            </button>
+                          )
+                        )}
+                        {isDefault && (
+                          <span className={`text-[9px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>●</span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-              ) : (
-                <Button size="sm" variant="outline" onClick={() => setShowCreateTag(true)}
-                  className={`w-full text-xs rounded-xl ${isDark ? "border-gray-700 text-gray-300 hover:bg-gray-800" : ""}`}>
-                  <TagIcon className="h-3.5 w-3.5 mr-1.5" /> Tạo tag mới
-                </Button>
-              )}
+                {/* Create tag inline */}
+                {showCreateTag ? (
+                  <div className="space-y-2">
+                    <Input
+                      value={newTagName}
+                      onChange={(e) => setNewTagName(e.target.value)}
+                      placeholder="Tên tag mới..."
+                      maxLength={30}
+                      onKeyDown={(e) => e.key === "Enter" && newTagName.trim() && handleCreateTag()}
+                      className={`h-8 text-sm rounded-xl ${isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "bg-gray-50 border-gray-200"}`}
+                    />
+                    <div className="flex gap-2">
+                      <Button size="sm" className={`text-xs h-7 rounded-lg ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
+                        onClick={handleCreateTag} disabled={creatingTag || !newTagName.trim()}>
+                        {creatingTag ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Check className="h-3 w-3 mr-1" />} Tạo
+                      </Button>
+                      <Button size="sm" variant="ghost" className="text-xs h-7" onClick={() => { setShowCreateTag(false); setNewTagName(""); }}>Hủy</Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button size="sm" variant="outline" onClick={() => setShowCreateTag(true)}
+                    className={`w-full text-xs rounded-xl ${isDark ? "border-gray-700 text-gray-300 hover:bg-gray-800" : ""}`}>
+                    <TagIcon className="h-3.5 w-3.5 mr-1.5" /> Tạo tag mới
+                  </Button>
+                )}
+              </div>
+
+              {/* ── Tag Suggestions ── */}
+              <h4 className={`text-xs font-semibold flex items-center gap-1.5 ${isDark ? "text-gray-300" : "text-gray-600"}`}>
+                <MessageCircleWarning className="h-3.5 w-3.5" /> Đề xuất tag từ người dùng
+                {pendingTagCount > 0 && (
+                  <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isDark ? "bg-yellow-500/20 text-yellow-400" : "bg-yellow-100 text-yellow-700"}`}>
+                    {pendingTagCount}
+                  </span>
+                )}
+              </h4>
               {tagSuggestionsLoading ? (
                 <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-500" /></div>
               ) : tagSuggestions.length === 0 ? (
