@@ -621,8 +621,8 @@ const MiraiSpace = () => {
                   expires_at: "2026-03-18T00:00:00+07:00",
                 });
                 toast({
-                  title: "🎉 Bạn nhận được voucher giảm 10k!",
-                  description: "Voucher sẽ được áp dụng khi mua vé trong MiraiSpace",
+                  title: T("voucher.received"),
+                  description: T("voucher.receivedDesc"),
                 });
               }
             }
@@ -2004,16 +2004,17 @@ const MiraiSpace = () => {
 
   const getBanTimeText = () => {
     if (!banInfo?.banned) return "";
-    if (!banInfo.bannedUntil) return "Vĩnh viễn";
+    if (!banInfo.bannedUntil) return T("ban.permanent");
     const until = new Date(banInfo.bannedUntil);
     const now = new Date();
     const diffMs = until.getTime() - now.getTime();
     const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
     const diffHours = Math.ceil(diffMs / (1000 * 60 * 60));
+    const localeName = systemLang === "ja" ? "ja-JP" : systemLang === "en" ? "en-US" : "vi-VN";
     if (diffDays > 1)
-      return `${diffDays} ngày (đến ${until.toLocaleDateString("vi-VN")} ${until.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })})`;
-    if (diffHours > 0) return `${diffHours} giờ`;
-    return "Sắp hết hạn";
+      return T("ban.days").replace("{0}", String(diffDays)).replace("{1}", `${until.toLocaleDateString(localeName)} ${until.toLocaleTimeString(localeName, { hour: "2-digit", minute: "2-digit" })}`);
+    if (diffHours > 0) return T("ban.hours").replace("{0}", String(diffHours));
+    return T("ban.expiringSoon");
   };
 
   // Launch date gate for non-club members
@@ -3257,7 +3258,7 @@ const MiraiSpace = () => {
                     className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
                   >
                     <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                      🎟️ Voucher của bạn
+                      🎟️ {T("voucher.yourVouchers")}
                     </h3>
                     {userVouchers.length > 0 ? (
                       <div className="space-y-1.5">
@@ -3268,12 +3269,12 @@ const MiraiSpace = () => {
                           >
                             <div className="flex items-center justify-between">
                               <span className={`font-bold ${isDark ? "text-green-400" : "text-green-700"}`}>
-                                Giảm {Number(v.discount_amount).toLocaleString("vi-VN")}đ
+                                {T("voucher.discount").replace("{0}", Number(v.discount_amount).toLocaleString(systemLang === "ja" ? "ja-JP" : systemLang === "en" ? "en-US" : "vi-VN"))}
                               </span>
                               <span
                                 className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-600"}`}
                               >
-                                Mua vé
+                                {T("voucher.buyTicket")}
                               </span>
                             </div>
                             <p className={`text-[10px] mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
