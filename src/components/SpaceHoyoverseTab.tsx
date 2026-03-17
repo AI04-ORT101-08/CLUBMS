@@ -686,7 +686,7 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
                     type="text"
                     value={charSearch}
                     onChange={e => setCharSearch(e.target.value)}
-                    placeholder="Tìm nhân vật..."
+                    placeholder={T("hoyo.searchChar")}
                     className={`bg-transparent text-xs w-full outline-none ${isDark ? "text-gray-200 placeholder:text-gray-600" : "text-gray-800 placeholder:text-gray-400"}`}
                   />
                 </div>
