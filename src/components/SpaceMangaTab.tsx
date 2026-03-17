@@ -581,31 +581,27 @@ const SpaceMangaTab = ({ isDark }: Props) => {
           <DialogHeader>
             <DialogTitle className={`flex items-center gap-2 ${isDark ? "text-white" : "text-gray-900"}`}>
               <AlertTriangle className="h-5 w-5 text-amber-500" />
-              Tính năng Beta
+              {T("manga.betaTitle")}
             </DialogTitle>
             <DialogDescription className={`text-sm space-y-2 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+              <span className="block" dangerouslySetInnerHTML={{ __html: `🧪 ${T("manga.betaDesc1")}` }} />
+              <span className="block" dangerouslySetInnerHTML={{ __html: `⚠️ ${T("manga.betaDesc2")}` }} />
               <span className="block">
-                🧪 Tính năng <strong>Tìm nguồn ảnh</strong> đang trong giai đoạn <strong>Beta</strong> và có thể phát sinh lỗi trong quá trình sử dụng.
-              </span>
-              <span className="block">
-                ⚠️ Để tránh quá tải server, số lần sử dụng tính năng này sẽ bị <strong>giới hạn trong ngày cho toàn hệ thống</strong>. Khi đạt giới hạn, bạn sẽ cần chờ đến ngày hôm sau.
-              </span>
-              <span className="block">
-                Vui lòng sử dụng hợp lý và báo lỗi nếu gặp vấn đề! 🙏
+                {T("manga.betaDesc3")}
               </span>
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setShowBetaWarning(false)}
               className={isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}>
-              Quay lại
+              {T("manga.betaBack")}
             </Button>
             <Button onClick={() => {
               setBetaAccepted(true);
               setShowBetaWarning(false);
               setActiveSection("sauce");
             }} className="bg-amber-500 hover:bg-amber-600 text-white">
-              Tôi đã hiểu, tiếp tục
+              {T("manga.betaAccept")}
             </Button>
           </DialogFooter>
         </DialogContent>

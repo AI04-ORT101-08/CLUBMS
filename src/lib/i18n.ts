@@ -187,6 +187,12 @@ const translations: Record<string, Record<SystemLanguage, string>> = {
   "manga.uploadImage": { vi: "Hoặc tải ảnh lên", en: "Or upload image", ja: "または画像をアップロード" },
   "manga.noDescription": { vi: "Không có mô tả.", en: "No description.", ja: "説明なし。" },
   "manga.sauceError": { vi: "Không thể kết nối đến SauceNAO. Vui lòng thử lại sau.", en: "Cannot connect to SauceNAO. Please try again later.", ja: "SauceNAOに接続できません。後でもう一度お試しください。" },
+  "manga.betaTitle": { vi: "Tính năng Beta", en: "Beta Feature", ja: "ベータ機能" },
+  "manga.betaDesc1": { vi: "Tính năng <strong>Tìm nguồn ảnh</strong> đang trong giai đoạn <strong>Beta</strong> và có thể phát sinh lỗi trong quá trình sử dụng.", en: "The <strong>Find Image Source</strong> feature is in <strong>Beta</strong> and may encounter errors during use.", ja: "<strong>画像ソース検索</strong>機能は<strong>ベータ版</strong>であり、使用中にエラーが発生する可能性があります。" },
+  "manga.betaDesc2": { vi: "Để tránh quá tải server, số lần sử dụng tính năng này sẽ bị <strong>giới hạn trong ngày cho toàn hệ thống</strong>. Khi đạt giới hạn, bạn sẽ cần chờ đến ngày hôm sau.", en: "To avoid server overload, usage of this feature is <strong>limited daily for the entire system</strong>. When the limit is reached, you'll need to wait until the next day.", ja: "サーバーの過負荷を避けるため、この機能の使用は<strong>システム全体で1日あたりの制限</strong>があります。制限に達した場合、翌日までお待ちください。" },
+  "manga.betaDesc3": { vi: "Vui lòng sử dụng hợp lý và báo lỗi nếu gặp vấn đề! 🙏", en: "Please use responsibly and report bugs if you encounter issues! 🙏", ja: "適切にご利用いただき、問題があればバグ報告をお願いします！🙏" },
+  "manga.betaAccept": { vi: "Tôi đã hiểu, tiếp tục", en: "I understand, continue", ja: "理解しました、続ける" },
+  "manga.betaBack": { vi: "Quay lại", en: "Go back", ja: "戻る" },
 
   // WuWa tab
   "wuwa.characters": { vi: "Nhân vật", en: "Characters", ja: "キャラクター" },
