@@ -3440,7 +3440,7 @@ const MiraiSpace = () => {
                                         className={`cursor-pointer gap-2 text-red-400 ${isDark ? "focus:bg-gray-800" : "focus:bg-pink-50"}`}
                                       >
                                         <Trash2 className="h-3.5 w-3.5" />
-                                        Xóa bài viết
+                                        {T("post.deletePost")}
                                       </DropdownMenuItem>
                                     )}
                                   </DropdownMenuContent>
