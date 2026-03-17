@@ -2829,7 +2829,7 @@ const MiraiSpace = () => {
           style={{ maxHeight: "calc(100vh - 140px)" }}
         >
           <div className="flex items-center justify-between mb-3">
-            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h2>
+            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>{T("notif.title")}</h2>
             {unreadCount > 0 && (
               <Button
                 variant="ghost"
