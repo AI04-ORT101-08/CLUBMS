@@ -48,7 +48,11 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     if (saved) { try { return JSON.parse(saved).currentIndex ?? -1; } catch { return -1; } }
     return -1;
   });
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(() => {
+    const saved = localStorage.getItem(`music_session_${userId}`);
+    if (saved) { try { return JSON.parse(saved).isPlaying ?? false; } catch { return false; } }
+    return false;
+  });
   const [progress, setProgress] = useState(() => {
     const saved = localStorage.getItem(`music_session_${userId}`);
     if (saved) { try { return JSON.parse(saved).progress ?? 0; } catch { return 0; } }
@@ -60,7 +64,11 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     if (saved) { try { return JSON.parse(saved).volume ?? 80; } catch { return 80; } }
     return 80;
   });
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(() => {
+    const saved = localStorage.getItem(`music_session_${userId}`);
+    if (saved) { try { return JSON.parse(saved).isMuted ?? false; } catch { return false; } }
+    return false;
+  });
   const [loopMode, setLoopMode] = useState<"off" | "all" | "one">(() => {
     const saved = localStorage.getItem(`music_session_${userId}`);
     if (saved) { try { return JSON.parse(saved).loopMode ?? "off"; } catch { return "off"; } }
