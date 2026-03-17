@@ -472,7 +472,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                         <TooltipTrigger asChild>
                           <Button
                             size="icon" variant="ghost"
-                            onClick={(e) => { e.stopPropagation(); addToPlaylist(track); toast({ title: "Đã thêm vào playlist" }); }}
+                            onClick={(e) => { e.stopPropagation(); addToPlaylist(track); toast({ title: T("music.addedToPlaylist") }); }}
                             className={`h-8 w-8 ${playlist.find(t => t.videoId === track.videoId) ? "text-green-500" : (isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-500 hover:text-pink-500")}`}
                             disabled={!!playlist.find(t => t.videoId === track.videoId)}
                           >
