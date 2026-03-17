@@ -310,7 +310,7 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
         // Silently set empty data for games without calendar support
         setCalendarData({ events: [], banners: [] });
       } else {
-        toast({ title: "Không thể tải dữ liệu", variant: "destructive" });
+        toast({ title: T("misc.cantLoad"), variant: "destructive" });
       }
     }
     setLoading(false);
