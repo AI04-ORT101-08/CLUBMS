@@ -472,7 +472,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
                   : isDark ? "border-gray-600 text-gray-400 hover:border-gray-500" : "border-gray-300 text-gray-500 hover:border-gray-400"
               }`}>
                 <Upload className="h-3.5 w-3.5" />
-                {sauceFile ? sauceFile.name : "Hoặc tải ảnh lên"}
+                {sauceFile ? sauceFile.name : T("manga.uploadImage")}
                 <input
                   type="file"
                   accept="image/*"
