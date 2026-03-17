@@ -2899,17 +2899,17 @@ const MiraiSpace = () => {
           )}
           <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
             {[
-              { icon: User, label: "Profile", onClick: () => handleShowProfile() },
+              { icon: User, label: T("menu.profile"), onClick: () => handleShowProfile() },
               { 
                 icon: UserCheck, 
-                label: "Bạn bè", 
+                label: T("menu.friends"), 
                 onClick: () => setMobileTab("friends"),
                 showBadge: friendRequests.length > 0
               },
-              { icon: Search, label: "Tìm bạn bè", onClick: () => setFriendSearchOpen(true) },
-              { icon: ShoppingCart, label: "Mua vé", onClick: () => navigate("/space/buy-tickets") },
-              { icon: Ticket, label: "Vé của bạn", onClick: () => navigate("/space/my-tickets") },
-              { icon: Heart, label: "Donate", onClick: () => navigate("/donate") },
+              { icon: Search, label: T("menu.findFriends"), onClick: () => setFriendSearchOpen(true) },
+              { icon: ShoppingCart, label: T("menu.buyTickets"), onClick: () => navigate("/space/buy-tickets") },
+              { icon: Ticket, label: T("menu.myTickets"), onClick: () => navigate("/space/my-tickets") },
+              { icon: Heart, label: T("menu.donate"), onClick: () => navigate("/donate") },
               { 
                 customIcon: hoyoverseLogo, 
                 label: "HoYoverse", 
@@ -2935,9 +2935,9 @@ const MiraiSpace = () => {
                 }
               },
               ...(isClubMember
-                ? [{ icon: ArrowRightLeft, label: "Tài khoản nội bộ", onClick: () => navigate("/admin") }]
+                ? [{ icon: ArrowRightLeft, label: T("menu.internalAccount"), onClick: () => navigate("/admin") }]
                 : []),
-              { icon: Home, label: "Trang chủ", onClick: () => navigate("/?from=space") },
+              { icon: Home, label: T("menu.homepage"), onClick: () => navigate("/?from=space") },
             ].map((item, i) => (
               <button
                 key={i}
