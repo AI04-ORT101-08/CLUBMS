@@ -790,9 +790,9 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
             <div className="space-y-3">
               <div className="flex gap-1.5">
                 {([
-                  { id: "events" as const, label: "Sự kiện" },
-                  { id: "notices" as const, label: "Thông báo" },
-                  { id: "info" as const, label: "Thông tin" },
+                  { id: "events" as const, label: T("hoyo.events") },
+                  { id: "notices" as const, label: T("hoyo.notices") },
+                  { id: "info" as const, label: T("hoyo.info") },
                 ]).map(nt => (
                   <button
                     key={nt.id}
