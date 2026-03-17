@@ -1083,7 +1083,7 @@ const MiraiSpace = () => {
         .update({ status: "accepted" })
         .or(`and(requester_id.eq.${viewProfileUser.id},addressee_id.eq.${user.id})`);
       setViewProfileFriendship({ status: "accepted", direction: "received" });
-      toast({ title: "Đã chấp nhận lời mời kết bạn" });
+      toast({ title: T("friends.accepted") });
     } else if (viewProfileFriendship.status === "accepted") {
       // Unfriend
       await supabase
