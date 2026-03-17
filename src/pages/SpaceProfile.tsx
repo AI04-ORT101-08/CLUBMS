@@ -495,14 +495,14 @@ const SpaceProfile = () => {
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Mối quan hệ</Label>
-                <Select value={infoForm.relationship_status} onValueChange={(v) => setInfoForm(f => ({ ...f, relationship_status: v }))}>
-                  <SelectTrigger className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}>
-                    <SelectValue placeholder="Chọn" />
-                  </SelectTrigger>
-                    <SelectContent className={isDark ? "" : "bg-white border-pink-200 text-gray-900"}>
-                      {RELATIONSHIP_OPTIONS.map(o => <SelectItem key={o.value} value={o.value} className={isDark ? "" : "text-gray-900 focus:bg-pink-50 focus:text-gray-900"}>{o.label}</SelectItem>)}
-                    </SelectContent>
+                 <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.relationship")}</Label>
+                 <Select value={infoForm.relationship_status} onValueChange={(v) => setInfoForm(f => ({ ...f, relationship_status: v }))}>
+                   <SelectTrigger className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}>
+                     <SelectValue placeholder={T("profile.select")} />
+                   </SelectTrigger>
+                     <SelectContent className={isDark ? "" : "bg-white border-pink-200 text-gray-900"}>
+                       {RELATIONSHIP_KEYS.map(o => <SelectItem key={o.value} value={o.value} className={isDark ? "" : "text-gray-900 focus:bg-pink-50 focus:text-gray-900"}>{T(o.key)}</SelectItem>)}
+                     </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
