@@ -241,7 +241,7 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={`max-w-md max-h-[70vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}>
         <DialogHeader>
-          <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Tìm bạn bè</DialogTitle>
+          <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>{T("friendSearch.title")}</DialogTitle>
         </DialogHeader>
         <div className="relative">
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 ${isDark ? "text-gray-500" : "text-gray-400"}`} />
