@@ -132,8 +132,8 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
 
       // Create notification for the addressee
       await supabase.from("space_notifications").insert({
-        title: "Lời mời kết bạn",
-        content: `${profile?.full_name || "Ai đó"} đã gửi lời mời kết bạn cho bạn.`,
+        title: T("friendSearch.requestTitle"),
+        content: `${profile?.full_name || "?"} ${lang === "en" ? "sent you a friend request." : lang === "ja" ? "があなたに友達リクエストを送りました。" : "đã gửi lời mời kết bạn cho bạn."}`,
         user_id: addresseeId,
         actor_id: userId,
         type: "friend_request",
