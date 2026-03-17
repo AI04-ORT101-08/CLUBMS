@@ -867,8 +867,8 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
                     <button
                       onClick={() => handleReply(msg)}
                       className={`p-1 rounded-full transition-colors ${isDark ? "hover:bg-gray-700 text-gray-400" : "hover:bg-gray-200 text-gray-500"}`}
-                      title="Trả lời"
-                    >
+                       title={T("chat.reply")}
+                     >
                       <Reply className="h-3.5 w-3.5" />
                     </button>
                     <Popover>
