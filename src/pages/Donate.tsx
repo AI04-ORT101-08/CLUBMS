@@ -268,10 +268,10 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
         <div className={`mx-auto h-20 w-20 rounded-full flex items-center justify-center ${isDark ? "bg-green-500/20" : "bg-green-50"}`}>
           <CheckCircle2 className="h-10 w-10 text-green-500" />
         </div>
-        <h2 className={`text-2xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>Cảm ơn bạn! 💖</h2>
-        <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>Khoản donate {amount.toLocaleString("vi-VN")} VNĐ đã được xác nhận.</p>
+        <h2 className={`text-2xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>{T("donate.thankYou")}</h2>
+        <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>Donate {amount.toLocaleString("vi-VN")} VNĐ {T("donate.confirmed")}</p>
         <Button onClick={onBack} className={`w-full h-11 rounded-xl ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
-          Quay lại
+          {T("misc.goBack")}
         </Button>
       </div>
     );
