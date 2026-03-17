@@ -332,7 +332,7 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
 
   const getTimeRemaining = (endTime: number) => {
     const diff = endTime * 1000 - Date.now();
-    if (diff <= 0) return "Đã kết thúc";
+    if (diff <= 0) return T("misc.ended");
     const days = Math.floor(diff / 86400000);
     const hours = Math.floor((diff % 86400000) / 3600000);
     if (days > 0) return `${days} ngày ${hours}h`;
