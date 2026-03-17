@@ -314,7 +314,7 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
                         ? "bg-[#e8102d] text-white shadow-sm"
                         : isDark ? "text-white/30 hover:text-white/50" : "text-gray-400"
                     }`}>
-                    {v === "drivers" ? "🏎️ Tay đua" : "🏢 Đội đua"}
+                    {v === "drivers" ? `🏎️ ${T("f1.drivers")}` : `🏢 ${T("f1.teams")}`}
                   </button>
                 ))}
               </div>
