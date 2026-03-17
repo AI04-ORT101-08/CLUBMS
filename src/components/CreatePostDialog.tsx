@@ -351,7 +351,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
           {showTagPicker && (
             <div className={`rounded-lg border p-2 space-y-2 ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`}>
               <div className="flex items-center justify-between">
-                <p className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>Gắn thẻ bạn bè</p>
+                <p className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>{T("createPost.tagFriends")}</p>
                 <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setShowTagPicker(false)}>
                   <X className="h-3.5 w-3.5" />
                 </Button>
