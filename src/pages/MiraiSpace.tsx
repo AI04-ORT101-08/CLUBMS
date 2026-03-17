@@ -2289,7 +2289,7 @@ const MiraiSpace = () => {
                   <div
                     className={`flex items-center justify-between px-4 py-3 border-b shrink-0 ${isDark ? "border-gray-700" : "border-gray-100"}`}
                   >
-                    <h3 className={`font-semibold text-sm ${isDark ? "text-gray-100" : "text-gray-900"}`}>Thông báo</h3>
+                    <h3 className={`font-semibold text-sm ${isDark ? "text-gray-100" : "text-gray-900"}`}>{T("notif.title")}</h3>
                     {unreadCount > 0 && (
                       <Button
                         variant="ghost"
