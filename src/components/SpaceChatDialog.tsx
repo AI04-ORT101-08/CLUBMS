@@ -917,9 +917,9 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
       {replyTo && (
         <div className={`flex items-center gap-2 px-3 py-1.5 border-t ${isDark ? "border-gray-800 bg-gray-800/50" : "border-gray-100 bg-gray-50"}`}>
           <Reply className={`h-3.5 w-3.5 shrink-0 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
-          <p className={`text-xs truncate flex-1 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-            Trả lời <span className="font-medium">{replyTo.sender_id === userId ? "chính mình" : (friend.full_name?.split(" ").pop() || "?")}</span>: {replyTo.content}
-          </p>
+           <p className={`text-xs truncate flex-1 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+             {T("chat.replying")} <span className="font-medium">{replyTo.sender_id === userId ? T("chat.yourself") : (friend.full_name?.split(" ").pop() || "?")}</span>: {replyTo.content}
+           </p>
           <button onClick={() => setReplyTo(null)} className={`shrink-0 ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}>
             <X className="h-3.5 w-3.5" />
           </button>
