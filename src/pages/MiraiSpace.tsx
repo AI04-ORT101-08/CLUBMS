@@ -3928,7 +3928,7 @@ const MiraiSpace = () => {
                         className={`text-[10px] font-semibold uppercase tracking-wide mb-1.5 ${isDark ? "text-yellow-400" : "text-orange-500"}`}
                       >
                         <UserPlus className="h-3 w-3 inline mr-0.5" />
-                        Yêu cầu ({friendRequests.length})
+                        {T("friends.requestCount")} ({friendRequests.length})
                       </p>
                       <div className="space-y-2">
                         {friendRequests.slice(0, 5).map((req) => (
