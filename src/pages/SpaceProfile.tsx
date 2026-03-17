@@ -448,8 +448,8 @@ const SpaceProfile = () => {
         {/* Personal Info Section */}
         <div className={`border-t pt-4 mb-4 ${isDark ? "border-gray-800" : "border-pink-100"}`}>
           <div className="flex items-center justify-between mb-3">
-            <h3 className={`text-sm font-semibold ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-              Thông tin cá nhân
+             <h3 className={`text-sm font-semibold ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+               {T("profile.personalInfo")}
             </h3>
             {isOwnProfile && !editingInfo && (
               <Button size="sm" variant="ghost" onClick={handleStartEditInfo}
