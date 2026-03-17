@@ -276,7 +276,7 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
             theme={isDark ? Theme.DARK : Theme.LIGHT}
             width={300}
             height={380}
-            searchPlaceHolder="Tìm emoji..."
+             searchPlaceHolder={T("chat.searchEmoji")}
             previewConfig={{ showPreview: false }}
             lazyLoadEmojis
           />
