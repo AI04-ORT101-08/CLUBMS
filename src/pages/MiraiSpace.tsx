@@ -4042,7 +4042,7 @@ const MiraiSpace = () => {
                   >
                     <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
                       <UserPlus className="h-3.5 w-3.5 inline mr-1" />
-                      Gợi ý kết bạn
+                       {T("friends.suggestions")}
                     </h3>
                     <div className="space-y-2">
                       {suggestedFriends.map((sf) => {
