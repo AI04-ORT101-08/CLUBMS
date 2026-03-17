@@ -250,11 +250,11 @@ const SpaceProfile = () => {
     const file = e.target.files?.[0];
     if (!file || !user) return;
     if (file.size > 2 * 1024 * 1024) {
-      toast({ title: "File quá lớn", description: "Vui lòng chọn ảnh nhỏ hơn 2MB", variant: "destructive" });
+      toast({ title: T("profile.fileTooLarge"), description: T("profile.fileTooLargeDesc"), variant: "destructive" });
       return;
     }
     if (!file.type.startsWith("image/")) {
-      toast({ title: "File không hợp lệ", description: "Vui lòng chọn file ảnh", variant: "destructive" });
+      toast({ title: T("profile.invalidFile"), description: T("profile.invalidFileDesc"), variant: "destructive" });
       return;
     }
     setUploadingAvatar(true);
