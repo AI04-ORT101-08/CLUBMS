@@ -365,6 +365,8 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
 
 // ─── Leaderboard ───
 const DonateLeaderboard = ({ isDark }: { isDark: boolean }) => {
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const { data: leaderboard, isLoading } = useQuery({
     queryKey: ["donate-leaderboard"],
     queryFn: async () => {
