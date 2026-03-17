@@ -500,13 +500,13 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                 <p className="text-sm">{T("music.emptyPlaylist")}</p>
               </div>
             ) : (
-              <div className="space-y-0.5 pr-2">
+              <div className="space-y-0.5 pr-4">
                 {playlist.map((track, i) => {
                   const isActive = i === currentIndex;
                   return (
                     <div
                       key={`${track.videoId}-${i}`}
-                      className={`flex items-center gap-2 p-1.5 rounded-lg cursor-pointer transition-colors group ${
+                      className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 p-1.5 rounded-lg cursor-pointer transition-colors group overflow-visible ${
                         isActive
                           ? (isDark ? "bg-pink-500/15 ring-1 ring-pink-500/30" : "bg-pink-50 ring-1 ring-pink-200")
                           : (isDark ? "hover:bg-gray-800/70" : "hover:bg-gray-50")
@@ -523,7 +523,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                           </div>
                         )}
                       </div>
-                      <div className="flex-1 min-w-0 overflow-hidden">
+                      <div className="min-w-0 overflow-hidden">
                         <div className="relative overflow-hidden track-title-container">
                           <p className={`track-title-text text-sm font-medium whitespace-nowrap ${
                             isActive ? "text-pink-400" : (isDark ? "text-gray-100" : "text-gray-900")
@@ -533,7 +533,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                         </div>
                         <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{track.artist}</p>
                       </div>
-                      <div className="flex items-center gap-0.5 shrink-0">
+                      <div className="relative z-10 flex items-center gap-0.5 shrink-0 pl-1">
                         {!isActive && (
                           <Button 
                             size="icon" 
