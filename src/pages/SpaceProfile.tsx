@@ -14,7 +14,9 @@ import LinkPreviewCard from "@/components/LinkPreviewCard";
 import AvatarWithFrame from "@/components/AvatarWithFrame";
 import AvatarFrameSelector from "@/components/AvatarFrameSelector";
 import { formatDistanceToNow, format } from "date-fns";
-import { vi } from "date-fns/locale";
+import { vi, enUS, ja } from "date-fns/locale";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 import {
   ArrowLeft, Heart, MessageCircle, UserPlus, UserCheck, Clock, X,
   Settings, Camera, Pencil, Check, Loader2, EyeOff, Eye,
