@@ -3285,7 +3285,7 @@ const MiraiSpace = () => {
                       </div>
                     ) : (
                       <p className={`text-[10px] text-center py-2 ${isDark ? "text-gray-600" : "text-gray-400"}`}>
-                        Chưa có voucher nào
+                        {T("voucher.noVouchers")}
                       </p>
                     )}
                   </div>

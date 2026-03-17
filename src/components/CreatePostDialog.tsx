@@ -367,7 +367,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
                   <div className="flex justify-center py-3"><Loader2 className="h-4 w-4 animate-spin" /></div>
                 ) : filteredFriends.length === 0 ? (
                   <p className={`text-xs text-center py-3 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                    {friends.length === 0 ? "Chưa có bạn bè" : "Không tìm thấy"}
+                    {friends.length === 0 ? T("createPost.noFriends") : T("createPost.notFound")}
                   </p>
                 ) : (
                   <div className="space-y-0.5">
