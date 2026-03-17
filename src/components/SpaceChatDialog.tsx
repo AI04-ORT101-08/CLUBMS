@@ -740,9 +740,9 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
                   />
                 ) : (
                   <>
-                    <p className="text-sm font-semibold truncate">{myNickname || myProfile?.full_name || "Bạn"}</p>
-                    {myNickname && <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{myProfile?.full_name || "Bạn"}</p>}
-                  </>
+                     <p className="text-sm font-semibold truncate">{myNickname || myProfile?.full_name || T("chat.you")}</p>
+                     {myNickname && <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{myProfile?.full_name || T("chat.you")}</p>}
+                   </>
                 )}
               </div>
               {editingNicknameFor !== "me" && (
