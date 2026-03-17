@@ -231,7 +231,7 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
         return (
           <Button size="sm" variant="outline" onClick={() => removeFriendship(result.friendship_id!, result.id)}
             className={`h-8 text-xs ${isDark ? "border-gray-700 text-gray-400 hover:text-red-400 hover:border-red-500/50" : "border-pink-200 text-gray-500 hover:text-red-500 hover:border-red-300"}`}>
-            <UserMinus className="h-3.5 w-3.5 mr-1" /> Hủy bạn
+            <UserMinus className="h-3.5 w-3.5 mr-1" /> {T("friendSearch.unfriend")}
           </Button>
         );
     }
