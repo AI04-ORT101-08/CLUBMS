@@ -503,7 +503,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
             {playlist.length === 0 ? (
               <div className={`text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                 <Music className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">Playlist trống</p>
+                <p className="text-sm">{T("music.emptyPlaylist")}</p>
               </div>
             ) : (
               <div className="space-y-1 pr-2">
