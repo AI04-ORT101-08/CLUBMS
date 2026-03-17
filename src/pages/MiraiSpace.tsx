@@ -3151,7 +3151,7 @@ const MiraiSpace = () => {
                     onClick={handleSignOut}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800 text-red-400" : "text-red-500 hover:bg-red-50"}`}
                   >
-                    <LogOut className="h-4 w-4" /> Đăng xuất
+                    <LogOut className="h-4 w-4" /> {T("menu.logout")}
                   </button>
                 </div>
 
