@@ -335,7 +335,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       title: track.title, artist: track.artist, thumbnail_url: track.thumbnail,
       duration: track.duration, sort_order: playlist.length,
     });
-    if (error) { toast({ title: "Lỗi thêm bài", variant: "destructive" }); return; }
+    if (error) { toast({ title: T("music.addError"), variant: "destructive" }); return; }
     setPlaylist(prev => [...prev, track]);
   };
 
