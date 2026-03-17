@@ -3431,7 +3431,7 @@ const MiraiSpace = () => {
                                         className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}
                                       >
                                         <Pencil className="h-3.5 w-3.5 text-blue-400" />
-                                        Chỉnh sửa bài viết
+                                        {T("post.editPost")}
                                       </DropdownMenuItem>
                                     )}
                                     {(user.id === post.user_id || isCurrentUserMod) && (
