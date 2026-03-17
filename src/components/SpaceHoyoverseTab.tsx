@@ -662,8 +662,8 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
                   </div>
                   <p className={`text-sm font-medium ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                     {(selectedGame === "zenless" || selectedGame === "honkai" || selectedGame === "themis") 
-                      ? `Lịch sự kiện ${game.shortName} chưa được hỗ trợ`
-                      : "Chưa có dữ liệu lịch"}
+                      ? `${T("hoyo.calendarNotSupported")} (${game.shortName})`
+                      : T("hoyo.noCalendarData")}
                   </p>
                   {(selectedGame === "zenless" || selectedGame === "honkai" || selectedGame === "themis") && (
                     <p className={`text-xs mt-1 ${isDark ? "text-gray-600" : "text-gray-400"}`}>
