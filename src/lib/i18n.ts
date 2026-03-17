@@ -63,16 +63,60 @@ const translations: Record<string, Record<SystemLanguage, string>> = {
   "sidebar.filter": { vi: "Lọc", en: "Filter", ja: "フィルター" },
   "sidebar.allTags": { vi: "Tất cả", en: "All", ja: "すべて" },
 
-  // Friend requests
+  // Friends
+  "friends.title": { vi: "Bạn bè", en: "Friends", ja: "友達" },
+  "friends.count": { vi: "Bạn bè", en: "Friends", ja: "友達" },
   "friends.requests": { vi: "Lời mời kết bạn", en: "Friend Requests", ja: "友達リクエスト" },
+  "friends.requestsShort": { vi: "Yêu cầu kết bạn", en: "Requests", ja: "リクエスト" },
+  "friends.requestCount": { vi: "Yêu cầu", en: "Requests", ja: "リクエスト" },
   "friends.accept": { vi: "Chấp nhận", en: "Accept", ja: "承認" },
   "friends.decline": { vi: "Từ chối", en: "Decline", ja: "拒否" },
   "friends.noRequests": { vi: "Không có lời mời nào", en: "No friend requests", ja: "友達リクエストはありません" },
+  "friends.noFriends": { vi: "Chưa có bạn bè nào", en: "No friends yet", ja: "まだ友達がいません" },
+  "friends.noFriendsShort": { vi: "Chưa có bạn bè", en: "No friends", ja: "友達なし" },
+  "friends.findFriends": { vi: "Tìm bạn bè", en: "Find friends", ja: "友達を探す" },
+  "friends.findShort": { vi: "Tìm bạn", en: "Find", ja: "探す" },
+  "friends.suggestions": { vi: "Gợi ý kết bạn", en: "Friend Suggestions", ja: "友達の提案" },
+  "friends.noSuggestions": { vi: "Không có gợi ý nào", en: "No suggestions", ja: "提案はありません" },
+  "friends.accepted": { vi: "Đã chấp nhận lời mời kết bạn!", en: "Friend request accepted!", ja: "友達リクエストを承認しました！" },
+  "friends.declined": { vi: "Đã từ chối lời mời kết bạn", en: "Friend request declined", ja: "友達リクエストを拒否しました" },
+  "friends.removed": { vi: "Đã hủy kết bạn", en: "Unfriended", ja: "友達を解除しました" },
+  "friends.requestSentShort": { vi: "Đã gửi lời mời kết bạn", en: "Friend request sent", ja: "友達リクエストを送信しました" },
+  "friends.noRequestsFull": { vi: "Không có yêu cầu kết bạn nào", en: "No friend requests", ja: "友達リクエストはありません" },
+
+  // Stats
+  "stats.title": { vi: "Thống kê", en: "Statistics", ja: "統計" },
+  "stats.postsToday": { vi: "Bài viết hôm nay", en: "Posts today", ja: "今日の投稿" },
+  "stats.totalPosts": { vi: "Tổng bài viết", en: "Total posts", ja: "投稿数" },
 
   // Notifications
   "notif.title": { vi: "Thông báo", en: "Notifications", ja: "通知" },
   "notif.markAllRead": { vi: "Đánh dấu đã đọc tất cả", en: "Mark all as read", ja: "すべて既読にする" },
+  "notif.readAll": { vi: "Đọc tất cả", en: "Read all", ja: "すべて既読" },
   "notif.empty": { vi: "Không có thông báo", en: "No notifications", ja: "通知はありません" },
+  "notif.noNotifications": { vi: "Chưa có thông báo", en: "No notifications yet", ja: "まだ通知がありません" },
+
+  // Messages
+  "msg.title": { vi: "Tin nhắn", en: "Messages", ja: "メッセージ" },
+  "msg.noFriends": { vi: "Chưa có bạn bè nào", en: "No friends yet", ja: "まだ友達がいません" },
+
+  // Vouchers
+  "voucher.noVouchers": { vi: "Chưa có voucher nào", en: "No vouchers yet", ja: "まだバウチャーがありません" },
+  "voucher.code": { vi: "Mã", en: "Code", ja: "コード" },
+  "voucher.expiry": { vi: "HSD", en: "Exp", ja: "有効期限" },
+  "voucher.unlimited": { vi: "Không giới hạn", en: "Unlimited", ja: "無制限" },
+
+  // CreatePost dialog
+  "createPost.tagFriends": { vi: "Gắn thẻ bạn bè", en: "Tag friends", ja: "友達をタグ付け" },
+  "createPost.searchFriends": { vi: "Tìm bạn bè...", en: "Search friends...", ja: "友達を検索..." },
+  "createPost.noFriends": { vi: "Chưa có bạn bè", en: "No friends", ja: "友達なし" },
+  "createPost.notFound": { vi: "Không tìm thấy", en: "Not found", ja: "見つかりません" },
+  "createPost.compressing": { vi: "Đang nén video", en: "Compressing video", ja: "動画を圧縮中" },
+
+  // Notification content for friend actions
+  "notifContent.friendAcceptedTitle": { vi: "Lời mời kết bạn được chấp nhận", en: "Friend request accepted", ja: "友達リクエストが承認されました" },
+  "notifContent.friendAccepted": { vi: "đã chấp nhận lời mời kết bạn của bạn.", en: "accepted your friend request.", ja: "があなたの友達リクエストを承認しました。" },
+  "notifContent.someone": { vi: "Ai đó", en: "Someone", ja: "誰か" },
 
   // Share dialog
   "share.title": { vi: "Chia sẻ bài viết", en: "Share post", ja: "投稿をシェア" },
