@@ -390,6 +390,22 @@ const translations: Record<string, Record<SystemLanguage, string>> = {
   "hero.minutes": { vi: "Phút", en: "Min", ja: "分" },
   "hero.seconds": { vi: "Giây", en: "Sec", ja: "秒" },
   "hero.ms": { vi: "Ms", en: "Ms", ja: "Ms" },
+
+  // Ban
+  "ban.permanent": { vi: "Vĩnh viễn", en: "Permanent", ja: "永久" },
+  "ban.days": { vi: "{0} ngày (đến {1})", en: "{0} days (until {1})", ja: "{0}日間（{1}まで）" },
+  "ban.hours": { vi: "{0} giờ", en: "{0} hours", ja: "{0}時間" },
+  "ban.expiringSoon": { vi: "Sắp hết hạn", en: "Expiring soon", ja: "まもなく期限切れ" },
+
+  // Voucher
+  "voucher.yourVouchers": { vi: "Voucher của bạn", en: "Your Vouchers", ja: "あなたのバウチャー" },
+  "voucher.discount": { vi: "Giảm {0}đ", en: "Save {0}₫", ja: "{0}₫割引" },
+  "voucher.buyTicket": { vi: "Mua vé", en: "Buy Ticket", ja: "チケット購入" },
+  "voucher.received": { vi: "🎉 Bạn nhận được voucher giảm 10k!", en: "🎉 You received a 10k discount voucher!", ja: "🎉 10k割引バウチャーを受け取りました！" },
+  "voucher.receivedDesc": { vi: "Voucher sẽ được áp dụng khi mua vé trong MiraiSpace", en: "Voucher will be applied when buying tickets in MiraiSpace", ja: "MiraiSpaceでチケット購入時にバウチャーが適用されます" },
+
+  // Chat placeholder
+  "chat.placeholder": { vi: "Aa", en: "Aa", ja: "Aa" },
 };
 
 export function t(key: string, lang: SystemLanguage): string {
