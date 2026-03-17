@@ -15,7 +15,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { getTagByValue, getAllTags } from "@/lib/postTags";
-import { addCustomTag, usePostTags } from "@/hooks/usePostTags";
+import { addCustomTag, removeCustomTag, usePostTags } from "@/hooks/usePostTags";
+import { DEFAULT_TAGS } from "@/lib/postTags";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
 import { Progress } from "@/components/ui/progress";
 
