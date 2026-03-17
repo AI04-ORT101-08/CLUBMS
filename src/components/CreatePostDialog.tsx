@@ -357,7 +357,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
                 </Button>
               </div>
               <Input
-                placeholder="Tìm bạn bè..."
+                placeholder={T("createPost.searchFriends")}
                 value={tagSearch}
                 onChange={(e) => setTagSearch(e.target.value)}
                 className={`h-8 text-xs ${isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"}`}
