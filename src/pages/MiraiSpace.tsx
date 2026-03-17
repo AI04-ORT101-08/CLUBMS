@@ -2677,7 +2677,7 @@ const MiraiSpace = () => {
                     onClick={() => setFriendSearchOpen(true)}
                     className={`mt-2 text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}
                   >
-                    <Search className="h-3.5 w-3.5 mr-1" /> Tìm bạn bè
+                    <Search className="h-3.5 w-3.5 mr-1" /> {T("friends.findFriends")}
                   </Button>
                 </div>
               ) : (
