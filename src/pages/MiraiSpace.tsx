@@ -3283,8 +3283,10 @@ const MiraiSpace = () => {
                             className={`flex-1 rounded-full border px-4 py-2 text-sm ${isDark ? "border-gray-700 text-gray-500" : "border-gray-200 text-gray-400"}`}
                           >
                             {userProfile?.full_name
-                              ? `${userProfile.full_name} ơi, bạn đang nghĩ gì?`
-                              : "Bạn đang nghĩ gì?"}
+                              ? systemLang === "en" ? `What's on your mind, ${userProfile.full_name}?`
+                              : systemLang === "ja" ? `${userProfile.full_name}さん、何を考えていますか？`
+                              : `${userProfile.full_name} ơi, bạn đang nghĩ gì?`
+                              : T("post.whatsOnYourMind")}
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
                             <div className={`p-1.5 rounded ${isDark ? "text-green-400" : "text-green-500"}`}>
