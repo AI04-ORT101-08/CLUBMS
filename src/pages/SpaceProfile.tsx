@@ -454,7 +454,7 @@ const SpaceProfile = () => {
             {isOwnProfile && !editingInfo && (
               <Button size="sm" variant="ghost" onClick={handleStartEditInfo}
                 className={`h-7 px-2 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}>
-                <Pencil className="h-3.5 w-3.5 mr-1" /> Chỉnh sửa
+                <Pencil className="h-3.5 w-3.5 mr-1" /> {T("profile.edit")}
               </Button>
             )}
           </div>
