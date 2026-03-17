@@ -4115,7 +4115,7 @@ const MiraiSpace = () => {
                   className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
                 >
                   <h3 className={`text-xs font-semibold mb-1.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                    📊 Thống kê
+                    📊 {T("stats.title")}
                   </h3>
                   <div className="space-y-2">
                     <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
