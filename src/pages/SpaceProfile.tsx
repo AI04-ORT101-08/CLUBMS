@@ -238,9 +238,9 @@ const SpaceProfile = () => {
       if (error) throw error;
       setProfileUser((prev) => prev ? { ...prev, full_name: newName.trim() } : prev);
       setEditingName(false);
-      toast({ title: "Đã cập nhật tên" });
+      toast({ title: T("profile.nameUpdated") });
     } catch {
-      toast({ title: "Lỗi", description: "Không thể cập nhật tên", variant: "destructive" });
+      toast({ title: T("misc.error"), description: T("profile.nameUpdateError"), variant: "destructive" });
     } finally {
       setSavingName(false);
     }
