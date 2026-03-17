@@ -548,10 +548,10 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
                       {info && (
                         <div className={`rounded-xl overflow-hidden ${isDark ? "bg-white/[0.03] border border-white/[0.05]" : "bg-gray-50 border border-gray-100"}`}>
                           {[
-                            { icon: <User className="h-3.5 w-3.5" />, label: "Đội trưởng", value: info.principal },
-                            { icon: <Building2 className="h-3.5 w-3.5" />, label: "Trụ sở", value: info.base },
-                            { icon: <Wrench className="h-3.5 w-3.5" />, label: "Động cơ", value: info.powerUnit },
-                            { icon: <Flag className="h-3.5 w-3.5" />, label: "Mùa đầu tiên", value: String(info.firstEntry) },
+                            { icon: <User className="h-3.5 w-3.5" />, label: T("f1.teamPrincipal"), value: info.principal },
+                            { icon: <Building2 className="h-3.5 w-3.5" />, label: T("f1.base"), value: info.base },
+                            { icon: <Wrench className="h-3.5 w-3.5" />, label: T("f1.engine"), value: info.powerUnit },
+                            { icon: <Flag className="h-3.5 w-3.5" />, label: T("f1.firstSeason"), value: String(info.firstEntry) },
                           ].map((item, i) => (
                             <div key={i} className={`flex items-center gap-3 px-3.5 py-2.5 ${
                               i > 0 ? (isDark ? "border-t border-white/[0.04]" : "border-t border-gray-100") : ""
