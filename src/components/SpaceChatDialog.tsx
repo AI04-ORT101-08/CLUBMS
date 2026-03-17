@@ -962,8 +962,8 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
         <button
           onClick={() => fileInputRef.current?.click()}
           className={`p-1.5 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}
-          title="Gửi ảnh/video"
-        >
+           title={T("chat.sendMedia")}
+         >
           <ImagePlus className="h-4 w-4" />
         </button>
         <input
