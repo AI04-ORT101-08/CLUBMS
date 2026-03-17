@@ -2869,7 +2869,7 @@ const MiraiSpace = () => {
                     {notif.content}
                   </p>
                   <p className={`text-xs mt-1 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                    {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: vi })}
+                    {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: dateLocale })}
                   </p>
                 </div>
                 {!notif.is_read && <div className="h-3 w-3 rounded-full bg-pink-500 shrink-0 mt-1.5" />}
