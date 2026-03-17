@@ -392,10 +392,10 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
         },
         { onConflict: "user_id,friend_id" }
       );
-    const name = myProfile?.full_name || "Bạn";
+    const name = myProfile?.full_name || T("chat.you");
     const targetName = target === "friend"
-      ? (friend.full_name?.split(" ").pop() || "bạn bè")
-      : "mình";
+      ? (friend.full_name?.split(" ").pop() || T("chat.friend"))
+      : T("chat.me");
     if (newValue) {
       await supabase.from("space_messages").insert({
         sender_id: userId,
