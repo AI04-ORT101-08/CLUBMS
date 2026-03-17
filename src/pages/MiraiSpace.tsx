@@ -3808,6 +3808,12 @@ const MiraiSpace = () => {
                     <SpaceWutheringWavesTab isDark={isDark} />
                   </div>
                 )}
+
+                {activeView === "event" && user && (
+                  <div className="hidden lg:block">
+                    <SpaceEventTab isDark={isDark} userId={user.id} />
+                  </div>
+                )}
               </div>
               {/* End center column */}
 
