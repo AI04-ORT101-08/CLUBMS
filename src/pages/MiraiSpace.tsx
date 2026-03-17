@@ -2881,7 +2881,7 @@ const MiraiSpace = () => {
                 <p className={`font-bold text-base truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
                   {userProfile.full_name || user.email?.split("@")[0]}
                 </p>
-                <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Xem trang cá nhân</p>
+                <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>{T("menu.profile")}</p>
               </div>
               <div className="flex items-center gap-1.5">
                 {isClubMember && (
