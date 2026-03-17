@@ -2670,7 +2670,7 @@ const MiraiSpace = () => {
               friendsList.length === 0 ? (
                 <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                   <UserCheck className="h-12 w-12 mx-auto mb-3 opacity-30" />
-                  <p className="text-sm">Chưa có bạn bè nào</p>
+                  <p className="text-sm">{T("friends.noFriends")}</p>
                   <Button
                     variant="ghost"
                     size="sm"
