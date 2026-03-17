@@ -8,6 +8,8 @@ import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 
 interface Track {
   videoId: string;
@@ -34,6 +36,8 @@ declare global {
 
 const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) => {
   const { toast } = useToast();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<Track[]>([]);
@@ -306,7 +310,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       if (error) throw error;
       setSearchResults(data.results || []);
     } catch (err: any) {
-      toast({ title: "Lỗi tìm kiếm", description: err.message, variant: "destructive" });
+      toast({ title: T("music.searchError"), description: err.message, variant: "destructive" });
     } finally {
       setSearching(false);
     }
@@ -318,7 +322,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
     if (existing && existing.length > 0) return existing[0].id;
     const { data: newPl, error } = await supabase
       .from("user_playlists").insert({ user_id: userId, name: "Mặc định" }).select("id").single();
-    if (error || !newPl) { toast({ title: "Lỗi tạo playlist", variant: "destructive" }); return null; }
+    if (error || !newPl) { toast({ title: T("music.createPlaylistError"), variant: "destructive" }); return null; }
     return newPl.id;
   };
 
@@ -331,7 +335,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       title: track.title, artist: track.artist, thumbnail_url: track.thumbnail,
       duration: track.duration, sort_order: playlist.length,
     });
-    if (error) { toast({ title: "Lỗi thêm bài", variant: "destructive" }); return; }
+    if (error) { toast({ title: T("music.addError"), variant: "destructive" }); return; }
     setPlaylist(prev => [...prev, track]);
   };
 
@@ -411,11 +415,11 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
         <DialogContent className={`max-w-md w-[95vw] md:max-w-lg max-h-[80vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
           <DialogHeader>
-            <DialogTitle className={isDark ? "text-gray-100" : "text-black"}>Tìm kiếm nhạc</DialogTitle>
+            <DialogTitle className={isDark ? "text-gray-100" : "text-black"}>{T("music.searchTitle")}</DialogTitle>
           </DialogHeader>
           <div className="flex gap-2">
             <Input
-              placeholder="Tìm bài hát, nghệ sĩ..."
+              placeholder={T("music.searchPlaceholder")}
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => e.key === "Enter" && searchYouTube()}
@@ -427,8 +431,8 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
           </div>
           <ScrollArea className="flex-1 max-h-[50vh]">
             {searchResults.length === 0 && !searching && (
-              <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                Nhập tên bài hát để tìm kiếm
+               <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                 {T("music.searchHint")}
               </p>
             )}
                 {searchResults.map((track) => (
@@ -462,20 +466,20 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                             <Play className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent side="top">Chơi ngay</TooltipContent>
+                        <TooltipContent side="top">{T("music.playNow")}</TooltipContent>
                       </Tooltip>
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <Button
                             size="icon" variant="ghost"
-                            onClick={(e) => { e.stopPropagation(); addToPlaylist(track); toast({ title: "Đã thêm vào playlist" }); }}
+                            onClick={(e) => { e.stopPropagation(); addToPlaylist(track); toast({ title: T("music.addedToPlaylist") }); }}
                             className={`h-8 w-8 ${playlist.find(t => t.videoId === track.videoId) ? "text-green-500" : (isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-500 hover:text-pink-500")}`}
                             disabled={!!playlist.find(t => t.videoId === track.videoId)}
                           >
                             <Plus className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent side="top">Thêm vào queue</TooltipContent>
+                        <TooltipContent side="top">{T("music.addToQueue")}</TooltipContent>
                       </Tooltip>
                     </div>
                   </div>
@@ -490,16 +494,16 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
           <DialogHeader>
             <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>
               <div className="flex items-center gap-2">
-                <ListMusic className="h-5 w-5" />
-                Playlist ({playlist.length} bài)
-              </div>
+               <ListMusic className="h-5 w-5" />
+                 {T("music.playlist")} ({playlist.length} {T("music.tracks")})
+               </div>
             </DialogTitle>
           </DialogHeader>
           <ScrollArea className="flex-1 max-h-[50vh]" type="always">
             {playlist.length === 0 ? (
               <div className={`text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                 <Music className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">Playlist trống</p>
+                <p className="text-sm">{T("music.emptyPlaylist")}</p>
               </div>
             ) : (
               <div className="space-y-1 pr-2">
@@ -545,8 +549,8 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                           variant="ghost" 
                           onClick={(e) => { e.stopPropagation(); setCurrentIndex(i); setIsPlaying(true); }} 
                           className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-pink-400 hover:bg-gray-700" : "text-gray-500 hover:text-pink-500 hover:bg-pink-100"}`}
-                          title="Chơi ngay"
-                        >
+                           title={T("music.playNow")}
+                         >
                           <Play className="h-4 w-4" />
                         </Button>
                       )}
@@ -555,8 +559,8 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                         variant="ghost" 
                         onClick={(e) => { e.stopPropagation(); removeFromPlaylist(i); }} 
                         className={`h-8 w-8 ${isDark ? "text-gray-400 hover:text-red-400 hover:bg-gray-700" : "text-gray-500 hover:text-red-500 hover:bg-red-100"}`}
-                        title="Xoá khỏi queue"
-                      >
+                         title={T("music.removeFromQueue")}
+                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
@@ -622,8 +626,8 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                     </div>
                   </>
                 ) : (
-                  <div className={`text-xs md:text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                    Chưa có bài hát nào
+                   <div className={`text-xs md:text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                     {T("music.noTrack")}
                   </div>
                 )}
               </div>
@@ -640,7 +644,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
 
                 {/* Loop */}
                 <Button variant="ghost" size="icon" onClick={cycleLoop} className={`h-7 w-7 md:h-8 md:w-8 ${loopMode !== "off" ? "text-pink-500" : (isDark ? "text-gray-400 hover:text-white hover:bg-gray-800" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200")}`}
-                  title={loopMode === "off" ? "Lặp: tắt" : loopMode === "one" ? "Lặp: 1 bài" : "Lặp: tất cả"}
+                  title={loopMode === "off" ? T("music.loopOff") : loopMode === "one" ? T("music.loopOne") : T("music.loopAll")}
                 >
                   {loopMode === "one" ? <Repeat1 className="h-3.5 w-3.5 md:h-4 md:w-4" /> : <Repeat className="h-3.5 w-3.5 md:h-4 md:w-4" />}
                 </Button>
@@ -664,7 +668,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent className={isDark ? "bg-gray-800 text-gray-100 border-gray-700" : "bg-white text-gray-900 border-gray-200"}>
-                      <p className="text-xs max-w-[200px]">Miraify hiện tại đang trong quá trình phát triển và có thể gặp một số vấn đề về kĩ thuật</p>
+                      <p className="text-xs max-w-[200px]">{T("music.devNote")}</p>
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>

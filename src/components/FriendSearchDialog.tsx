@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, UserPlus, Check, Clock, UserMinus, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 
 interface FriendSearchDialogProps {
   open: boolean;
@@ -26,6 +28,8 @@ interface SearchResult {
 
 const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearchDialogProps) => {
   const { toast } = useToast();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -128,8 +132,8 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
 
       // Create notification for the addressee
       await supabase.from("space_notifications").insert({
-        title: "Lời mời kết bạn",
-        content: `${profile?.full_name || "Ai đó"} đã gửi lời mời kết bạn cho bạn.`,
+        title: T("friendSearch.requestTitle"),
+        content: `${profile?.full_name || "?"} ${lang === "en" ? "sent you a friend request." : lang === "ja" ? "があなたに友達リクエストを送りました。" : "đã gửi lời mời kết bạn cho bạn."}`,
         user_id: addresseeId,
         actor_id: userId,
         type: "friend_request",
@@ -138,9 +142,9 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
       setResults(prev => prev.map(r =>
         r.id === addresseeId ? { ...r, friendship_status: "pending_sent" as const } : r
       ));
-      toast({ title: "Đã gửi lời mời kết bạn!" });
+      toast({ title: T("friendSearch.requestSent") });
     } catch (err: any) {
-      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+      toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
     }
     setActionLoading(null);
   };
@@ -162,8 +166,8 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
         .single();
 
       await supabase.from("space_notifications").insert({
-        title: "Lời mời kết bạn được chấp nhận",
-        content: `${profile?.full_name || "Ai đó"} đã chấp nhận lời mời kết bạn của bạn.`,
+        title: T("friendSearch.requestAcceptedTitle"),
+        content: `${profile?.full_name || "?"} ${lang === "en" ? "accepted your friend request." : lang === "ja" ? "があなたの友達リクエストを承認しました。" : "đã chấp nhận lời mời kết bạn của bạn."}`,
         user_id: requesterId,
         actor_id: userId,
         type: "friend_accepted",
@@ -172,9 +176,9 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
       setResults(prev => prev.map(r =>
         r.id === requesterId ? { ...r, friendship_status: "accepted" as const } : r
       ));
-      toast({ title: "Đã chấp nhận lời mời kết bạn!" });
+      toast({ title: T("friendSearch.requestAccepted") });
     } catch (err: any) {
-      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+      toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
     }
     setActionLoading(null);
   };
@@ -187,9 +191,9 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
       setResults(prev => prev.map(r =>
         r.id === targetId ? { ...r, friendship_status: "none" as const, friendship_id: undefined } : r
       ));
-      toast({ title: "Đã hủy kết bạn" });
+      toast({ title: T("friendSearch.unfriended") });
     } catch (err: any) {
-      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+      toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
     }
     setActionLoading(null);
   };
@@ -206,28 +210,28 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
         return (
           <Button size="sm" onClick={() => sendFriendRequest(result.id)}
             className={`h-8 text-xs ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"}`}>
-            <UserPlus className="h-3.5 w-3.5 mr-1" /> Kết bạn
+            <UserPlus className="h-3.5 w-3.5 mr-1" /> {T("friendSearch.addFriend")}
           </Button>
         );
       case "pending_sent":
         return (
           <Button size="sm" variant="outline" disabled
             className={`h-8 text-xs ${isDark ? "border-gray-700 text-gray-400" : "border-pink-200 text-gray-500"}`}>
-            <Clock className="h-3.5 w-3.5 mr-1" /> Đã gửi
+            <Clock className="h-3.5 w-3.5 mr-1" /> {T("friendSearch.sent")}
           </Button>
         );
       case "pending_received":
         return (
           <Button size="sm" onClick={() => acceptFriendRequest(result.friendship_id!, result.id)}
             className={`h-8 text-xs ${isDark ? "bg-green-600 hover:bg-green-700 text-white" : "bg-green-500 hover:bg-green-600 text-white"}`}>
-            <Check className="h-3.5 w-3.5 mr-1" /> Chấp nhận
+            <Check className="h-3.5 w-3.5 mr-1" /> {T("friendSearch.accept")}
           </Button>
         );
       case "accepted":
         return (
           <Button size="sm" variant="outline" onClick={() => removeFriendship(result.friendship_id!, result.id)}
             className={`h-8 text-xs ${isDark ? "border-gray-700 text-gray-400 hover:text-red-400 hover:border-red-500/50" : "border-pink-200 text-gray-500 hover:text-red-500 hover:border-red-300"}`}>
-            <UserMinus className="h-3.5 w-3.5 mr-1" /> Hủy bạn
+            <UserMinus className="h-3.5 w-3.5 mr-1" /> {T("friendSearch.unfriend")}
           </Button>
         );
     }
@@ -237,12 +241,12 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={`max-w-md max-h-[70vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}>
         <DialogHeader>
-          <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Tìm bạn bè</DialogTitle>
+          <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>{T("friendSearch.title")}</DialogTitle>
         </DialogHeader>
         <div className="relative">
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 ${isDark ? "text-gray-500" : "text-gray-400"}`} />
           <Input
-            placeholder="Tìm theo tên hoặc email..."
+            placeholder={T("friendSearch.placeholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className={`pl-9 ${isDark ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500" : "bg-pink-50/50 border-pink-100 text-gray-900 placeholder:text-gray-400"}`}
@@ -254,8 +258,8 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
               <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
             </div>
           ) : results.length === 0 && query.trim() ? (
-            <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-              Không tìm thấy người dùng nào
+             <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+               {T("friendSearch.noResults")}
             </p>
           ) : (
             results.map((r) => (
@@ -282,8 +286,8 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
             ))
           )}
           {!query.trim() && results.length === 0 && (
-            <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-              Nhập tên hoặc email để tìm kiếm
+             <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+               {T("friendSearch.hint")}
             </p>
           )}
         </div>

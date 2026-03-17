@@ -14,7 +14,9 @@ import LinkPreviewCard from "@/components/LinkPreviewCard";
 import AvatarWithFrame from "@/components/AvatarWithFrame";
 import AvatarFrameSelector from "@/components/AvatarFrameSelector";
 import { formatDistanceToNow, format } from "date-fns";
-import { vi } from "date-fns/locale";
+import { vi, enUS, ja } from "date-fns/locale";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 import {
   ArrowLeft, Heart, MessageCircle, UserPlus, UserCheck, Clock, X,
   Settings, Camera, Pencil, Check, Loader2, EyeOff, Eye,
@@ -52,20 +54,21 @@ interface ProfileInfo {
   hometown: string | null;
 }
 
-const GENDER_OPTIONS = [
-  { value: "male", label: "Nam" },
-  { value: "female", label: "Nữ" },
-  { value: "other", label: "Khác" },
-  { value: "prefer_not_to_say", label: "Không muốn chia sẻ" },
+// Gender and relationship options will use i18n keys
+const GENDER_KEYS: { value: string; key: string }[] = [
+  { value: "male", key: "gender.male" },
+  { value: "female", key: "gender.female" },
+  { value: "other", key: "gender.other" },
+  { value: "prefer_not_to_say", key: "gender.preferNot" },
 ];
 
-const RELATIONSHIP_OPTIONS = [
-  { value: "single", label: "Độc thân" },
-  { value: "in_relationship", label: "Đang hẹn hò" },
-  { value: "engaged", label: "Đã đính hôn" },
-  { value: "married", label: "Đã kết hôn" },
-  { value: "complicated", label: "Phức tạp" },
-  { value: "prefer_not_to_say", label: "Không muốn chia sẻ" },
+const RELATIONSHIP_KEYS: { value: string; key: string }[] = [
+  { value: "single", key: "rel.single" },
+  { value: "in_relationship", key: "rel.inRelationship" },
+  { value: "engaged", key: "rel.engaged" },
+  { value: "married", key: "rel.married" },
+  { value: "complicated", key: "rel.complicated" },
+  { value: "prefer_not_to_say", key: "rel.preferNot" },
 ];
 
 const SpaceProfile = () => {
@@ -73,6 +76,9 @@ const SpaceProfile = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
+  const dateLocale = lang === "en" ? enUS : lang === "ja" ? ja : vi;
 
   const [spaceTheme] = useState<"light" | "dark">(() =>
     (localStorage.getItem("space-theme") as "light" | "dark") || "light"
@@ -204,23 +210,23 @@ const SpaceProfile = () => {
     if (!friendship) {
       await supabase.from("friendships").insert({ requester_id: user.id, addressee_id: profileUser.id });
       setFriendship({ status: "pending", direction: "sent" });
-      const senderName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Ai đó";
+      const senderName = user.user_metadata?.full_name || user.email?.split("@")[0] || "?";
       await supabase.from("space_notifications").insert({
         user_id: profileUser.id,
         actor_id: user.id,
         type: "friend_request",
-        title: "Lời mời kết bạn",
-        content: `${senderName} đã gửi lời mời kết bạn cho bạn`,
+        title: T("profile.friendRequest"),
+        content: `${senderName} ${lang === "en" ? "sent you a friend request" : lang === "ja" ? "があなたに友達リクエストを送りました" : "đã gửi lời mời kết bạn cho bạn"}`,
       });
-      toast({ title: "Đã gửi lời mời kết bạn" });
+      toast({ title: T("profile.sentRequest") });
     } else if (friendship.status === "pending" && friendship.direction === "received") {
       await supabase.from("friendships").update({ status: "accepted" }).or(`and(requester_id.eq.${profileUser.id},addressee_id.eq.${user.id})`);
       setFriendship({ status: "accepted", direction: "received" });
-      toast({ title: "Đã chấp nhận lời mời kết bạn" });
+      toast({ title: T("profile.acceptedRequest") });
     } else if (friendship.status === "accepted") {
       await supabase.from("friendships").delete().or(`and(requester_id.eq.${user.id},addressee_id.eq.${profileUser.id}),and(requester_id.eq.${profileUser.id},addressee_id.eq.${user.id})`);
       setFriendship(null);
-      toast({ title: "Đã hủy kết bạn" });
+      toast({ title: T("profile.unfriended") });
     }
   };
 
@@ -232,9 +238,9 @@ const SpaceProfile = () => {
       if (error) throw error;
       setProfileUser((prev) => prev ? { ...prev, full_name: newName.trim() } : prev);
       setEditingName(false);
-      toast({ title: "Đã cập nhật tên" });
+      toast({ title: T("profile.nameUpdated") });
     } catch {
-      toast({ title: "Lỗi", description: "Không thể cập nhật tên", variant: "destructive" });
+      toast({ title: T("misc.error"), description: T("profile.nameUpdateError"), variant: "destructive" });
     } finally {
       setSavingName(false);
     }
@@ -244,11 +250,11 @@ const SpaceProfile = () => {
     const file = e.target.files?.[0];
     if (!file || !user) return;
     if (file.size > 2 * 1024 * 1024) {
-      toast({ title: "File quá lớn", description: "Vui lòng chọn ảnh nhỏ hơn 2MB", variant: "destructive" });
+      toast({ title: T("profile.fileTooLarge"), description: T("profile.fileTooLargeDesc"), variant: "destructive" });
       return;
     }
     if (!file.type.startsWith("image/")) {
-      toast({ title: "File không hợp lệ", description: "Vui lòng chọn file ảnh", variant: "destructive" });
+      toast({ title: T("profile.invalidFile"), description: T("profile.invalidFileDesc"), variant: "destructive" });
       return;
     }
     setUploadingAvatar(true);
@@ -261,9 +267,9 @@ const SpaceProfile = () => {
       const { error: updateError } = await supabase.from("profiles").update({ avatar_url: publicUrl }).eq("id", user.id);
       if (updateError) throw updateError;
       setProfileUser((prev) => prev ? { ...prev, avatar_url: publicUrl } : prev);
-      toast({ title: "Đã cập nhật ảnh đại diện" });
+      toast({ title: T("profile.avatarUpdated") });
     } catch {
-      toast({ title: "Lỗi", description: "Không thể tải lên ảnh", variant: "destructive" });
+      toast({ title: T("misc.error"), description: T("profile.avatarUploadError"), variant: "destructive" });
     } finally {
       setUploadingAvatar(false);
     }
@@ -300,9 +306,9 @@ const SpaceProfile = () => {
       if (error) throw error;
       setProfileUser((prev) => prev ? { ...prev, ...updateData } : prev);
       setEditingInfo(false);
-      toast({ title: "Đã cập nhật thông tin cá nhân" });
+      toast({ title: T("profile.infoUpdated") });
     } catch {
-      toast({ title: "Lỗi", description: "Không thể cập nhật thông tin", variant: "destructive" });
+      toast({ title: T("misc.error"), description: T("profile.infoUpdateError"), variant: "destructive" });
     } finally {
       setSavingInfo(false);
     }
@@ -310,8 +316,8 @@ const SpaceProfile = () => {
 
   const isOwnProfile = user && profileUser && profileUser.id === user.id;
 
-  const getGenderLabel = (v: string | null) => GENDER_OPTIONS.find(o => o.value === v)?.label || v;
-  const getRelationshipLabel = (v: string | null) => RELATIONSHIP_OPTIONS.find(o => o.value === v)?.label || v;
+  const getGenderLabel = (v: string | null) => { const k = GENDER_KEYS.find(o => o.value === v); return k ? T(k.key) : v; };
+  const getRelationshipLabel = (v: string | null) => { const k = RELATIONSHIP_KEYS.find(o => o.value === v); return k ? T(k.key) : v; };
 
   if (loading) {
     return (
@@ -324,9 +330,9 @@ const SpaceProfile = () => {
   if (!profileUser) {
     return (
       <div className={`min-h-screen flex flex-col items-center justify-center gap-4 ${isDark ? "bg-gray-950 text-gray-100" : "space-light bg-gray-50 text-gray-900"}`}>
-        <p className="text-lg font-semibold">Không tìm thấy người dùng</p>
+        <p className="text-lg font-semibold">{T("profile.notFound")}</p>
         <Button onClick={() => navigate("/space")} variant="outline">
-          <ArrowLeft className="h-4 w-4 mr-2" /> Quay lại
+          <ArrowLeft className="h-4 w-4 mr-2" /> {T("misc.goBack")}
         </Button>
       </div>
     );
@@ -347,7 +353,7 @@ const SpaceProfile = () => {
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="font-semibold text-base">Profile</h1>
+          <h1 className="font-semibold text-base">{T("profile.title")}</h1>
         </div>
       </div>
 
@@ -403,18 +409,18 @@ const SpaceProfile = () => {
               {friendship?.status === "pending" && friendship.direction === "received" ? (
                 <>
                   <Button size="sm" onClick={handleFriendAction} className={`${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`}>
-                    <UserCheck className="h-4 w-4 mr-1.5" />Chấp nhận
+                    <UserCheck className="h-4 w-4 mr-1.5" />{T("profile.accept")}
                   </Button>
                   <Button
                     size="sm" variant="outline"
                     onClick={async () => {
                       await supabase.from("friendships").delete().or(`and(requester_id.eq.${profileUser.id},addressee_id.eq.${user.id})`);
                       setFriendship(null);
-                      toast({ title: "Đã từ chối lời mời kết bạn" });
+                       toast({ title: T("profile.declinedRequest") });
                     }}
                     className={isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}
                   >
-                    <X className="h-4 w-4 mr-1.5" />Từ chối
+                    <X className="h-4 w-4 mr-1.5" />{T("profile.decline")}
                   </Button>
                 </>
               ) : (
@@ -430,9 +436,9 @@ const SpaceProfile = () => {
                   }
                   disabled={friendship?.status === "pending" && friendship.direction === "sent"}
                 >
-                  {!friendship && <><UserPlus className="h-4 w-4 mr-1.5" />Kết bạn</>}
-                  {friendship?.status === "pending" && friendship.direction === "sent" && <><Clock className="h-4 w-4 mr-1.5" />Đã gửi</>}
-                  {friendship?.status === "accepted" && <><UserCheck className="h-4 w-4 mr-1.5" />Bạn bè</>}
+                   {!friendship && <><UserPlus className="h-4 w-4 mr-1.5" />{T("profile.addFriend")}</>}
+                   {friendship?.status === "pending" && friendship.direction === "sent" && <><Clock className="h-4 w-4 mr-1.5" />{T("profile.requestSent")}</>}
+                   {friendship?.status === "accepted" && <><UserCheck className="h-4 w-4 mr-1.5" />{T("profile.friends")}</>}
                 </Button>
               )}
             </div>
@@ -442,13 +448,13 @@ const SpaceProfile = () => {
         {/* Personal Info Section */}
         <div className={`border-t pt-4 mb-4 ${isDark ? "border-gray-800" : "border-pink-100"}`}>
           <div className="flex items-center justify-between mb-3">
-            <h3 className={`text-sm font-semibold ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-              Thông tin cá nhân
+             <h3 className={`text-sm font-semibold ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+               {T("profile.personalInfo")}
             </h3>
             {isOwnProfile && !editingInfo && (
               <Button size="sm" variant="ghost" onClick={handleStartEditInfo}
                 className={`h-7 px-2 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}>
-                <Pencil className="h-3.5 w-3.5 mr-1" /> Chỉnh sửa
+                <Pencil className="h-3.5 w-3.5 mr-1" /> {T("profile.edit")}
               </Button>
             )}
           </div>
@@ -456,19 +462,19 @@ const SpaceProfile = () => {
           {editingInfo && isOwnProfile ? (
             <div className={`rounded-lg p-3 space-y-3 ${isDark ? "bg-gray-900/50" : "bg-pink-50/50"}`}>
               <div className="space-y-1.5">
-                <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Tiểu sử</Label>
-                <Textarea
-                  value={infoForm.bio}
-                  onChange={(e) => setInfoForm(f => ({ ...f, bio: e.target.value }))}
-                  placeholder="Giới thiệu về bạn..."
-                  maxLength={200}
-                  rows={2}
-                  className={`text-sm resize-none ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
-                />
+                 <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.bio")}</Label>
+                 <Textarea
+                   value={infoForm.bio}
+                   onChange={(e) => setInfoForm(f => ({ ...f, bio: e.target.value }))}
+                   placeholder={T("profile.bioPlaceholder")}
+                   maxLength={200}
+                   rows={2}
+                   className={`text-sm resize-none ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
+                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Ngày sinh</Label>
+                  <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.dob")}</Label>
                   <Input
                     type="date"
                     value={infoForm.date_of_birth}
@@ -477,93 +483,93 @@ const SpaceProfile = () => {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Giới tính</Label>
+                  <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.gender")}</Label>
                   <Select value={infoForm.gender} onValueChange={(v) => setInfoForm(f => ({ ...f, gender: v }))}>
                     <SelectTrigger className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}>
-                      <SelectValue placeholder="Chọn" />
-                    </SelectTrigger>
-                    <SelectContent className={isDark ? "" : "bg-white border-pink-200 text-gray-900"}>
-                      {GENDER_OPTIONS.map(o => <SelectItem key={o.value} value={o.value} className={isDark ? "" : "text-gray-900 focus:bg-pink-50 focus:text-gray-900"}>{o.label}</SelectItem>)}
-                    </SelectContent>
+                       <SelectValue placeholder={T("profile.select")} />
+                     </SelectTrigger>
+                     <SelectContent className={isDark ? "" : "bg-white border-pink-200 text-gray-900"}>
+                       {GENDER_KEYS.map(o => <SelectItem key={o.value} value={o.value} className={isDark ? "" : "text-gray-900 focus:bg-pink-50 focus:text-gray-900"}>{T(o.key)}</SelectItem>)}
+                     </SelectContent>
                   </Select>
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Mối quan hệ</Label>
-                <Select value={infoForm.relationship_status} onValueChange={(v) => setInfoForm(f => ({ ...f, relationship_status: v }))}>
-                  <SelectTrigger className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}>
-                    <SelectValue placeholder="Chọn" />
-                  </SelectTrigger>
-                    <SelectContent className={isDark ? "" : "bg-white border-pink-200 text-gray-900"}>
-                      {RELATIONSHIP_OPTIONS.map(o => <SelectItem key={o.value} value={o.value} className={isDark ? "" : "text-gray-900 focus:bg-pink-50 focus:text-gray-900"}>{o.label}</SelectItem>)}
-                    </SelectContent>
+                 <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.relationship")}</Label>
+                 <Select value={infoForm.relationship_status} onValueChange={(v) => setInfoForm(f => ({ ...f, relationship_status: v }))}>
+                   <SelectTrigger className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}>
+                     <SelectValue placeholder={T("profile.select")} />
+                   </SelectTrigger>
+                     <SelectContent className={isDark ? "" : "bg-white border-pink-200 text-gray-900"}>
+                       {RELATIONSHIP_KEYS.map(o => <SelectItem key={o.value} value={o.value} className={isDark ? "" : "text-gray-900 focus:bg-pink-50 focus:text-gray-900"}>{T(o.key)}</SelectItem>)}
+                     </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Quê quán</Label>
-                <Input
-                  value={infoForm.hometown}
-                  onChange={(e) => setInfoForm(f => ({ ...f, hometown: e.target.value }))}
-                  placeholder="Thành phố, tỉnh..."
-                  maxLength={100}
-                  className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
-                />
+                 <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.hometown")}</Label>
+                 <Input
+                   value={infoForm.hometown}
+                   onChange={(e) => setInfoForm(f => ({ ...f, hometown: e.target.value }))}
+                   placeholder={T("profile.hometownPlaceholder")}
+                   maxLength={100}
+                   className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
+                 />
               </div>
               <div className="space-y-1.5">
-                <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Học tại</Label>
-                <Input
-                  value={infoForm.education}
-                  onChange={(e) => setInfoForm(f => ({ ...f, education: e.target.value }))}
-                  placeholder="Trường học, đại học..."
-                  maxLength={100}
-                  className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
-                />
+                 <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.education")}</Label>
+                 <Input
+                   value={infoForm.education}
+                   onChange={(e) => setInfoForm(f => ({ ...f, education: e.target.value }))}
+                   placeholder={T("profile.educationPlaceholder")}
+                   maxLength={100}
+                   className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
+                 />
               </div>
               <div className="space-y-1.5">
-                <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>Nơi làm việc</Label>
-                <Input
-                  value={infoForm.workplace}
-                  onChange={(e) => setInfoForm(f => ({ ...f, workplace: e.target.value }))}
-                  placeholder="Công ty, tổ chức..."
-                  maxLength={100}
-                  className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
-                />
+                 <Label className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.workplace")}</Label>
+                 <Input
+                   value={infoForm.workplace}
+                   onChange={(e) => setInfoForm(f => ({ ...f, workplace: e.target.value }))}
+                   placeholder={T("profile.workplacePlaceholder")}
+                   maxLength={100}
+                   className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
+                 />
               </div>
               <div className="flex gap-2 pt-1">
                 <Button size="sm" onClick={handleSaveInfo} disabled={savingInfo}
                   className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
                   {savingInfo ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : <Check className="h-3.5 w-3.5 mr-1" />}
-                  Lưu
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => setEditingInfo(false)} disabled={savingInfo}>
-                  Hủy
-                </Button>
+                   {T("misc.save")}
+                 </Button>
+                 <Button size="sm" variant="ghost" onClick={() => setEditingInfo(false)} disabled={savingInfo}>
+                   {T("misc.cancel")}
+                 </Button>
               </div>
             </div>
           ) : (
             <div className={`space-y-2 ${!hasAnyInfo && !isOwnProfile ? "hidden" : ""}`}>
               {!hasAnyInfo && isOwnProfile && (
-                <p className={`text-sm py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                  Chưa có thông tin. Nhấn "Chỉnh sửa" để thêm.
+                 <p className={`text-sm py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                   {T("profile.noInfo")}
                 </p>
               )}
               {profileUser.date_of_birth && (
-                <InfoRow icon={<Cake className="h-4 w-4" />} label="Ngày sinh" value={format(new Date(profileUser.date_of_birth), "dd/MM/yyyy")} isDark={isDark} />
+                <InfoRow icon={<Cake className="h-4 w-4" />} label={T("profile.dob")} value={format(new Date(profileUser.date_of_birth), "dd/MM/yyyy")} isDark={isDark} />
               )}
               {profileUser.gender && profileUser.gender !== "prefer_not_to_say" && (
-                <InfoRow icon={<User2 className="h-4 w-4" />} label="Giới tính" value={getGenderLabel(profileUser.gender) || ""} isDark={isDark} />
+                <InfoRow icon={<User2 className="h-4 w-4" />} label={T("profile.gender")} value={getGenderLabel(profileUser.gender) || ""} isDark={isDark} />
               )}
               {profileUser.relationship_status && profileUser.relationship_status !== "prefer_not_to_say" && (
-                <InfoRow icon={<HeartHandshake className="h-4 w-4" />} label="Mối quan hệ" value={getRelationshipLabel(profileUser.relationship_status) || ""} isDark={isDark} />
+                <InfoRow icon={<HeartHandshake className="h-4 w-4" />} label={T("profile.relationship")} value={getRelationshipLabel(profileUser.relationship_status) || ""} isDark={isDark} />
               )}
               {profileUser.hometown && (
-                <InfoRow icon={<MapPin className="h-4 w-4" />} label="Quê quán" value={profileUser.hometown} isDark={isDark} />
+                <InfoRow icon={<MapPin className="h-4 w-4" />} label={T("profile.hometown")} value={profileUser.hometown} isDark={isDark} />
               )}
               {profileUser.education && (
-                <InfoRow icon={<GraduationCap className="h-4 w-4" />} label="Học tại" value={profileUser.education} isDark={isDark} />
+                <InfoRow icon={<GraduationCap className="h-4 w-4" />} label={T("profile.education")} value={profileUser.education} isDark={isDark} />
               )}
               {profileUser.workplace && (
-                <InfoRow icon={<Briefcase className="h-4 w-4" />} label="Làm việc tại" value={profileUser.workplace} isDark={isDark} />
+                <InfoRow icon={<Briefcase className="h-4 w-4" />} label={T("profile.worksAt")} value={profileUser.workplace} isDark={isDark} />
               )}
             </div>
           )}
@@ -581,17 +587,17 @@ const SpaceProfile = () => {
               className={`w-full justify-start gap-2 ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-900 hover:bg-pink-50"}`}
             >
               <Settings className="h-4 w-4" />
-              Cài đặt tài khoản
+              {T("profile.accountSettings")}
             </Button>
             {showSettings && (
               <div className={`mt-3 space-y-4 rounded-lg p-3 ${isDark ? "bg-gray-900/50" : "bg-pink-50/50"}`}>
                 <div className="space-y-2">
-                  <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-black"}`}>Tên hiển thị</Label>
+                  <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-black"}`}>{T("profile.displayName")}</Label>
                   {editingName ? (
                     <div className="flex gap-2">
                       <Input value={newName} onChange={(e) => setNewName(e.target.value)}
                         className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
-                        placeholder="Nhập tên mới" disabled={savingName} />
+                        placeholder={T("profile.namePlaceholder")} disabled={savingName} />
                       <Button size="sm" className={`h-8 px-2 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`} onClick={handleSaveName} disabled={savingName || !newName.trim()}>
                         {savingName ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                       </Button>
@@ -602,7 +608,7 @@ const SpaceProfile = () => {
                   ) : (
                     <div className="flex items-center justify-between">
                       <span className={`text-sm ${isDark ? "text-gray-200" : "text-gray-800"}`}>
-                        {profileUser.full_name || "Chưa đặt tên"}
+                        {profileUser.full_name || T("profile.noName")}
                       </span>
                       <Button size="sm" variant="ghost" className={`h-7 px-2 ${isDark ? "text-pink-400 hover:bg-gray-700" : "text-pink-500 hover:bg-pink-100"}`} onClick={() => { setNewName(profileUser.full_name || ""); setEditingName(true); }}>
                         <Pencil className="h-3.5 w-3.5" />
@@ -611,10 +617,10 @@ const SpaceProfile = () => {
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>Ảnh đại diện</Label>
-                  <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                    Nhấn vào biểu tượng camera trên avatar để đổi ảnh (tối đa 2MB)
-                  </p>
+                   <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.avatar")}</Label>
+                   <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                     {T("profile.avatarHint")}
+                   </p>
                 </div>
               </div>
             )}
@@ -623,12 +629,12 @@ const SpaceProfile = () => {
 
         {/* Posts */}
         <div className={`border-t pt-4 ${isDark ? "border-gray-800" : "border-pink-100"}`}>
-          <h3 className={`text-sm font-semibold mb-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-            Bài viết ({posts.length})
-          </h3>
-          {posts.length === 0 ? (
-            <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có bài viết nào</p>
-          ) : (
+           <h3 className={`text-sm font-semibold mb-3 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+             {T("profile.posts")} ({posts.length})
+           </h3>
+           {posts.length === 0 ? (
+             <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>{T("post.noPostsYet")}</p>
+           ) : (
             <div className="space-y-3">
               {posts.map((post) => (
                 <div key={post.id} className={`rounded-xl p-3 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
@@ -641,7 +647,7 @@ const SpaceProfile = () => {
                             onClick={() => setExpandedPosts(prev => { const n = new Set(prev); n.add(post.id); return n; })}
                             className={`ml-1 font-semibold ${isDark ? "text-pink-400" : "text-pink-500"}`}
                           >
-                            Xem thêm
+                            {T("post.expandMore")}
                           </button>
                         </>
                       ) : (
@@ -652,7 +658,7 @@ const SpaceProfile = () => {
                               onClick={() => setExpandedPosts(prev => { const n = new Set(prev); n.delete(post.id); return n; })}
                               className={`ml-1 font-semibold ${isDark ? "text-pink-400" : "text-pink-500"}`}
                             >
-                              Thu gọn
+                              {T("post.collapse")}
                             </button>
                           )}
                         </>
@@ -661,20 +667,20 @@ const SpaceProfile = () => {
                   )}
                   {post.content && <LinkPreviewCard content={post.content} isDark={isDark} />}
                   {post.is_ai_content && (
-                    <p className={`text-xs italic mb-1.5 ${isDark ? "text-purple-400" : "text-purple-500"}`}>
-                      (bài viết có nội dung tạo bởi AI)
-                    </p>
+                     <p className={`text-xs italic mb-1.5 ${isDark ? "text-purple-400" : "text-purple-500"}`}>
+                       {T("post.aiContent")}
+                     </p>
                   )}
                   <div className="mb-2">
                     {post.is_sensitive && !revealedSensitive.has(post.id) ? (
                       <div className={`rounded-lg flex flex-col items-center justify-center gap-2 py-8 ${isDark ? "bg-gray-800/80" : "bg-gray-100"}`}>
                         <EyeOff className={`h-6 w-6 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
-                        <p className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>Nội dung nhạy cảm</p>
-                        <Button size="sm" variant="outline"
-                          onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.add(post.id); return n; })}
-                          className={`text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}>
-                          <Eye className="h-3.5 w-3.5 mr-1" /> Xem nội dung
-                        </Button>
+                         <p className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}>{T("sensitive.title")}</p>
+                         <Button size="sm" variant="outline"
+                           onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.add(post.id); return n; })}
+                           className={`text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}>
+                           <Eye className="h-3.5 w-3.5 mr-1" /> {T("sensitive.view")}
+                         </Button>
                       </div>
                     ) : (
                       <div className="relative">
@@ -687,8 +693,8 @@ const SpaceProfile = () => {
                             onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.delete(post.id); return n; })}
                             className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-black hover:bg-white"}`}
                           >
-                            <EyeOff className="h-3 w-3 inline mr-1" />Làm mờ
-                          </button>
+                             <EyeOff className="h-3 w-3 inline mr-1" />{T("sensitive.blur")}
+                           </button>
                         )}
                       </div>
                     )}
@@ -696,7 +702,7 @@ const SpaceProfile = () => {
                   <div className={`flex items-center gap-4 text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                     <span className="flex items-center gap-1"><Heart className="h-3 w-3" /> {post.likes_count}</span>
                     <span className="flex items-center gap-1"><MessageCircle className="h-3 w-3" /> {post.comments_count}</span>
-                    <span>{formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}</span>
+                    <span>{formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: dateLocale })}</span>
                   </div>
                 </div>
               ))}

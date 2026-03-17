@@ -4,8 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Send, Loader2, MessageCircle, X, ArrowLeft, Reply, Smile, ChevronDown, Check, CheckCheck, Heart, PenLine, ImagePlus, Play, User } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import { vi } from "date-fns/locale";
+import { vi, enUS, ja } from "date-fns/locale";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -202,6 +204,8 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
   onViewProfile?: () => void;
 }) => {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
 
   return (
     <div className={`flex items-center gap-2 px-3 py-2 border-b shrink-0 sticky top-0 z-10 ${isDark ? "border-gray-800 bg-gray-900" : "border-gray-100 bg-white"}`}>
@@ -233,8 +237,8 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
                 onClick={onViewProfile}
                 className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
               >
-                <User className="h-4 w-4" />
-                Xem trang cá nhân
+               <User className="h-4 w-4" />
+                {T("chat.viewProfile")}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem
@@ -242,14 +246,14 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
               className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
             >
               <Heart className="h-4 w-4" />
-              Đổi emoji nhanh
+              {T("chat.changeEmoji")}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={onOpenNicknameDialog}
               className={`cursor-pointer gap-2 ${isDark ? "text-gray-100 focus:bg-gray-700" : "text-gray-900 focus:bg-gray-100"}`}
             >
               <PenLine className="h-4 w-4" />
-              Đổi biệt danh
+              {T("chat.changeNickname")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -262,7 +266,7 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
       <Dialog open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
         <DialogContent className={`p-0 w-auto max-w-[320px] border-none ${isDark ? "bg-gray-900" : "bg-white"}`}>
           <DialogHeader className="sr-only">
-            <DialogTitle>Chọn emoji nhanh</DialogTitle>
+            <DialogTitle>{T("chat.selectEmoji")}</DialogTitle>
           </DialogHeader>
           <EmojiPicker
             onEmojiClick={(emojiData: EmojiClickData) => {
@@ -272,7 +276,7 @@ const ChatHeader = ({ friend, isDark, onBack, onClose, quickEmoji, onQuickEmojiC
             theme={isDark ? Theme.DARK : Theme.LIGHT}
             width={300}
             height={380}
-            searchPlaceHolder="Tìm emoji..."
+             searchPlaceHolder={T("chat.searchEmoji")}
             previewConfig={{ showPreview: false }}
             lazyLoadEmojis
           />
@@ -288,6 +292,8 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
   isOnline: boolean;
 }) => {
   const navigate = useNavigate();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
   const [messages, setMessages] = useState<Message[]>([]);
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [input, setInput] = useState("");
@@ -388,15 +394,15 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
         },
         { onConflict: "user_id,friend_id" }
       );
-    const name = myProfile?.full_name || "Bạn";
+    const name = myProfile?.full_name || T("chat.you");
     const targetName = target === "friend"
-      ? (friend.full_name?.split(" ").pop() || "bạn bè")
-      : "mình";
+      ? (friend.full_name?.split(" ").pop() || T("chat.friend"))
+      : T("chat.me");
     if (newValue) {
       await supabase.from("space_messages").insert({
         sender_id: userId,
         receiver_id: friend.id,
-        content: `__SYSTEM__ ${name} đã đặt biệt danh của ${targetName} thành ${newValue}.`,
+        content: `__SYSTEM__ ${name} ${T("chat.setNickname")} ${targetName} ${T("chat.to")} ${newValue}.`,
       });
     }
     setSavingNickname(false);
@@ -417,11 +423,11 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
         { user_id: userId, friend_id: friend.id, quick_emoji: emoji, updated_at: new Date().toISOString() },
         { onConflict: "user_id,friend_id" }
       );
-    const name = myProfile?.full_name || "Bạn";
+    const name = myProfile?.full_name || T("chat.you");
     await supabase.from("space_messages").insert({
       sender_id: userId,
       receiver_id: friend.id,
-      content: `__SYSTEM__ ${name} đã đổi biểu tượng thành ${emoji}`,
+      content: `__SYSTEM__ ${name} ${T("chat.changedEmoji")} ${emoji}`,
     });
   };
 
@@ -654,7 +660,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-lg border-2 border-dashed border-pink-400">
           <div className="text-center">
             <ImagePlus className="h-8 w-8 mx-auto text-pink-400 mb-1" />
-            <p className="text-sm text-white font-medium">Thả ảnh/video vào đây</p>
+            <p className="text-sm text-white font-medium">{T("chat.dropMedia")}</p>
           </div>
         </div>
       )}
@@ -675,7 +681,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
       <Dialog open={nicknameDialogOpen} onOpenChange={(open) => { setNicknameDialogOpen(open); if (!open) { setEditingNicknameFor(null); setEditingNicknameValue(""); } }}>
         <DialogContent className={`max-w-[340px] p-0 ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}>
           <DialogHeader className="px-4 pt-4 pb-2">
-            <DialogTitle className="text-center text-base font-bold">Biệt danh</DialogTitle>
+            <DialogTitle className="text-center text-base font-bold">{T("chat.nickname")}</DialogTitle>
           </DialogHeader>
           <div className="pb-3">
             {/* Friend row */}
@@ -732,13 +738,13 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
                     onChange={(e) => setEditingNicknameValue(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleSaveNickname("me")}
                     onBlur={() => handleSaveNickname("me")}
-                    placeholder={myProfile?.full_name || "Bạn"}
+                    placeholder={myProfile?.full_name || T("chat.you")}
                   />
                 ) : (
                   <>
-                    <p className="text-sm font-semibold truncate">{myNickname || myProfile?.full_name || "Bạn"}</p>
-                    {myNickname && <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{myProfile?.full_name || "Bạn"}</p>}
-                  </>
+                     <p className="text-sm font-semibold truncate">{myNickname || myProfile?.full_name || T("chat.you")}</p>
+                     {myNickname && <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{myProfile?.full_name || T("chat.you")}</p>}
+                   </>
                 )}
               </div>
               {editingNicknameFor !== "me" && (
@@ -755,9 +761,9 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
       </Dialog>
       <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1.5 min-h-0">
         {messages.length === 0 && (
-          <p className={`text-xs text-center py-8 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
-            Hãy gửi tin nhắn đầu tiên!
-          </p>
+           <p className={`text-xs text-center py-8 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+             {T("chat.sendFirst")}
+           </p>
         )}
         {messages.map((msg) => {
           // System messages (nickname/emoji changes) → centered notice
@@ -789,9 +795,9 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
                   <div className={`text-[10px] rounded-t-lg px-2.5 py-1 mb-[-2px] ${
                     isDark ? "bg-gray-800/70 text-gray-400" : "bg-gray-200/70 text-gray-500"
                   }`}>
-                    <span className="font-medium">
-                      {repliedMsg.sender_id === userId ? "Bạn" : (friend.full_name?.split(" ").pop() || "?")}
-                    </span>
+                     <span className="font-medium">
+                       {repliedMsg.sender_id === userId ? T("chat.you") : (friend.full_name?.split(" ").pop() || "?")}
+                     </span>
                     <p className="truncate">{repliedMsg.content}</p>
                   </div>
                 )}
@@ -863,16 +869,16 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
                     <button
                       onClick={() => handleReply(msg)}
                       className={`p-1 rounded-full transition-colors ${isDark ? "hover:bg-gray-700 text-gray-400" : "hover:bg-gray-200 text-gray-500"}`}
-                      title="Trả lời"
-                    >
+                       title={T("chat.reply")}
+                     >
                       <Reply className="h-3.5 w-3.5" />
                     </button>
                     <Popover>
                       <PopoverTrigger asChild>
                         <button
                           className={`p-1 rounded-full transition-colors ${isDark ? "hover:bg-gray-700 text-gray-400" : "hover:bg-gray-200 text-gray-500"}`}
-                          title="Thả cảm xúc"
-                        >
+                           title={T("chat.react")}
+                         >
                           <Smile className="h-3.5 w-3.5" />
                         </button>
                       </PopoverTrigger>
@@ -882,7 +888,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
                           theme={isDark ? Theme.DARK : Theme.LIGHT}
                           width={280}
                           height={350}
-                          searchPlaceHolder="Tìm emoji..."
+                           searchPlaceHolder={T("chat.searchEmoji")}
                           previewConfig={{ showPreview: false }}
                           lazyLoadEmojis
                         />
@@ -913,9 +919,9 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
       {replyTo && (
         <div className={`flex items-center gap-2 px-3 py-1.5 border-t ${isDark ? "border-gray-800 bg-gray-800/50" : "border-gray-100 bg-gray-50"}`}>
           <Reply className={`h-3.5 w-3.5 shrink-0 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
-          <p className={`text-xs truncate flex-1 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-            Trả lời <span className="font-medium">{replyTo.sender_id === userId ? "chính mình" : (friend.full_name?.split(" ").pop() || "?")}</span>: {replyTo.content}
-          </p>
+           <p className={`text-xs truncate flex-1 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+             {T("chat.replying")} <span className="font-medium">{replyTo.sender_id === userId ? T("chat.yourself") : (friend.full_name?.split(" ").pop() || "?")}</span>: {replyTo.content}
+           </p>
           <button onClick={() => setReplyTo(null)} className={`shrink-0 ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}>
             <X className="h-3.5 w-3.5" />
           </button>
@@ -958,8 +964,8 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
         <button
           onClick={() => fileInputRef.current?.click()}
           className={`p-1.5 rounded-full transition-colors shrink-0 ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}
-          title="Gửi ảnh/video"
-        >
+           title={T("chat.sendMedia")}
+         >
           <ImagePlus className="h-4 w-4" />
         </button>
         <input
@@ -982,7 +988,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
               theme={isDark ? Theme.DARK : Theme.LIGHT}
               width={280}
               height={350}
-              searchPlaceHolder="Tìm emoji..."
+              searchPlaceHolder={T("chat.searchEmoji")}
               previewConfig={{ showPreview: false }}
               lazyLoadEmojis
             />
