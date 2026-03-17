@@ -3348,7 +3348,7 @@ const MiraiSpace = () => {
                                     className="cursor-pointer text-left"
                                   >
                                     <span className="font-semibold text-sm flex items-center gap-1.5">
-                                      {post.profiles?.full_name || "Người dùng"}
+                                      {post.profiles?.full_name || T("post.user")}
                                       {post.is_member && (
                                         <span
                                           className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}
