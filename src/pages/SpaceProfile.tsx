@@ -210,15 +210,15 @@ const SpaceProfile = () => {
     if (!friendship) {
       await supabase.from("friendships").insert({ requester_id: user.id, addressee_id: profileUser.id });
       setFriendship({ status: "pending", direction: "sent" });
-      const senderName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Ai đó";
+      const senderName = user.user_metadata?.full_name || user.email?.split("@")[0] || "?";
       await supabase.from("space_notifications").insert({
         user_id: profileUser.id,
         actor_id: user.id,
         type: "friend_request",
-        title: "Lời mời kết bạn",
-        content: `${senderName} đã gửi lời mời kết bạn cho bạn`,
+        title: T("profile.friendRequest"),
+        content: `${senderName} ${lang === "en" ? "sent you a friend request" : lang === "ja" ? "があなたに友達リクエストを送りました" : "đã gửi lời mời kết bạn cho bạn"}`,
       });
-      toast({ title: "Đã gửi lời mời kết bạn" });
+      toast({ title: T("profile.sentRequest") });
     } else if (friendship.status === "pending" && friendship.direction === "received") {
       await supabase.from("friendships").update({ status: "accepted" }).or(`and(requester_id.eq.${profileUser.id},addressee_id.eq.${user.id})`);
       setFriendship({ status: "accepted", direction: "received" });
