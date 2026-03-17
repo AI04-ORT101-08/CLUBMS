@@ -2402,6 +2402,25 @@ const MiraiSpace = () => {
                         <ArrowRightLeft className="h-4 w-4 mr-2" /> {T("menu.internalAccount")}
                       </DropdownMenuItem>
                     )}
+                    {/* Language switcher */}
+                    <div className={`px-2 py-1.5 ${isDark ? "border-t border-gray-800" : "border-t border-gray-100"}`}>
+                      <div className="flex items-center gap-1.5">
+                        <Languages className={`h-4 w-4 mr-0.5 shrink-0 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
+                        {([["vi", "🇻🇳"], ["en", "🇬🇧"], ["ja", "🇯🇵"]] as const).map(([code, flag]) => (
+                          <button
+                            key={code}
+                            onClick={(e) => { e.stopPropagation(); setLanguage(code); }}
+                            className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
+                              systemLang === code
+                                ? isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-100 text-pink-700"
+                                : isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"
+                            }`}
+                          >
+                            {flag}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <DropdownMenuItem
                       onClick={handleSignOut}
                       className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}
