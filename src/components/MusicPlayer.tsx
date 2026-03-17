@@ -494,9 +494,9 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
           <DialogHeader>
             <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>
               <div className="flex items-center gap-2">
-                <ListMusic className="h-5 w-5" />
-                Playlist ({playlist.length} bài)
-              </div>
+               <ListMusic className="h-5 w-5" />
+                 {T("music.playlist")} ({playlist.length} {T("music.tracks")})
+               </div>
             </DialogTitle>
           </DialogHeader>
           <ScrollArea className="flex-1 max-h-[50vh]" type="always">
