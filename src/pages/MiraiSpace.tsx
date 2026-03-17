@@ -3165,16 +3165,16 @@ const MiraiSpace = () => {
                     <img src={f1Logo} alt="F1" className="h-4 w-4 object-contain" /> Formula 1
                   </button>
                   <button
-                    onClick={() => setActiveView(activeView === "manga" ? "feed" : "manga")}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "manga" ? (isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
-                  >
-                    <BookOpen className="h-4 w-4" /> Manga
-                  </button>
-                  <button
                     onClick={() => setActiveView(activeView === "wuwa" ? "feed" : "wuwa")}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "wuwa" ? (isDark ? "bg-cyan-500/20 text-cyan-300" : "bg-cyan-100 text-cyan-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
                   >
                     <img src={wuwaLogo} alt="WuWa" className="h-4 w-4 object-contain" /> Wuthering Waves
+                  </button>
+                  <button
+                    onClick={() => setActiveView(activeView === "manga" ? "feed" : "manga")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "manga" ? (isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                  >
+                    <BookOpen className="h-4 w-4" /> Manga
                   </button>
                   {isClubMember && (
                     <button
