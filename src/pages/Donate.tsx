@@ -104,9 +104,9 @@ const DonatePage = () => {
                   <div className={`h-16 w-16 rounded-full flex items-center justify-center mx-auto ${isDark ? "bg-gray-800" : "bg-pink-50"}`}>
                     <LogIn className={`h-7 w-7 ${isDark ? "text-gray-500" : "text-pink-400"}`} />
                   </div>
-                  <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>Vui lòng đăng nhập để donate</p>
+                  <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("donate.loginRequired")}</p>
                   <Button onClick={() => navigate("/space/auth")} className="bg-pink-500 hover:bg-pink-600 text-white px-6">
-                    <LogIn className="h-4 w-4 mr-2" /> Đăng nhập để donate
+                    <LogIn className="h-4 w-4 mr-2" /> {T("menu.login")}
                   </Button>
                 </div>
               ) : (
