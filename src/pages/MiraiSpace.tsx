@@ -2410,7 +2410,7 @@ const MiraiSpace = () => {
               onClick={() => navigate("/space/auth")}
               className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
             >
-              <LogIn className="h-4 w-4 mr-1.5" /> Đăng nhập
+              <LogIn className="h-4 w-4 mr-1.5" /> {T("menu.login")}
             </Button>
           )}
         </div>
