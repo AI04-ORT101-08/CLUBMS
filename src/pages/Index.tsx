@@ -8,9 +8,13 @@ import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader,
 import miraiLogo from "@/assets/mirai-logo.jpg";
 import bgDesktop from "@/assets/bg-desktop.jpg";
 import bgMobile from "@/assets/bg-mobile.jpg";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 
 const CountdownTimer = ({ targetDate }: { targetDate: Date }) => {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0, ms: 0 });
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
 
   useEffect(() => {
     const calc = () => {
@@ -29,11 +33,11 @@ const CountdownTimer = ({ targetDate }: { targetDate: Date }) => {
   }, [targetDate]);
 
   const items = [
-    { val: timeLeft.days, label: "Ngày" },
-    { val: timeLeft.hours, label: "Giờ" },
-    { val: timeLeft.minutes, label: "Phút" },
-    { val: timeLeft.seconds, label: "Giây" },
-    { val: timeLeft.ms, label: "Ms" },
+    { val: timeLeft.days, label: T("hero.days") },
+    { val: timeLeft.hours, label: T("hero.hours") },
+    { val: timeLeft.minutes, label: T("hero.minutes") },
+    { val: timeLeft.seconds, label: T("hero.seconds") },
+    { val: timeLeft.ms, label: T("hero.ms") },
   ];
 
   return (
@@ -61,10 +65,11 @@ const Index = () => {
   const isMobile = useIsMobile();
   const [assetsLoaded, setAssetsLoaded] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
 
   useEffect(() => {
     if (user && searchParams.get('from') !== 'space') {
-      // External accounts should NOT be redirected to internal pages
       if ((userRole as string) === 'external') return;
       if (userRole) navigate('/admin');
     }
@@ -116,16 +121,13 @@ const Index = () => {
       className="fixed inset-0 flex flex-col items-center justify-center px-4 bg-cover bg-center bg-no-repeat animate-fade-in overflow-hidden"
       style={{ backgroundImage: `url(${bgImage})` }}
     >
-      {/* Overlay with gradient */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/70" />
 
-      {/* Subtle animated particles effect via CSS */}
       <div className="absolute inset-0 opacity-30 pointer-events-none" style={{
         backgroundImage: 'radial-gradient(circle at 20% 50%, hsla(330,70%,70%,0.15) 0%, transparent 50%), radial-gradient(circle at 80% 20%, hsla(200,70%,70%,0.1) 0%, transparent 50%)',
       }} />
 
       <div className="text-center max-w-2xl relative z-10 flex flex-col items-center gap-5 sm:gap-7">
-        {/* Logo with glow */}
         <div className="relative">
           <div className="absolute -inset-3 rounded-full bg-white/10 blur-xl" />
           <img
@@ -135,17 +137,15 @@ const Index = () => {
           />
         </div>
 
-        {/* Title & subtitle */}
         <div className="space-y-2 sm:space-y-3">
           <h1 className="text-5xl sm:text-7xl font-extrabold text-white tracking-tight drop-shadow-lg">
             MyMirai
           </h1>
           <p className="text-sm sm:text-lg text-white/70 max-w-md mx-auto leading-relaxed">
-            Nền tảng quản lý thông minh dành cho Câu lạc bộ Mirai JC
+            {T("hero.subtitle")}
           </p>
         </div>
 
-        {/* Action buttons - 2 columns on mobile, row on desktop */}
         <div className="grid grid-cols-2 sm:flex sm:flex-row gap-2.5 sm:gap-3 w-full sm:w-auto sm:justify-center">
           {isClubMember ? (
             <Button
@@ -171,40 +171,37 @@ const Index = () => {
                 <AlertDialogHeader>
                   <AlertDialogTitle className="text-white text-xl">MiraiSpace</AlertDialogTitle>
                   <AlertDialogDescription className="text-white/70 text-base">
-                    MiraiSpace sẽ ra mắt vào:
+                    {T("hero.spaceLaunch")}
                   </AlertDialogDescription>
                   <CountdownTimer targetDate={new Date("2026-03-18T00:00:00+07:00")} />
                 </AlertDialogHeader>
                 <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-                  <AlertDialogCancel className="bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white rounded-xl">Tắt</AlertDialogCancel>
+                  <AlertDialogCancel className="bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white rounded-xl">{T("hero.close")}</AlertDialogCancel>
                   <AlertDialogAction onClick={() => navigate("/space/auth")} className="bg-[hsla(330,60%,55%,0.6)] border border-[hsla(330,60%,70%,0.3)] text-white hover:bg-[hsla(330,60%,55%,0.8)] rounded-xl">
-                    Đăng ký trước tài khoản
+                    {T("hero.preRegister")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
           )}
 
-          {/* Mua vé */}
           <Button
             size="lg"
             onClick={() => navigate("/payment")}
             className="h-12 sm:h-[52px] text-sm sm:text-base px-5 sm:px-7 shadow-lg hover:shadow-xl transition-all bg-primary/40 text-white hover:bg-primary/55 backdrop-blur-md border border-primary/30 rounded-xl"
           >
             <Ticket className="h-4 w-4 mr-1.5 sm:mr-2" />
-            Mua vé
+            {T("hero.buyTicket")}
           </Button>
 
-          {/* Kiểm tra vé */}
           <Button
             size="lg"
             onClick={() => navigate("/check-ticket")}
             className="h-12 sm:h-[52px] text-sm sm:text-base px-5 sm:px-7 shadow-lg hover:shadow-xl transition-all bg-white/10 text-white hover:bg-white/20 backdrop-blur-md border border-white/20 rounded-xl"
           >
-            Kiểm tra vé
+            {T("hero.checkTicket")}
           </Button>
 
-          {/* Donate */}
           <Button
             size="lg"
             onClick={() => navigate("/donate")}
@@ -215,28 +212,26 @@ const Index = () => {
           </Button>
         </div>
 
-        {/* Login button - separate, subtle */}
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <button className="text-xs sm:text-sm text-white/50 hover:text-white/80 transition-colors underline underline-offset-4 decoration-white/20 hover:decoration-white/40">
-              Đăng nhập thành viên CLB
+              {T("hero.loginClub")}
             </button>
           </AlertDialogTrigger>
           <AlertDialogContent className="bg-[hsla(0,0%,10%,0.8)] backdrop-blur-xl border border-white/20 text-white rounded-2xl">
             <AlertDialogHeader>
-              <AlertDialogTitle className="text-white">Thông báo</AlertDialogTitle>
+              <AlertDialogTitle className="text-white">{T("hero.notice")}</AlertDialogTitle>
               <AlertDialogDescription className="text-white/70">
-                Chức năng này chỉ dành cho thành viên CLB Mirai JC. Bạn có muốn tiếp tục?
+                {T("hero.clubOnly")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel className="bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white rounded-xl">Huỷ</AlertDialogCancel>
-              <AlertDialogAction onClick={() => navigate("/auth")} className="bg-white/15 border border-white/20 text-white hover:bg-white/25 rounded-xl">Tiếp tục</AlertDialogAction>
+              <AlertDialogCancel className="bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white rounded-xl">{T("hero.cancel")}</AlertDialogCancel>
+              <AlertDialogAction onClick={() => navigate("/auth")} className="bg-white/15 border border-white/20 text-white hover:bg-white/25 rounded-xl">{T("hero.continue")}</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
 
-        {/* Social links */}
         <div className="flex gap-3 justify-center items-center pt-1">
           <a
             href="https://www.facebook.com/MiraiJClub"
