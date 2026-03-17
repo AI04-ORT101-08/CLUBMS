@@ -2004,16 +2004,17 @@ const MiraiSpace = () => {
 
   const getBanTimeText = () => {
     if (!banInfo?.banned) return "";
-    if (!banInfo.bannedUntil) return "Vĩnh viễn";
+    if (!banInfo.bannedUntil) return T("ban.permanent");
     const until = new Date(banInfo.bannedUntil);
     const now = new Date();
     const diffMs = until.getTime() - now.getTime();
     const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
     const diffHours = Math.ceil(diffMs / (1000 * 60 * 60));
+    const localeName = systemLang === "ja" ? "ja-JP" : systemLang === "en" ? "en-US" : "vi-VN";
     if (diffDays > 1)
-      return `${diffDays} ngày (đến ${until.toLocaleDateString("vi-VN")} ${until.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })})`;
-    if (diffHours > 0) return `${diffHours} giờ`;
-    return "Sắp hết hạn";
+      return T("ban.days").replace("{0}", String(diffDays)).replace("{1}", `${until.toLocaleDateString(localeName)} ${until.toLocaleTimeString(localeName, { hour: "2-digit", minute: "2-digit" })}`);
+    if (diffHours > 0) return T("ban.hours").replace("{0}", String(diffHours));
+    return T("ban.expiringSoon");
   };
 
   // Launch date gate for non-club members
