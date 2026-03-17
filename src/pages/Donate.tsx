@@ -316,10 +316,10 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
               <QrCode className="h-3.5 w-3.5" /> Thông tin chuyển khoản
             </h3>
             {[
-              { label: "Ngân hàng", value: sepaySettings.bank_name },
-              { label: "Số TK", value: sepaySettings.account_number },
-              { label: "Chủ TK", value: sepaySettings.account_name },
-              { label: "Số tiền", value: `${amount.toLocaleString("vi-VN")} VNĐ`, raw: amount.toString() },
+              { label: T("donate.bank"), value: sepaySettings.bank_name },
+              { label: T("donate.accountNumber"), value: sepaySettings.account_number },
+              { label: T("donate.accountName"), value: sepaySettings.account_name },
+              { label: T("donate.amount"), value: `${amount.toLocaleString("vi-VN")} VNĐ`, raw: amount.toString() },
             ].map(item => (
               <div key={item.label} className="flex items-center justify-between text-xs">
                 <span className={isDark ? "text-gray-500" : "text-gray-400"}>{item.label}</span>
