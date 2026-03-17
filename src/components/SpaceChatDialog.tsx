@@ -658,7 +658,7 @@ const ChatBox = ({ userId, friend, isDark, onBack, onClose, isOnline }: {
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-lg border-2 border-dashed border-pink-400">
           <div className="text-center">
             <ImagePlus className="h-8 w-8 mx-auto text-pink-400 mb-1" />
-            <p className="text-sm text-white font-medium">Thả ảnh/video vào đây</p>
+            <p className="text-sm text-white font-medium">{T("chat.dropMedia")}</p>
           </div>
         </div>
       )}
