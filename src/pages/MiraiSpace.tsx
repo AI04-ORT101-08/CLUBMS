@@ -3396,7 +3396,7 @@ const MiraiSpace = () => {
                                   )}
                                 </div>
                                 <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                                  {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: vi })}
+                                  {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: dateLocale })}
                                 </p>
                               </div>
                               {user && (
