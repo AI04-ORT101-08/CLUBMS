@@ -10,45 +10,48 @@ import { useToast } from '@/hooks/use-toast';
 import miraiLogo from '@/assets/mirai-logo.jpg';
 import { Loader2 } from 'lucide-react';
 import { ForgotPasswordDialog } from '@/components/ForgotPasswordDialog';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { t } from '@/lib/i18n';
+
 const Auth = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const navigate = useNavigate();
-  const {
-    signIn
-  } = useAuth();
-  const {
-    toast
-  } = useToast();
+  const { signIn } = useAuth();
+  const { toast } = useToast();
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      // Normalize email to lowercase
       const normalizedEmail = email.toLowerCase().trim();
-      const {
-        error
-      } = await signIn(normalizedEmail, password);
+      const { error } = await signIn(normalizedEmail, password);
       if (error) throw error;
       toast({
-        title: 'Đăng nhập thành công',
-        description: 'Chào mừng bạn trở lại!'
+        title: T('auth.loginSuccess'),
+        description: T('auth.welcomeBack')
       });
       navigate('/admin');
     } catch (error: any) {
       console.error('Login error:', error);
       toast({
-        title: 'Lỗi',
-        description: error.message === 'Invalid login credentials' ? 'Email hoặc mật khẩu không đúng. Mật khẩu mặc định là MSSV của bạn.' : error.message || 'Có lỗi xảy ra, vui lòng thử lại',
+        title: T('misc.error'),
+        description: error.message === 'Invalid login credentials'
+          ? T('auth.invalidCredentials')
+          : error.message || T('reg.genericError'),
         variant: 'destructive'
       });
     } finally {
       setLoading(false);
     }
   };
-  return <div className="fixed inset-0 flex items-center justify-center p-4 overflow-hidden">
+
+  return (
+    <div className="fixed inset-0 flex items-center justify-center p-4 overflow-hidden">
       <Button
         variant="ghost"
         size="icon"
@@ -64,10 +67,10 @@ const Auth = () => {
           </div>
           <div className="text-center">
             <CardTitle className="text-2xl bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
-              Đăng nhập
+              {T('auth.login')}
             </CardTitle>
             <CardDescription>
-              Đăng nhập vào hệ thống MyMirai
+              {T('auth.loginSystem')}
             </CardDescription>
           </div>
         </CardHeader>
@@ -79,24 +82,24 @@ const Auth = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Mật khẩu</Label>
-              <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="Nhập mật khẩu của bạn" />
+              <Label htmlFor="password">{T('auth.password')}</Label>
+              <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder={T('auth.passwordPlaceholder')} />
               <p className="text-sm text-muted-foreground">
-                Mật khẩu mặc định là MSSV của bạn
+                {T('auth.passwordDefault')}
               </p>
             </div>
 
             <Button type="submit" className="w-full bg-gradient-to-r from-primary to-primary-light hover:opacity-90 text-white shadow-[var(--shadow-glow)]" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Đăng nhập
+              {T('auth.login')}
             </Button>
 
             <div className="flex flex-col gap-2 text-center text-sm">
               <button type="button" onClick={() => setForgotPasswordOpen(true)} className="text-primary hover:underline">
-                Quên mật khẩu?
+                {T('auth.forgotPassword')}
               </button>
               <button type="button" onClick={() => navigate('/register')} className="text-primary hover:underline">
-                Đăng ký tài khoản thành viên CLB
+                {T('auth.registerClub')}
               </button>
             </div>
           </form>
@@ -104,6 +107,7 @@ const Auth = () => {
       </Card>
 
       <ForgotPasswordDialog open={forgotPasswordOpen} onOpenChange={setForgotPasswordOpen} />
-    </div>;
+    </div>
+  );
 };
 export default Auth;

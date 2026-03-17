@@ -9,18 +9,23 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import miraiLogo from "@/assets/mirai-logo.jpg";
-
-const departments = [
-  { value: "design", label: "Design" },
-  { value: "nhân sự", label: "Nhân sự" },
-  { value: "media", label: "Media" },
-  { value: "content", label: "Content" },
-  { value: "tài chính", label: "Tài chính" },
-];
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t } from "@/lib/i18n";
 
 const Register = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const { language: lang } = useLanguage();
+  const T = (key: string) => t(key, lang);
+
+  const departments = [
+    { value: "design", label: "Design" },
+    { value: "nhân sự", label: T("reg.deptHR") },
+    { value: "media", label: "Media" },
+    { value: "content", label: "Content" },
+    { value: "tài chính", label: T("reg.deptFinance") },
+  ];
+
   const [formData, setFormData] = useState({
     fullName: "",
     mssv: "",
@@ -35,24 +40,23 @@ const Register = () => {
     e.preventDefault();
     
     if (!formData.fullName || !formData.mssv || !formData.email || !formData.department || !formData.password) {
-      toast.error("Vui lòng điền đầy đủ thông tin bắt buộc");
+      toast.error(T("reg.fillRequired"));
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      toast.error("Mật khẩu xác nhận không khớp");
+      toast.error(T("reg.passwordMismatch"));
       return;
     }
 
     if (formData.password.length < 6) {
-      toast.error("Mật khẩu phải có ít nhất 6 ký tự");
+      toast.error(T("reg.passwordMinLength"));
       return;
     }
 
     setLoading(true);
 
     try {
-      // Check if email already exists
       const { data: existingEmail } = await supabase
         .from("registration_requests")
         .select("id")
@@ -61,12 +65,11 @@ const Register = () => {
         .maybeSingle();
 
       if (existingEmail) {
-        toast.error("Email này đã có yêu cầu đăng ký đang chờ xử lý");
+        toast.error(T("reg.emailPending"));
         setLoading(false);
         return;
       }
 
-      // Check if MSSV already exists
       const { data: existingMssv } = await supabase
         .from("registration_requests")
         .select("id")
@@ -75,36 +78,35 @@ const Register = () => {
         .maybeSingle();
 
       if (existingMssv) {
-        toast.error("MSSV này đã có yêu cầu đăng ký đang chờ xử lý");
+        toast.error(T("reg.mssvPending"));
         setLoading(false);
         return;
       }
 
-      // Insert registration request
       const { error } = await supabase.from("registration_requests").insert({
         full_name: formData.fullName,
         mssv: formData.mssv,
         email: formData.email.toLowerCase(),
         phone: formData.phone || null,
         department: formData.department as any,
-        password_hash: formData.password, // Will be used when creating the account
+        password_hash: formData.password,
       });
 
       if (error) {
         console.error("Registration error:", error);
         if (error.code === "23505") {
-          toast.error("Email hoặc MSSV đã tồn tại trong hệ thống");
+          toast.error(T("reg.duplicateError"));
         } else {
-          toast.error("Có lỗi xảy ra. Vui lòng thử lại sau.");
+          toast.error(T("reg.genericError"));
         }
         return;
       }
 
-      toast.success("Đã gửi yêu cầu đăng ký thành công! Vui lòng chờ admin phê duyệt.");
+      toast.success(T("reg.success"));
       navigate("/");
     } catch (error) {
       console.error("Registration error:", error);
-      toast.error("Có lỗi xảy ra. Vui lòng thử lại sau.");
+      toast.error(T("reg.genericError"));
     } finally {
       setLoading(false);
     }
@@ -116,10 +118,10 @@ const Register = () => {
         <div className="text-center mb-6">
           <img src={miraiLogo} alt="Mirai JC Logo" className="h-20 w-20 rounded-full object-cover mx-auto shadow-[var(--shadow-large)] mb-4" />
           <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
-            Đăng ký tài khoản
+            {T("reg.title")}
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Điền thông tin để đăng ký làm thành viên CLB
+            {T("reg.subtitle")}
           </p>
         </div>
 
@@ -127,16 +129,16 @@ const Register = () => {
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-lg">
               <UserPlus className="h-5 w-5 text-primary" />
-              Thông tin đăng ký
+              {T("reg.formTitle")}
             </CardTitle>
             <CardDescription>
-              Yêu cầu sẽ được admin xem xét và phê duyệt
+              {T("reg.formDesc")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="fullName">Họ và tên *</Label>
+                <Label htmlFor="fullName">{T("reg.fullName")} *</Label>
                 <Input
                   id="fullName"
                   placeholder="Nguyễn Văn A"
@@ -147,7 +149,7 @@ const Register = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="mssv">MSSV *</Label>
+                <Label htmlFor="mssv">{T("reg.mssv")} *</Label>
                 <Input
                   id="mssv"
                   placeholder="SE123456"
@@ -170,7 +172,7 @@ const Register = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="phone">Số điện thoại</Label>
+                <Label htmlFor="phone">{T("reg.phone")}</Label>
                 <Input
                   id="phone"
                   placeholder="0123456789"
@@ -180,13 +182,13 @@ const Register = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="department">Ban *</Label>
+                <Label htmlFor="department">{T("reg.department")} *</Label>
                 <Select
                   value={formData.department}
                   onValueChange={(value) => setFormData({ ...formData, department: value })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Chọn ban" />
+                    <SelectValue placeholder={T("reg.selectDept")} />
                   </SelectTrigger>
                   <SelectContent>
                     {departments.map((dept) => (
@@ -199,11 +201,11 @@ const Register = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">Mật khẩu *</Label>
+                <Label htmlFor="password">{T("auth.password")} *</Label>
                 <Input
                   id="password"
                   type="password"
-                  placeholder="Ít nhất 6 ký tự"
+                  placeholder={T("reg.minChars")}
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   required
@@ -211,11 +213,11 @@ const Register = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Xác nhận mật khẩu *</Label>
+                <Label htmlFor="confirmPassword">{T("reg.confirmPassword")} *</Label>
                 <Input
                   id="confirmPassword"
                   type="password"
-                  placeholder="Nhập lại mật khẩu"
+                  placeholder={T("reg.confirmPlaceholder")}
                   value={formData.confirmPassword}
                   onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                   required
@@ -223,7 +225,7 @@ const Register = () => {
               </div>
 
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "Đang gửi..." : "Gửi yêu cầu đăng ký"}
+                {loading ? T("reg.submitting") : T("reg.submit")}
               </Button>
             </form>
           </CardContent>
@@ -235,7 +237,7 @@ const Register = () => {
           onClick={() => navigate("/")}
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
-          Quay lại trang chủ
+          {T("reg.backHome")}
         </Button>
       </div>
     </div>
