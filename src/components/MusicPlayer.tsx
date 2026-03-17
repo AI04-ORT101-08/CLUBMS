@@ -644,7 +644,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
 
                 {/* Loop */}
                 <Button variant="ghost" size="icon" onClick={cycleLoop} className={`h-7 w-7 md:h-8 md:w-8 ${loopMode !== "off" ? "text-pink-500" : (isDark ? "text-gray-400 hover:text-white hover:bg-gray-800" : "text-gray-500 hover:text-gray-900 hover:bg-gray-200")}`}
-                  title={loopMode === "off" ? "Lặp: tắt" : loopMode === "one" ? "Lặp: 1 bài" : "Lặp: tất cả"}
+                  title={loopMode === "off" ? T("music.loopOff") : loopMode === "one" ? T("music.loopOne") : T("music.loopAll")}
                 >
                   {loopMode === "one" ? <Repeat1 className="h-3.5 w-3.5 md:h-4 md:w-4" /> : <Repeat className="h-3.5 w-3.5 md:h-4 md:w-4" />}
                 </Button>
