@@ -2257,7 +2257,7 @@ const MiraiSpace = () => {
                           </div>
                           {friend.last_message_at && (
                             <span className={`text-[10px] shrink-0 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
-                              {formatDistanceToNow(new Date(friend.last_message_at), { addSuffix: false, locale: vi })}
+                              {formatDistanceToNow(new Date(friend.last_message_at), { addSuffix: false, locale: dateLocale })}
                             </span>
                           )}
                         </button>
