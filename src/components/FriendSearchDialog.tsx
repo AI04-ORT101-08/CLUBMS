@@ -142,9 +142,9 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
       setResults(prev => prev.map(r =>
         r.id === addresseeId ? { ...r, friendship_status: "pending_sent" as const } : r
       ));
-      toast({ title: "Đã gửi lời mời kết bạn!" });
+      toast({ title: T("friendSearch.requestSent") });
     } catch (err: any) {
-      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+      toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
     }
     setActionLoading(null);
   };
