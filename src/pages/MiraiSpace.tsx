@@ -2381,7 +2381,7 @@ const MiraiSpace = () => {
                         onClick={() => navigate("/admin")}
                         className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}
                       >
-                        <ArrowRightLeft className="h-4 w-4 mr-2" /> Tài khoản nội bộ
+                        <ArrowRightLeft className="h-4 w-4 mr-2" /> {T("menu.internalAccount")}
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem
