@@ -3918,7 +3918,7 @@ const MiraiSpace = () => {
                 >
                   <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
                     <UserCheck className="h-3.5 w-3.5 inline mr-1" />
-                    Bạn bè ({friendsList.length})
+                    {T("friends.count")} ({friendsList.length})
                   </h3>
 
                   {/* Friend Requests sub-section */}
