@@ -597,7 +597,7 @@ const SpaceProfile = () => {
                     <div className="flex gap-2">
                       <Input value={newName} onChange={(e) => setNewName(e.target.value)}
                         className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
-                        placeholder="Nhập tên mới" disabled={savingName} />
+                        placeholder={T("profile.namePlaceholder")} disabled={savingName} />
                       <Button size="sm" className={`h-8 px-2 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`} onClick={handleSaveName} disabled={savingName || !newName.trim()}>
                         {savingName ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                       </Button>
