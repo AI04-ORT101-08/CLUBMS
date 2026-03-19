@@ -438,7 +438,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
         });
         const cappedReposts = Object.values(repostsByDay).reduce((sum, count) => sum + Math.min(count, 5), 0);
 
-        const totalProgress = (Math.min(postDays, 14) / 14 + Math.min(userLikes, 10) / 10 + Math.min(cappedReposts, 12) / 12) / 3 * 100;
+        const totalProgress = (Math.min(postDays, 5) / 5 + Math.min(userLikes, 10) / 10 + Math.min(cappedReposts, 12) / 12) / 3 * 100;
 
         return {
           id: uid,
