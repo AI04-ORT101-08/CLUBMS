@@ -2973,6 +2973,7 @@ const MiraiSpace = () => {
                   setMobileTab("home");
                 }
               },
+              { icon: Bot, label: "Discord", onClick: () => navigate("/discord") },
               ...(isClubMember
                 ? [{ icon: ArrowRightLeft, label: T("menu.internalAccount"), onClick: () => navigate("/admin") }]
                 : []),
