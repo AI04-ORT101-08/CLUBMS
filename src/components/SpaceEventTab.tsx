@@ -93,9 +93,9 @@ const SpaceEventTab = ({ isDark, userId }: SpaceEventTabProps) => {
 
       const totalLikes = userLikes?.length || 0;
 
-      setMissions({ postDays: Math.min(postDays, 14), totalLikes: Math.min(totalLikes, 10), totalReposts: Math.min(cappedReposts, 12) });
+      setMissions({ postDays: Math.min(postDays, 5), totalLikes: Math.min(totalLikes, 10), totalReposts: Math.min(cappedReposts, 12) });
 
-      const isComplete = postDays >= 14 && totalLikes >= 10 && cappedReposts >= 12;
+      const isComplete = postDays >= 5 && totalLikes >= 10 && cappedReposts >= 12;
       setAllComplete(isComplete);
 
       // Check if voucher already granted
@@ -161,7 +161,7 @@ const SpaceEventTab = ({ isDark, userId }: SpaceEventTabProps) => {
       icon: Pencil,
       label: "Đăng ít nhất 1 bài viết mỗi ngày",
       current: missions.postDays,
-      target: 14,
+      target: 5,
       unit: "ngày",
       color: "text-blue-400",
       bgColor: isDark ? "bg-blue-500/10" : "bg-blue-50",
