@@ -149,13 +149,12 @@ Deno.serve(async (req) => {
 
         const displayName = profile?.full_name || profile?.email || email;
 
-        // Update discord link with real user_id
+        // Update discord link with real user_id (keep login_state so bot can poll result)
         await supabase
           .from("discord_links")
           .update({
             user_id: authData.user.id,
             linked_at: new Date().toISOString(),
-            login_state: null, // clear state after use
             login_state_expires_at: null,
             updated_at: new Date().toISOString(),
           })
