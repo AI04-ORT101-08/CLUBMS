@@ -109,6 +109,42 @@ export type Database = {
           },
         ]
       }
+      discord_links: {
+        Row: {
+          created_at: string
+          discord_user_id: string
+          discord_username: string | null
+          id: string
+          linked_at: string | null
+          login_state: string | null
+          login_state_expires_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          discord_user_id: string
+          discord_username?: string | null
+          id?: string
+          linked_at?: string | null
+          login_state?: string | null
+          login_state_expires_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          discord_user_id?: string
+          discord_username?: string | null
+          id?: string
+          linked_at?: string | null
+          login_state?: string | null
+          login_state_expires_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       donations: {
         Row: {
           amount: number

@@ -29,3 +29,5 @@ project_id = "dzvfqvfqndajavhgyzod"
     verify_jwt = false
   [functions.verify-speaker-payment]
     verify_jwt = false
+  [functions.discord-bot-api]
+    verify_jwt = false

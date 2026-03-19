@@ -1,7 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   Users, UserCog, UserPlus, Calendar, Gamepad2, FileSpreadsheet,
-  Monitor, Volume2, Settings, Bug, Sparkles, Radio, LayoutDashboard, Home, PanelLeftClose, PanelRightClose
+  Monitor, Volume2, Settings, Bug, Sparkles, Radio, LayoutDashboard, Home, PanelLeftClose, PanelRightClose, Bot
 } from "lucide-react";
 import {
   Sidebar,
@@ -49,6 +49,7 @@ const AdminSidebar = ({
     { label: 'Google Sheets', icon: FileSpreadsheet, path: '/google-sheets', color: 'text-green-400' },
     { label: 'Kiosk', icon: Monitor, path: '/kiosk-admin', color: 'text-sky-400' },
     { label: 'Speaker', icon: Volume2, path: '/speaker-admin', color: 'text-teal-400' },
+    { label: 'Discord', icon: Bot, path: '/discord', color: 'text-indigo-400' },
   ];
 
   const systemItems = [

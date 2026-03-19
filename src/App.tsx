@@ -52,6 +52,8 @@ import BugReportDetail from "./pages/BugReportDetail";
 import KioskAdmin from "./pages/KioskAdmin";
 import SpeakerAdmin from "./pages/SpeakerAdmin";
 import Donate from "./pages/Donate";
+import Discord from "./pages/Discord";
+import DiscordAuth from "./pages/DiscordAuth";
 import Footer from "./components/Footer";
 import BugReportBubble from "./components/BugReportBubble";
 import PageTransition from "./components/PageTransition";
@@ -107,6 +109,8 @@ const AnimatedRoutes = () => {
         <Route path="/kiosk-admin" element={<ProtectedRoute requireAdmin><P><KioskAdmin /></P></ProtectedRoute>} />
         <Route path="/speaker-admin" element={<ProtectedRoute requireAdmin><P><SpeakerAdmin /></P></ProtectedRoute>} />
         <Route path="/donate" element={<P><Donate /></P>} />
+        <Route path="/discord" element={<P><Discord /></P>} />
+        <Route path="/auth/discord" element={<P><DiscordAuth /></P>} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<P><NotFound /></P>} />
       </Routes>
