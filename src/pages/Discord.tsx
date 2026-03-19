@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bot, ExternalLink, Link2, CheckCircle, ArrowLeft, Copy, Check, Code2, Globe, Key, Send } from "lucide-react";
+import { Bot, ExternalLink, Link2, CheckCircle, ArrowLeft, Copy, Check, Code2, Globe, Key, Send, Construction } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
