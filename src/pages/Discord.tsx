@@ -10,6 +10,7 @@ const Discord = () => {
   const [copied, setCopied] = useState<string | null>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { isSuperAdmin } = useAuth();
 
   // Use MiraiSpace-style theme (check localStorage)
   const [isDark, setIsDark] = useState(() => {
