@@ -443,7 +443,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
         return {
           id: uid,
           profile,
-          postDays: Math.min(postDays, 14),
+          postDays: Math.min(postDays, 5),
           totalLikes: Math.min(userLikes, 10),
           totalReposts: Math.min(cappedReposts, 12),
           totalPosts: userPosts.length,
