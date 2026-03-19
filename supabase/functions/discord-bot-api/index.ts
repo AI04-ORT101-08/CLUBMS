@@ -42,8 +42,8 @@ Deno.serve(async (req) => {
       const action = url.searchParams.get("action");
 
       if (action === "invite-url") {
-        const clientId = Deno.env.get("DISCORD_CLIENT_ID") || "YOUR_BOT_CLIENT_ID";
-        const inviteUrl = `https://discord.com/oauth2/authorize?client_id=${clientId}&scope=bot&permissions=2147483648`;
+        const clientId = Deno.env.get("DISCORD_CLIENT_ID") || "1484191012808032416";
+        const inviteUrl = `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=2150696960&integration_type=0&scope=bot+applications.commands`;
 
         return new Response(JSON.stringify({ url: inviteUrl }), {
           headers: jsonHeaders,
