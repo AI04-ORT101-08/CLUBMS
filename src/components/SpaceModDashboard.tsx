@@ -448,7 +448,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
           totalReposts: Math.min(cappedReposts, 12),
           totalPosts: userPosts.length,
           totalProgress: Math.round(totalProgress),
-          isComplete: postDays >= 14 && userLikes >= 10 && cappedReposts >= 12,
+          isComplete: postDays >= 5 && userLikes >= 10 && cappedReposts >= 12,
           voucher,
           isDisqualified: voucher ? (voucher as any).is_used === true && !(voucher as any).used_for_registration_id : false,
         };
