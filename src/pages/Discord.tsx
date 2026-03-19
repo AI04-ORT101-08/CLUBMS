@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bot, ExternalLink, Link2, CheckCircle, ArrowLeft, Copy, Check, Code2, Globe, Key, Send } from "lucide-react";
+import { Bot, ExternalLink, Link2, CheckCircle, ArrowLeft, Copy, Check, Code2, Globe, Key, Send, Construction } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -109,6 +109,32 @@ const Discord = () => {
     { icon: Link2, title: "Dùng lệnh /login", desc: "Trong Discord, gõ /login hoặc ?login để nhận link đăng nhập MyMirai." },
     { icon: CheckCircle, title: "Liên kết tài khoản", desc: "Đăng nhập trên web, bot sẽ xác nhận thành công ngay trên Discord." },
   ];
+
+  if (!isSuperAdmin) {
+    return (
+      <div className={`min-h-screen ${isDark ? "bg-gray-950 text-gray-100" : "bg-gray-50 text-gray-900"}`}>
+        <div className={`fixed inset-0 z-0 ${isDark ? "bg-gray-950" : "bg-gray-50"}`} />
+        <div className={`sticky top-0 z-50 ${isDark ? "bg-gray-950 border-b border-gray-800" : "bg-white border-b border-gray-200"}`}>
+          <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-3">
+            <button onClick={() => navigate(-1)} className={`p-2 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800" : "hover:bg-gray-100"}`}>
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <Bot className="h-5 w-5 text-[#5865F2]" />
+            <h1 className="font-bold text-base">Discord Bot</h1>
+          </div>
+        </div>
+        <div className="relative z-10 flex flex-col items-center justify-center min-h-[60vh] px-4 text-center">
+          <div className={`inline-flex items-center justify-center w-20 h-20 rounded-2xl mb-6 ${isDark ? "bg-amber-500/10" : "bg-amber-500/10"}`}>
+            <Construction className="w-10 h-10 text-amber-500" />
+          </div>
+          <h2 className="text-xl font-bold mb-2">Tính năng đang phát triển</h2>
+          <p className={`text-sm max-w-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+            Tính năng Discord Bot hiện đang trong quá trình phát triển. Vui lòng quay lại sau!
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`min-h-screen ${isDark ? "bg-gray-950 text-gray-100" : "bg-gray-50 text-gray-900"}`}>
