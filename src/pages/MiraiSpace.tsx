@@ -49,6 +49,7 @@ import {
   Calendar,
   Music,
   BookOpen,
+  Bot,
 } from "lucide-react";
 import { Languages } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -2972,6 +2973,7 @@ const MiraiSpace = () => {
                   setMobileTab("home");
                 }
               },
+              { icon: Bot, label: "Discord", onClick: () => navigate("/discord") },
               ...(isClubMember
                 ? [{ icon: ArrowRightLeft, label: T("menu.internalAccount"), onClick: () => navigate("/admin") }]
                 : []),
@@ -3176,6 +3178,12 @@ const MiraiSpace = () => {
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "manga" ? (isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
                   >
                     <BookOpen className="h-4 w-4" /> Manga
+                  </button>
+                  <button
+                    onClick={() => navigate("/discord")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-indigo-400 hover:bg-gray-800" : "text-indigo-500 hover:bg-indigo-50"}`}
+                  >
+                    <Bot className="h-4 w-4" /> Discord
                   </button>
                   {isClubMember && (
                     <button
