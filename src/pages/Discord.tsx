@@ -124,7 +124,7 @@ const Discord = () => {
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
+      <div className="relative z-10 max-w-3xl mx-auto px-4 py-6 space-y-6">
         {/* Hero */}
         <div className="text-center py-4">
           <div className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4 ${isDark ? "bg-[#5865F2]/20" : "bg-[#5865F2]/10"}`}>
