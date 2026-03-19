@@ -52,6 +52,8 @@ import BugReportDetail from "./pages/BugReportDetail";
 import KioskAdmin from "./pages/KioskAdmin";
 import SpeakerAdmin from "./pages/SpeakerAdmin";
 import Donate from "./pages/Donate";
+import Discord from "./pages/Discord";
+import DiscordAuth from "./pages/DiscordAuth";
 import Footer from "./components/Footer";
 import BugReportBubble from "./components/BugReportBubble";
 import PageTransition from "./components/PageTransition";
