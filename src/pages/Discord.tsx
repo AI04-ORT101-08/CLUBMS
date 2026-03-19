@@ -286,6 +286,7 @@ const Discord = () => {
             {botCode}
           </pre>
         </div>
+        </>)}
 
         <div className="pb-8" />
       </div>
