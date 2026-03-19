@@ -149,13 +149,12 @@ Deno.serve(async (req) => {
 
         const displayName = profile?.full_name || profile?.email || email;
 
-        // Update discord link with real user_id
+        // Update discord link with real user_id (keep login_state so bot can poll result)
         await supabase
           .from("discord_links")
           .update({
             user_id: authData.user.id,
             linked_at: new Date().toISOString(),
-            login_state: null, // clear state after use
             login_state_expires_at: null,
             updated_at: new Date().toISOString(),
           })
@@ -182,9 +181,35 @@ Deno.serve(async (req) => {
           .single();
 
         if (!data) {
-          // State was cleared = login completed, find by other means
           return new Response(
-            JSON.stringify({ status: "completed" }),
+            JSON.stringify({ status: "expired" }),
+            { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+
+        // Check if login completed (linked_at is set and user_id is not placeholder)
+        if (data.linked_at && data.user_id !== "00000000-0000-0000-0000-000000000000") {
+          // Get profile name
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("full_name, email")
+            .eq("id", data.user_id)
+            .single();
+
+          const displayName = profile?.full_name || profile?.email || "Unknown";
+
+          // Clear login_state now that bot has received the result
+          await supabase
+            .from("discord_links")
+            .update({ login_state: null })
+            .eq("id", data.id);
+
+          return new Response(
+            JSON.stringify({
+              status: "completed",
+              discordUserId: data.discord_user_id,
+              username: displayName,
+            }),
             { headers: { ...corsHeaders, "Content-Type": "application/json" } }
           );
         }
