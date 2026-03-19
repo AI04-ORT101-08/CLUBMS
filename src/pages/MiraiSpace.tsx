@@ -3179,6 +3179,12 @@ const MiraiSpace = () => {
                   >
                     <BookOpen className="h-4 w-4" /> Manga
                   </button>
+                  <button
+                    onClick={() => navigate("/discord")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-indigo-400 hover:bg-gray-800" : "text-indigo-500 hover:bg-indigo-50"}`}
+                  >
+                    <Bot className="h-4 w-4" /> Discord
+                  </button>
                   {isClubMember && (
                     <button
                       onClick={() => navigate("/admin")}
