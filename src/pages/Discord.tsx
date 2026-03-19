@@ -110,8 +110,11 @@ const Discord = () => {
 
   return (
     <div className={`min-h-screen ${isDark ? "bg-gray-950 text-gray-100" : "bg-gray-50 text-gray-900"}`}>
+      {/* Full-screen background to prevent overscroll bleed */}
+      <div className={`fixed inset-0 z-0 ${isDark ? "bg-gray-950" : "bg-gray-50"}`} />
+
       {/* Header */}
-      <div className={`sticky top-0 z-50 ${isDark ? "bg-gray-950/95 border-b border-gray-800" : "bg-white/95 border-b border-gray-200"} backdrop-blur-sm`}>
+      <div className={`sticky top-0 z-50 ${isDark ? "bg-gray-950 border-b border-gray-800" : "bg-white border-b border-gray-200"}`}>
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-3">
           <button onClick={() => navigate(-1)} className={`p-2 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800" : "hover:bg-gray-100"}`}>
             <ArrowLeft className="h-5 w-5" />
