@@ -1419,7 +1419,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                           <div className="grid grid-cols-3 gap-2">
                             <div className={`text-center py-1 rounded-lg ${isDark ? "bg-blue-500/5" : "bg-blue-50"}`}>
                               <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Bài đăng</p>
-                              <p className={`text-xs font-bold ${isDark ? "text-blue-400" : "text-blue-600"}`}>{u.postDays}/14 ngày</p>
+                              <p className={`text-xs font-bold ${isDark ? "text-blue-400" : "text-blue-600"}`}>{u.postDays}/5 ngày</p>
                             </div>
                             <div className={`text-center py-1 rounded-lg ${isDark ? "bg-pink-500/5" : "bg-pink-50"}`}>
                               <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Like</p>
