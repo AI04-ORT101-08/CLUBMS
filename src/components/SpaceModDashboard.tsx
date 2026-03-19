@@ -438,17 +438,17 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
         });
         const cappedReposts = Object.values(repostsByDay).reduce((sum, count) => sum + Math.min(count, 5), 0);
 
-        const totalProgress = (Math.min(postDays, 14) / 14 + Math.min(userLikes, 10) / 10 + Math.min(cappedReposts, 12) / 12) / 3 * 100;
+        const totalProgress = (Math.min(postDays, 5) / 5 + Math.min(userLikes, 10) / 10 + Math.min(cappedReposts, 12) / 12) / 3 * 100;
 
         return {
           id: uid,
           profile,
-          postDays: Math.min(postDays, 14),
+          postDays: Math.min(postDays, 5),
           totalLikes: Math.min(userLikes, 10),
           totalReposts: Math.min(cappedReposts, 12),
           totalPosts: userPosts.length,
           totalProgress: Math.round(totalProgress),
-          isComplete: postDays >= 14 && userLikes >= 10 && cappedReposts >= 12,
+          isComplete: postDays >= 5 && userLikes >= 10 && cappedReposts >= 12,
           voucher,
           isDisqualified: voucher ? (voucher as any).is_used === true && !(voucher as any).used_for_registration_id : false,
         };
@@ -1419,7 +1419,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                           <div className="grid grid-cols-3 gap-2">
                             <div className={`text-center py-1 rounded-lg ${isDark ? "bg-blue-500/5" : "bg-blue-50"}`}>
                               <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Bài đăng</p>
-                              <p className={`text-xs font-bold ${isDark ? "text-blue-400" : "text-blue-600"}`}>{u.postDays}/14 ngày</p>
+                              <p className={`text-xs font-bold ${isDark ? "text-blue-400" : "text-blue-600"}`}>{u.postDays}/5 ngày</p>
                             </div>
                             <div className={`text-center py-1 rounded-lg ${isDark ? "bg-pink-500/5" : "bg-pink-50"}`}>
                               <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Like</p>
