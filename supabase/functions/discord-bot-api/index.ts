@@ -2,9 +2,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+const jsonHeaders = {
+  ...corsHeaders,
+  "Content-Type": "application/json",
+};
+
+const PLACEHOLDER_USER_ID = "00000000-0000-0000-0000-000000000000";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -12,71 +18,91 @@ Deno.serve(async (req) => {
   }
 
   const url = new URL(req.url);
-  const path = url.pathname.split("/").pop();
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const supabase = createClient(supabaseUrl, serviceKey);
+  if (!supabaseUrl || !serviceKey || !anonKey) {
+    return new Response(JSON.stringify({ error: "Missing server configuration" }), {
+      status: 500,
+      headers: jsonHeaders,
+    });
+  }
+
+  const adminSupabase = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const authSupabase = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
   try {
-    // GET /discord-bot-api?action=invite-url
     if (req.method === "GET") {
       const action = url.searchParams.get("action");
 
       if (action === "invite-url") {
         const clientId = Deno.env.get("DISCORD_CLIENT_ID") || "YOUR_BOT_CLIENT_ID";
         const inviteUrl = `https://discord.com/oauth2/authorize?client_id=${clientId}&scope=bot&permissions=2147483648`;
+
         return new Response(JSON.stringify({ url: inviteUrl }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: jsonHeaders,
         });
       }
 
       if (action === "bot-logs") {
-        const { data, error } = await supabase
+        const { data, error } = await adminSupabase
           .from("discord_links")
           .select("*")
           .not("linked_at", "is", null)
           .order("linked_at", { ascending: false })
           .limit(50);
 
+        if (error) {
+          return new Response(JSON.stringify({ error: error.message }), {
+            status: 500,
+            headers: jsonHeaders,
+          });
+        }
+
         return new Response(JSON.stringify({ logs: data || [] }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: jsonHeaders,
         });
       }
 
       return new Response(JSON.stringify({ error: "Unknown action" }), {
         status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: jsonHeaders,
       });
     }
 
-    // POST requests
     if (req.method === "POST") {
       const body = await req.json();
       const action = body.action;
 
-      // Generate login link - called by Discord bot
       if (action === "generate-login-link") {
         const { discordUserId, discordUsername } = body;
+
         if (!discordUserId) {
-          return new Response(
-            JSON.stringify({ error: "discordUserId is required" }),
-            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-          );
+          return new Response(JSON.stringify({ error: "discordUserId is required" }), {
+            status: 400,
+            headers: jsonHeaders,
+          });
         }
 
         const state = crypto.randomUUID();
-        const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString(); // 10 min
+        const now = new Date().toISOString();
+        const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
-        // Upsert: if discord user already has a pending state, update it
-        const { error } = await supabase.from("discord_links").upsert(
+        const { error } = await adminSupabase.from("discord_links").upsert(
           {
             discord_user_id: discordUserId,
             discord_username: discordUsername || null,
             login_state: state,
             login_state_expires_at: expiresAt,
-            user_id: "00000000-0000-0000-0000-000000000000", // placeholder until login
-            updated_at: new Date().toISOString(),
+            linked_at: null,
+            user_id: PLACEHOLDER_USER_ID,
+            updated_at: now,
           },
           { onConflict: "discord_user_id" }
         );
@@ -84,7 +110,7 @@ Deno.serve(async (req) => {
         if (error) {
           return new Response(JSON.stringify({ error: error.message }), {
             status: 500,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            headers: jsonHeaders,
           });
         }
 
@@ -92,65 +118,64 @@ Deno.serve(async (req) => {
         const loginUrl = `${siteUrl}/auth/discord?state=${state}`;
 
         return new Response(JSON.stringify({ loginUrl, state }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: jsonHeaders,
         });
       }
 
-      // Discord login - called by frontend /auth/discord page
       if (action === "discord-login") {
         const { state, email, password } = body;
+
         if (!state || !email || !password) {
-          return new Response(
-            JSON.stringify({ error: "state, email, password are required" }),
-            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-          );
+          return new Response(JSON.stringify({ error: "state, email, password are required" }), {
+            status: 400,
+            headers: jsonHeaders,
+          });
         }
 
-        // Verify state exists and not expired
-        const { data: linkData, error: linkError } = await supabase
+        const { data: linkData, error: linkError } = await adminSupabase
           .from("discord_links")
           .select("*")
           .eq("login_state", state)
-          .single();
+          .maybeSingle();
 
         if (linkError || !linkData) {
-          return new Response(
-            JSON.stringify({ error: "Invalid or expired state" }),
-            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-          );
+          return new Response(JSON.stringify({ error: "Invalid or expired state" }), {
+            status: 400,
+            headers: jsonHeaders,
+          });
         }
 
-        if (new Date(linkData.login_state_expires_at) < new Date()) {
-          return new Response(
-            JSON.stringify({ error: "Login link has expired" }),
-            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-          );
+        if (
+          !linkData.login_state_expires_at ||
+          new Date(linkData.login_state_expires_at) < new Date()
+        ) {
+          return new Response(JSON.stringify({ error: "Login link has expired" }), {
+            status: 400,
+            headers: jsonHeaders,
+          });
         }
 
-        // Try to sign in with Supabase Auth
-        const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+        const { data: authData, error: authError } = await authSupabase.auth.signInWithPassword({
           email,
           password,
         });
 
         if (authError || !authData.user) {
-          return new Response(
-            JSON.stringify({ error: "Invalid credentials" }),
-            { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-          );
+          return new Response(JSON.stringify({ error: "Invalid credentials" }), {
+            status: 401,
+            headers: jsonHeaders,
+          });
         }
 
-        // Get profile name
-        const { data: profile } = await supabase
+        const { data: profile } = await adminSupabase
           .from("profiles")
           .select("full_name, email")
           .eq("id", authData.user.id)
-          .single();
+          .maybeSingle();
 
         const displayName = profile?.full_name || profile?.email || email;
 
-        // Update discord link with real user_id (keep login_state so bot can poll result)
-        await supabase
+        const { error: updateError } = await adminSupabase
           .from("discord_links")
           .update({
             user_id: authData.user.id,
@@ -160,6 +185,14 @@ Deno.serve(async (req) => {
           })
           .eq("id", linkData.id);
 
+        if (updateError) {
+          console.error("Failed to finalize discord login", updateError);
+          return new Response(JSON.stringify({ error: "Không thể hoàn tất liên kết tài khoản" }), {
+            status: 500,
+            headers: jsonHeaders,
+          });
+        }
+
         return new Response(
           JSON.stringify({
             success: true,
@@ -167,70 +200,105 @@ Deno.serve(async (req) => {
             username: displayName,
             message: `Đăng nhập thành công: ${displayName}`,
           }),
-          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          { headers: jsonHeaders }
         );
       }
 
-      // Check login status - polled by Discord bot after generating link
       if (action === "check-login-status") {
-        const { state } = body;
-        const { data } = await supabase
-          .from("discord_links")
-          .select("*")
-          .eq("login_state", state)
-          .single();
+        const { state, discordUserId } = body;
 
-        if (!data) {
-          return new Response(
-            JSON.stringify({ status: "expired" }),
-            { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-          );
+        if (!state && !discordUserId) {
+          return new Response(JSON.stringify({ error: "state or discordUserId is required" }), {
+            status: 400,
+            headers: jsonHeaders,
+          });
         }
 
-        // Check if login completed (linked_at is set and user_id is not placeholder)
-        if (data.linked_at && data.user_id !== "00000000-0000-0000-0000-000000000000") {
-          // Get profile name
-          const { data: profile } = await supabase
+        let linkData = null;
+
+        if (state) {
+          const { data } = await adminSupabase
+            .from("discord_links")
+            .select("*")
+            .eq("login_state", state)
+            .maybeSingle();
+
+          linkData = data;
+        }
+
+        if (!linkData && discordUserId) {
+          const { data } = await adminSupabase
+            .from("discord_links")
+            .select("*")
+            .eq("discord_user_id", discordUserId)
+            .order("updated_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          linkData = data;
+        }
+
+        if (!linkData) {
+          return new Response(JSON.stringify({ status: "expired" }), {
+            headers: jsonHeaders,
+          });
+        }
+
+        if (linkData.user_id !== PLACEHOLDER_USER_ID && linkData.linked_at) {
+          const { data: profile } = await adminSupabase
             .from("profiles")
             .select("full_name, email")
-            .eq("id", data.user_id)
-            .single();
+            .eq("id", linkData.user_id)
+            .maybeSingle();
 
-          const displayName = profile?.full_name || profile?.email || "Unknown";
+          const displayName = profile?.full_name || profile?.email || linkData.discord_username || "Unknown";
 
-          // Clear login_state now that bot has received the result
-          await supabase
+          const { error: clearStateError } = await adminSupabase
             .from("discord_links")
-            .update({ login_state: null })
-            .eq("id", data.id);
+            .update({ login_state: null, updated_at: new Date().toISOString() })
+            .eq("id", linkData.id);
+
+          if (clearStateError) {
+            console.error("Failed to clear login state", clearStateError);
+          }
 
           return new Response(
             JSON.stringify({
               status: "completed",
-              discordUserId: data.discord_user_id,
+              discordUserId: linkData.discord_user_id,
               username: displayName,
             }),
-            { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+            { headers: jsonHeaders }
           );
         }
 
-        return new Response(
-          JSON.stringify({ status: "pending" }),
-          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        if (
+          linkData.login_state_expires_at &&
+          new Date(linkData.login_state_expires_at) < new Date()
+        ) {
+          return new Response(JSON.stringify({ status: "expired" }), {
+            headers: jsonHeaders,
+          });
+        }
+
+        return new Response(JSON.stringify({ status: "pending" }), {
+          headers: jsonHeaders,
+        });
       }
 
       return new Response(JSON.stringify({ error: "Unknown action" }), {
         status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: jsonHeaders,
       });
     }
 
     return new Response("Method not allowed", { status: 405, headers: corsHeaders });
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
+    const message = err instanceof Error ? err.message : "Unknown error";
+
+    return new Response(JSON.stringify({ error: message }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: jsonHeaders,
     });
   }
 });
