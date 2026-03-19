@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Bot, ExternalLink, Link2, CheckCircle, ArrowLeft, Copy, Check, Code2, Globe, Key, Send } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
@@ -9,6 +10,7 @@ const Discord = () => {
   const [copied, setCopied] = useState<string | null>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { isSuperAdmin } = useAuth();
 
   // Use MiraiSpace-style theme (check localStorage)
   const [isDark, setIsDark] = useState(() => {
@@ -164,6 +166,7 @@ const Discord = () => {
           </Button>
         </div>
 
+        {isSuperAdmin && (<>
         {/* API Endpoints */}
         <div className="space-y-4">
           <div className="flex items-center gap-2 pt-4">
@@ -283,6 +286,7 @@ const Discord = () => {
             {botCode}
           </pre>
         </div>
+        </>)}
 
         <div className="pb-8" />
       </div>
