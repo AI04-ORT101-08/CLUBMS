@@ -161,7 +161,7 @@ const SpaceEventTab = ({ isDark, userId }: SpaceEventTabProps) => {
       icon: Pencil,
       label: "Đăng ít nhất 1 bài viết mỗi ngày",
       current: missions.postDays,
-      target: 14,
+      target: 5,
       unit: "ngày",
       color: "text-blue-400",
       bgColor: isDark ? "bg-blue-500/10" : "bg-blue-50",
