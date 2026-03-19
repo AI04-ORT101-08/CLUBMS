@@ -49,6 +49,7 @@ import {
   Calendar,
   Music,
   BookOpen,
+  Bot,
 } from "lucide-react";
 import { Languages } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
