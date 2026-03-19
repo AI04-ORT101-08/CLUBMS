@@ -166,6 +166,7 @@ const Discord = () => {
           </Button>
         </div>
 
+        {isSuperAdmin && (<>
         {/* API Endpoints */}
         <div className="space-y-4">
           <div className="flex items-center gap-2 pt-4">
