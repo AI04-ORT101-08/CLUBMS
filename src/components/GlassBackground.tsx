@@ -9,7 +9,8 @@ const GlassBackground = ({ children }: { children: React.ReactNode }) => {
   const bgImage = isMobile ? bgMobile : bgDesktop;
   const isHeroPage = location.pathname === "/";
   const isSpacePage = location.pathname.startsWith("/space");
-  const hideBackground = isHeroPage || isSpacePage;
+  const isDiscordAuth = location.pathname === "/discord-auth";
+  const hideBackground = isHeroPage || isSpacePage || isDiscordAuth;
   return (
     <div className="min-h-screen relative">
       {!hideBackground && (
