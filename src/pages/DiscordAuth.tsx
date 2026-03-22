@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Bot, CheckCircle, AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Bot, CheckCircle, AlertCircle, Eye, EyeOff, Loader2, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,10 +13,52 @@ const DiscordAuth = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [expired, setExpired] = useState(false);
   const [result, setResult] = useState<{ success: boolean; message: string } | null>(null);
   const { toast } = useToast();
 
   const isDark = (localStorage.getItem("space-theme") || "light") === "dark";
+
+  // Check if the state is still valid on mount
+  useEffect(() => {
+    if (!state) {
+      setChecking(false);
+      return;
+    }
+
+    const checkState = async () => {
+      try {
+        const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+        const res = await fetch(
+          `https://${projectId}.supabase.co/functions/v1/discord-bot-api`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            },
+            body: JSON.stringify({
+              action: "check-login-status",
+              state,
+            }),
+          }
+        );
+        const data = await res.json();
+        if (data.status === "expired") {
+          setExpired(true);
+        } else if (data.status === "completed") {
+          setResult({ success: true, message: `Tài khoản đã được liên kết: ${data.username}` });
+        }
+      } catch {
+        // If check fails, let the user try anyway
+      } finally {
+        setChecking(false);
+      }
+    };
+
+    checkState();
+  }, [state]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,7 +88,11 @@ const DiscordAuth = () => {
       if (data.success) {
         setResult({ success: true, message: data.message });
       } else {
-        setResult({ success: false, message: data.error || "Đăng nhập thất bại" });
+        if (data.error === "Login link has expired" || data.error === "Invalid or expired state") {
+          setExpired(true);
+        } else {
+          setResult({ success: false, message: data.error || "Đăng nhập thất bại" });
+        }
       }
     } catch {
       toast({
@@ -59,7 +105,6 @@ const DiscordAuth = () => {
     }
   };
 
-  // Shared styles matching SpaceAuth
   const cardBg = isDark
     ? "bg-gray-900/80 border-gray-800"
     : "bg-white/90 border-pink-100";
@@ -73,9 +118,24 @@ const DiscordAuth = () => {
     ? "bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950"
     : "bg-gradient-to-br from-pink-50 via-white to-pink-50";
 
+  // Loading state while checking
+  if (checking) {
+    return (
+      <div className={`fixed inset-0 flex items-center justify-center p-4 ${pageBg}`}>
+        <div className={`w-full max-w-sm rounded-2xl border p-8 backdrop-blur-sm shadow-lg ${cardBg}`}>
+          <div className="flex flex-col items-center gap-4">
+            <Loader2 className={`w-8 h-8 animate-spin ${isDark ? "text-gray-400" : "text-gray-500"}`} />
+            <p className={`text-sm ${subtextClass}`}>Đang kiểm tra liên kết...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // No state provided
   if (!state) {
     return (
-      <div className={`min-h-screen flex items-center justify-center p-4 ${pageBg}`}>
+      <div className={`fixed inset-0 flex items-center justify-center p-4 ${pageBg}`}>
         <div className={`w-full max-w-sm rounded-2xl border p-8 backdrop-blur-sm shadow-lg ${cardBg}`}>
           <div className="flex flex-col items-center gap-4">
             <div className={`p-3 rounded-2xl ${isDark ? "bg-red-500/20" : "bg-red-50"}`}>
@@ -93,9 +153,33 @@ const DiscordAuth = () => {
     );
   }
 
+  // Expired state
+  if (expired) {
+    return (
+      <div className={`fixed inset-0 flex items-center justify-center p-4 ${pageBg}`}>
+        <div className={`w-full max-w-sm rounded-2xl border p-8 backdrop-blur-sm shadow-lg ${cardBg}`}>
+          <div className="flex flex-col items-center gap-4">
+            <div className={`p-3 rounded-2xl ${isDark ? "bg-amber-500/20" : "bg-amber-50"}`}>
+              <Clock className={`w-8 h-8 ${isDark ? "text-amber-400" : "text-amber-500"}`} />
+            </div>
+            <p className={`text-lg font-bold text-center ${headingClass}`}>
+              Link đăng nhập đã hết hạn
+            </p>
+            <p className={`text-sm text-center ${subtextClass}`}>
+              Link đăng nhập chỉ có hiệu lực trong 10 phút. Vui lòng dùng lệnh{" "}
+              <code className={`px-1.5 py-0.5 rounded text-xs ${isDark ? "bg-gray-800 text-gray-300" : "bg-pink-100 text-pink-700"}`}>/login</code>{" "}
+              trên Discord để lấy link mới.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Success state
   if (result?.success) {
     return (
-      <div className={`min-h-screen flex items-center justify-center p-4 ${pageBg}`}>
+      <div className={`fixed inset-0 flex items-center justify-center p-4 ${pageBg}`}>
         <div className={`w-full max-w-sm rounded-2xl border p-8 backdrop-blur-sm shadow-lg ${cardBg}`}>
           <div className="flex flex-col items-center gap-4">
             <div className={`p-3 rounded-full ${isDark ? "bg-green-500/20" : "bg-green-50"}`}>
@@ -111,10 +195,10 @@ const DiscordAuth = () => {
     );
   }
 
+  // Login form
   return (
-    <div className={`min-h-screen flex items-center justify-center p-4 ${pageBg}`}>
+    <div className={`fixed inset-0 flex items-center justify-center p-4 ${pageBg}`}>
       <div className={`w-full max-w-sm rounded-2xl border p-6 backdrop-blur-sm shadow-lg ${cardBg}`}>
-        {/* Header */}
         <div className="text-center mb-6">
           <div className={`inline-flex items-center justify-center w-14 h-14 rounded-2xl mx-auto mb-3 ${isDark ? "bg-[#5865F2]/20" : "bg-[#5865F2]/10"}`}>
             <Bot className="w-7 h-7 text-[#5865F2]" />
@@ -127,7 +211,6 @@ const DiscordAuth = () => {
           </p>
         </div>
 
-        {/* Form */}
         <form onSubmit={handleLogin} className="space-y-4">
           <div className="space-y-2">
             <Label className={labelClass}>Email</Label>
@@ -172,7 +255,7 @@ const DiscordAuth = () => {
           <Button
             type="submit"
             disabled={loading}
-            className={`w-full ${isDark ? "bg-[#5865F2] hover:bg-[#4752C4]" : "bg-[#5865F2] hover:bg-[#4752C4]"} text-white`}
+            className={`w-full bg-[#5865F2] hover:bg-[#4752C4] text-white`}
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Đăng nhập & Liên kết"}
           </Button>
