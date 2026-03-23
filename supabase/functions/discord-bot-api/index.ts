@@ -318,6 +318,53 @@ Deno.serve(async (req) => {
         });
       }
 
+      if (action === "sync-bot-data") {
+        const { dataType, data: syncData } = body;
+        if (!dataType || !syncData) {
+          return new Response(JSON.stringify({ error: "dataType and data are required" }), {
+            status: 400, headers: jsonHeaders,
+          });
+        }
+
+        const { error } = await adminSupabase
+          .from("discord_bot_data")
+          .upsert({
+            data_type: dataType,
+            data: syncData,
+            updated_at: new Date().toISOString(),
+          }, { onConflict: "data_type" });
+
+        if (error) {
+          return new Response(JSON.stringify({ error: error.message }), {
+            status: 500, headers: jsonHeaders,
+          });
+        }
+
+        return new Response(JSON.stringify({ success: true }), { headers: jsonHeaders });
+      }
+
+      if (action === "unlink-discord") {
+        const { userId } = body;
+        if (!userId) {
+          return new Response(JSON.stringify({ error: "userId is required" }), {
+            status: 400, headers: jsonHeaders,
+          });
+        }
+
+        const { error } = await adminSupabase
+          .from("discord_links")
+          .delete()
+          .eq("user_id", userId);
+
+        if (error) {
+          return new Response(JSON.stringify({ error: error.message }), {
+            status: 500, headers: jsonHeaders,
+          });
+        }
+
+        return new Response(JSON.stringify({ success: true }), { headers: jsonHeaders });
+      }
+
       return new Response(JSON.stringify({ error: "Unknown action" }), {
         status: 400,
         headers: jsonHeaders,
