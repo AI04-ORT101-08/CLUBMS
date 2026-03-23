@@ -70,6 +70,38 @@ Deno.serve(async (req) => {
         });
       }
 
+      if (action === "my-discord") {
+        const userId = url.searchParams.get("user_id");
+        if (!userId) {
+          return new Response(JSON.stringify({ error: "user_id is required" }), {
+            status: 400, headers: jsonHeaders,
+          });
+        }
+
+        const { data } = await adminSupabase
+          .from("discord_links")
+          .select("discord_user_id, discord_username, linked_at")
+          .eq("user_id", userId)
+          .not("linked_at", "is", null)
+          .maybeSingle();
+
+        return new Response(JSON.stringify({ link: data || null }), {
+          headers: jsonHeaders,
+        });
+      }
+
+      if (action === "bot-servers") {
+        const { data } = await adminSupabase
+          .from("discord_bot_data")
+          .select("data, updated_at")
+          .eq("data_type", "servers")
+          .maybeSingle();
+
+        return new Response(JSON.stringify({ servers: data?.data || [], updated_at: data?.updated_at || null }), {
+          headers: jsonHeaders,
+        });
+      }
+
       return new Response(JSON.stringify({ error: "Unknown action" }), {
         status: 400,
         headers: jsonHeaders,
