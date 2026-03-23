@@ -109,6 +109,30 @@ export type Database = {
           },
         ]
       }
+      discord_bot_data: {
+        Row: {
+          created_at: string
+          data: Json
+          data_type: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          data?: Json
+          data_type: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          data_type?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       discord_links: {
         Row: {
           created_at: string
