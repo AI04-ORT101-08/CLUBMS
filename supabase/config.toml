@@ -11,8 +11,6 @@ project_id = "dzvfqvfqndajavhgyzod"
     verify_jwt = true
   [functions.mangadex-proxy]
     verify_jwt = false
-  [functions.roll-dice]
-    verify_jwt = false
   [functions.send-fund-email]
     verify_jwt = false
   [functions.send-ticket-email]
