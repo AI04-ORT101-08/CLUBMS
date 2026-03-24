@@ -38,8 +38,6 @@ import Register from "./pages/Register";
 import RegistrationRequests from "./pages/RegistrationRequests";
 import Speakers from "./pages/Speakers";
 import SpeakerDisplay from "./pages/SpeakerDisplay";
-import Game from "./pages/Game";
-import LuckyWheel from "./pages/LuckyWheel";
 import TicketView from "./pages/TicketView";
 import CheckTicket from "./pages/CheckTicket";
 import MiraiSpace from "./pages/MiraiSpace";
@@ -94,8 +92,6 @@ const AnimatedRoutes = () => {
         <Route path="/registration-requests" element={<ProtectedRoute requireAdmin><P><RegistrationRequests /></P></ProtectedRoute>} />
         <Route path="/speaker" element={<P><Speakers /></P>} />
         <Route path="/speaker/:id" element={<P><SpeakerDisplay /></P>} />
-        <Route path="/game" element={<ProtectedRoute><P><Game /></P></ProtectedRoute>} />
-        <Route path="/lucky-wheel" element={<ProtectedRoute><P><LuckyWheel /></P></ProtectedRoute>} />
         <Route path="/ticket-view/:ticketId" element={<TicketView />} />
         <Route path="/check-ticket" element={<P><CheckTicket /></P>} />
         <Route path="/space" element={<P><MiraiSpace /></P>} />

@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import {
-  Users, UserCog, UserPlus, Calendar, Gamepad2, FileSpreadsheet,
+  Users, UserCog, UserPlus, Calendar, FileSpreadsheet,
   Monitor, Volume2, Settings, Bug, Sparkles, Radio, LayoutDashboard, Home, PanelLeftClose, PanelRightClose, Bot
 } from "lucide-react";
 import {
@@ -45,7 +45,7 @@ const AdminSidebar = ({
     { label: 'Phân quyền', icon: UserCog, path: '/user-management', color: 'text-violet-400' },
     { label: 'Đăng ký', icon: UserPlus, path: '/registration-requests', color: 'text-cyan-400', badge: pendingRegistrations },
     { label: 'Sự kiện', icon: Calendar, path: '/events', color: 'text-blue-400' },
-    { label: 'Trò chơi', icon: Gamepad2, path: '/game', color: 'text-orange-400' },
+    
     { label: 'Google Sheets', icon: FileSpreadsheet, path: '/google-sheets', color: 'text-green-400' },
     { label: 'Kiosk', icon: Monitor, path: '/kiosk-admin', color: 'text-sky-400' },
     { label: 'Speaker', icon: Volume2, path: '/speaker-admin', color: 'text-teal-400' },
