@@ -1508,19 +1508,45 @@ const MiraiSpace = () => {
     checkEvent();
   }, []);
 
+  // Track if we need a refresh when tab becomes visible again
+  const pendingRefreshRef = useRef(false);
+  const realtimeChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+
   useEffect(() => {
     fetchPosts(0, false);
 
     const channel = supabase
       .channel("space-realtime")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "space_posts" }, () => fetchPosts(0, false))
-      .on("postgres_changes", { event: "DELETE", schema: "public", table: "space_posts" }, () => fetchPosts(0, false))
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "space_posts" }, () => {
+        if (document.hidden) {
+          pendingRefreshRef.current = true;
+        } else {
+          fetchPosts(0, false);
+        }
+      })
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "space_posts" }, () => {
+        if (document.hidden) {
+          pendingRefreshRef.current = true;
+        } else {
+          fetchPosts(0, false);
+        }
+      })
       .subscribe();
+
+    realtimeChannelRef.current = channel;
 
     return () => {
       supabase.removeChannel(channel);
     };
   }, [fetchPosts]);
+
+  // Soft refresh posts when tab becomes visible again (if there were changes)
+  useEffect(() => {
+    if (isPageVisible && pendingRefreshRef.current) {
+      pendingRefreshRef.current = false;
+      fetchPosts(0, false);
+    }
+  }, [isPageVisible, fetchPosts]);
 
   // Infinite scroll observer
   useEffect(() => {
