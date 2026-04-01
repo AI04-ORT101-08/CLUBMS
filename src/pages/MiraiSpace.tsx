@@ -1332,7 +1332,7 @@ const MiraiSpace = () => {
       setLoading(false);
       setLoadingMore(false);
     },
-    [user, enrichPostsBatch, modUserIds, superadminIds],
+    [user?.id, enrichPostsBatch, modUserIds, superadminIds],
   );
 
   useEffect(() => {
