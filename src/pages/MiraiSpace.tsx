@@ -1159,7 +1159,7 @@ const MiraiSpace = () => {
         supabase.from("profiles").select("id, full_name, avatar_url, email, avatar_frame").in("id", userIds),
         supabase.from("space_likes").select("post_id").in("post_id", postIds),
         supabase.from("space_comments").select("post_id").in("post_id", postIds),
-        user
+        user?.id
           ? supabase.from("space_likes").select("post_id").in("post_id", postIds).eq("user_id", user.id)
           : Promise.resolve({ data: [] }),
         supabase
@@ -1220,7 +1220,7 @@ const MiraiSpace = () => {
         reposts_count: repostsCountMap.get(post.id) || 0,
       }));
     },
-    [user, modUserIds, superadminIds],
+    [user?.id, modUserIds, superadminIds],
   );
 
   const fetchPosts = useCallback(
@@ -1332,7 +1332,7 @@ const MiraiSpace = () => {
       setLoading(false);
       setLoadingMore(false);
     },
-    [user, enrichPostsBatch, modUserIds, superadminIds],
+    [user?.id, enrichPostsBatch, modUserIds, superadminIds],
   );
 
   useEffect(() => {
