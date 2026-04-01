@@ -263,37 +263,23 @@ const MiraiSpace = () => {
   const [lastActiveTime, setLastActiveTime] = useState(Date.now());
   const [isPageVisible, setIsPageVisible] = useState(true);
 
-  // Handle page visibility changes
+  // Handle page visibility changes - soft refresh instead of full reload
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
         setIsPageVisible(false);
+        setLastActiveTime(Date.now());
       } else {
         setIsPageVisible(true);
-        const now = Date.now();
-        const timeDiff = now - lastActiveTime;
-        // If user was away for more than 1 minute (60000ms), reload
-        if (timeDiff > 60000) {
-          window.location.reload();
-        }
-        setLastActiveTime(now);
       }
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    
-    // Update last active time periodically when page is visible
-    const interval = setInterval(() => {
-      if (!document.hidden) {
-        setLastActiveTime(Date.now());
-      }
-    }, 5000);
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
-      clearInterval(interval);
     };
-  }, [lastActiveTime]);
+  }, []);
 
   // Persist music player visibility
   useEffect(() => {
