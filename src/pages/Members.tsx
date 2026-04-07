@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, Download, Plus, Trash2, UserPlus, CheckCircle, XCircle, Shield } from "lucide-react";
+import { Upload, Download, Plus, Trash2, UserPlus, CheckCircle, XCircle, Shield, FileSpreadsheet } from "lucide-react";
 import * as XLSX from "xlsx";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -341,6 +341,34 @@ export default function Members() {
     e.target.value = "";
   };
 
+  const handleExportExcel = () => {
+    if (members.length === 0) {
+      toast({ title: "Thông báo", description: "Không có dữ liệu để xuất" });
+      return;
+    }
+
+    const exportData = members.map((m, idx) => ({
+      "STT": idx + 1,
+      "Họ và tên": m.name,
+      "MSSV": m.mssv,
+      "Khóa": m.khoa || "",
+      "Ban": m.department,
+      "Email": m.email || "",
+      "Số điện thoại": m.phone || "",
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    ws["!cols"] = [
+      { wch: 5 }, { wch: 25 }, { wch: 12 }, { wch: 8 },
+      { wch: 12 }, { wch: 30 }, { wch: 15 },
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Danh sách thành viên");
+    XLSX.writeFile(wb, `Danh_sach_thanh_vien_${new Date().toISOString().slice(0, 10)}.xlsx`);
+
+    toast({ title: "Thành công", description: `Đã xuất ${members.length} thành viên ra file Excel` });
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
       <Navigation />
@@ -348,6 +376,11 @@ export default function Members() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <h1 className="text-2xl sm:text-4xl font-bold text-foreground">Quản lý thành viên</h1>
           <div className="flex flex-wrap gap-2">
+            <Button onClick={handleExportExcel} variant="outline" size="sm">
+              <FileSpreadsheet className="mr-2 h-4 w-4" />
+              <span className="hidden sm:inline">Xuất Excel</span>
+              <span className="sm:hidden">Xuất</span>
+            </Button>
             <Button onClick={downloadTemplate} variant="outline" size="sm">
               <Download className="mr-2 h-4 w-4" />
               <span className="hidden sm:inline">Tải file mẫu</span>
