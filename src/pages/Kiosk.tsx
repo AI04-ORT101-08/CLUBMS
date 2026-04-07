@@ -41,6 +41,7 @@ const Kiosk = () => {
   const [authenticatedKiosk, setAuthenticatedKiosk] = useState<KioskData | null>(null);
   const [kioskList, setKioskList] = useState<{ id: string; name: string }[]>([]);
   const [selectedKioskId, setSelectedKioskId] = useState<string | null>(kioskId);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Form state
   const [step, setStep] = useState<KioskStep>("info");
@@ -247,8 +248,26 @@ const Kiosk = () => {
     fetchKiosks();
   }, [kioskId]);
 
+  // Fullscreen detection
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    // Set initial state
+    setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  const handleEnterFullscreen = async () => {
+    try {
+      await document.documentElement.requestFullscreen();
+    } catch (e) {
+      console.warn('Fullscreen request failed:', e);
+    }
+  };
+
   const resetForm = () => {
-    setStep("info");
     setCustomerName("");
     setCustomerEmail("");
     setCustomerPhone("");
@@ -281,6 +300,12 @@ const Kiosk = () => {
         setAuthenticatedKiosk(data.kiosk);
         sessionStorage.setItem("authenticatedKiosk", JSON.stringify(data.kiosk));
         toast.success(`Chào mừng đến ${data.kiosk.name}!`);
+        // Auto enter fullscreen
+        try {
+          await document.documentElement.requestFullscreen();
+        } catch (e) {
+          console.warn('Fullscreen request failed:', e);
+        }
       } else {
         toast.error(data.error || "Mật khẩu không đúng");
       }
@@ -433,6 +458,34 @@ const Kiosk = () => {
                 </Button>
               </>
             )}
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Fullscreen lock overlay
+  if (authenticatedKiosk && !isFullscreen) {
+    return (
+      <div className="min-h-screen bg-background/95 backdrop-blur-sm flex items-center justify-center">
+        <Card className="w-full max-w-md mx-4 border-destructive/30">
+          <CardContent className="py-12 text-center space-y-6">
+            <div className="w-20 h-20 bg-destructive/10 rounded-full flex items-center justify-center mx-auto">
+              <Lock className="h-10 w-10 text-destructive" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-foreground mb-2">Kiosk đã bị khoá</h2>
+              <p className="text-muted-foreground">
+                Kiosk yêu cầu chế độ toàn màn hình để hoạt động.
+              </p>
+              <p className="text-muted-foreground text-sm mt-1">
+                Nhấn nút bên dưới hoặc phím <kbd className="px-1.5 py-0.5 bg-muted rounded text-xs font-mono">F11</kbd> để mở lại.
+              </p>
+            </div>
+            <Button onClick={handleEnterFullscreen} size="lg" className="w-full">
+              <Monitor className="h-5 w-5 mr-2" />
+              Mở toàn màn hình
+            </Button>
           </CardContent>
         </Card>
       </div>
