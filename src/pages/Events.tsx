@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine, TestTube2, Settings2 } from "lucide-react";
+import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine, TestTube2, Settings2, BarChart3 } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime, fromZonedTime } from "date-fns-tz";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +21,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import CheckInDialog from "@/components/CheckInDialog";
 import TestQRDialog from "@/components/TestQRDialog";
 import TemplatePositionEditor, { Position, TemplateStyles } from "@/components/TemplatePositionEditor";
+import EventAnalytics from "@/components/EventAnalytics";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
 
@@ -58,6 +60,7 @@ const Events = () => {
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const [viewingEventId, setViewingEventId] = useState<string | null>(null);
   const [isManageDialogOpen, setIsManageDialogOpen] = useState(false);
+  const [manageEventData, setManageEventData] = useState<Event | null>(null);
   const [checkInEventId, setCheckInEventId] = useState<string | null>(null);
   const [checkInEventTitle, setCheckInEventTitle] = useState<string>("");
   const [isTestQROpen, setIsTestQROpen] = useState(false);
@@ -893,6 +896,7 @@ const Events = () => {
                         size="icon" 
                         onClick={() => {
                           setViewingEventId(event.id);
+                          setManageEventData(event);
                           setIsManageDialogOpen(true);
                         }}
                         title="Quản lý đơn đăng ký"
@@ -967,123 +971,126 @@ const Events = () => {
 
         {/* Event Management Dialog */}
         <Dialog open={isManageDialogOpen} onOpenChange={setIsManageDialogOpen}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Quản lý đơn đăng ký</DialogTitle>
+              <DialogTitle>{manageEventData?.title || "Quản lý sự kiện"}</DialogTitle>
               <DialogDescription>
-                Xem danh sách người mua vé và mã vé của sự kiện
+                Xem danh sách đăng ký và phân tích sự kiện
               </DialogDescription>
             </DialogHeader>
             
-            {eventRegistrations && eventRegistrations.length > 0 ? (
-              <div className="space-y-4">
-                {/* Desktop table */}
-                <div className="rounded-md border hidden md:block">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Người mua</TableHead>
-                        <TableHead>Email</TableHead>
-                        <TableHead>Số lượng</TableHead>
-                        <TableHead>Tổng tiền</TableHead>
-                        <TableHead>Trạng thái</TableHead>
-                        <TableHead>Mã vé</TableHead>
-                        <TableHead>Check-in</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {eventRegistrations.map((registration: any) => (
-                        <TableRow key={registration.id}>
-                          <TableCell className="font-medium">{registration.user_name}</TableCell>
-                          <TableCell>{registration.user_email}</TableCell>
-                          <TableCell>{registration.quantity}</TableCell>
-                          <TableCell>{registration.total_amount.toLocaleString("vi-VN")} VNĐ</TableCell>
-                          <TableCell>
-                            <Badge 
-                              variant={registration.payment_status === 'completed' ? 'default' : 'secondary'}
-                            >
-                              {registration.payment_status === 'completed' ? 'Đã thanh toán' : 'Chờ thanh toán'}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            {registration.tickets && registration.tickets.length > 0 ? (
-                              <div className="space-y-1">
-                                {registration.tickets.map((ticket: any, idx: number) => (
-                                  <div key={idx} className="text-sm font-mono">
-                                    {ticket.ticket_code}
-                                  </div>
-                                ))}
-                              </div>
-                            ) : (
-                              <span className="text-muted-foreground text-sm">Chưa tạo</span>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            {registration.tickets && registration.tickets.length > 0 ? (
-                              <div className="space-y-1">
-                                {registration.tickets.map((ticket: any, idx: number) => (
-                                  <Badge 
-                                    key={idx}
-                                    variant={ticket.is_checked_in ? 'default' : 'secondary'}
-                                  >
-                                    {ticket.is_checked_in ? 'Đã check-in' : 'Chưa check-in'}
-                                  </Badge>
-                                ))}
-                              </div>
-                            ) : (
-                              <span className="text-muted-foreground text-sm">-</span>
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+            <Tabs defaultValue="analytics" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="analytics">
+                  <BarChart3 className="h-4 w-4 mr-1.5" /> Phân tích
+                </TabsTrigger>
+                <TabsTrigger value="registrations">
+                  <ListOrdered className="h-4 w-4 mr-1.5" /> Đơn đăng ký
+                </TabsTrigger>
+              </TabsList>
 
-                {/* Mobile cards */}
-                <div className="md:hidden space-y-3">
-                  {eventRegistrations.map((registration: any) => (
-                    <div key={registration.id} className="rounded-lg border border-white/20 bg-white/5 p-4 space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <p className="font-medium truncate">{registration.user_name}</p>
-                          <p className="text-sm text-muted-foreground truncate">{registration.user_email}</p>
-                        </div>
-                        <Badge 
-                          variant={registration.payment_status === 'completed' ? 'default' : 'secondary'}
-                          className="shrink-0"
-                        >
-                          {registration.payment_status === 'completed' ? 'Đã thanh toán' : 'Chờ'}
-                        </Badge>
-                      </div>
-                      <div className="flex items-center gap-4 text-sm">
-                        <span>SL: <strong>{registration.quantity}</strong></span>
-                        <span>Tổng: <strong>{registration.total_amount.toLocaleString("vi-VN")} VNĐ</strong></span>
-                      </div>
-                      {registration.tickets && registration.tickets.length > 0 && (
-                        <div className="border-t border-white/10 pt-2 space-y-1">
-                          {registration.tickets.map((ticket: any, idx: number) => (
-                            <div key={idx} className="flex items-center justify-between text-sm">
-                              <span className="font-mono text-xs">{ticket.ticket_code}</span>
-                              <Badge 
-                                variant={ticket.is_checked_in ? 'default' : 'secondary'}
-                                className="text-xs"
-                              >
-                                {ticket.is_checked_in ? 'Đã check-in' : 'Chưa'}
-                              </Badge>
-                            </div>
+              <TabsContent value="analytics" className="mt-4">
+                {viewingEventId && manageEventData && (
+                  <EventAnalytics
+                    eventId={viewingEventId}
+                    eventTitle={manageEventData.title}
+                    ticketPrice={manageEventData.ticket_price}
+                  />
+                )}
+              </TabsContent>
+
+              <TabsContent value="registrations" className="mt-4">
+                {eventRegistrations && eventRegistrations.length > 0 ? (
+                  <div className="space-y-4">
+                    {/* Desktop table */}
+                    <div className="rounded-md border hidden md:block">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Người mua</TableHead>
+                            <TableHead>Email</TableHead>
+                            <TableHead>Số lượng</TableHead>
+                            <TableHead>Tổng tiền</TableHead>
+                            <TableHead>Trạng thái</TableHead>
+                            <TableHead>Mã vé</TableHead>
+                            <TableHead>Check-in</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {eventRegistrations.map((registration: any) => (
+                            <TableRow key={registration.id}>
+                              <TableCell className="font-medium">{registration.user_name}</TableCell>
+                              <TableCell>{registration.user_email}</TableCell>
+                              <TableCell>{registration.quantity}</TableCell>
+                              <TableCell>{registration.total_amount.toLocaleString("vi-VN")} VNĐ</TableCell>
+                              <TableCell>
+                                <Badge variant={registration.payment_status === 'completed' ? 'default' : 'secondary'}>
+                                  {registration.payment_status === 'completed' ? 'Đã thanh toán' : 'Chờ thanh toán'}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                {registration.tickets?.length > 0 ? (
+                                  <div className="space-y-1">
+                                    {registration.tickets.map((ticket: any, idx: number) => (
+                                      <div key={idx} className="text-sm font-mono">{ticket.ticket_code}</div>
+                                    ))}
+                                  </div>
+                                ) : <span className="text-muted-foreground text-sm">Chưa tạo</span>}
+                              </TableCell>
+                              <TableCell>
+                                {registration.tickets?.length > 0 ? (
+                                  <div className="space-y-1">
+                                    {registration.tickets.map((ticket: any, idx: number) => (
+                                      <Badge key={idx} variant={ticket.is_checked_in ? 'default' : 'secondary'}>
+                                        {ticket.is_checked_in ? 'Đã check-in' : 'Chưa check-in'}
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                ) : <span className="text-muted-foreground text-sm">-</span>}
+                              </TableCell>
+                            </TableRow>
                           ))}
-                        </div>
-                      )}
+                        </TableBody>
+                      </Table>
                     </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="text-center py-8 text-muted-foreground">
-                Chưa có đơn đăng ký nào
-              </div>
-            )}
+                    {/* Mobile cards */}
+                    <div className="md:hidden space-y-3">
+                      {eventRegistrations.map((registration: any) => (
+                        <div key={registration.id} className="rounded-lg border border-white/20 bg-white/5 p-4 space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0 flex-1">
+                              <p className="font-medium truncate">{registration.user_name}</p>
+                              <p className="text-sm text-muted-foreground truncate">{registration.user_email}</p>
+                            </div>
+                            <Badge variant={registration.payment_status === 'completed' ? 'default' : 'secondary'} className="shrink-0">
+                              {registration.payment_status === 'completed' ? 'Đã thanh toán' : 'Chờ'}
+                            </Badge>
+                          </div>
+                          <div className="flex items-center gap-4 text-sm">
+                            <span>SL: <strong>{registration.quantity}</strong></span>
+                            <span>Tổng: <strong>{registration.total_amount.toLocaleString("vi-VN")} VNĐ</strong></span>
+                          </div>
+                          {registration.tickets?.length > 0 && (
+                            <div className="border-t border-white/10 pt-2 space-y-1">
+                              {registration.tickets.map((ticket: any, idx: number) => (
+                                <div key={idx} className="flex items-center justify-between text-sm">
+                                  <span className="font-mono text-xs">{ticket.ticket_code}</span>
+                                  <Badge variant={ticket.is_checked_in ? 'default' : 'secondary'} className="text-xs">
+                                    {ticket.is_checked_in ? 'Đã check-in' : 'Chưa'}
+                                  </Badge>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">Chưa có đơn đăng ký nào</div>
+                )}
+              </TabsContent>
+            </Tabs>
           </DialogContent>
         </Dialog>
 

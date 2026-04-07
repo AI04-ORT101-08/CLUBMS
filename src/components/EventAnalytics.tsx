@@ -1,0 +1,357 @@
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
+import { Download, DollarSign, Users, Ticket, TrendingUp, Search, ArrowUpDown } from "lucide-react";
+import { format } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
+import * as XLSX from "xlsx";
+
+const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
+
+interface EventAnalyticsProps {
+  eventId: string;
+  eventTitle: string;
+  ticketPrice: number;
+}
+
+type SortField = "user_name" | "user_email" | "quantity" | "total_amount" | "created_at" | "payment_status";
+type SortDir = "asc" | "desc";
+
+const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProps) => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortField, setSortField] = useState<SortField>("created_at");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  const { data: registrations, isLoading } = useQuery({
+    queryKey: ["event-analytics", eventId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("event_registrations")
+        .select(`*, tickets(ticket_code, is_checked_in, checked_in_at)`)
+        .eq("event_id", eventId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const metrics = useMemo(() => {
+    if (!registrations) return { revenue: 0, ticketsSold: 0, buyers: 0, checkedIn: 0 };
+    const paid = registrations.filter((r: any) => r.payment_status === "completed");
+    return {
+      revenue: paid.reduce((sum: number, r: any) => sum + (r.total_amount || 0), 0),
+      ticketsSold: paid.reduce((sum: number, r: any) => sum + (r.quantity || 0), 0),
+      buyers: paid.length,
+      checkedIn: paid.reduce((sum: number, r: any) => {
+        const tickets = r.tickets || [];
+        return sum + tickets.filter((t: any) => t.is_checked_in).length;
+      }, 0),
+    };
+  }, [registrations]);
+
+  const chartData = useMemo(() => {
+    if (!registrations) return [];
+    const paid = registrations.filter((r: any) => r.payment_status === "completed");
+    const grouped: Record<string, { date: string; revenue: number; orders: number }> = {};
+    paid.forEach((r: any) => {
+      const d = format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM");
+      if (!grouped[d]) grouped[d] = { date: d, revenue: 0, orders: 0 };
+      grouped[d].revenue += r.total_amount || 0;
+      grouped[d].orders += 1;
+    });
+    return Object.values(grouped).reverse();
+  }, [registrations]);
+
+  const filteredRegistrations = useMemo(() => {
+    if (!registrations) return [];
+    let filtered = [...registrations];
+    if (statusFilter !== "all") {
+      filtered = filtered.filter((r: any) => r.payment_status === statusFilter);
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (r: any) =>
+          r.user_name?.toLowerCase().includes(q) ||
+          r.user_email?.toLowerCase().includes(q) ||
+          r.transaction_code?.toLowerCase().includes(q)
+      );
+    }
+    filtered.sort((a: any, b: any) => {
+      let va = a[sortField], vb = b[sortField];
+      if (sortField === "created_at") { va = new Date(va).getTime(); vb = new Date(vb).getTime(); }
+      if (typeof va === "string") { va = va.toLowerCase(); vb = (vb || "").toLowerCase(); }
+      if (va < vb) return sortDir === "asc" ? -1 : 1;
+      if (va > vb) return sortDir === "asc" ? 1 : -1;
+      return 0;
+    });
+    return filtered;
+  }, [registrations, searchQuery, sortField, sortDir, statusFilter]);
+
+  const toggleSort = (field: SortField) => {
+    if (sortField === field) setSortDir(sortDir === "asc" ? "desc" : "asc");
+    else { setSortField(field); setSortDir("desc"); }
+  };
+
+  const exportExcel = () => {
+    if (!registrations) return;
+    const wb = XLSX.utils.book_new();
+
+    // Overview sheet
+    const overview = [
+      ["Phân tích sự kiện", eventTitle],
+      ["Ngày xuất", format(new Date(), "dd/MM/yyyy HH:mm")],
+      [],
+      ["Tổng doanh thu", metrics.revenue],
+      ["Tổng vé bán", metrics.ticketsSold],
+      ["Số người mua", metrics.buyers],
+      ["Đã check-in", metrics.checkedIn],
+    ];
+    const ws1 = XLSX.utils.aoa_to_sheet(overview);
+    ws1["!cols"] = [{ wch: 20 }, { wch: 30 }];
+    XLSX.utils.book_append_sheet(wb, ws1, "Tổng quan");
+
+    // Buyers sheet
+    const buyerRows = registrations.map((r: any) => ({
+      "Tên": r.user_name,
+      "Email": r.user_email,
+      "Số lượng": r.quantity,
+      "Tổng tiền": r.total_amount,
+      "Phương thức": r.payment_method || "sepay",
+      "Mã giao dịch": r.transaction_code || "",
+      "Trạng thái": r.payment_status === "completed" ? "Đã thanh toán" : r.payment_status === "pending" ? "Chờ thanh toán" : r.payment_status,
+      "Thời gian mua": format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
+      "Mã vé": (r.tickets || []).map((t: any) => t.ticket_code).join(", "),
+      "Check-in": (r.tickets || []).map((t: any) => t.is_checked_in ? "Đã check-in" : "Chưa").join(", "),
+    }));
+    const ws2 = XLSX.utils.json_to_sheet(buyerRows);
+    ws2["!cols"] = [{ wch: 20 }, { wch: 30 }, { wch: 10 }, { wch: 15 }, { wch: 12 }, { wch: 20 }, { wch: 15 }, { wch: 20 }, { wch: 20 }, { wch: 15 }];
+    XLSX.utils.book_append_sheet(wb, ws2, "Danh sách người mua");
+
+    XLSX.writeFile(wb, `${eventTitle}_analytics.xlsx`);
+  };
+
+  if (isLoading) {
+    return <div className="text-center py-8 text-muted-foreground">Đang tải dữ liệu phân tích...</div>;
+  }
+
+  const chartConfig = {
+    revenue: { label: "Doanh thu", color: "hsl(var(--primary))" },
+    orders: { label: "Đơn hàng", color: "hsl(var(--accent))" },
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Metrics */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card className="bg-white/5 border-white/10">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+              <DollarSign className="h-3.5 w-3.5" /> Doanh thu
+            </div>
+            <p className="text-lg font-bold">{metrics.revenue.toLocaleString("vi-VN")} ₫</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-white/5 border-white/10">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+              <Ticket className="h-3.5 w-3.5" /> Vé đã bán
+            </div>
+            <p className="text-lg font-bold">{metrics.ticketsSold}</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-white/5 border-white/10">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+              <Users className="h-3.5 w-3.5" /> Người mua
+            </div>
+            <p className="text-lg font-bold">{metrics.buyers}</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-white/5 border-white/10">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+              <TrendingUp className="h-3.5 w-3.5" /> Đã check-in
+            </div>
+            <p className="text-lg font-bold">{metrics.checkedIn}</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Charts */}
+      {chartData.length > 0 && (
+        <div className="grid md:grid-cols-2 gap-4">
+          <Card className="bg-white/5 border-white/10">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">Doanh thu theo ngày</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ChartContainer config={chartConfig} className="h-[200px] w-full">
+                <BarChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                  <XAxis dataKey="date" tick={{ fontSize: 11 }} stroke="rgba(255,255,255,0.4)" />
+                  <YAxis tick={{ fontSize: 11 }} stroke="rgba(255,255,255,0.4)" tickFormatter={(v) => v >= 1000 ? `${(v/1000).toFixed(0)}k` : v} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ChartContainer>
+            </CardContent>
+          </Card>
+          <Card className="bg-white/5 border-white/10">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">Số đơn theo ngày</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ChartContainer config={chartConfig} className="h-[200px] w-full">
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                  <XAxis dataKey="date" tick={{ fontSize: 11 }} stroke="rgba(255,255,255,0.4)" />
+                  <YAxis tick={{ fontSize: 11 }} stroke="rgba(255,255,255,0.4)" allowDecimals={false} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Line dataKey="orders" stroke="var(--color-orders)" strokeWidth={2} dot={{ r: 3 }} />
+                </LineChart>
+              </ChartContainer>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Buyer List */}
+      <Card className="bg-white/5 border-white/10">
+        <CardHeader className="pb-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <CardTitle className="text-sm font-medium">Danh sách người mua</CardTitle>
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 sm:w-60">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Tìm tên, email..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 h-9 text-sm"
+                />
+              </div>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="h-9 rounded-md border border-white/20 bg-white/10 px-2 text-sm"
+              >
+                <option value="all">Tất cả</option>
+                <option value="completed">Đã TT</option>
+                <option value="pending">Chờ TT</option>
+              </select>
+              <Button variant="outline" size="sm" onClick={exportExcel} className="shrink-0">
+                <Download className="h-4 w-4 mr-1" /> Excel
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {filteredRegistrations.length > 0 ? (
+            <>
+              {/* Desktop */}
+              <div className="rounded-md border border-white/10 hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="cursor-pointer" onClick={() => toggleSort("user_name")}>
+                        Tên {sortField === "user_name" && <ArrowUpDown className="inline h-3 w-3" />}
+                      </TableHead>
+                      <TableHead className="cursor-pointer" onClick={() => toggleSort("user_email")}>
+                        Email {sortField === "user_email" && <ArrowUpDown className="inline h-3 w-3" />}
+                      </TableHead>
+                      <TableHead className="cursor-pointer" onClick={() => toggleSort("quantity")}>
+                        SL {sortField === "quantity" && <ArrowUpDown className="inline h-3 w-3" />}
+                      </TableHead>
+                      <TableHead className="cursor-pointer" onClick={() => toggleSort("total_amount")}>
+                        Tổng tiền {sortField === "total_amount" && <ArrowUpDown className="inline h-3 w-3" />}
+                      </TableHead>
+                      <TableHead className="cursor-pointer" onClick={() => toggleSort("created_at")}>
+                        Thời gian {sortField === "created_at" && <ArrowUpDown className="inline h-3 w-3" />}
+                      </TableHead>
+                      <TableHead className="cursor-pointer" onClick={() => toggleSort("payment_status")}>
+                        Trạng thái {sortField === "payment_status" && <ArrowUpDown className="inline h-3 w-3" />}
+                      </TableHead>
+                      <TableHead>Mã vé</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredRegistrations.map((r: any) => (
+                      <TableRow key={r.id}>
+                        <TableCell className="font-medium">{r.user_name}</TableCell>
+                        <TableCell className="text-sm">{r.user_email}</TableCell>
+                        <TableCell>{r.quantity}</TableCell>
+                        <TableCell>{(r.total_amount || 0).toLocaleString("vi-VN")} ₫</TableCell>
+                        <TableCell className="text-sm">
+                          {format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm")}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={r.payment_status === "completed" ? "default" : "secondary"}>
+                            {r.payment_status === "completed" ? "Đã TT" : "Chờ TT"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {(r.tickets || []).map((t: any, i: number) => (
+                            <div key={i} className="text-xs font-mono flex items-center gap-1">
+                              {t.ticket_code}
+                              {t.is_checked_in && <Badge variant="default" className="text-[10px] px-1 py-0">✓</Badge>}
+                            </div>
+                          ))}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+
+              {/* Mobile */}
+              <div className="md:hidden space-y-3">
+                {filteredRegistrations.map((r: any) => (
+                  <div key={r.id} className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-2">
+                    <div className="flex items-start justify-between">
+                      <div className="min-w-0">
+                        <p className="font-medium truncate">{r.user_name}</p>
+                        <p className="text-xs text-muted-foreground truncate">{r.user_email}</p>
+                      </div>
+                      <Badge variant={r.payment_status === "completed" ? "default" : "secondary"} className="text-xs shrink-0">
+                        {r.payment_status === "completed" ? "Đã TT" : "Chờ TT"}
+                      </Badge>
+                    </div>
+                    <div className="flex gap-4 text-xs text-muted-foreground">
+                      <span>SL: <strong className="text-foreground">{r.quantity}</strong></span>
+                      <span>Tổng: <strong className="text-foreground">{(r.total_amount || 0).toLocaleString("vi-VN")} ₫</strong></span>
+                      <span>{format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM HH:mm")}</span>
+                    </div>
+                    {r.tickets?.length > 0 && (
+                      <div className="border-t border-white/10 pt-1.5 flex flex-wrap gap-1">
+                        {r.tickets.map((t: any, i: number) => (
+                          <span key={i} className="text-[10px] font-mono bg-white/10 px-1.5 py-0.5 rounded">
+                            {t.ticket_code} {t.is_checked_in ? "✓" : ""}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="text-center py-8 text-muted-foreground text-sm">
+              {searchQuery || statusFilter !== "all" ? "Không tìm thấy kết quả" : "Chưa có đơn đăng ký nào"}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default EventAnalytics;
