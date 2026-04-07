@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
       if (trimmed.includes('@')) {
         const { data } = await supabase
           .from('tickets')
-          .select('id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, event_id, events(title, event_date, location)')
+          .select('id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, event_id, events(title, event_date, location)')
           .ilike('user_email', trimmed);
         tickets = data || [];
       } else {
@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
           if (emails.length > 0) {
             const { data } = await supabase
               .from('tickets')
-              .select('id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, event_id, events(title, event_date, location)')
+              .select('id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, event_id, events(title, event_date, location)')
               .in('user_email', emails);
             tickets = data || [];
           }
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
           if (kioskEmails.length > 0) {
             const { data: kioskTickets } = await supabase
               .from('tickets')
-              .select('id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, event_id, events(title, event_date, location)')
+              .select('id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, event_id, events(title, event_date, location)')
               .in('user_email', kioskEmails);
             if (kioskTickets) {
               const existingIds = new Set(tickets.map(t => t.id));
@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
         // Validate view token
         const { data, error: ticketErr } = await supabase
           .from('tickets')
-          .select('id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, event_id, ticket_image_url, events(title, event_date, location)')
+          .select('id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, event_id, ticket_image_url, events(title, event_date, location)')
           .eq('id', ticketId)
           .eq('view_token', viewToken)
           .single();
@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
         // Lookup by ticket ID directly (from search results)
         const { data, error: ticketErr } = await supabase
           .from('tickets')
-          .select('id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, event_id, ticket_image_url, events(title, event_date, location)')
+          .select('id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, event_id, ticket_image_url, events(title, event_date, location)')
           .eq('id', body.selectedTicketId)
           .single();
 
@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
         // Lookup by ticket_code
         const { data, error: ticketErr } = await supabase
           .from('tickets')
-          .select('id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, event_id, ticket_image_url, events(title, event_date, location)')
+          .select('id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, event_id, ticket_image_url, events(title, event_date, location)')
           .eq('ticket_code', ticketCode)
           .single();
 

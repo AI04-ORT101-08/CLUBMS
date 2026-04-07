@@ -560,7 +560,16 @@ const CheckTicket = () => {
                 </span>
               )}
             </div>
-            {ticket.is_checked_in && <Badge className="mt-3 bg-green-500">Đã check-in</Badge>}
+            {ticket.is_checked_in && (
+              <div className="mt-3 space-y-1">
+                <Badge className="bg-green-500">Đã check-in</Badge>
+                {ticket.checked_in_at && (
+                  <p className="text-xs text-muted-foreground">
+                    Lúc: {format(new Date(ticket.checked_in_at), "dd/MM/yyyy HH:mm")}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <CardContent className="pt-6 space-y-6">
@@ -622,6 +631,20 @@ const CheckTicket = () => {
                   src={`${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/ticket-templates/${ticket.ticket_image_url}`}
                   alt="Ticket"
                   className="w-full rounded-lg"
+                  onContextMenu={(e) => e.preventDefault()}
+                  draggable={false}
+                  style={{ pointerEvents: "none" }}
+                />
+              </div>
+            )}
+
+            {ticket.is_checked_in && ticket.checkin_photo_url && (
+              <div className="border-t pt-4">
+                <p className="text-sm text-muted-foreground mb-3">📸 Ảnh check-in</p>
+                <img
+                  src={ticket.checkin_photo_url}
+                  alt="Check-in photo"
+                  className="w-full rounded-lg border"
                   onContextMenu={(e) => e.preventDefault()}
                   draggable={false}
                   style={{ pointerEvents: "none" }}
