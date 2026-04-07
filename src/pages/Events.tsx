@@ -896,6 +896,7 @@ const Events = () => {
                         size="icon" 
                         onClick={() => {
                           setViewingEventId(event.id);
+                          setManageEventData(event);
                           setIsManageDialogOpen(true);
                         }}
                         title="Quản lý đơn đăng ký"
