@@ -60,6 +60,7 @@ const Events = () => {
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const [viewingEventId, setViewingEventId] = useState<string | null>(null);
   const [isManageDialogOpen, setIsManageDialogOpen] = useState(false);
+  const [manageEventData, setManageEventData] = useState<Event | null>(null);
   const [checkInEventId, setCheckInEventId] = useState<string | null>(null);
   const [checkInEventTitle, setCheckInEventTitle] = useState<string>("");
   const [isTestQROpen, setIsTestQROpen] = useState(false);
