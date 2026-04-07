@@ -267,8 +267,7 @@ const Kiosk = () => {
     }
   };
 
-
-    setStep("info");
+  const resetForm = () => {
     setCustomerName("");
     setCustomerEmail("");
     setCustomerPhone("");
