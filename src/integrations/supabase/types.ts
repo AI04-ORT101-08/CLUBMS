@@ -1826,6 +1826,7 @@ export type Database = {
       tickets: {
         Row: {
           checked_in_at: string | null
+          checkin_photo_url: string | null
           created_at: string
           event_id: string
           id: string
@@ -1842,6 +1843,7 @@ export type Database = {
         }
         Insert: {
           checked_in_at?: string | null
+          checkin_photo_url?: string | null
           created_at?: string
           event_id: string
           id?: string
@@ -1858,6 +1860,7 @@ export type Database = {
         }
         Update: {
           checked_in_at?: string | null
+          checkin_photo_url?: string | null
           created_at?: string
           event_id?: string
           id?: string
