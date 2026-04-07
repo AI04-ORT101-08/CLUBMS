@@ -41,6 +41,7 @@ const Kiosk = () => {
   const [authenticatedKiosk, setAuthenticatedKiosk] = useState<KioskData | null>(null);
   const [kioskList, setKioskList] = useState<{ id: string; name: string }[]>([]);
   const [selectedKioskId, setSelectedKioskId] = useState<string | null>(kioskId);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Form state
   const [step, setStep] = useState<KioskStep>("info");
