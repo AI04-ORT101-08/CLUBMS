@@ -248,7 +248,26 @@ const Kiosk = () => {
     fetchKiosks();
   }, [kioskId]);
 
-  const resetForm = () => {
+  // Fullscreen detection
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    // Set initial state
+    setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  const handleEnterFullscreen = async () => {
+    try {
+      await document.documentElement.requestFullscreen();
+    } catch (e) {
+      console.warn('Fullscreen request failed:', e);
+    }
+  };
+
+
     setStep("info");
     setCustomerName("");
     setCustomerEmail("");
