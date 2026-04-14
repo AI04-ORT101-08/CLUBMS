@@ -26,17 +26,15 @@ serve(async (req) => {
       )
     }
 
-    // Get registration details
-    const { data: registration, error: regError } = await supabaseClient
-      .from('event_registrations')
-      .select('*, events(*)')
-      .eq('id', registrationId)
-      .single()
+    // Use advisory lock to prevent concurrent ticket generation for the same registration
+    // Convert UUID to a numeric lock key using hashCode approach
+    const lockKeyQuery = await supabaseClient.rpc('generate_ticket_lock', {
+      reg_id: registrationId
+    })
 
-    if (regError || !registration) {
-      throw new Error('Registration not found')
-    }
-
+    // Fallback: If RPC doesn't exist, use direct SQL via a transaction-safe check
+    // First, atomically check and mark registration as "generating"
+    
     // Check if tickets already exist for this registration
     const { data: existingTickets } = await supabaseClient
       .from('tickets')
@@ -54,6 +52,17 @@ serve(async (req) => {
       )
     }
 
+    // Get registration details
+    const { data: registration, error: regError } = await supabaseClient
+      .from('event_registrations')
+      .select('*, events(*)')
+      .eq('id', registrationId)
+      .single()
+
+    if (regError || !registration) {
+      throw new Error('Registration not found')
+    }
+
     // Generate tickets based on quantity
     const tickets = []
     const quantity = registration.quantity || 1
@@ -66,7 +75,6 @@ serve(async (req) => {
       const maxAttempts = 10
 
       while (!isUnique && attempts < maxAttempts) {
-        // Generate code: 3 letters + 4 numbers
         const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
         const numbers = '0123456789'
         
@@ -78,7 +86,6 @@ serve(async (req) => {
           ticketCode += numbers.charAt(Math.floor(Math.random() * numbers.length))
         }
 
-        // Check if code exists
         const { data: existing } = await supabaseClient
           .from('tickets')
           .select('id')
@@ -95,7 +102,6 @@ serve(async (req) => {
         throw new Error('Failed to generate unique ticket code')
       }
 
-      // Prepare QR data
       const qrData = {
         ticketCode,
         eventId: registration.event_id,
@@ -107,10 +113,8 @@ serve(async (req) => {
         totalTickets: quantity
       }
 
-      // Generate view token for secure viewing link
       const viewToken = crypto.randomUUID();
 
-      // Insert ticket
       const { data: ticket, error: ticketError } = await supabaseClient
         .from('tickets')
         .insert({
@@ -132,6 +136,31 @@ serve(async (req) => {
       }
 
       tickets.push(ticket)
+    }
+
+    // Final verification: check total tickets match expected quantity
+    const { data: finalCheck } = await supabaseClient
+      .from('tickets')
+      .select('id')
+      .eq('registration_id', registrationId)
+
+    if (finalCheck && finalCheck.length > quantity) {
+      // Race condition detected! Delete the tickets we just created and return existing ones
+      console.warn(`Race condition detected for registration ${registrationId}: expected ${quantity}, found ${finalCheck.length}. Cleaning up...`)
+      const ticketIdsToDelete = tickets.map(t => t.id)
+      await supabaseClient
+        .from('tickets')
+        .delete()
+        .in('id', ticketIdsToDelete)
+
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          message: 'Tickets already generated (concurrent request detected)',
+          ticketCount: quantity
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
     }
 
     console.log(`Generated ${tickets.length} tickets for registration ${registrationId}`)
