@@ -293,8 +293,8 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
                 <option value="completed">Đã TT</option>
                 <option value="pending">Chờ TT</option>
               </select>
-              <Button variant="outline" size="sm" onClick={exportExcel} className="shrink-0">
-                <Download className="h-4 w-4 mr-1" /> Excel
+              <Button variant="outline" size="sm" onClick={exportExcel} className="shrink-0" disabled={isExporting}>
+                <Download className="h-4 w-4 mr-1" /> {isExporting ? "Đang xuất..." : "Excel"}
               </Button>
             </div>
           </div>
