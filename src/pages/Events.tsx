@@ -80,6 +80,7 @@ const Events = () => {
     qr_marker_color: "#FF0000",
     code_marker_color: "#00FF00",
     template_setup_mode: "color" as "color" | "manual",
+    fpt_ticket_quota: "",
   });
   const [ticketTemplate, setTicketTemplate] = useState<File | null>(null);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
