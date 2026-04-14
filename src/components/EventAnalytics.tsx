@@ -101,43 +101,87 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
     else { setSortField(field); setSortDir("desc"); }
   };
 
-  const exportExcel = () => {
-    if (!registrations) return;
-    const wb = XLSX.utils.book_new();
+  const [isExporting, setIsExporting] = useState(false);
 
-    // Overview sheet
-    const overview = [
-      ["Phân tích sự kiện", eventTitle],
-      ["Ngày xuất", format(new Date(), "dd/MM/yyyy HH:mm")],
-      [],
-      ["Tổng doanh thu", metrics.revenue],
-      ["Tổng vé bán", metrics.ticketsSold],
-      ["Số người mua", metrics.buyers],
-      ["Đã check-in", metrics.checkedIn],
-    ];
-    const ws1 = XLSX.utils.aoa_to_sheet(overview);
-    ws1["!cols"] = [{ wch: 20 }, { wch: 30 }];
-    XLSX.utils.book_append_sheet(wb, ws1, "Tổng quan");
+  const exportExcel = async () => {
+    if (!registrations || isExporting) return;
+    setIsExporting(true);
 
-    // Buyers sheet
-    const buyerRows = registrations.map((r: any) => ({
-      "Tên": r.user_name,
-      "Email": r.user_email,
-      "Số lượng": r.quantity,
-      "Tổng tiền": r.total_amount,
-      "Phương thức": r.payment_method || "sepay",
-      "Mã giao dịch": r.transaction_code || "",
-      "Trạng thái": r.payment_status === "completed" ? "Đã thanh toán" : r.payment_status === "pending" ? "Chờ thanh toán" : r.payment_status,
-      "Thời gian mua": format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
-      "Mã vé": (r.tickets || []).map((t: any) => t.ticket_code).join(", "),
-      "Check-in": (r.tickets || []).map((t: any) => t.is_checked_in ? "Đã check-in" : "Chưa").join(", "),
-      "Ảnh check-in": (r.tickets || []).map((t: any) => t.checkin_photo_url || "").filter(Boolean).join(", "),
-    }));
-    const ws2 = XLSX.utils.json_to_sheet(buyerRows);
-    ws2["!cols"] = [{ wch: 20 }, { wch: 30 }, { wch: 10 }, { wch: 15 }, { wch: 12 }, { wch: 20 }, { wch: 15 }, { wch: 20 }, { wch: 20 }, { wch: 15 }, { wch: 50 }];
-    XLSX.utils.book_append_sheet(wb, ws2, "Danh sách người mua");
+    try {
+      const wb = new ExcelJS.Workbook();
 
-    XLSX.writeFile(wb, `${eventTitle}_analytics.xlsx`);
+      // Overview sheet
+      const ws1 = wb.addWorksheet("Tổng quan");
+      ws1.columns = [{ width: 20 }, { width: 30 }];
+      ws1.addRows([
+        ["Phân tích sự kiện", eventTitle],
+        ["Ngày xuất", format(new Date(), "dd/MM/yyyy HH:mm")],
+        [],
+        ["Tổng doanh thu", metrics.revenue],
+        ["Tổng vé bán", metrics.ticketsSold],
+        ["Số người mua", metrics.buyers],
+        ["Đã check-in", metrics.checkedIn],
+      ]);
+
+      // Buyers sheet
+      const ws2 = wb.addWorksheet("Danh sách người mua");
+      const headers = ["Tên", "Email", "SL", "Tổng tiền", "Phương thức", "Mã giao dịch", "Trạng thái", "Thời gian mua", "Mã vé", "Check-in", "Ảnh check-in"];
+      ws2.columns = [
+        { width: 20 }, { width: 30 }, { width: 8 }, { width: 15 }, { width: 12 },
+        { width: 20 }, { width: 15 }, { width: 20 }, { width: 20 }, { width: 15 }, { width: 20 },
+      ];
+      const headerRow = ws2.addRow(headers);
+      headerRow.font = { bold: true };
+
+      for (const r of registrations as any[]) {
+        const tickets = r.tickets || [];
+        const photoUrls = tickets.map((t: any) => t.checkin_photo_url).filter(Boolean);
+
+        const row = ws2.addRow([
+          r.user_name,
+          r.user_email,
+          r.quantity,
+          r.total_amount,
+          r.payment_method || "sepay",
+          r.transaction_code || "",
+          r.payment_status === "completed" ? "Đã thanh toán" : r.payment_status === "pending" ? "Chờ thanh toán" : r.payment_status,
+          format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
+          tickets.map((t: any) => t.ticket_code).join(", "),
+          tickets.map((t: any) => t.is_checked_in ? "Đã check-in" : "Chưa").join(", "),
+          "",
+        ]);
+
+        if (photoUrls.length > 0) {
+          try {
+            const resp = await fetch(photoUrls[0]);
+            if (resp.ok) {
+              const buf = await resp.arrayBuffer();
+              const ext = photoUrls[0].includes(".png") ? "png" : "jpeg";
+              const imgId = wb.addImage({ buffer: buf, extension: ext });
+              const rowNum = row.number;
+              ws2.getRow(rowNum).height = 60;
+              ws2.addImage(imgId, {
+                tl: { col: 10, row: rowNum - 1 },
+                ext: { width: 80, height: 60 },
+              });
+            }
+          } catch {
+            ws2.getCell(row.number, 11).value = photoUrls[0];
+          }
+        }
+      }
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${eventTitle}_analytics.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   if (isLoading) {
