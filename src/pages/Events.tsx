@@ -51,6 +51,7 @@ interface Event {
   ticket_type: string;
   ticket_template_url: string | null;
   ticket_price: number;
+  fpt_ticket_quota: number | null;
 }
 
 const Events = () => {
