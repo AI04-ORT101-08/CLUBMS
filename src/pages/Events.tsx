@@ -395,6 +395,7 @@ const Events = () => {
       qr_marker_color: "#FF0000",
       code_marker_color: "#00FF00",
       template_setup_mode: "color",
+      fpt_ticket_quota: "",
     });
     setTicketTemplate(null);
     setThumbnailFile(null);
@@ -481,6 +482,7 @@ const Events = () => {
       qr_marker_color: (event as any).ticket_qr_marker_color || "#FF0000",
       code_marker_color: (event as any).ticket_code_marker_color || "#00FF00",
       template_setup_mode: ((event as any).template_setup_mode as "color" | "manual") || "color",
+      fpt_ticket_quota: (event as any).fpt_ticket_quota?.toString() || "",
     });
     setQrPosition((event as any).qr_position || null);
     setCodePosition((event as any).code_position || null);
