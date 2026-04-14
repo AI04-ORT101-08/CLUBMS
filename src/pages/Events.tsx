@@ -329,6 +329,7 @@ const Events = () => {
           code_position: codePosition ? JSON.parse(JSON.stringify(codePosition)) : null,
           template_styles: templateStyles ? JSON.parse(JSON.stringify(templateStyles)) : null,
           thumbnail_url,
+          fpt_ticket_quota: updates.fpt_ticket_quota ? parseInt(updates.fpt_ticket_quota) : null,
         })
         .eq("id", id)
         .select()
