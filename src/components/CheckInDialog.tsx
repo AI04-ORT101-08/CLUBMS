@@ -12,8 +12,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Keyboard, QrCode, CheckCircle, XCircle, Loader2, Camera, RotateCcw, ImageIcon } from "lucide-react";
+import { Keyboard, QrCode, CheckCircle, XCircle, Loader2, Camera, RotateCcw, ImageIcon, GraduationCap } from "lucide-react";
 import { Html5Qrcode } from "html5-qrcode";
+import { Badge } from "@/components/ui/badge";
 
 interface CheckInDialogProps {
   eventId: string;
@@ -41,6 +42,7 @@ interface TicketInfo {
   is_checked_in: boolean;
   checked_in_at: string | null;
   checkin_photo_url: string | null;
+  is_fpt_student?: boolean;
 }
 
 type Phase = "scan" | "ticket-info" | "camera" | "preview" | "result";
@@ -82,7 +84,7 @@ export default function CheckInDialog({
       const normalizedCode = code.toUpperCase().trim();
       const { data: ticket, error: findError } = await supabase
         .from("tickets")
-        .select("id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url")
+        .select("id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student")
         .eq("event_id", eventId)
         .eq("ticket_code", normalizedCode);
 
@@ -345,6 +347,13 @@ export default function CheckInDialog({
                   <span className="text-sm text-muted-foreground">Email:</span>
                   <span className="text-sm">{scannedTicket.user_email}</span>
                 </div>
+                {scannedTicket.is_fpt_student && (
+                  <div className="flex justify-center">
+                    <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30">
+                      <GraduationCap className="w-3 h-3 mr-1" /> Sinh viên FPT
+                    </Badge>
+                  </div>
+                )}
 
                 {scannedTicket.is_checked_in && (
                   <>
