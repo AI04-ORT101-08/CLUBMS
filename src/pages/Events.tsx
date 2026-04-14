@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine, TestTube2, Settings2, BarChart3 } from "lucide-react";
+import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine, TestTube2, Settings2, BarChart3, GraduationCap } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime, fromZonedTime } from "date-fns-tz";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +22,7 @@ import CheckInDialog from "@/components/CheckInDialog";
 import TestQRDialog from "@/components/TestQRDialog";
 import TemplatePositionEditor, { Position, TemplateStyles } from "@/components/TemplatePositionEditor";
 import EventAnalytics from "@/components/EventAnalytics";
+import FptStudentManagement from "@/components/FptStudentManagement";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
@@ -79,6 +80,7 @@ const Events = () => {
     qr_marker_color: "#FF0000",
     code_marker_color: "#00FF00",
     template_setup_mode: "color" as "color" | "manual",
+    fpt_ticket_quota: "",
   });
   const [ticketTemplate, setTicketTemplate] = useState<File | null>(null);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
@@ -225,6 +227,7 @@ const Events = () => {
           code_position: codePosition ? JSON.parse(JSON.stringify(codePosition)) : null,
           template_styles: templateStyles ? JSON.parse(JSON.stringify(templateStyles)) : null,
           thumbnail_url,
+          fpt_ticket_quota: newEvent.fpt_ticket_quota ? parseInt(newEvent.fpt_ticket_quota) : null,
           created_by: user?.id,
         }])
         .select()
@@ -326,6 +329,7 @@ const Events = () => {
           code_position: codePosition ? JSON.parse(JSON.stringify(codePosition)) : null,
           template_styles: templateStyles ? JSON.parse(JSON.stringify(templateStyles)) : null,
           thumbnail_url,
+          fpt_ticket_quota: updates.fpt_ticket_quota ? parseInt(updates.fpt_ticket_quota) : null,
         })
         .eq("id", id)
         .select()
@@ -393,6 +397,7 @@ const Events = () => {
       qr_marker_color: "#FF0000",
       code_marker_color: "#00FF00",
       template_setup_mode: "color",
+      fpt_ticket_quota: "",
     });
     setTicketTemplate(null);
     setThumbnailFile(null);
@@ -479,6 +484,7 @@ const Events = () => {
       qr_marker_color: (event as any).ticket_qr_marker_color || "#FF0000",
       code_marker_color: (event as any).ticket_code_marker_color || "#00FF00",
       template_setup_mode: ((event as any).template_setup_mode as "color" | "manual") || "color",
+      fpt_ticket_quota: (event as any).fpt_ticket_quota?.toString() || "",
     });
     setQrPosition((event as any).qr_position || null);
     setCodePosition((event as any).code_position || null);

@@ -1,0 +1,298 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { Check, X, Eye, GraduationCap, Search, Loader2 } from "lucide-react";
+import { format } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
+
+const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
+
+interface FptStudentManagementProps {
+  eventId: string;
+  eventTitle: string;
+  fptTicketQuota: number | null;
+}
+
+const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota }: FptStudentManagementProps) => {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [viewingDoc, setViewingDoc] = useState<string | null>(null);
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+
+  const { data: registrations, isLoading } = useQuery({
+    queryKey: ["fpt-registrations", eventId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("fpt_student_registrations" as any)
+        .select("*")
+        .eq("event_id", eventId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as any[];
+    },
+  });
+
+  const approvedCount = registrations?.filter(r => r.status === "approved").length || 0;
+
+  const approveMutation = useMutation({
+    mutationFn: async (regId: string) => {
+      // Check quota
+      if (fptTicketQuota && approvedCount >= fptTicketQuota) {
+        throw new Error("Đã đạt giới hạn số lượng vé SV FPT");
+      }
+
+      const reg = registrations?.find(r => r.id === regId);
+      if (!reg) throw new Error("Không tìm thấy đăng ký");
+
+      // Update status
+      const { error: updateErr } = await supabase
+        .from("fpt_student_registrations" as any)
+        .update({
+          status: "approved",
+          approved_by: user?.id,
+          approved_at: new Date().toISOString(),
+        })
+        .eq("id", regId);
+      if (updateErr) throw updateErr;
+
+      // Create event_registration with completed status (free ticket)
+      const { data: regData, error: regErr } = await supabase
+        .from("event_registrations")
+        .insert({
+          event_id: eventId,
+          user_name: reg.student_name,
+          user_email: reg.email,
+          quantity: 1,
+          total_amount: 0,
+          payment_status: "completed",
+          payment_method: "fpt_student",
+        })
+        .select()
+        .single();
+      if (regErr) throw regErr;
+
+      // Generate ticket using atomic function
+      const { error: ticketErr } = await supabase.rpc("generate_tickets_atomic" as any, {
+        p_registration_id: regData.id,
+      });
+      if (ticketErr) throw ticketErr;
+
+      // Mark ticket as FPT student
+      await supabase
+        .from("tickets")
+        .update({ is_fpt_student: true } as any)
+        .eq("registration_id", regData.id);
+
+      // Send email notification
+      try {
+        await supabase.functions.invoke("send-ticket-email", {
+          body: { registrationId: regData.id },
+        });
+      } catch (e) {
+        console.warn("Email send failed:", e);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["fpt-registrations", eventId] });
+      toast({ title: "Đã duyệt", description: "Vé đã được tạo và gửi email cho sinh viên" });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: async ({ regId, reason }: { regId: string; reason: string }) => {
+      const { error } = await supabase
+        .from("fpt_student_registrations" as any)
+        .update({ status: "rejected", reject_reason: reason })
+        .eq("id", regId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["fpt-registrations", eventId] });
+      setRejectingId(null);
+      setRejectReason("");
+      toast({ title: "Đã từ chối", description: "Đăng ký đã bị từ chối" });
+    },
+    onError: () => {
+      toast({ title: "Lỗi", description: "Không thể từ chối đăng ký", variant: "destructive" });
+    },
+  });
+
+  const filtered = registrations?.filter(r => {
+    if (statusFilter !== "all" && r.status !== statusFilter) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      return r.student_name?.toLowerCase().includes(q) || r.mssv?.toLowerCase().includes(q) || r.email?.toLowerCase().includes(q);
+    }
+    return true;
+  }) || [];
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "approved": return <Badge className="bg-green-500/20 text-green-400 border-green-500/30">Đã duyệt</Badge>;
+      case "rejected": return <Badge variant="destructive">Từ chối</Badge>;
+      default: return <Badge variant="secondary">Chờ duyệt</Badge>;
+    }
+  };
+
+  if (isLoading) return <div className="text-center py-8 text-muted-foreground">Đang tải...</div>;
+
+  return (
+    <div className="space-y-4">
+      {/* Stats */}
+      <div className="flex items-center gap-4 text-sm">
+        <div className="flex items-center gap-2">
+          <GraduationCap className="h-4 w-4 text-orange-400" />
+          <span className="text-muted-foreground">SV FPT đã duyệt:</span>
+          <strong>{approvedCount}{fptTicketQuota ? `/${fptTicketQuota}` : ""}</strong>
+        </div>
+        <span className="text-muted-foreground">Tổng đăng ký: {registrations?.length || 0}</span>
+      </div>
+
+      {/* Filters */}
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1 sm:w-60">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input placeholder="Tìm tên, MSSV, email..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-9 h-9 text-sm" />
+        </div>
+        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="h-9 rounded-md border border-white/20 bg-white/10 px-2 text-sm">
+          <option value="all">Tất cả</option>
+          <option value="pending">Chờ duyệt</option>
+          <option value="approved">Đã duyệt</option>
+          <option value="rejected">Từ chối</option>
+        </select>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="text-center py-8 text-muted-foreground text-sm">
+          {searchQuery || statusFilter !== "all" ? "Không tìm thấy kết quả" : "Chưa có đăng ký vé SV FPT nào"}
+        </div>
+      ) : (
+        <>
+          {/* Desktop */}
+          <div className="rounded-md border border-white/10 hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Họ tên</TableHead>
+                  <TableHead>MSSV</TableHead>
+                  <TableHead>Lớp</TableHead>
+                  <TableHead>Khoá</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Ảnh</TableHead>
+                  <TableHead>Trạng thái</TableHead>
+                  <TableHead>Thao tác</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((r: any) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="font-medium">{r.student_name}</TableCell>
+                    <TableCell className="font-mono text-sm">{r.mssv}</TableCell>
+                    <TableCell>{r.class_name}</TableCell>
+                    <TableCell>{r.khoa}</TableCell>
+                    <TableCell className="text-sm">{r.email}</TableCell>
+                    <TableCell>
+                      <Button variant="ghost" size="sm" onClick={() => setViewingDoc(r.student_doc_url)}>
+                        <Eye className="h-3.5 w-3.5" />
+                      </Button>
+                    </TableCell>
+                    <TableCell>{getStatusBadge(r.status)}</TableCell>
+                    <TableCell>
+                      {r.status === "pending" && (
+                        <div className="flex gap-1">
+                          <Button size="sm" variant="ghost" className="text-green-400 hover:text-green-300" onClick={() => approveMutation.mutate(r.id)} disabled={approveMutation.isPending}>
+                            {approveMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                          </Button>
+                          <Button size="sm" variant="ghost" className="text-red-400 hover:text-red-300" onClick={() => setRejectingId(r.id)}>
+                            <X className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      )}
+                      {r.status === "rejected" && r.reject_reason && (
+                        <span className="text-xs text-muted-foreground" title={r.reject_reason}>Lý do: {r.reject_reason}</span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* Mobile */}
+          <div className="md:hidden space-y-3">
+            {filtered.map((r: any) => (
+              <div key={r.id} className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-2">
+                <div className="flex items-start justify-between">
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">{r.student_name}</p>
+                    <p className="text-xs text-muted-foreground">{r.mssv} • {r.class_name} • {r.khoa}</p>
+                    <p className="text-xs text-muted-foreground truncate">{r.email}</p>
+                  </div>
+                  {getStatusBadge(r.status)}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" size="sm" className="text-xs" onClick={() => setViewingDoc(r.student_doc_url)}>
+                    <Eye className="h-3 w-3 mr-1" /> Xem ảnh
+                  </Button>
+                  {r.status === "pending" && (
+                    <>
+                      <Button size="sm" className="bg-green-500/20 text-green-400 hover:bg-green-500/30 text-xs" onClick={() => approveMutation.mutate(r.id)} disabled={approveMutation.isPending}>
+                        <Check className="h-3 w-3 mr-1" /> Duyệt
+                      </Button>
+                      <Button size="sm" variant="destructive" className="text-xs" onClick={() => setRejectingId(r.id)}>
+                        <X className="h-3 w-3 mr-1" /> Từ chối
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* Doc viewer dialog */}
+      <Dialog open={!!viewingDoc} onOpenChange={() => setViewingDoc(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Ảnh xác minh sinh viên</DialogTitle>
+          </DialogHeader>
+          {viewingDoc && <img src={viewingDoc} alt="Student doc" className="w-full rounded-lg" />}
+        </DialogContent>
+      </Dialog>
+
+      {/* Reject reason dialog */}
+      <Dialog open={!!rejectingId} onOpenChange={() => { setRejectingId(null); setRejectReason(""); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Lý do từ chối</DialogTitle>
+            <DialogDescription>Nhập lý do để sinh viên biết vì sao bị từ chối</DialogDescription>
+          </DialogHeader>
+          <Textarea value={rejectReason} onChange={e => setRejectReason(e.target.value)} placeholder="VD: Ảnh không rõ MSSV..." rows={3} />
+          <Button variant="destructive" disabled={!rejectReason.trim() || rejectMutation.isPending} onClick={() => rejectingId && rejectMutation.mutate({ regId: rejectingId, reason: rejectReason })}>
+            {rejectMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+            Xác nhận từ chối
+          </Button>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default FptStudentManagement;
