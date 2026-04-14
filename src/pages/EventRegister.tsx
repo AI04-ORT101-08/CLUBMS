@@ -125,7 +125,7 @@ const EventRegister = () => {
             user_name: userName,
             user_email: userEmail,
             quantity,
-            total_amount: event.ticket_price * quantity,
+            total_amount: (event.ticket_price ?? 0) * quantity,
             payment_status: "pending",
             payment_method: "sepay",
           },
@@ -356,7 +356,7 @@ const EventRegister = () => {
                     <div className="space-y-2 pt-4 border-t border-white/10">
                       <div className="flex justify-between text-sm text-white/70">
                         <span>Đơn giá:</span>
-                        <span>{event.ticket_price.toLocaleString("vi-VN")} VNĐ</span>
+                        <span>{(event.ticket_price ?? 0).toLocaleString("vi-VN")} VNĐ</span>
                       </div>
                       <div className="flex justify-between text-sm text-white/70">
                         <span>Số lượng:</span>
@@ -364,7 +364,7 @@ const EventRegister = () => {
                       </div>
                       <div className="flex justify-between text-lg font-bold text-white pt-2 border-t border-white/10">
                         <span>Tổng cộng:</span>
-                        <span>{(event.ticket_price * quantity).toLocaleString("vi-VN")} VNĐ</span>
+                        <span>{((event.ticket_price ?? 0) * quantity).toLocaleString("vi-VN")} VNĐ</span>
                       </div>
                     </div>
 
