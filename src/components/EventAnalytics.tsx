@@ -35,7 +35,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
     queryFn: async () => {
       const { data, error } = await supabase
         .from("event_registrations")
-        .select(`*, tickets(ticket_code, is_checked_in, checked_in_at)`)
+        .select(`*, tickets(ticket_code, is_checked_in, checked_in_at, checkin_photo_url)`)
         .eq("event_id", eventId)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -131,9 +131,10 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
       "Thời gian mua": format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
       "Mã vé": (r.tickets || []).map((t: any) => t.ticket_code).join(", "),
       "Check-in": (r.tickets || []).map((t: any) => t.is_checked_in ? "Đã check-in" : "Chưa").join(", "),
+      "Ảnh check-in": (r.tickets || []).map((t: any) => t.checkin_photo_url || "").filter(Boolean).join(", "),
     }));
     const ws2 = XLSX.utils.json_to_sheet(buyerRows);
-    ws2["!cols"] = [{ wch: 20 }, { wch: 30 }, { wch: 10 }, { wch: 15 }, { wch: 12 }, { wch: 20 }, { wch: 15 }, { wch: 20 }, { wch: 20 }, { wch: 15 }];
+    ws2["!cols"] = [{ wch: 20 }, { wch: 30 }, { wch: 10 }, { wch: 15 }, { wch: 12 }, { wch: 20 }, { wch: 15 }, { wch: 20 }, { wch: 20 }, { wch: 15 }, { wch: 50 }];
     XLSX.utils.book_append_sheet(wb, ws2, "Danh sách người mua");
 
     XLSX.writeFile(wb, `${eventTitle}_analytics.xlsx`);
