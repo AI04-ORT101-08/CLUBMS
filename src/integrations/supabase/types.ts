@@ -352,6 +352,7 @@ export type Database = {
           created_by: string | null
           description: string | null
           event_date: string
+          fpt_ticket_quota: number | null
           id: string
           is_unlimited_tickets: boolean
           location: string | null
@@ -377,6 +378,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           event_date: string
+          fpt_ticket_quota?: number | null
           id?: string
           is_unlimited_tickets?: boolean
           location?: string | null
@@ -402,6 +404,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           event_date?: string
+          fpt_ticket_quota?: number | null
           id?: string
           is_unlimited_tickets?: boolean
           location?: string | null
@@ -427,6 +430,65 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fpt_student_registrations: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          class_name: string
+          created_at: string
+          email: string
+          event_id: string
+          id: string
+          khoa: string
+          mssv: string
+          reject_reason: string | null
+          status: string
+          student_doc_url: string
+          student_name: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          class_name: string
+          created_at?: string
+          email: string
+          event_id: string
+          id?: string
+          khoa: string
+          mssv: string
+          reject_reason?: string | null
+          status?: string
+          student_doc_url: string
+          student_name: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          class_name?: string
+          created_at?: string
+          email?: string
+          event_id?: string
+          id?: string
+          khoa?: string
+          mssv?: string
+          reject_reason?: string | null
+          status?: string
+          student_doc_url?: string
+          student_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fpt_student_registrations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
             referencedColumns: ["id"]
           },
         ]
@@ -1831,6 +1893,7 @@ export type Database = {
           event_id: string
           id: string
           is_checked_in: boolean
+          is_fpt_student: boolean
           qr_data: Json
           registration_id: string
           ticket_code: string
@@ -1848,6 +1911,7 @@ export type Database = {
           event_id: string
           id?: string
           is_checked_in?: boolean
+          is_fpt_student?: boolean
           qr_data: Json
           registration_id: string
           ticket_code: string
@@ -1865,6 +1929,7 @@ export type Database = {
           event_id?: string
           id?: string
           is_checked_in?: boolean
+          is_fpt_student?: boolean
           qr_data?: Json
           registration_id?: string
           ticket_code?: string
