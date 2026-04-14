@@ -51,6 +51,7 @@ interface Event {
   ticket_type: string;
   ticket_template_url: string | null;
   ticket_price: number;
+  fpt_ticket_quota: number | null;
 }
 
 const Events = () => {
@@ -986,12 +987,15 @@ const Events = () => {
             </DialogHeader>
             
             <Tabs defaultValue="analytics" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="analytics">
                   <BarChart3 className="h-4 w-4 mr-1.5" /> Phân tích
                 </TabsTrigger>
                 <TabsTrigger value="registrations">
                   <ListOrdered className="h-4 w-4 mr-1.5" /> Đơn đăng ký
+                </TabsTrigger>
+                <TabsTrigger value="fpt-students">
+                  <GraduationCap className="h-4 w-4 mr-1.5" /> SV FPT
                 </TabsTrigger>
               </TabsList>
 
@@ -1094,6 +1098,16 @@ const Events = () => {
                   </div>
                 ) : (
                   <div className="text-center py-8 text-muted-foreground">Chưa có đơn đăng ký nào</div>
+                )}
+              </TabsContent>
+
+              <TabsContent value="fpt-students" className="mt-4">
+                {viewingEventId && (
+                  <FptStudentManagement
+                    eventId={viewingEventId}
+                    eventTitle={manageEventData?.title || ""}
+                    fptTicketQuota={manageEventData?.fpt_ticket_quota ?? null}
+                  />
                 )}
               </TabsContent>
             </Tabs>
