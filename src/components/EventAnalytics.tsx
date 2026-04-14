@@ -11,7 +11,7 @@ import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Responsive
 import { Download, DollarSign, Users, Ticket, TrendingUp, Search, ArrowUpDown } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
 
