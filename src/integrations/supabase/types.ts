@@ -1958,6 +1958,10 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      generate_tickets_atomic: {
+        Args: { p_registration_id: string }
+        Returns: Json
+      }
       get_user_department: {
         Args: { user_email: string }
         Returns: Database["public"]["Enums"]["department_type"]
