@@ -18,6 +18,7 @@ import Admin from "./pages/Admin";
 import Payment from "./pages/Payment";
 import EventRegister from "./pages/EventRegister";
 import EventCheckout from "./pages/EventCheckout";
+import FptStudentRegisterPage from "./pages/FptStudentRegisterPage";
 import Kiosk from "./pages/Kiosk";
 import NotFound from "./pages/NotFound";
 import Members from "./pages/Members";
@@ -76,6 +77,7 @@ const AnimatedRoutes = () => {
         <Route path="/payment" element={<P><Payment /></P>} />
         <Route path="/payment/:eventId/register" element={<P><EventRegister /></P>} />
         <Route path="/payment/:eventId/checkout" element={<P><EventCheckout /></P>} />
+        <Route path="/payment/:eventId/fpt-register" element={<P><FptStudentRegisterPage /></P>} />
         <Route path="/kiosk" element={<P><Kiosk /></P>} />
         <Route path="/members" element={<ProtectedRoute requireAdmin><P><Members /></P></ProtectedRoute>} />
         <Route path="/sync-accounts" element={<ProtectedRoute requireSuperAdmin><P><SyncAccounts /></P></ProtectedRoute>} />
