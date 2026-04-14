@@ -1106,7 +1106,7 @@ const Events = () => {
                   <FptStudentManagement
                     eventId={viewingEventId}
                     eventTitle={manageEventData?.title || ""}
-                    fptTicketQuota={(manageEventData as any)?.fpt_ticket_quota ?? null}
+                    fptTicketQuota={manageEventData?.fpt_ticket_quota ?? null}
                   />
                 )}
               </TabsContent>
