@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { ArrowLeft, ArrowRight, GraduationCap } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import miraiLogo from "@/assets/mirai-logo.jpg";
@@ -29,6 +30,7 @@ const EventRegister = () => {
   const [guestEmail, setGuestEmail] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [showFptDialog, setShowFptDialog] = useState(true);
 
   const validationErrors = useMemo(() => {
     const errors: Record<string, string> = {};
@@ -198,6 +200,40 @@ const EventRegister = () => {
       style={{ backgroundImage: `url(${bgImage})` }}
     >
       <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
+
+      {/* FPT Student Popup */}
+      <Dialog open={showFptDialog} onOpenChange={setShowFptDialog}>
+        <DialogContent className="max-w-sm bg-black/80 backdrop-blur-xl border-white/20">
+          <DialogHeader>
+            <DialogTitle className="text-white flex items-center gap-2">
+              <GraduationCap className="h-5 w-5 text-orange-400" />
+              Bạn là sinh viên FPT?
+            </DialogTitle>
+            <DialogDescription className="text-white/60">
+              Sinh viên FPT được đăng ký vé miễn phí với quy trình xác minh riêng.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-3 mt-2">
+            <Button
+              className="w-full !bg-orange-500 hover:!bg-orange-600 text-white font-semibold"
+              onClick={() => {
+                setShowFptDialog(false);
+                navigate(`/payment/${eventId}/fpt-register`);
+              }}
+            >
+              <GraduationCap className="h-4 w-4 mr-2" />
+              Có, tôi là SV FPT
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full bg-white/10 border-white/20 text-white hover:bg-white/20"
+              onClick={() => setShowFptDialog(false)}
+            >
+              Không, tiếp tục mua vé thường
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <div className="relative z-10 flex-1 flex flex-col">
         {/* Header */}
