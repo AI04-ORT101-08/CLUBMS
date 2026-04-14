@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine, TestTube2, Settings2, BarChart3 } from "lucide-react";
+import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine, TestTube2, Settings2, BarChart3, GraduationCap } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime, fromZonedTime } from "date-fns-tz";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +22,7 @@ import CheckInDialog from "@/components/CheckInDialog";
 import TestQRDialog from "@/components/TestQRDialog";
 import TemplatePositionEditor, { Position, TemplateStyles } from "@/components/TemplatePositionEditor";
 import EventAnalytics from "@/components/EventAnalytics";
+import FptStudentManagement from "@/components/FptStudentManagement";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
