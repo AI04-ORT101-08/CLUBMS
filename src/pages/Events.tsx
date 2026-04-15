@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine, TestTube2, Settings2, BarChart3, GraduationCap } from "lucide-react";
+import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine, TestTube2, Settings2, BarChart3, GraduationCap, SendHorizonal } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime, fromZonedTime } from "date-fns-tz";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,7 @@ import TestQRDialog from "@/components/TestQRDialog";
 import TemplatePositionEditor, { Position, TemplateStyles } from "@/components/TemplatePositionEditor";
 import EventAnalytics from "@/components/EventAnalytics";
 import FptStudentManagement from "@/components/FptStudentManagement";
+import ManualTicketSender from "@/components/ManualTicketSender";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
@@ -1008,7 +1009,7 @@ const Events = () => {
             </DialogHeader>
             
             <Tabs defaultValue="analytics" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="analytics">
                   <BarChart3 className="h-4 w-4 mr-1.5" /> Phân tích
                 </TabsTrigger>
@@ -1017,6 +1018,9 @@ const Events = () => {
                 </TabsTrigger>
                 <TabsTrigger value="fpt-students">
                   <GraduationCap className="h-4 w-4 mr-1.5" /> SV FPT
+                </TabsTrigger>
+                <TabsTrigger value="manual-send">
+                  <SendHorizonal className="h-4 w-4 mr-1.5" /> Gửi vé
                 </TabsTrigger>
               </TabsList>
 
@@ -1147,6 +1151,15 @@ const Events = () => {
                     eventTitle={manageEventData?.title || ""}
                     fptTicketQuota={manageEventData?.fpt_ticket_quota ?? null}
                     onQuotaUpdated={() => queryClient.invalidateQueries({ queryKey: ["events"] })}
+                  />
+                )}
+              </TabsContent>
+
+              <TabsContent value="manual-send" className="mt-4">
+                {viewingEventId && manageEventData && (
+                  <ManualTicketSender
+                    eventId={viewingEventId}
+                    eventTitle={manageEventData.title}
                   />
                 )}
               </TabsContent>
