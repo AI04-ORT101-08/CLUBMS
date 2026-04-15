@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Check, X, Eye, GraduationCap, Search, Loader2 } from "lucide-react";
+import { Check, X, Eye, GraduationCap, Search, Loader2, Save } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 
@@ -20,9 +20,10 @@ interface FptStudentManagementProps {
   eventId: string;
   eventTitle: string;
   fptTicketQuota: number | null;
+  onQuotaUpdated?: () => void;
 }
 
-const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota }: FptStudentManagementProps) => {
+const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpdated }: FptStudentManagementProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -31,6 +32,27 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota }: FptStuden
   const [viewingDoc, setViewingDoc] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
+  const [quotaInput, setQuotaInput] = useState(fptTicketQuota?.toString() || "");
+  const [savingQuota, setSavingQuota] = useState(false);
+
+  const handleSaveQuota = async () => {
+    setSavingQuota(true);
+    try {
+      const val = quotaInput.trim() ? parseInt(quotaInput) : null;
+      const { error } = await supabase
+        .from("events")
+        .update({ fpt_ticket_quota: val })
+        .eq("id", eventId);
+      if (error) throw error;
+      toast({ title: "Đã cập nhật số lượng vé FPT" });
+      queryClient.invalidateQueries({ queryKey: ["events"] });
+      onQuotaUpdated?.();
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+    } finally {
+      setSavingQuota(false);
+    }
+  };
 
   const { data: registrations, isLoading } = useQuery({
     queryKey: ["fpt-registrations", eventId],
