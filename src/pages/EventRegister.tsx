@@ -90,6 +90,23 @@ const EventRegister = () => {
     enabled: !!eventId,
   });
 
+  const { data: fptApprovedCount } = useQuery({
+    queryKey: ["fpt-approved-count", eventId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("fpt_student_registrations")
+        .select("id")
+        .eq("event_id", eventId!)
+        .eq("status", "approved");
+      if (error) throw error;
+      return data.length;
+    },
+    enabled: !!eventId,
+  });
+
+  const fptQuota = event?.fpt_ticket_quota as number | null;
+  const fptRemaining = fptQuota != null ? Math.max(0, fptQuota - (fptApprovedCount || 0)) : null;
+
   const createRegistrationMutation = useMutation({
     mutationFn: async () => {
       if (!eventId || !event) throw new Error("Event not found");
@@ -211,6 +228,11 @@ const EventRegister = () => {
             </DialogTitle>
             <DialogDescription className="text-white/60">
               Sinh viên FPT được đăng ký vé miễn phí với quy trình xác minh riêng.
+              {fptRemaining !== null && (
+                <span className="block mt-1 text-orange-400 font-medium">
+                  Còn lại: {fptRemaining} vé SV FPT
+                </span>
+              )}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3 mt-2">
