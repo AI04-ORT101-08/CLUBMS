@@ -136,7 +136,17 @@ const TicketView = () => {
     const handleBeforeUnload = () => {
       if (sessionTokenRef.current) {
         const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ticket-session`;
-        navigator.sendBeacon(url, JSON.stringify({ action: "release", sessionToken: sessionTokenRef.current }));
+        const body = JSON.stringify({ action: "release", sessionToken: sessionTokenRef.current });
+        // Use fetch with keepalive instead of sendBeacon to include required headers
+        fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          },
+          body,
+          keepalive: true,
+        }).catch(() => {});
       }
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
