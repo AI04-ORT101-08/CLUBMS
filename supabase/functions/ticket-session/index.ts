@@ -155,7 +155,8 @@ Deno.serve(async (req) => {
       const { data: existingSessions } = await supabase
         .from('ticket_sessions')
         .select('id, last_heartbeat')
-        .eq('ticket_id', currentTicketId);
+        .eq('ticket_id', currentTicketId)
+        .gt('last_heartbeat', new Date(Date.now() - SESSION_TIMEOUT_MS).toISOString());
 
       if (existingSessions && existingSessions.length > 0) {
         return new Response(JSON.stringify({
