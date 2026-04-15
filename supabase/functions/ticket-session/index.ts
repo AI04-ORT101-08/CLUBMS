@@ -5,7 +5,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const SESSION_TIMEOUT_MS = 15_000; // 15 seconds without heartbeat = session expired
+const SESSION_TIMEOUT_MS = 30_000; // 30 seconds without heartbeat = session expired
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
