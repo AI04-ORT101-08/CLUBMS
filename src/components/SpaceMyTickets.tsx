@@ -186,9 +186,9 @@ const SpaceMyTickets = ({ isDark }: SpaceMyTicketsProps) => {
             style={{ animation: `slideUp 0.3s ease-out ${idx * 0.05}s both` }}
           >
             {/* Thumbnail preview */}
-            {ticket.ticket_image_url && (
+            {(ticket.ticket_image_url || ticket.templateSignedUrl) && (
               <div className="w-full h-24 overflow-hidden">
-                <img src={ticket.ticket_image_url} alt="" className="w-full h-full object-cover object-center" draggable={false} />
+                <img src={ticket.ticket_image_url || ticket.templateSignedUrl!} alt="" className="w-full h-full object-cover object-center" draggable={false} />
               </div>
             )}
             <div className={`px-3 py-2.5 flex items-center justify-between ${isDark ? "bg-gray-800/50" : "bg-pink-50/50"}`}>
