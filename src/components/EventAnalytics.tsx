@@ -136,12 +136,17 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
       const tickets = r.tickets || [];
       const photoUrls = tickets.map((t: any) => t.checkin_photo_url).filter(Boolean);
 
+      const ticketType = r.payment_method === "fpt_student" ? "SV FPT" 
+        : r.payment_method === "manual" ? "Thủ công" 
+        : "Thường";
+
       const row = ws2.addRow([
         r.user_name,
         r.user_email,
         r.quantity,
         r.total_amount,
-        r.payment_method || "sepay",
+        ticketType,
+        r.payment_method === "fpt_student" ? "Miễn phí" : r.payment_method === "manual" ? "Thủ công" : r.payment_method || "sepay",
         r.transaction_code || "",
         r.payment_status === "completed" ? "Đã thanh toán" : r.payment_status === "pending" ? "Chờ thanh toán" : r.payment_status,
         format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
