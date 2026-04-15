@@ -605,7 +605,6 @@ const MiraiSpace = () => {
                   code: voucherCode,
                   discount_amount: 10000,
                   event_id: "dang-ky-nhanh-tay",
-                  expires_at: "2026-03-18T00:00:00+07:00",
                 });
                 toast({
                   title: T("voucher.received"),
