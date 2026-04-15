@@ -140,7 +140,8 @@ const Events = () => {
           tickets (
             ticket_code,
             qr_data,
-            is_checked_in
+            is_checked_in,
+            is_fpt_student
           )
         `)
         .eq("event_id", viewingEventId)
@@ -148,7 +149,27 @@ const Events = () => {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return registrations;
+
+      // For FPT student registrations, fetch MSSV
+      const fptRegs = (registrations || []).filter((r: any) => r.payment_method === 'fpt_student');
+      let fptMssvMap: Record<string, string> = {};
+      if (fptRegs.length > 0) {
+        const { data: fptData } = await supabase
+          .from("fpt_student_registrations" as any)
+          .select("email, mssv")
+          .eq("event_id", viewingEventId)
+          .eq("status", "approved");
+        if (fptData) {
+          (fptData as any[]).forEach((f: any) => {
+            fptMssvMap[f.email] = f.mssv;
+          });
+        }
+      }
+
+      return (registrations || []).map((r: any) => ({
+        ...r,
+        fpt_mssv: r.payment_method === 'fpt_student' ? (fptMssvMap[r.user_email] || null) : null,
+      }));
     },
     enabled: !!viewingEventId,
   });
@@ -1029,10 +1050,20 @@ const Events = () => {
                         <TableBody>
                           {eventRegistrations.map((registration: any) => (
                             <TableRow key={registration.id}>
-                              <TableCell className="font-medium">{registration.user_name}</TableCell>
+                              <TableCell className="font-medium">
+                                <div className="flex items-center gap-2">
+                                  {registration.user_name}
+                                  {registration.payment_method === 'fpt_student' && (
+                                    <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-[10px] px-1.5 py-0">FPT</Badge>
+                                  )}
+                                </div>
+                                {registration.fpt_mssv && (
+                                  <span className="text-xs text-muted-foreground font-mono">{registration.fpt_mssv}</span>
+                                )}
+                              </TableCell>
                               <TableCell>{registration.user_email}</TableCell>
                               <TableCell>{registration.quantity}</TableCell>
-                              <TableCell>{registration.total_amount.toLocaleString("vi-VN")} VNĐ</TableCell>
+                              <TableCell>{(registration.total_amount ?? 0).toLocaleString("vi-VN")} VNĐ</TableCell>
                               <TableCell>
                                 <Badge variant={registration.payment_status === 'completed' ? 'default' : 'secondary'}>
                                   {registration.payment_status === 'completed' ? 'Đã thanh toán' : 'Chờ thanh toán'}
@@ -1069,8 +1100,16 @@ const Events = () => {
                         <div key={registration.id} className="rounded-lg border border-white/20 bg-white/5 p-4 space-y-3">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
-                              <p className="font-medium truncate">{registration.user_name}</p>
+                              <div className="flex items-center gap-2">
+                                <p className="font-medium truncate">{registration.user_name}</p>
+                                {registration.payment_method === 'fpt_student' && (
+                                  <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-[10px] px-1.5 py-0">FPT</Badge>
+                                )}
+                              </div>
                               <p className="text-sm text-muted-foreground truncate">{registration.user_email}</p>
+                              {registration.fpt_mssv && (
+                                <p className="text-xs text-muted-foreground font-mono">{registration.fpt_mssv}</p>
+                              )}
                             </div>
                             <Badge variant={registration.payment_status === 'completed' ? 'default' : 'secondary'} className="shrink-0">
                               {registration.payment_status === 'completed' ? 'Đã thanh toán' : 'Chờ'}
@@ -1078,7 +1117,7 @@ const Events = () => {
                           </div>
                           <div className="flex items-center gap-4 text-sm">
                             <span>SL: <strong>{registration.quantity}</strong></span>
-                            <span>Tổng: <strong>{registration.total_amount.toLocaleString("vi-VN")} VNĐ</strong></span>
+                            <span>Tổng: <strong>{(registration.total_amount ?? 0).toLocaleString("vi-VN")} VNĐ</strong></span>
                           </div>
                           {registration.tickets?.length > 0 && (
                             <div className="border-t border-white/10 pt-2 space-y-1">
