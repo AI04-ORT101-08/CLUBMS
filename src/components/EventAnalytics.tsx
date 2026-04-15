@@ -124,9 +124,9 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
 
     // Buyers sheet
     const ws2 = wb.addWorksheet("Danh sách người mua");
-    const headers = ["Tên", "Email", "SL", "Tổng tiền", "Phương thức", "Mã giao dịch", "Trạng thái", "Thời gian mua", "Mã vé", "Check-in", "Ảnh check-in"];
+    const headers = ["Tên", "Email", "SL", "Tổng tiền", "Loại vé", "Phương thức", "Mã giao dịch", "Trạng thái", "Thời gian mua", "Mã vé", "Check-in", "Ảnh check-in"];
     ws2.columns = [
-      { width: 20 }, { width: 30 }, { width: 8 }, { width: 15 }, { width: 12 },
+      { width: 20 }, { width: 30 }, { width: 8 }, { width: 15 }, { width: 14 }, { width: 12 },
       { width: 20 }, { width: 15 }, { width: 20 }, { width: 20 }, { width: 15 }, { width: 20 },
     ];
     const headerRow = ws2.addRow(headers);
