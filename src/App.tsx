@@ -53,6 +53,7 @@ import SpeakerAdmin from "./pages/SpeakerAdmin";
 import Donate from "./pages/Donate";
 import Discord from "./pages/Discord";
 import DiscordAuth from "./pages/DiscordAuth";
+import Unsubscribe from "./pages/Unsubscribe";
 import Footer from "./components/Footer";
 import BugReportBubble from "./components/BugReportBubble";
 import PageTransition from "./components/PageTransition";
@@ -109,6 +110,7 @@ const AnimatedRoutes = () => {
         <Route path="/donate" element={<P><Donate /></P>} />
         <Route path="/discord" element={<P><Discord /></P>} />
         <Route path="/auth/discord" element={<P><DiscordAuth /></P>} />
+        <Route path="/unsubscribe" element={<P><Unsubscribe /></P>} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<P><NotFound /></P>} />
       </Routes>
