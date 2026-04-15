@@ -3304,7 +3304,7 @@ const MiraiSpace = () => {
                                     : isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-600"
                                   }`}
                                 >
-                                  {isExpired ? (lang === "en" ? "Expired" : lang === "ja" ? "期限切れ" : "Hết hạn") : T("voucher.buyTicket")}
+                                  {isExpired ? (systemLang === "en" ? "Expired" : systemLang === "ja" ? "期限切れ" : "Hết hạn") : T("voucher.buyTicket")}
                                 </span>
                               </div>
                               <p className={`text-[10px] mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
