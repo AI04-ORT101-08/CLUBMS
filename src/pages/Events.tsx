@@ -1128,12 +1128,12 @@ const Events = () => {
                               )}
                             </div>
                             <Badge variant={registration.payment_status === 'completed' ? 'default' : 'secondary'} className="shrink-0">
-                              {registration.payment_status === 'completed' ? 'Đã thanh toán' : 'Chờ'}
+                              {registration.payment_method === 'manual' ? 'Thủ công' : registration.payment_status === 'completed' ? 'Đã thanh toán' : 'Chờ'}
                             </Badge>
                           </div>
                           <div className="flex items-center gap-4 text-sm">
                             <span>SL: <strong>{registration.quantity}</strong></span>
-                            <span>Tổng: <strong>{(registration.total_amount ?? 0).toLocaleString("vi-VN")} VNĐ</strong></span>
+                            <span>Tổng: <strong>{registration.payment_method === 'manual' ? 'Miễn phí' : `${(registration.total_amount ?? 0).toLocaleString("vi-VN")} VNĐ`}</strong></span>
                           </div>
                           {registration.tickets?.length > 0 && (
                             <div className="border-t border-white/10 pt-2 space-y-1">
