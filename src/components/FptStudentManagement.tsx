@@ -176,12 +176,38 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
 
   return (
     <div className="space-y-4">
+      {/* Quota Setup */}
+      <div className="rounded-lg border border-orange-500/20 bg-orange-500/5 p-4 space-y-3">
+        <Label className="text-sm font-medium flex items-center gap-2">
+          <GraduationCap className="h-4 w-4 text-orange-400" />
+          Số lượng vé SV FPT
+        </Label>
+        <div className="flex items-center gap-2">
+          <Input
+            type="number"
+            min="0"
+            placeholder="Không giới hạn"
+            value={quotaInput}
+            onChange={e => setQuotaInput(e.target.value)}
+            className="w-40 h-9 text-sm"
+          />
+          <Button size="sm" onClick={handleSaveQuota} disabled={savingQuota} className="h-9">
+            {savingQuota ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5 mr-1" />}
+            Lưu
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">Để trống nếu không giới hạn số lượng vé</p>
+      </div>
+
       {/* Stats */}
       <div className="flex items-center gap-4 text-sm">
         <div className="flex items-center gap-2">
           <GraduationCap className="h-4 w-4 text-orange-400" />
           <span className="text-muted-foreground">SV FPT đã duyệt:</span>
           <strong>{approvedCount}{fptTicketQuota ? `/${fptTicketQuota}` : ""}</strong>
+          {fptTicketQuota && (
+            <span className="text-xs text-muted-foreground">(còn {Math.max(0, fptTicketQuota - approvedCount)} vé)</span>
+          )}
         </div>
         <span className="text-muted-foreground">Tổng đăng ký: {registrations?.length || 0}</span>
       </div>
