@@ -508,13 +508,13 @@ const CheckTicket = () => {
   const qrData = typeof ticket.qr_data === "object" ? ticket.qr_data : {};
 
   return (
-    <div className="min-h-screen py-8 px-4 relative" style={{ userSelect: "none", WebkitUserSelect: "none" }}>
+    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 py-6 px-4 relative" style={{ userSelect: "none", WebkitUserSelect: "none" }}>
       {/* Watermark overlay */}
       <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden" aria-hidden="true">
         {Array.from({ length: 60 }).map((_, i) => (
           <div
             key={i}
-            className="absolute text-white/[0.06] text-xs font-mono whitespace-nowrap select-none"
+            className="absolute text-white/[0.04] text-xs font-mono whitespace-nowrap select-none"
             style={{
               top: `${Math.floor(i / 6) * 12}%`,
               left: `${(i % 6) * 20 - 5}%`,
@@ -527,163 +527,140 @@ const CheckTicket = () => {
       </div>
 
       {blurred && (
-        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-xl flex items-center justify-center">
+        <div className="fixed inset-0 z-50 bg-gray-950/90 backdrop-blur-xl flex items-center justify-center">
           <div className="text-center space-y-4">
-            <ShieldAlert className="w-16 h-16 mx-auto text-muted-foreground" />
-            <h2 className="text-xl font-bold">Nội dung bị ẩn</h2>
-            <p className="text-muted-foreground">Quay lại tab này để xem vé</p>
+            <ShieldAlert className="w-14 h-14 mx-auto text-gray-500" />
+            <h2 className="text-lg font-bold text-gray-200">Nội dung bị ẩn</h2>
+            <p className="text-sm text-gray-500">Quay lại tab này để xem vé</p>
           </div>
         </div>
       )}
 
-      <div className="max-w-lg mx-auto space-y-6">
+      <div className="max-w-md mx-auto space-y-5">
+        {/* Header */}
         <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" onClick={handleBack} className="text-white/60 hover:text-white">
+          <Button variant="ghost" size="sm" onClick={handleBack} className="text-gray-400 hover:text-white">
             <ArrowLeft className="h-4 w-4 mr-2" />
             {ticketList.length > 0 ? "Danh sách vé" : "Tra cứu lại"}
           </Button>
-          <p className="text-xs text-muted-foreground flex items-center gap-1">
-            <Lock className="w-3 h-3" />
-            Bảo mật
+          <p className="text-xs text-gray-500 flex items-center gap-1">
+            <Lock className="w-3 h-3" /> Bảo mật
           </p>
         </div>
 
-        <Card className="overflow-hidden">
-          <div className="bg-gradient-to-r from-primary/20 to-primary/5 p-6">
-            <h2 className="text-2xl font-bold">{ticket.events?.title}</h2>
-            <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-muted-foreground">
-              {eventDate && (
-                <span className="flex items-center gap-1">
-                  <Calendar className="w-4 h-4" />
-                  {eventDate}
-                </span>
+        {/* Ticket template image */}
+        {ticket.ticket_image_url && (
+          <div className="rounded-2xl overflow-hidden border border-gray-800 shadow-2xl shadow-pink-500/5">
+            <img
+              src={ticket.ticket_image_url}
+              alt="Vé sự kiện"
+              className="w-full h-auto"
+              onContextMenu={(e) => e.preventDefault()}
+              draggable={false}
+              style={{ pointerEvents: "none" }}
+            />
+          </div>
+        )}
+
+        {/* Main ticket card */}
+        <div className="bg-gray-900/70 backdrop-blur-xl border border-gray-800 rounded-2xl overflow-hidden">
+          {/* Event header */}
+          <div className="bg-gradient-to-r from-pink-500/15 to-purple-500/10 border-b border-gray-800 p-5">
+            <h2 className="text-lg font-bold text-gray-100">{ticket.events?.title}</h2>
+            <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-gray-400">
+              {eventDate && <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{eventDate}</span>}
+              {ticket.events?.location && <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{ticket.events.location}</span>}
+            </div>
+            <div className="flex flex-wrap gap-2 mt-3">
+              {ticket.is_checked_in && (
+                <>
+                  <Badge className="bg-green-500/20 text-green-400 border border-green-500/30 text-[10px]">Đã check-in</Badge>
+                  {ticket.checked_in_at && (
+                    <span className="text-[10px] text-gray-500">Lúc: {format(new Date(ticket.checked_in_at), "dd/MM/yyyy HH:mm")}</span>
+                  )}
+                </>
               )}
-              {ticket.events?.location && (
-                <span className="flex items-center gap-1">
-                  <MapPin className="w-4 h-4" />
-                  {ticket.events.location}
-                </span>
+              {ticket.is_fpt_student && (
+                <Badge className="bg-orange-500/20 text-orange-400 border border-orange-500/30 text-[10px]">
+                  <GraduationCap className="w-3 h-3 mr-1" /> SV FPT
+                </Badge>
               )}
             </div>
-            {ticket.is_checked_in && (
-              <div className="mt-3 space-y-1">
-                <Badge className="bg-green-500">Đã check-in</Badge>
-                {ticket.checked_in_at && (
-                  <p className="text-xs text-muted-foreground">
-                    Lúc: {format(new Date(ticket.checked_in_at), "dd/MM/yyyy HH:mm")}
-                  </p>
-                )}
-              </div>
-            )}
-            {ticket.is_fpt_student && (
-              <div className="mt-2">
-                <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30">
-                  <GraduationCap className="w-3 h-3 mr-1" /> Sinh viên FPT
-                </Badge>
-              </div>
-            )}
           </div>
 
-          <CardContent className="pt-6 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-              <div className="flex-1">
-                <p className="text-sm text-muted-foreground">Mã vé</p>
-                <p className="text-4xl font-bold font-mono text-primary tracking-wider mt-1">
-                  {ticket.ticket_code}
-                </p>
+          {/* Ticket code */}
+          <div className="p-5 border-b border-gray-800 flex flex-col sm:flex-row sm:items-start gap-4">
+            <div className="flex-1">
+              <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Mã vé</p>
+              <p className="text-3xl font-bold font-mono text-pink-400 tracking-widest">{ticket.ticket_code}</p>
+            </div>
+            <div className="text-[11px] space-y-1.5 text-gray-500 bg-gray-800/50 rounded-lg p-3 sm:max-w-[200px]">
+              <div className="flex items-center gap-1.5">
+                <Globe className="w-3 h-3 flex-shrink-0" />
+                <span className="break-all">IP: {deviceInfo.ip}</span>
               </div>
-              <div className="text-xs space-y-1.5 text-muted-foreground bg-muted/50 rounded-lg p-3 sm:max-w-[200px]">
-                <div className="flex items-center gap-1.5">
-                  <Globe className="w-3 h-3 flex-shrink-0" />
-                  <span className="break-all">IP: {deviceInfo.ip}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <MapPin className="w-3 h-3 flex-shrink-0" />
-                  <span>{deviceInfo.location}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Search className="w-3 h-3 flex-shrink-0" />
-                  <span>{deviceInfo.browser}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  {deviceInfo.deviceType === "Điện thoại" ? (
-                    <Smartphone className="w-3 h-3 flex-shrink-0" />
-                  ) : (
-                    <Monitor className="w-3 h-3 flex-shrink-0" />
-                  )}
-                  <span>{deviceInfo.deviceType}</span>
-                </div>
+              <div className="flex items-center gap-1.5">
+                <MapPin className="w-3 h-3 flex-shrink-0" />
+                <span>{deviceInfo.location}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Search className="w-3 h-3 flex-shrink-0" />
+                <span>{deviceInfo.browser}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {deviceInfo.deviceType === "Điện thoại" ? <Smartphone className="w-3 h-3 flex-shrink-0" /> : <Monitor className="w-3 h-3 flex-shrink-0" />}
+                <span>{deviceInfo.deviceType}</span>
               </div>
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm text-muted-foreground">Người mua</p>
-                <p className="font-medium">{ticket.user_name}</p>
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm text-muted-foreground">Email</p>
-                <p className="text-sm break-all">{ticket.user_email}</p>
-              </div>
+          {/* Info grid */}
+          <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 border-b border-gray-800">
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-gray-500">Người mua</p>
+              <p className="text-sm font-medium text-gray-200">{ticket.user_name}</p>
             </div>
-
-            {qrData.ticketNumber && (
-              <div>
-                <p className="text-sm text-muted-foreground">Số vé</p>
-                <p className="font-semibold">
-                  {qrData.ticketNumber} / {qrData.totalTickets}
-                </p>
-              </div>
-            )}
-
-            {ticket.ticket_image_url && (
-              <div className="border-t pt-4">
-                <p className="text-sm text-muted-foreground mb-3">Ảnh vé</p>
-                <img
-                  src={`${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/ticket-templates/${ticket.ticket_image_url}`}
-                  alt="Ticket"
-                  className="w-full rounded-lg"
-                  onContextMenu={(e) => e.preventDefault()}
-                  draggable={false}
-                  style={{ pointerEvents: "none" }}
-                />
-              </div>
-            )}
-
-            {ticket.is_checked_in && ticket.checkin_photo_url && (
-              <div className="border-t pt-4">
-                <p className="text-sm text-muted-foreground mb-3">📸 Ảnh check-in</p>
-                <img
-                  src={ticket.checkin_photo_url}
-                  alt="Check-in photo"
-                  className="w-full rounded-lg border"
-                  onContextMenu={(e) => e.preventDefault()}
-                  draggable={false}
-                  style={{ pointerEvents: "none" }}
-                />
-              </div>
-            )}
-
-            <div className="flex flex-col items-center pt-4 border-t">
-              <div className="p-4 bg-white rounded-lg border-2 border-border">
-                <canvas
-                  ref={canvasRef}
-                  onContextMenu={(e) => e.preventDefault()}
-                  style={{ pointerEvents: "none" }}
-                />
-              </div>
-              <p className="text-sm text-muted-foreground mt-3 flex items-center gap-1">
-                <QrCode className="w-4 h-4" />
-                Quét mã để check-in
-              </p>
+            <div className="min-w-0">
+              <p className="text-[10px] uppercase tracking-wider text-gray-500">Email</p>
+              <p className="text-sm text-gray-300 break-all">{ticket.user_email}</p>
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        <p className="text-center text-xs text-muted-foreground">
-          Vé này chỉ có thể xem trên 1 thiết bị tại cùng 1 thời điểm.
-          <br />
-          Đóng trang này trước khi mở trên thiết bị khác.
+          {qrData.ticketNumber && (
+            <div className="px-5 py-3 border-b border-gray-800">
+              <p className="text-[10px] uppercase tracking-wider text-gray-500">Số vé</p>
+              <p className="text-sm font-semibold text-gray-200">{qrData.ticketNumber} / {qrData.totalTickets}</p>
+            </div>
+          )}
+
+          {/* Check-in photo */}
+          {ticket.is_checked_in && ticket.checkin_photo_url && (
+            <div className="p-5 border-b border-gray-800">
+              <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-3">📸 Ảnh check-in</p>
+              <img
+                src={ticket.checkin_photo_url}
+                alt="Check-in photo"
+                className="w-full rounded-xl border border-gray-700"
+                onContextMenu={(e) => e.preventDefault()}
+                draggable={false}
+                style={{ pointerEvents: "none" }}
+              />
+            </div>
+          )}
+
+          {/* QR Code */}
+          <div className="p-5 flex flex-col items-center space-y-3">
+            <div className="p-3 bg-white rounded-xl shadow-lg">
+              <canvas ref={canvasRef} onContextMenu={(e) => e.preventDefault()} style={{ pointerEvents: "none" }} />
+            </div>
+            <p className="text-xs text-gray-500 flex items-center gap-1">
+              <QrCode className="w-3.5 h-3.5" /> Quét mã để check-in
+            </p>
+          </div>
+        </div>
+
+        <p className="text-center text-[11px] text-gray-600">
+          Vé này chỉ có thể xem trên 1 thiết bị tại cùng 1 thời điểm.<br />Đóng trang này trước khi mở trên thiết bị khác.
         </p>
       </div>
     </div>
