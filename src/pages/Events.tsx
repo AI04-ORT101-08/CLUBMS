@@ -1107,6 +1107,7 @@ const Events = () => {
                     eventId={viewingEventId}
                     eventTitle={manageEventData?.title || ""}
                     fptTicketQuota={manageEventData?.fpt_ticket_quota ?? null}
+                    onQuotaUpdated={() => eventsQuery.refetch()}
                   />
                 )}
               </TabsContent>
