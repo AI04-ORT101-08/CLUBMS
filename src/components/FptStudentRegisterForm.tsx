@@ -101,6 +101,21 @@ const FptStudentRegisterForm = () => {
     setSubmitting(true);
 
     try {
+      // Check duplicate MSSV
+      const { data: existing } = await supabase
+        .from("fpt_student_registrations")
+        .select("id, status")
+        .eq("event_id", eventId)
+        .eq("mssv", mssv.trim().toUpperCase())
+        .maybeSingle();
+
+      if (existing) {
+        const statusMsg = existing.status === "approved" ? "đã được duyệt" : existing.status === "rejected" ? "đã bị từ chối" : "đang chờ duyệt";
+        toast({ title: "MSSV đã được đăng ký", description: `Mã sinh viên ${mssv.trim().toUpperCase()} đã đăng ký cho sự kiện này (${statusMsg}). Mỗi MSSV chỉ được đăng ký 1 vé.`, variant: "destructive" });
+        setSubmitting(false);
+        return;
+      }
+
       // Upload student doc
       const ext = docFile.name.split('.').pop();
       const filePath = `${eventId}/${crypto.randomUUID()}.${ext}`;
