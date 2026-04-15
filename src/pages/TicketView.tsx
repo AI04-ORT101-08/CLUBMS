@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
-import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Loader2, Lock, Globe, Monitor, Smartphone, Search, User, Mail, Hash } from "lucide-react";
+import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Loader2, Lock, Globe, Monitor, Smartphone, Search, User, Mail, Hash, Eye } from "lucide-react";
 import { format } from "date-fns";
 import QRCode from "qrcode";
 import { useDeviceInfo } from "@/hooks/useDeviceInfo";
@@ -20,6 +20,7 @@ const TicketView = () => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [blurred, setBlurred] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const heartbeatRef = useRef<ReturnType<typeof setInterval>>();
@@ -180,7 +181,7 @@ const TicketView = () => {
 
         {/* Ticket template image */}
         {(ticket.ticket_image_url || ticket.events?.ticket_template_signed_url) && (
-          <div className="rounded-2xl overflow-hidden border border-gray-800 shadow-2xl shadow-pink-500/5">
+          <div className="rounded-2xl overflow-hidden border border-gray-800 shadow-2xl shadow-pink-500/5 relative">
             <img
               src={ticket.ticket_image_url || ticket.events.ticket_template_signed_url}
               alt="Vé sự kiện"
@@ -189,10 +190,35 @@ const TicketView = () => {
               draggable={false}
               style={{ pointerEvents: "none" }}
             />
+            {!showDetails && (
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-gray-950/90 to-transparent pt-16 pb-4 px-4 flex justify-center">
+                <button
+                  onClick={() => setShowDetails(true)}
+                  className="flex items-center gap-2 px-6 py-3 bg-pink-500/90 hover:bg-pink-500 text-white rounded-xl font-medium text-sm transition-all shadow-lg shadow-pink-500/20 backdrop-blur-sm"
+                >
+                  <Eye className="w-4 h-4" />
+                  Xem thông tin vé
+                </button>
+              </div>
+            )}
           </div>
         )}
 
-        {/* Main ticket card */}
+        {/* Show details button if no template image */}
+        {!(ticket.ticket_image_url || ticket.events?.ticket_template_signed_url) && !showDetails && (
+          <div className="flex justify-center">
+            <button
+              onClick={() => setShowDetails(true)}
+              className="flex items-center gap-2 px-6 py-3 bg-pink-500/90 hover:bg-pink-500 text-white rounded-xl font-medium text-sm transition-all shadow-lg shadow-pink-500/20"
+            >
+              <Eye className="w-4 h-4" />
+              Xem thông tin vé
+            </button>
+          </div>
+        )}
+
+        {/* Main ticket card - only show when details revealed */}
+        {showDetails && (
         <div className="bg-gray-900/70 backdrop-blur-xl border border-gray-800 rounded-2xl overflow-hidden">
           {/* Event header */}
           <div className="bg-gradient-to-r from-pink-500/15 to-purple-500/10 border-b border-gray-800 p-5">
@@ -240,8 +266,11 @@ const TicketView = () => {
             </p>
           </div>
         </div>
+        )}
 
-        {/* Device info */}
+        {/* Device info & footer - only when details shown */}
+        {showDetails && (
+        <>
         <div className="bg-gray-900/50 border border-gray-800/60 rounded-xl p-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-gray-500 justify-center">
           <span className="flex items-center gap-1"><Globe className="w-3 h-3" />IP: {deviceInfo.ip}</span>
           <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{deviceInfo.location}</span>
@@ -255,6 +284,8 @@ const TicketView = () => {
         <p className="text-center text-[11px] text-gray-600">
           Vé này chỉ có thể xem trên 1 thiết bị tại cùng 1 thời điểm.<br />Đóng tab này trước khi mở trên thiết bị khác.
         </p>
+        </>
+        )}
       </div>
       </div>
     </div>
