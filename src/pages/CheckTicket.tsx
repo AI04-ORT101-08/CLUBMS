@@ -341,8 +341,8 @@ const CheckTicket = () => {
   // INPUT PHASE
   if (phase === "input") {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 py-8">
-        <div className="max-w-md w-full space-y-6">
+      <div className="fixed inset-0 flex items-center justify-center px-4 py-8 overflow-hidden">
+        <div className="max-w-md w-full space-y-6 max-h-full overflow-y-auto scrollbar-none">
           <div className="text-center space-y-2">
             <Ticket className="w-12 h-12 text-primary mx-auto" />
             <h1 className="text-2xl font-bold text-white">Kiểm tra vé</h1>
@@ -413,8 +413,8 @@ const CheckTicket = () => {
   // LIST PHASE - show multiple tickets
   if (phase === "list") {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 py-8">
-        <div className="max-w-lg w-full space-y-6">
+      <div className="fixed inset-0 flex items-center justify-center px-4 py-8 overflow-hidden">
+        <div className="max-w-lg w-full space-y-6 max-h-full overflow-y-auto scrollbar-none">
           <div className="text-center space-y-2">
             <Ticket className="w-12 h-12 text-primary mx-auto" />
             <h1 className="text-2xl font-bold text-white">Kết quả tra cứu</h1>
@@ -508,7 +508,8 @@ const CheckTicket = () => {
   const qrData = typeof ticket.qr_data === "object" ? ticket.qr_data : {};
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 py-6 px-4 relative" style={{ userSelect: "none", WebkitUserSelect: "none" }}>
+    <div className="fixed inset-0 bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 overflow-y-auto scrollbar-none" style={{ userSelect: "none", WebkitUserSelect: "none" }}>
+      <div className="min-h-full py-6 px-4 relative">
       {/* Watermark overlay */}
       <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden" aria-hidden="true">
         {Array.from({ length: 60 }).map((_, i) => (
@@ -662,6 +663,7 @@ const CheckTicket = () => {
         <p className="text-center text-[11px] text-gray-600">
           Vé này chỉ có thể xem trên 1 thiết bị tại cùng 1 thời điểm.<br />Đóng trang này trước khi mở trên thiết bị khác.
         </p>
+      </div>
       </div>
     </div>
   );
