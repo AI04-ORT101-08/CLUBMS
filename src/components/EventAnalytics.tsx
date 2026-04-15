@@ -120,6 +120,10 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
       ["Tổng vé bán", metrics.ticketsSold],
       ["Số người mua", metrics.buyers],
       ["Đã check-in", metrics.checkedIn],
+      [],
+      ["Vé thường (SePay)", regs.filter((r: any) => r.payment_method === "sepay" || (!r.payment_method)).length],
+      ["Vé SV FPT", regs.filter((r: any) => r.payment_method === "fpt_student").length],
+      ["Vé thủ công", regs.filter((r: any) => r.payment_method === "manual").length],
     ]);
 
     // Buyers sheet
