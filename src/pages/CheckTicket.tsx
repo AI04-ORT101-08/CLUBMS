@@ -550,10 +550,10 @@ const CheckTicket = () => {
         </div>
 
         {/* Ticket template image */}
-        {ticket.ticket_image_url && (
+        {(ticket.ticket_image_url || ticket.events?.ticket_template_signed_url) && (
           <div className="rounded-2xl overflow-hidden border border-gray-800 shadow-2xl shadow-pink-500/5">
             <img
-              src={ticket.ticket_image_url}
+              src={ticket.ticket_image_url || ticket.events.ticket_template_signed_url}
               alt="Vé sự kiện"
               className="w-full h-auto"
               onContextMenu={(e) => e.preventDefault()}
