@@ -1060,6 +1060,9 @@ const Events = () => {
                                   {registration.payment_method === 'fpt_student' && (
                                     <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-[10px] px-1.5 py-0">FPT</Badge>
                                   )}
+                                  {registration.payment_method === 'manual' && (
+                                    <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30 text-[10px] px-1.5 py-0">Thủ công</Badge>
+                                  )}
                                 </div>
                                 {registration.fpt_mssv && (
                                   <span className="text-xs text-muted-foreground font-mono">{registration.fpt_mssv}</span>
@@ -1067,10 +1070,16 @@ const Events = () => {
                               </TableCell>
                               <TableCell>{registration.user_email}</TableCell>
                               <TableCell>{registration.quantity}</TableCell>
-                              <TableCell>{(registration.total_amount ?? 0).toLocaleString("vi-VN")} VNĐ</TableCell>
+                              <TableCell>
+                                {registration.payment_method === 'manual' ? (
+                                  <span className="text-muted-foreground text-sm">Miễn phí</span>
+                                ) : (
+                                  <>{(registration.total_amount ?? 0).toLocaleString("vi-VN")} VNĐ</>
+                                )}
+                              </TableCell>
                               <TableCell>
                                 <Badge variant={registration.payment_status === 'completed' ? 'default' : 'secondary'}>
-                                  {registration.payment_status === 'completed' ? 'Đã thanh toán' : 'Chờ thanh toán'}
+                                  {registration.payment_method === 'manual' ? 'Gửi thủ công' : registration.payment_status === 'completed' ? 'Đã thanh toán' : 'Chờ thanh toán'}
                                 </Badge>
                               </TableCell>
                               <TableCell>
@@ -1104,10 +1113,13 @@ const Events = () => {
                         <div key={registration.id} className="rounded-lg border border-white/20 bg-white/5 p-4 space-y-3">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-2 flex-wrap">
                                 <p className="font-medium truncate">{registration.user_name}</p>
                                 {registration.payment_method === 'fpt_student' && (
                                   <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-[10px] px-1.5 py-0">FPT</Badge>
+                                )}
+                                {registration.payment_method === 'manual' && (
+                                  <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30 text-[10px] px-1.5 py-0">Thủ công</Badge>
                                 )}
                               </div>
                               <p className="text-sm text-muted-foreground truncate">{registration.user_email}</p>
@@ -1116,12 +1128,12 @@ const Events = () => {
                               )}
                             </div>
                             <Badge variant={registration.payment_status === 'completed' ? 'default' : 'secondary'} className="shrink-0">
-                              {registration.payment_status === 'completed' ? 'Đã thanh toán' : 'Chờ'}
+                              {registration.payment_method === 'manual' ? 'Thủ công' : registration.payment_status === 'completed' ? 'Đã thanh toán' : 'Chờ'}
                             </Badge>
                           </div>
                           <div className="flex items-center gap-4 text-sm">
                             <span>SL: <strong>{registration.quantity}</strong></span>
-                            <span>Tổng: <strong>{(registration.total_amount ?? 0).toLocaleString("vi-VN")} VNĐ</strong></span>
+                            <span>Tổng: <strong>{registration.payment_method === 'manual' ? 'Miễn phí' : `${(registration.total_amount ?? 0).toLocaleString("vi-VN")} VNĐ`}</strong></span>
                           </div>
                           {registration.tickets?.length > 0 && (
                             <div className="border-t border-white/10 pt-2 space-y-1">
