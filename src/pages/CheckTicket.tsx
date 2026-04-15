@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Loader2, Lock, Search, ArrowLeft, Mail, Phone, Hash, Globe, Monitor, Smartphone, GraduationCap } from "lucide-react";
+import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Loader2, Lock, Search, ArrowLeft, Mail, Phone, Hash, Globe, Monitor, Smartphone, GraduationCap, Eye } from "lucide-react";
 import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import QRCode from "qrcode";
@@ -37,6 +37,7 @@ const CheckTicket = () => {
   const [loading, setLoading] = useState(false);
   const [blurred, setBlurred] = useState(false);
   const [phase, setPhase] = useState<"input" | "list" | "viewing">("input");
+  const [showDetails, setShowDetails] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const heartbeatRef = useRef<ReturnType<typeof setInterval>>();
@@ -318,6 +319,7 @@ const CheckTicket = () => {
     }
     setTicket(null);
     setError(null);
+    setShowDetails(false);
     if (phase === "viewing" && ticketList.length > 0) {
       setPhase("list");
     } else {
@@ -551,7 +553,7 @@ const CheckTicket = () => {
 
         {/* Ticket template image */}
         {(ticket.ticket_image_url || ticket.events?.ticket_template_signed_url) && (
-          <div className="rounded-2xl overflow-hidden border border-gray-800 shadow-2xl shadow-pink-500/5">
+          <div className="rounded-2xl overflow-hidden border border-gray-800 shadow-2xl shadow-pink-500/5 relative">
             <img
               src={ticket.ticket_image_url || ticket.events.ticket_template_signed_url}
               alt="Vé sự kiện"
@@ -560,10 +562,36 @@ const CheckTicket = () => {
               draggable={false}
               style={{ pointerEvents: "none" }}
             />
+            {!showDetails && (
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-gray-950/90 to-transparent pt-16 pb-4 px-4 flex justify-center">
+                <button
+                  onClick={() => setShowDetails(true)}
+                  className="flex items-center gap-2 px-6 py-3 bg-pink-500/90 hover:bg-pink-500 text-white rounded-xl font-medium text-sm transition-all shadow-lg shadow-pink-500/20 backdrop-blur-sm"
+                >
+                  <Eye className="w-4 h-4" />
+                  Xem thông tin vé
+                </button>
+              </div>
+            )}
           </div>
         )}
 
-        {/* Main ticket card */}
+        {/* Show details button if no template image */}
+        {!(ticket.ticket_image_url || ticket.events?.ticket_template_signed_url) && !showDetails && (
+          <div className="flex justify-center">
+            <button
+              onClick={() => setShowDetails(true)}
+              className="flex items-center gap-2 px-6 py-3 bg-pink-500/90 hover:bg-pink-500 text-white rounded-xl font-medium text-sm transition-all shadow-lg shadow-pink-500/20"
+            >
+              <Eye className="w-4 h-4" />
+              Xem thông tin vé
+            </button>
+          </div>
+        )}
+
+        {/* Main ticket card - only when details revealed */}
+        {showDetails && (
+        <>
         <div className="bg-gray-900/70 backdrop-blur-xl border border-gray-800 rounded-2xl overflow-hidden">
           {/* Event header */}
           <div className="bg-gradient-to-r from-pink-500/15 to-purple-500/10 border-b border-gray-800 p-5">
@@ -663,6 +691,8 @@ const CheckTicket = () => {
         <p className="text-center text-[11px] text-gray-600">
           Vé này chỉ có thể xem trên 1 thiết bị tại cùng 1 thời điểm.<br />Đóng trang này trước khi mở trên thiết bị khác.
         </p>
+        </>
+        )}
       </div>
       </div>
     </div>
