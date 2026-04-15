@@ -88,10 +88,10 @@ const SpaceMyTickets = ({ isDark }: SpaceMyTicketsProps) => {
         </button>
 
         {/* Ticket template image */}
-        {selectedTicket.ticket_image_url && (
+        {(selectedTicket.ticket_image_url || selectedTicket.templateSignedUrl) && (
           <div className={`rounded-xl overflow-hidden border ${isDark ? "border-gray-800" : "border-pink-100"} shadow-lg`}>
             <img
-              src={selectedTicket.ticket_image_url}
+              src={selectedTicket.ticket_image_url || selectedTicket.templateSignedUrl!}
               alt="Vé sự kiện"
               className="w-full h-auto"
               draggable={false}
