@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Check, X, Eye, GraduationCap, Search, Loader2 } from "lucide-react";
+import { Check, X, Eye, GraduationCap, Search, Loader2, Save } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 
@@ -20,9 +20,10 @@ interface FptStudentManagementProps {
   eventId: string;
   eventTitle: string;
   fptTicketQuota: number | null;
+  onQuotaUpdated?: () => void;
 }
 
-const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota }: FptStudentManagementProps) => {
+const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpdated }: FptStudentManagementProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -31,6 +32,27 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota }: FptStuden
   const [viewingDoc, setViewingDoc] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
+  const [quotaInput, setQuotaInput] = useState(fptTicketQuota?.toString() || "");
+  const [savingQuota, setSavingQuota] = useState(false);
+
+  const handleSaveQuota = async () => {
+    setSavingQuota(true);
+    try {
+      const val = quotaInput.trim() ? parseInt(quotaInput) : null;
+      const { error } = await supabase
+        .from("events")
+        .update({ fpt_ticket_quota: val })
+        .eq("id", eventId);
+      if (error) throw error;
+      toast({ title: "Đã cập nhật số lượng vé FPT" });
+      queryClient.invalidateQueries({ queryKey: ["events"] });
+      onQuotaUpdated?.();
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+    } finally {
+      setSavingQuota(false);
+    }
+  };
 
   const { data: registrations, isLoading } = useQuery({
     queryKey: ["fpt-registrations", eventId],
@@ -154,12 +176,38 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota }: FptStuden
 
   return (
     <div className="space-y-4">
+      {/* Quota Setup */}
+      <div className="rounded-lg border border-orange-500/20 bg-orange-500/5 p-4 space-y-3">
+        <Label className="text-sm font-medium flex items-center gap-2">
+          <GraduationCap className="h-4 w-4 text-orange-400" />
+          Số lượng vé SV FPT
+        </Label>
+        <div className="flex items-center gap-2">
+          <Input
+            type="number"
+            min="0"
+            placeholder="Không giới hạn"
+            value={quotaInput}
+            onChange={e => setQuotaInput(e.target.value)}
+            className="w-40 h-9 text-sm"
+          />
+          <Button size="sm" onClick={handleSaveQuota} disabled={savingQuota} className="h-9">
+            {savingQuota ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5 mr-1" />}
+            Lưu
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">Để trống nếu không giới hạn số lượng vé</p>
+      </div>
+
       {/* Stats */}
       <div className="flex items-center gap-4 text-sm">
         <div className="flex items-center gap-2">
           <GraduationCap className="h-4 w-4 text-orange-400" />
           <span className="text-muted-foreground">SV FPT đã duyệt:</span>
           <strong>{approvedCount}{fptTicketQuota ? `/${fptTicketQuota}` : ""}</strong>
+          {fptTicketQuota && (
+            <span className="text-xs text-muted-foreground">(còn {Math.max(0, fptTicketQuota - approvedCount)} vé)</span>
+          )}
         </div>
         <span className="text-muted-foreground">Tổng đăng ký: {registrations?.length || 0}</span>
       </div>
