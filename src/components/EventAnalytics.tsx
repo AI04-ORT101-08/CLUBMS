@@ -165,12 +165,12 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
             const rowNum = row.number;
             ws2.getRow(rowNum).height = 60;
             ws2.addImage(imgId, {
-              tl: { col: 10, row: rowNum - 1 },
+              tl: { col: 11, row: rowNum - 1 },
               ext: { width: 80, height: 60 },
             });
           }
         } catch {
-          ws2.getCell(row.number, 11).value = photoUrls[0];
+          ws2.getCell(row.number, 12).value = photoUrls[0];
         }
       }
     }
