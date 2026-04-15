@@ -5,7 +5,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const SESSION_TIMEOUT_MS = 15_000; // 15 seconds without heartbeat = session expired
+const SESSION_TIMEOUT_MS = 30_000; // 30 seconds without heartbeat = session expired
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -155,7 +155,8 @@ Deno.serve(async (req) => {
       const { data: existingSessions } = await supabase
         .from('ticket_sessions')
         .select('id, last_heartbeat')
-        .eq('ticket_id', currentTicketId);
+        .eq('ticket_id', currentTicketId)
+        .gt('last_heartbeat', new Date(Date.now() - SESSION_TIMEOUT_MS).toISOString());
 
       if (existingSessions && existingSessions.length > 0) {
         return new Response(JSON.stringify({
