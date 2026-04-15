@@ -74,10 +74,10 @@ const TicketView = () => {
 
   // QR
   useEffect(() => {
-    if (canvasRef.current && ticket?.qr_data) {
+    if (canvasRef.current && ticket?.qr_data && showDetails) {
       QRCode.toCanvas(canvasRef.current, JSON.stringify(ticket.qr_data), { width: 180, margin: 1, color: { dark: "#000000", light: "#ffffff" } });
     }
-  }, [ticket]);
+  }, [ticket, showDetails]);
 
   // Blur on focus loss
   useEffect(() => {
