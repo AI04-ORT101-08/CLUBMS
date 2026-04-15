@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
         user_email: userEmail.trim(),
         quantity: qty,
         total_amount: 0,
-        payment_status: 'confirmed',
+        payment_status: 'completed',
         payment_method: 'manual',
         transaction_code: `MANUAL-${Date.now().toString(36).toUpperCase()}`,
       })
