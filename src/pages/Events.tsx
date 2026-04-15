@@ -1154,6 +1154,15 @@ const Events = () => {
                   />
                 )}
               </TabsContent>
+
+              <TabsContent value="manual-send" className="mt-4">
+                {viewingEventId && manageEventData && (
+                  <ManualTicketSender
+                    eventId={viewingEventId}
+                    eventTitle={manageEventData.title}
+                  />
+                )}
+              </TabsContent>
             </Tabs>
           </DialogContent>
         </Dialog>
