@@ -116,7 +116,7 @@ const TicketView = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950">
+      <div className="fixed inset-0 flex items-center justify-center bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950">
         <div className="text-center space-y-4">
           <Loader2 className="w-10 h-10 animate-spin mx-auto text-pink-400" />
           <p className="text-gray-400 text-sm">Đang tải vé...</p>
@@ -127,7 +127,7 @@ const TicketView = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 px-4">
+      <div className="fixed inset-0 flex items-center justify-center bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 px-4">
         <div className="max-w-sm w-full bg-gray-900/80 backdrop-blur-xl border border-gray-800 rounded-2xl p-8 text-center space-y-4">
           {error.includes("thiết bị khác") ? <Lock className="w-14 h-14 mx-auto text-red-400" /> : <ShieldAlert className="w-14 h-14 mx-auto text-red-400" />}
           <h2 className="text-lg font-bold text-gray-100">Không thể xem vé</h2>
@@ -143,7 +143,8 @@ const TicketView = () => {
   const qrData = typeof ticket.qr_data === 'object' ? ticket.qr_data : {};
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 py-6 px-4" style={{ userSelect: "none", WebkitUserSelect: "none" }}>
+    <div className="fixed inset-0 bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 overflow-y-auto scrollbar-none" style={{ userSelect: "none", WebkitUserSelect: "none" }}>
+      <div className="min-h-full py-6 px-4">
       {/* Watermark */}
       <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden" aria-hidden="true">
         {Array.from({ length: 60 }).map((_, i) => (
