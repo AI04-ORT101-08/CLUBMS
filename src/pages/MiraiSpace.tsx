@@ -1362,8 +1362,7 @@ const MiraiSpace = () => {
       .eq("user_id", user.id)
       .eq("is_used", false)
       .then(({ data }) => {
-        const valid = (data || []).filter((v: any) => !v.expires_at || new Date(v.expires_at) > new Date());
-        setUserVouchers(valid);
+        setUserVouchers(data || []);
       });
   }, [user]);
 
@@ -3282,27 +3281,39 @@ const MiraiSpace = () => {
                     </h3>
                     {userVouchers.length > 0 ? (
                       <div className="space-y-1.5">
-                        {userVouchers.map((v: any) => (
-                          <div
-                            key={v.id}
-                            className={`px-3 py-2 rounded-lg text-xs ${isDark ? "bg-green-500/10 border border-green-500/20" : "bg-green-50 border border-green-200"}`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className={`font-bold ${isDark ? "text-green-400" : "text-green-700"}`}>
-                                {T("voucher.discount").replace("{0}", Number(v.discount_amount).toLocaleString(systemLang === "ja" ? "ja-JP" : systemLang === "en" ? "en-US" : "vi-VN"))}
-                              </span>
-                              <span
-                                className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-600"}`}
-                              >
-                                {T("voucher.buyTicket")}
-                              </span>
+                        {userVouchers.map((v: any) => {
+                          const isExpired = v.expires_at && new Date(v.expires_at) <= new Date();
+                          return (
+                            <div
+                              key={v.id}
+                              className={`px-3 py-2 rounded-lg text-xs ${isExpired
+                                ? isDark ? "bg-gray-800/50 border border-gray-700 opacity-60" : "bg-gray-50 border border-gray-200 opacity-60"
+                                : isDark ? "bg-green-500/10 border border-green-500/20" : "bg-green-50 border border-green-200"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className={`font-bold ${isExpired
+                                  ? isDark ? "text-gray-400 line-through" : "text-gray-500 line-through"
+                                  : isDark ? "text-green-400" : "text-green-700"
+                                }`}>
+                                  {T("voucher.discount").replace("{0}", Number(v.discount_amount).toLocaleString(systemLang === "ja" ? "ja-JP" : systemLang === "en" ? "en-US" : "vi-VN"))}
+                                </span>
+                                <span
+                                  className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${isExpired
+                                    ? isDark ? "bg-red-500/20 text-red-400" : "bg-red-100 text-red-600"
+                                    : isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-600"
+                                  }`}
+                                >
+                                  {isExpired ? (systemLang === "en" ? "Expired" : systemLang === "ja" ? "期限切れ" : "Hết hạn") : T("voucher.buyTicket")}
+                                </span>
+                              </div>
+                              <p className={`text-[10px] mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                {T("voucher.code")}: {v.code} • {T("voucher.expiry")}:{" "}
+                                {v.expires_at ? new Date(v.expires_at).toLocaleDateString(systemLang === "ja" ? "ja-JP" : systemLang === "en" ? "en-US" : "vi-VN") : T("voucher.unlimited")}
+                              </p>
                             </div>
-                            <p className={`text-[10px] mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                              {T("voucher.code")}: {v.code} • {T("voucher.expiry")}:{" "}
-                              {v.expires_at ? new Date(v.expires_at).toLocaleDateString(systemLang === "ja" ? "ja-JP" : systemLang === "en" ? "en-US" : "vi-VN") : T("voucher.unlimited")}
-                            </p>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     ) : (
                       <p className={`text-[10px] text-center py-2 ${isDark ? "text-gray-600" : "text-gray-400"}`}>
