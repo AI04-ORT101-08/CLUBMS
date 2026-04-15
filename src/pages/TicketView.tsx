@@ -256,6 +256,7 @@ const TicketView = () => {
           Vé này chỉ có thể xem trên 1 thiết bị tại cùng 1 thời điểm.<br />Đóng tab này trước khi mở trên thiết bị khác.
         </p>
       </div>
+      </div>
     </div>
   );
 };
