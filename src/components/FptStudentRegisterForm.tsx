@@ -38,7 +38,7 @@ const FptStudentRegisterForm = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("events")
-        .select("title, event_date")
+        .select("title, event_date, fpt_ticket_quota")
         .eq("id", eventId)
         .single();
       if (error) throw error;
@@ -46,6 +46,23 @@ const FptStudentRegisterForm = () => {
     },
     enabled: !!eventId,
   });
+
+  const { data: fptApprovedCount } = useQuery({
+    queryKey: ["fpt-approved-count", eventId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("fpt_student_registrations")
+        .select("id")
+        .eq("event_id", eventId!)
+        .eq("status", "approved");
+      if (error) throw error;
+      return data.length;
+    },
+    enabled: !!eventId,
+  });
+
+  const fptQuota = (event as any)?.fpt_ticket_quota as number | null;
+  const fptRemaining = fptQuota != null ? Math.max(0, fptQuota - (fptApprovedCount || 0)) : null;
 
   const errors = useMemo(() => {
     const e: Record<string, string> = {};
