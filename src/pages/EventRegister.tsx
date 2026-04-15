@@ -237,7 +237,8 @@ const EventRegister = () => {
           </DialogHeader>
           <div className="flex flex-col gap-3 mt-2">
             <Button
-              className="w-full !bg-orange-500 hover:!bg-orange-600 text-white font-semibold"
+              className="w-full !bg-orange-500 hover:!bg-orange-600 text-white font-semibold disabled:opacity-50"
+              disabled={fptRemaining === 0}
               onClick={() => {
                 setShowFptDialog(false);
                 navigate(`/payment/${eventId}/fpt-register`);
