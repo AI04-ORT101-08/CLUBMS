@@ -181,8 +181,13 @@ const FptStudentRegisterForm = () => {
         <div className="container mx-auto px-4 pb-20 flex-1">
           <div className="max-w-lg mx-auto">
             <form onSubmit={handleSubmit} className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-6 space-y-4">
-              <div className="rounded-lg bg-orange-500/10 border border-orange-500/30 p-3 text-xs text-orange-200">
-                <strong>Lưu ý:</strong> Vé dành riêng cho sinh viên FPT. Vui lòng cung cấp chính xác thông tin và ảnh xác minh (thẻ sinh viên hoặc giao diện FAP có chứa MSSV trùng khớp).
+              <div className="rounded-lg bg-orange-500/10 border border-orange-500/30 p-3 text-xs text-orange-200 space-y-1">
+                <p><strong>Lưu ý:</strong> Vé dành riêng cho sinh viên FPT. Vui lòng cung cấp chính xác thông tin và ảnh xác minh (thẻ sinh viên hoặc giao diện FAP có chứa MSSV trùng khớp).</p>
+                {fptRemaining !== null && (
+                  <p className="font-semibold text-orange-300">
+                    🎫 Số vé còn lại: {fptRemaining}{fptQuota ? `/${fptQuota}` : ""}
+                  </p>
+                )}
               </div>
 
               <div>
