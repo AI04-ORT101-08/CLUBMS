@@ -34,23 +34,51 @@ const TicketView = () => {
 
     const createSession = async () => {
       try {
-        const { data, error: fnErr } = await supabase.functions.invoke("ticket-session", {
+        const res = await supabase.functions.invoke("ticket-session", {
           body: { action: "create", ticketId, viewToken },
         });
-        if (fnErr) {
-          const body = typeof fnErr === 'object' && 'message' in fnErr ? fnErr.message : String(fnErr);
-          setError(body.includes("DEVICE_LOCKED") || body.includes("423")
-            ? "Vé đang được xem trên thiết bị khác. Vui lòng đóng trên thiết bị đó trước."
-            : "Không thể mở vé. Link có thể không hợp lệ.");
-          setLoading(false); return;
+        
+        // Handle FunctionsHttpError - try to extract actual error body
+        if (res.error) {
+          let errorBody = '';
+          try {
+            // FunctionsHttpError has context (Response) with actual body
+            if (res.error.context && typeof res.error.context.json === 'function') {
+              const errJson = await res.error.context.json();
+              errorBody = errJson?.error || errJson?.message || '';
+            } else {
+              errorBody = typeof res.error === 'object' && 'message' in res.error ? res.error.message : String(res.error);
+            }
+          } catch {
+            errorBody = String(res.error);
+          }
+          
+          if (errorBody.includes("DEVICE_LOCKED") || String(res.error).includes("423")) {
+            setError("Vé đang được xem trên thiết bị khác. Vui lòng đóng trên thiết bị đó trước.");
+          } else {
+            setError("Không thể mở vé. Link có thể không hợp lệ.");
+          }
+          setLoading(false);
+          return;
         }
-        if (data?.error === "DEVICE_LOCKED") { setError("Vé đang được xem trên thiết bị khác."); setLoading(false); return; }
-        if (data?.error) { setError(data.error); setLoading(false); return; }
-        setTicket(data.ticket); setSessionToken(data.sessionToken); setLoading(false);
+        
+        const data = res.data;
+        if (data?.error === "DEVICE_LOCKED") {
+          setError("Vé đang được xem trên thiết bị khác. Vui lòng đóng trên thiết bị đó trước.");
+          setLoading(false);
+          return;
+        }
+        if (data?.error) {
+          setError(data.error);
+          setLoading(false);
+          return;
+        }
+        setTicket(data.ticket);
+        setSessionToken(data.sessionToken);
+        setLoading(false);
       } catch (e: any) {
-        setError(e?.context?.status === 423 || e?.message?.includes("DEVICE_LOCKED")
-          ? "Vé đang được xem trên thiết bị khác."
-          : "Đã xảy ra lỗi khi mở vé.");
+        console.error('ticket-session create error:', e);
+        setError("Đã xảy ra lỗi khi mở vé. Vui lòng thử lại.");
         setLoading(false);
       }
     };
