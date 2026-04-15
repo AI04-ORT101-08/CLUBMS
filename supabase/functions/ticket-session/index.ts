@@ -95,53 +95,58 @@ Deno.serve(async (req) => {
 
     if (action === 'create' || action === 'create_by_code' || action === 'create_by_id') {
       let ticket;
+      const ticketSelect = 'id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, ticket_image_url, events(title, event_date, location, ticket_template_url)';
 
       if (action === 'create') {
-        // Validate view token
         const { data, error: ticketErr } = await supabase
           .from('tickets')
-          .select('id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, ticket_image_url, events(title, event_date, location)')
+          .select(ticketSelect)
           .eq('id', ticketId)
           .eq('view_token', viewToken)
           .single();
 
         if (ticketErr || !data) {
           return new Response(JSON.stringify({ error: 'Invalid ticket link' }), {
-            status: 403,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           });
         }
         ticket = data;
       } else if (action === 'create_by_id') {
-        // Lookup by ticket ID directly (from search results)
         const { data, error: ticketErr } = await supabase
           .from('tickets')
-          .select('id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, ticket_image_url, events(title, event_date, location)')
+          .select(ticketSelect)
           .eq('id', body.selectedTicketId)
           .single();
 
         if (ticketErr || !data) {
           return new Response(JSON.stringify({ error: 'NOT_FOUND' }), {
-            status: 404,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           });
         }
         ticket = data;
       } else {
-        // Lookup by ticket_code
         const { data, error: ticketErr } = await supabase
           .from('tickets')
-          .select('id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, ticket_image_url, events(title, event_date, location)')
+          .select(ticketSelect)
           .eq('ticket_code', ticketCode)
           .single();
 
         if (ticketErr || !data) {
           return new Response(JSON.stringify({ error: 'NOT_FOUND' }), {
-            status: 404,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           });
         }
         ticket = data;
+      }
+
+      // Generate signed URL for ticket template if available
+      if (ticket.events?.ticket_template_url) {
+        const { data: signedData } = await supabase.storage
+          .from('ticket-templates')
+          .createSignedUrl(ticket.events.ticket_template_url, 3600); // 1 hour
+        if (signedData?.signedUrl) {
+          ticket.events.ticket_template_signed_url = signedData.signedUrl;
+        }
       }
 
       const currentTicketId = ticket.id;

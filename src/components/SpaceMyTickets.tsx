@@ -33,7 +33,9 @@ interface TicketData {
     title: string;
     event_date: string;
     location: string | null;
+    ticket_template_url: string | null;
   };
+  templateSignedUrl?: string | null;
 }
 
 const TicketQR = ({ qrData }: { qrData: any }) => {
@@ -55,11 +57,24 @@ const SpaceMyTickets = ({ isDark }: SpaceMyTicketsProps) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tickets")
-        .select("id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, created_at, view_token, ticket_image_url, qr_data, events(title, event_date, location)")
+        .select("id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, created_at, view_token, ticket_image_url, qr_data, events(title, event_date, location, ticket_template_url)")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data?.map(t => ({ ...t, qr_data: t.qr_data as any })) as unknown as TicketData[];
+      
+      // Generate signed URLs for templates
+      const tickets = data?.map(t => ({ ...t, qr_data: t.qr_data as any })) as unknown as TicketData[];
+      if (tickets) {
+        for (const t of tickets) {
+          if (t.events?.ticket_template_url) {
+            const { data: signedData } = await supabase.storage
+              .from("ticket-templates")
+              .createSignedUrl(t.events.ticket_template_url, 3600);
+            t.templateSignedUrl = signedData?.signedUrl || null;
+          }
+        }
+      }
+      return tickets;
     },
     enabled: !!user,
   });
@@ -73,10 +88,10 @@ const SpaceMyTickets = ({ isDark }: SpaceMyTicketsProps) => {
         </button>
 
         {/* Ticket template image */}
-        {selectedTicket.ticket_image_url && (
+        {(selectedTicket.ticket_image_url || selectedTicket.templateSignedUrl) && (
           <div className={`rounded-xl overflow-hidden border ${isDark ? "border-gray-800" : "border-pink-100"} shadow-lg`}>
             <img
-              src={selectedTicket.ticket_image_url}
+              src={selectedTicket.ticket_image_url || selectedTicket.templateSignedUrl!}
               alt="Vé sự kiện"
               className="w-full h-auto"
               draggable={false}
@@ -171,9 +186,9 @@ const SpaceMyTickets = ({ isDark }: SpaceMyTicketsProps) => {
             style={{ animation: `slideUp 0.3s ease-out ${idx * 0.05}s both` }}
           >
             {/* Thumbnail preview */}
-            {ticket.ticket_image_url && (
+            {(ticket.ticket_image_url || ticket.templateSignedUrl) && (
               <div className="w-full h-24 overflow-hidden">
-                <img src={ticket.ticket_image_url} alt="" className="w-full h-full object-cover object-center" draggable={false} />
+                <img src={ticket.ticket_image_url || ticket.templateSignedUrl!} alt="" className="w-full h-full object-cover object-center" draggable={false} />
               </div>
             )}
             <div className={`px-3 py-2.5 flex items-center justify-between ${isDark ? "bg-gray-800/50" : "bg-pink-50/50"}`}>
