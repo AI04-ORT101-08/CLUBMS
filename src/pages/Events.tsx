@@ -140,7 +140,8 @@ const Events = () => {
           tickets (
             ticket_code,
             qr_data,
-            is_checked_in
+            is_checked_in,
+            is_fpt_student
           )
         `)
         .eq("event_id", viewingEventId)
@@ -148,7 +149,27 @@ const Events = () => {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return registrations;
+
+      // For FPT student registrations, fetch MSSV
+      const fptRegs = (registrations || []).filter((r: any) => r.payment_method === 'fpt_student');
+      let fptMssvMap: Record<string, string> = {};
+      if (fptRegs.length > 0) {
+        const { data: fptData } = await supabase
+          .from("fpt_student_registrations" as any)
+          .select("email, mssv")
+          .eq("event_id", viewingEventId)
+          .eq("status", "approved");
+        if (fptData) {
+          (fptData as any[]).forEach((f: any) => {
+            fptMssvMap[f.email] = f.mssv;
+          });
+        }
+      }
+
+      return (registrations || []).map((r: any) => ({
+        ...r,
+        fpt_mssv: r.payment_method === 'fpt_student' ? (fptMssvMap[r.user_email] || null) : null,
+      }));
     },
     enabled: !!viewingEventId,
   });
