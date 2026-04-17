@@ -124,10 +124,6 @@ const FptStudentRegisterForm = () => {
         .upload(filePath, docFile);
       if (uploadErr) throw uploadErr;
 
-      const { data: urlData } = supabase.storage
-        .from("fpt-student-docs")
-        .getPublicUrl(filePath);
-
       // Insert registration
       const { error: insertErr } = await supabase
         .from("fpt_student_registrations" as any)
@@ -138,7 +134,7 @@ const FptStudentRegisterForm = () => {
           class_name: className.trim(),
           khoa: khoa.trim(),
           email: email.trim().toLowerCase(),
-          student_doc_url: urlData.publicUrl,
+          student_doc_url: filePath,
         });
       if (insertErr) throw insertErr;
 
