@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
 
     if (action === 'create' || action === 'create_by_code' || action === 'create_by_id') {
       let ticket;
-      const ticketSelect = 'id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, ticket_image_url, tier_id, events(title, event_date, location, ticket_template_url), event_ticket_tiers(name, ticket_template_url)';
+      const ticketSelect = 'id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, ticket_image_url, tier_id, events(title, event_date, location, ticket_template_url), event_ticket_tiers(name, ticket_template_url, background_color)';
 
       if (action === 'create') {
         const { data, error: ticketErr } = await supabase
@@ -152,6 +152,10 @@ Deno.serve(async (req) => {
       }
       if (ticket.event_ticket_tiers?.name && ticket.events) {
         ticket.events.tier_name = ticket.event_ticket_tiers.name;
+      }
+      // Expose tier background color for the viewer
+      if (ticket.event_ticket_tiers?.background_color) {
+        ticket.tier_background_color = ticket.event_ticket_tiers.background_color;
       }
 
 

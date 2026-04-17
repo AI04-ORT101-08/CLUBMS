@@ -347,6 +347,7 @@ export type Database = {
       }
       event_ticket_tiers: {
         Row: {
+          background_color: string | null
           created_at: string
           event_id: string
           id: string
@@ -356,6 +357,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          background_color?: string | null
           created_at?: string
           event_id: string
           id?: string
@@ -365,6 +367,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          background_color?: string | null
           created_at?: string
           event_id?: string
           id?: string

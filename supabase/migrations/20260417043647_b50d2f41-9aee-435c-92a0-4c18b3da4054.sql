@@ -1,0 +1,1 @@
+ALTER TABLE public.event_ticket_tiers ADD COLUMN background_color text;
