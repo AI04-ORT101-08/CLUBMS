@@ -149,11 +149,16 @@ Deno.serve(async (req) => {
 
     // Assign tier to created tickets
     if (tierId) {
-      const { error: updateTierErr } = await supabaseAdmin
+      const { data: updatedRows, error: updateTierErr } = await supabaseAdmin
         .from('tickets')
         .update({ tier_id: tierId })
-        .eq('registration_id', registration.id);
-      if (updateTierErr) console.error('Failed to set tier_id:', updateTierErr);
+        .eq('registration_id', registration.id)
+        .select('id, tier_id');
+      if (updateTierErr) {
+        console.error('Failed to set tier_id:', updateTierErr);
+      } else {
+        console.log('Tier assigned to tickets:', updatedRows);
+      }
     }
 
     // Send ticket email
