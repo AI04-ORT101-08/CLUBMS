@@ -1100,8 +1100,8 @@ const Events = () => {
                                 {registration.tickets?.length > 0 ? (
                                   <div className="space-y-1">
                                     {registration.tickets.map((ticket: any, idx: number) => {
-                                      const tierName = ticket.event_ticket_tiers?.name;
-                                      const tierColor = ticket.event_ticket_tiers?.background_color;
+                                      const tierName = ticket.tier_name;
+                                      const tierColor = ticket.tier_background_color;
                                       return (
                                         <div key={idx} className="flex items-center gap-1.5 flex-wrap">
                                           <span className="text-sm font-mono">{ticket.ticket_code}</span>
@@ -1170,8 +1170,8 @@ const Events = () => {
                           {registration.tickets?.length > 0 && (
                             <div className="border-t border-white/10 pt-2 space-y-1">
                               {registration.tickets.map((ticket: any, idx: number) => {
-                                const tierName = ticket.event_ticket_tiers?.name;
-                                const tierColor = ticket.event_ticket_tiers?.background_color;
+                                const tierName = ticket.tier_name;
+                                const tierColor = ticket.tier_background_color;
                                 return (
                                   <div key={idx} className="flex items-center justify-between gap-2 text-sm">
                                     <div className="flex items-center gap-1.5 flex-wrap min-w-0">
