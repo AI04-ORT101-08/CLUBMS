@@ -319,7 +319,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                   {getStatusBadge(r.status)}
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" className="text-xs" onClick={() => setViewingDoc(r.student_doc_url)}>
+                  <Button variant="outline" size="sm" className="text-xs" onClick={() => openDoc(r.student_doc_url)} disabled={loadingDoc}>
                     <Eye className="h-3 w-3 mr-1" /> Xem ảnh
                   </Button>
                   {r.status === "pending" && (
