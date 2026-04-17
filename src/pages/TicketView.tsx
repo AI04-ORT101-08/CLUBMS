@@ -189,7 +189,8 @@ const TicketView = () => {
     bgStyle.backgroundColor = tierColor;
     bgStyle.backgroundImage = `radial-gradient(ellipse at top, ${tierColor}ee 0%, ${tierColor} 60%, #000000 140%)`;
   } else if (ticket.is_fpt_student) {
-    bgStyle.backgroundImage = "linear-gradient(135deg, #1a0a00 0%, #3d1a00 50%, #1a0a00 100%)";
+    bgStyle.backgroundColor = "#7a2e00";
+    bgStyle.backgroundImage = "radial-gradient(ellipse at top, #c2410c 0%, #7a2e00 55%, #2a0f00 130%)";
   } else {
     bgClass = "bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950";
   }
