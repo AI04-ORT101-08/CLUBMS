@@ -345,6 +345,44 @@ export type Database = {
           },
         ]
       }
+      event_ticket_tiers: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          name: string
+          sort_order: number
+          ticket_template_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          name: string
+          sort_order?: number
+          ticket_template_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          name?: string
+          sort_order?: number
+          ticket_template_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_ticket_tiers_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
           code_position: Json | null
@@ -1898,6 +1936,7 @@ export type Database = {
           registration_id: string
           ticket_code: string
           ticket_image_url: string | null
+          tier_id: string | null
           updated_at: string
           user_email: string
           user_id: string | null
@@ -1916,6 +1955,7 @@ export type Database = {
           registration_id: string
           ticket_code: string
           ticket_image_url?: string | null
+          tier_id?: string | null
           updated_at?: string
           user_email: string
           user_id?: string | null
@@ -1934,6 +1974,7 @@ export type Database = {
           registration_id?: string
           ticket_code?: string
           ticket_image_url?: string | null
+          tier_id?: string | null
           updated_at?: string
           user_email?: string
           user_id?: string | null
@@ -1953,6 +1994,13 @@ export type Database = {
             columns: ["registration_id"]
             isOneToOne: false
             referencedRelation: "event_registrations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_tier_id_fkey"
+            columns: ["tier_id"]
+            isOneToOne: false
+            referencedRelation: "event_ticket_tiers"
             referencedColumns: ["id"]
           },
         ]
