@@ -517,8 +517,8 @@ const CheckTicket = () => {
     bgStyle.backgroundColor = tierColor;
     bgStyle.backgroundImage = `radial-gradient(ellipse at top, ${tierColor}ee 0%, ${tierColor} 60%, #000000 140%)`;
   } else if ((ticket as any).is_fpt_student) {
-    bgStyle.backgroundColor = "#7a2e00";
-    bgStyle.backgroundImage = "radial-gradient(ellipse at top, #c2410c 0%, #7a2e00 55%, #2a0f00 130%)";
+    bgStyle.backgroundColor = "#f97316";
+    bgStyle.backgroundImage = "linear-gradient(135deg, #fb923c 0%, #f97316 50%, #ea580c 100%)";
   } else {
     bgClass = "bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950";
   }
