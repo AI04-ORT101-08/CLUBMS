@@ -86,14 +86,19 @@ export default function CheckInDialog({
       const normalizedCode = code.toUpperCase().trim();
       const { data: ticket, error: findError } = await supabase
         .from("tickets")
-        .select("id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student")
+        .select("id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, tier_id, event_ticket_tiers(name, background_color)")
         .eq("event_id", eventId)
         .eq("ticket_code", normalizedCode);
 
       if (findError) throw new Error("Lỗi truy vấn cơ sở dữ liệu");
       if (!ticket || ticket.length === 0) throw new Error("Mã vé không hợp lệ hoặc không thuộc sự kiện này");
 
-      return ticket[0] as unknown as TicketInfo;
+      const t: any = ticket[0];
+      return {
+        ...t,
+        tier_name: t.event_ticket_tiers?.name || null,
+        tier_background_color: t.event_ticket_tiers?.background_color || null,
+      } as TicketInfo;
     },
     onSuccess: (data) => {
       setScannedTicket(data);
