@@ -77,6 +77,21 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Validate tier if provided
+    if (tierId) {
+      const { data: tier, error: tierError } = await supabaseAdmin
+        .from('event_ticket_tiers')
+        .select('id, event_id')
+        .eq('id', tierId)
+        .single();
+      if (tierError || !tier || tier.event_id !== eventId) {
+        return new Response(
+          JSON.stringify({ error: 'Invalid tier for this event' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
     // Create registration with confirmed status
     const { data: registration, error: regError } = await supabaseAdmin
       .from('event_registrations')
@@ -118,6 +133,15 @@ Deno.serve(async (req) => {
     }
 
     console.log('Generated tickets:', tickets);
+
+    // Assign tier to created tickets
+    if (tierId) {
+      const { error: updateTierErr } = await supabaseAdmin
+        .from('tickets')
+        .update({ tier_id: tierId })
+        .eq('registration_id', registration.id);
+      if (updateTierErr) console.error('Failed to set tier_id:', updateTierErr);
+    }
 
     // Send ticket email
     try {
