@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { eventId, userName, userEmail, quantity } = await req.json();
+    const { eventId, userName, userEmail, quantity, tierId } = await req.json();
 
     if (!eventId || !userName || !userEmail) {
       return new Response(
