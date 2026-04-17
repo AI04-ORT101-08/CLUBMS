@@ -396,12 +396,51 @@ const Events = () => {
 
   const deleteEventMutation = useMutation({
     mutationFn: async (id: string) => {
+      // 1. Collect all storage URLs to clean up
+      const [eventRes, tiersRes, ticketsRes] = await Promise.all([
+        supabase.from("events").select("ticket_template_url, thumbnail_url").eq("id", id).maybeSingle(),
+        supabase.from("event_ticket_tiers").select("ticket_template_url").eq("event_id", id),
+        supabase.from("tickets").select("ticket_image_url, checkin_photo_url").eq("event_id", id),
+      ]);
+
+      // Helper: extract { bucket, path } from a public storage URL
+      const parseStorageUrl = (url: string | null | undefined): { bucket: string; path: string } | null => {
+        if (!url) return null;
+        const match = url.match(/\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/);
+        if (!match) return null;
+        return { bucket: match[1], path: decodeURIComponent(match[2]) };
+      };
+
+      const filesByBucket: Record<string, string[]> = {};
+      const addFile = (url: string | null | undefined) => {
+        const parsed = parseStorageUrl(url);
+        if (!parsed) return;
+        if (!filesByBucket[parsed.bucket]) filesByBucket[parsed.bucket] = [];
+        filesByBucket[parsed.bucket].push(parsed.path);
+      };
+
+      addFile(eventRes.data?.ticket_template_url);
+      addFile(eventRes.data?.thumbnail_url);
+      (tiersRes.data || []).forEach((t: any) => addFile(t.ticket_template_url));
+      (ticketsRes.data || []).forEach((t: any) => {
+        addFile(t.ticket_image_url);
+        addFile(t.checkin_photo_url);
+      });
+
+      // 2. Delete event (cascades to tiers/registrations/tickets via FK)
       const { error } = await supabase
         .from("events")
         .delete()
         .eq("id", id);
 
       if (error) throw error;
+
+      // 3. Best-effort delete storage files (don't fail if some are missing)
+      await Promise.all(
+        Object.entries(filesByBucket).map(([bucket, paths]) =>
+          paths.length ? supabase.storage.from(bucket).remove(paths) : Promise.resolve()
+        )
+      );
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["events"] });
