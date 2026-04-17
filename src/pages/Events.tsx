@@ -143,8 +143,7 @@ const Events = () => {
             qr_data,
             is_checked_in,
             is_fpt_student,
-            tier_id,
-            event_ticket_tiers ( name, background_color )
+            tier_id
           )
         `)
         .eq("event_id", viewingEventId)
@@ -152,6 +151,14 @@ const Events = () => {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
+
+      // Fetch tier info for this event
+      const { data: tiers } = await supabase
+        .from("event_ticket_tiers")
+        .select("id, name, background_color")
+        .eq("event_id", viewingEventId);
+      const tierMap: Record<string, { name: string; background_color: string | null }> = {};
+      (tiers || []).forEach((t: any) => { tierMap[t.id] = { name: t.name, background_color: t.background_color }; });
 
       // For FPT student registrations, fetch MSSV
       const fptRegs = (registrations || []).filter((r: any) => r.payment_method === 'fpt_student');
@@ -171,6 +178,11 @@ const Events = () => {
 
       return (registrations || []).map((r: any) => ({
         ...r,
+        tickets: (r.tickets || []).map((t: any) => ({
+          ...t,
+          tier_name: t.tier_id ? tierMap[t.tier_id]?.name || null : null,
+          tier_background_color: t.tier_id ? tierMap[t.tier_id]?.background_color || null : null,
+        })),
         fpt_mssv: r.payment_method === 'fpt_student' ? (fptMssvMap[r.user_email] || null) : null,
       }));
     },
