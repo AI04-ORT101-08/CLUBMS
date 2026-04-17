@@ -1087,9 +1087,27 @@ const Events = () => {
                               <TableCell>
                                 {registration.tickets?.length > 0 ? (
                                   <div className="space-y-1">
-                                    {registration.tickets.map((ticket: any, idx: number) => (
-                                      <div key={idx} className="text-sm font-mono">{ticket.ticket_code}</div>
-                                    ))}
+                                    {registration.tickets.map((ticket: any, idx: number) => {
+                                      const tierName = ticket.event_ticket_tiers?.name;
+                                      const tierColor = ticket.event_ticket_tiers?.background_color;
+                                      return (
+                                        <div key={idx} className="flex items-center gap-1.5 flex-wrap">
+                                          <span className="text-sm font-mono">{ticket.ticket_code}</span>
+                                          {tierName && (
+                                            <Badge
+                                              className="text-[10px] border font-semibold px-1.5 py-0"
+                                              style={tierColor ? {
+                                                backgroundColor: `${tierColor}33`,
+                                                borderColor: `${tierColor}80`,
+                                                color: tierColor,
+                                              } : undefined}
+                                            >
+                                              🎫 {tierName}
+                                            </Badge>
+                                          )}
+                                        </div>
+                                      );
+                                    })}
                                   </div>
                                 ) : <span className="text-muted-foreground text-sm">Chưa tạo</span>}
                               </TableCell>
