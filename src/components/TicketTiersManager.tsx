@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Trash2, Upload, Tag, Image as ImageIcon } from "lucide-react";
+import { Loader2, Plus, Trash2, Upload, Tag, Image as ImageIcon, Palette } from "lucide-react";
 
 interface TicketTiersManagerProps {
   eventId: string;
@@ -17,8 +17,11 @@ interface TicketTier {
   event_id: string;
   name: string;
   ticket_template_url: string | null;
+  background_color: string | null;
   sort_order: number;
 }
+
+const DEFAULT_COLOR = "#0a0a0f";
 
 const TicketTiersManager = ({ eventId }: TicketTiersManagerProps) => {
   const { toast } = useToast();
@@ -26,6 +29,7 @@ const TicketTiersManager = ({ eventId }: TicketTiersManagerProps) => {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [newName, setNewName] = useState("");
+  const [newColor, setNewColor] = useState(DEFAULT_COLOR);
   const [newFile, setNewFile] = useState<File | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -66,12 +70,14 @@ const TicketTiersManager = ({ eventId }: TicketTiersManagerProps) => {
         event_id: eventId,
         name: newName.trim(),
         ticket_template_url: templatePath,
+        background_color: newColor,
         sort_order: tiers.length,
       });
       if (error) throw error;
 
       toast({ title: "Đã tạo hạng vé" });
       setNewName("");
+      setNewColor(DEFAULT_COLOR);
       setNewFile(null);
       if (fileRef.current) fileRef.current.value = "";
       qc.invalidateQueries({ queryKey: ["ticket-tiers", eventId] });
@@ -100,6 +106,20 @@ const TicketTiersManager = ({ eventId }: TicketTiersManagerProps) => {
     onError: (err: any) => toast({ title: "Lỗi", description: err.message, variant: "destructive" }),
   });
 
+  const updateColorMutation = useMutation({
+    mutationFn: async ({ tier, color }: { tier: TicketTier; color: string }) => {
+      const { error } = await supabase
+        .from("event_ticket_tiers")
+        .update({ background_color: color })
+        .eq("id", tier.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["ticket-tiers", eventId] });
+    },
+    onError: (err: any) => toast({ title: "Lỗi cập nhật màu", description: err.message, variant: "destructive" }),
+  });
+
   const deleteMutation = useMutation({
     mutationFn: async (tier: TicketTier) => {
       if (tier.ticket_template_url) {
@@ -121,7 +141,7 @@ const TicketTiersManager = ({ eventId }: TicketTiersManagerProps) => {
         <h3 className="font-semibold text-sm flex items-center gap-2">
           <Tag className="h-4 w-4" /> Tạo hạng vé mới
         </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <Label className="text-xs">Tên hạng vé</Label>
             <Input
@@ -130,6 +150,25 @@ const TicketTiersManager = ({ eventId }: TicketTiersManagerProps) => {
               onChange={(e) => setNewName(e.target.value)}
               disabled={creating}
             />
+          </div>
+          <div>
+            <Label className="text-xs flex items-center gap-1"><Palette className="h-3 w-3" /> Màu nền trang xem vé</Label>
+            <div className="flex gap-2 items-center">
+              <Input
+                type="color"
+                value={newColor}
+                onChange={(e) => setNewColor(e.target.value)}
+                disabled={creating}
+                className="w-14 h-9 p-1 cursor-pointer"
+              />
+              <Input
+                value={newColor}
+                onChange={(e) => setNewColor(e.target.value)}
+                disabled={creating}
+                placeholder="#0a0a0f"
+                className="flex-1 font-mono text-xs"
+              />
+            </div>
           </div>
           <div>
             <Label className="text-xs">Ảnh template (tuỳ chọn)</Label>
@@ -165,6 +204,7 @@ const TicketTiersManager = ({ eventId }: TicketTiersManagerProps) => {
                 key={tier.id}
                 tier={tier}
                 onReplaceTemplate={(file) => replaceTemplateMutation.mutate({ tier, file })}
+                onChangeColor={(color) => updateColorMutation.mutate({ tier, color })}
                 onDelete={() => {
                   if (confirm(`Xoá hạng "${tier.name}"?`)) deleteMutation.mutate(tier);
                 }}
@@ -180,30 +220,40 @@ const TicketTiersManager = ({ eventId }: TicketTiersManagerProps) => {
 const TierCard = ({
   tier,
   onReplaceTemplate,
+  onChangeColor,
   onDelete,
 }: {
   tier: TicketTier;
   onReplaceTemplate: (file: File) => void;
+  onChangeColor: (color: string) => void;
   onDelete: () => void;
 }) => {
   const replaceRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [color, setColor] = useState(tier.background_color || DEFAULT_COLOR);
 
-  // Generate signed url for preview
-  useState(() => {
+  useEffect(() => {
+    setColor(tier.background_color || DEFAULT_COLOR);
+  }, [tier.background_color]);
+
+  useEffect(() => {
     if (tier.ticket_template_url) {
       supabase.storage
         .from("ticket-templates")
         .createSignedUrl(tier.ticket_template_url, 3600)
         .then(({ data }) => setPreviewUrl(data?.signedUrl || null));
     }
-  });
+  }, [tier.ticket_template_url]);
 
   return (
     <Card className="p-3 space-y-2">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <Tag className="h-4 w-4 text-primary shrink-0" />
+          <span
+            className="h-4 w-4 rounded border shrink-0"
+            style={{ backgroundColor: color }}
+            title={color}
+          />
           <span className="font-medium truncate">{tier.name}</span>
         </div>
         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onDelete}>
@@ -212,14 +262,31 @@ const TierCard = ({
       </div>
 
       {previewUrl ? (
-        <div className="rounded-md overflow-hidden border bg-muted">
+        <div className="rounded-md overflow-hidden border" style={{ backgroundColor: color }}>
           <img src={previewUrl} alt={tier.name} className="w-full h-32 object-contain" />
         </div>
       ) : (
-        <div className="rounded-md border border-dashed h-32 flex items-center justify-center text-muted-foreground text-xs">
+        <div className="rounded-md border border-dashed h-32 flex items-center justify-center text-muted-foreground text-xs" style={{ backgroundColor: color }}>
           <ImageIcon className="h-4 w-4 mr-1" /> Chưa có template
         </div>
       )}
+
+      <div className="flex gap-2 items-center">
+        <Label className="text-[10px] uppercase tracking-wider text-muted-foreground shrink-0">Màu nền</Label>
+        <Input
+          type="color"
+          value={color}
+          onChange={(e) => setColor(e.target.value)}
+          onBlur={() => { if (color !== tier.background_color) onChangeColor(color); }}
+          className="w-10 h-8 p-0.5 cursor-pointer"
+        />
+        <Input
+          value={color}
+          onChange={(e) => setColor(e.target.value)}
+          onBlur={() => { if (color !== tier.background_color) onChangeColor(color); }}
+          className="flex-1 h-8 font-mono text-xs"
+        />
+      </div>
 
       <div>
         <input
