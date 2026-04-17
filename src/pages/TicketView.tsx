@@ -181,22 +181,13 @@ const TicketView = () => {
   const eventDate = ticket.events?.event_date ? format(new Date(ticket.events.event_date), "dd/MM/yyyy HH:mm") : "";
   const qrData = typeof ticket.qr_data === 'object' ? ticket.qr_data : {};
 
-  // Background priority: custom tier color > FPT orange > default dark gradient
+  // Ticket code color: custom tier color > FPT orange > default pink
   const tierColor: string | undefined = ticket.tier_background_color;
-  const bgStyle: React.CSSProperties = { userSelect: "none", WebkitUserSelect: "none" };
-  let bgClass = "";
-  if (tierColor) {
-    bgStyle.backgroundColor = tierColor;
-    bgStyle.backgroundImage = `radial-gradient(ellipse at top, ${tierColor}ee 0%, ${tierColor} 60%, #000000 140%)`;
-  } else if (ticket.is_fpt_student) {
-    bgStyle.backgroundColor = "#f97316";
-    bgStyle.backgroundImage = "linear-gradient(135deg, #fb923c 0%, #f97316 50%, #ea580c 100%)";
-  } else {
-    bgClass = "bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950";
-  }
+  const codeColor = tierColor || (ticket.is_fpt_student ? "#fb923c" : undefined);
+
 
   return (
-    <div className={`fixed inset-0 ${bgClass} overflow-y-auto scrollbar-none`} style={bgStyle}>
+    <div className="fixed inset-0 bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 overflow-y-auto scrollbar-none" style={{ userSelect: "none", WebkitUserSelect: "none" }}>
       <div className="min-h-full py-6 px-4">
       {/* Watermark */}
       <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden" aria-hidden="true">
@@ -287,7 +278,7 @@ const TicketView = () => {
           {/* Ticket code */}
           <div className="p-5 border-b border-gray-800">
             <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Mã vé</p>
-            <p className="text-3xl font-bold font-mono text-pink-400 tracking-widest">{ticket.ticket_code}</p>
+            <p className={`text-3xl font-bold font-mono tracking-widest ${codeColor ? "" : "text-pink-400"}`} style={codeColor ? { color: codeColor } : undefined}>{ticket.ticket_code}</p>
           </div>
 
           {/* Info grid */}
