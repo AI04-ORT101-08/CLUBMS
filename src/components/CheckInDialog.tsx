@@ -43,6 +43,8 @@ interface TicketInfo {
   checked_in_at: string | null;
   checkin_photo_url: string | null;
   is_fpt_student?: boolean;
+  tier_name?: string | null;
+  tier_background_color?: string | null;
 }
 
 type Phase = "scan" | "ticket-info" | "camera" | "preview" | "result";
