@@ -1157,14 +1157,32 @@ const Events = () => {
                           </div>
                           {registration.tickets?.length > 0 && (
                             <div className="border-t border-white/10 pt-2 space-y-1">
-                              {registration.tickets.map((ticket: any, idx: number) => (
-                                <div key={idx} className="flex items-center justify-between text-sm">
-                                  <span className="font-mono text-xs">{ticket.ticket_code}</span>
-                                  <Badge variant={ticket.is_checked_in ? 'default' : 'secondary'} className="text-xs">
-                                    {ticket.is_checked_in ? 'Đã check-in' : 'Chưa'}
-                                  </Badge>
-                                </div>
-                              ))}
+                              {registration.tickets.map((ticket: any, idx: number) => {
+                                const tierName = ticket.event_ticket_tiers?.name;
+                                const tierColor = ticket.event_ticket_tiers?.background_color;
+                                return (
+                                  <div key={idx} className="flex items-center justify-between gap-2 text-sm">
+                                    <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                                      <span className="font-mono text-xs">{ticket.ticket_code}</span>
+                                      {tierName && (
+                                        <Badge
+                                          className="text-[9px] border font-semibold px-1 py-0"
+                                          style={tierColor ? {
+                                            backgroundColor: `${tierColor}33`,
+                                            borderColor: `${tierColor}80`,
+                                            color: tierColor,
+                                          } : undefined}
+                                        >
+                                          🎫 {tierName}
+                                        </Badge>
+                                      )}
+                                    </div>
+                                    <Badge variant={ticket.is_checked_in ? 'default' : 'secondary'} className="text-xs shrink-0">
+                                      {ticket.is_checked_in ? 'Đã check-in' : 'Chưa'}
+                                    </Badge>
+                                  </div>
+                                );
+                              })}
                             </div>
                           )}
                         </div>
