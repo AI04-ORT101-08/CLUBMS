@@ -187,7 +187,7 @@ const TicketView = () => {
 
 
   return (
-    <div className={`fixed inset-0 ${bgClass} overflow-y-auto scrollbar-none`} style={bgStyle}>
+    <div className="fixed inset-0 bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 overflow-y-auto scrollbar-none" style={{ userSelect: "none", WebkitUserSelect: "none" }}>
       <div className="min-h-full py-6 px-4">
       {/* Watermark */}
       <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden" aria-hidden="true">
