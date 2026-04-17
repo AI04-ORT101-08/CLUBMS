@@ -605,6 +605,18 @@ const CheckTicket = () => {
               {ticket.events?.location && <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{ticket.events.location}</span>}
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
+              {ticket.events?.tier_name && (
+                <Badge
+                  className="text-[10px] border font-semibold"
+                  style={tierColor ? {
+                    backgroundColor: `${tierColor}33`,
+                    borderColor: `${tierColor}80`,
+                    color: tierColor,
+                  } : undefined}
+                >
+                  🎫 {ticket.events.tier_name}
+                </Badge>
+              )}
               {ticket.is_checked_in && (
                 <>
                   <Badge className="bg-green-500/20 text-green-400 border border-green-500/30 text-[10px]">Đã check-in</Badge>
