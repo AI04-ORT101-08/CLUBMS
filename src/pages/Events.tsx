@@ -142,7 +142,9 @@ const Events = () => {
             ticket_code,
             qr_data,
             is_checked_in,
-            is_fpt_student
+            is_fpt_student,
+            tier_id,
+            event_ticket_tiers ( name, background_color )
           )
         `)
         .eq("event_id", viewingEventId)
