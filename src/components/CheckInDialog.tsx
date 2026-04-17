@@ -354,11 +354,28 @@ export default function CheckInDialog({
                   <span className="text-sm text-muted-foreground">Email:</span>
                   <span className="text-sm">{scannedTicket.user_email}</span>
                 </div>
-                {scannedTicket.is_fpt_student && (
-                  <div className="flex justify-center">
-                    <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30">
-                      <GraduationCap className="w-3 h-3 mr-1" /> Sinh viên FPT
-                    </Badge>
+                {(scannedTicket.tier_name || scannedTicket.is_fpt_student) && (
+                  <div className="flex justify-center flex-wrap gap-2">
+                    {scannedTicket.tier_name && (() => {
+                      const tColor = scannedTicket.tier_background_color;
+                      return (
+                        <Badge
+                          className="border font-semibold"
+                          style={tColor ? {
+                            backgroundColor: `${tColor}33`,
+                            borderColor: `${tColor}80`,
+                            color: tColor,
+                          } : undefined}
+                        >
+                          🎫 {scannedTicket.tier_name}
+                        </Badge>
+                      );
+                    })()}
+                    {scannedTicket.is_fpt_student && (
+                      <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30">
+                        <GraduationCap className="w-3 h-3 mr-1" /> Sinh viên FPT
+                      </Badge>
+                    )}
                   </div>
                 )}
 
