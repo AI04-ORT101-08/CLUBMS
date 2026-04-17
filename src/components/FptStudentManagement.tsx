@@ -33,28 +33,54 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
   const [loadingDoc, setLoadingDoc] = useState(false);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
 
-  const openDoc = async (url: string) => {
-    setLoadingDoc(true);
+  const revokeViewingDoc = (docUrl: string | null) => {
+    if (docUrl?.startsWith("blob:")) {
+      URL.revokeObjectURL(docUrl);
+    }
+  };
+
+  const closeDoc = () => {
+    revokeViewingDoc(viewingDoc);
     setViewingDoc(null);
+  };
+
+  const getStudentDocPath = (value: string) => {
+    if (!value) return null;
+    if (!value.startsWith("http")) return value;
+
+    const match = value.match(/\/storage\/v1\/object\/(?:public|sign)\/fpt-student-docs\/([^?]+)/);
+    return match ? decodeURIComponent(match[1]) : null;
+  };
+
+  const openDoc = async (storedValue: string) => {
+    setLoadingDoc(true);
+    revokeViewingDoc(viewingDoc);
+    setViewingDoc(null);
+
     try {
-      // Extract path after bucket name from public URL
-      const match = url.match(/\/storage\/v1\/object\/(?:public|sign)\/fpt-student-docs\/([^?]+)/);
-      const path = match ? decodeURIComponent(match[1]) : null;
+      const path = getStudentDocPath(storedValue);
       if (!path) {
-        setViewingDoc(url);
-        return;
+        throw new Error("Không tìm thấy đường dẫn ảnh hợp lệ");
       }
+
       const { data, error } = await supabase.storage
         .from("fpt-student-docs")
-        .createSignedUrl(path, 600);
+        .download(path);
+
       if (error) throw error;
-      setViewingDoc(data.signedUrl);
+
+      setViewingDoc(URL.createObjectURL(data));
     } catch (err: any) {
-      toast({ title: "Lỗi", description: "Không thể mở ảnh: " + (err.message || ""), variant: "destructive" });
+      toast({
+        title: "Lỗi",
+        description: err.message || "Không thể tải ảnh xác minh",
+        variant: "destructive",
+      });
     } finally {
       setLoadingDoc(false);
     }
   };
+
   const [rejectReason, setRejectReason] = useState("");
   const [quotaInput, setQuotaInput] = useState(fptTicketQuota?.toString() || "");
   const [savingQuota, setSavingQuota] = useState(false);
@@ -340,12 +366,18 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
       )}
 
       {/* Doc viewer dialog */}
-      <Dialog open={!!viewingDoc} onOpenChange={() => setViewingDoc(null)}>
+      <Dialog open={!!viewingDoc} onOpenChange={(open) => { if (!open) closeDoc(); }}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Ảnh xác minh sinh viên</DialogTitle>
           </DialogHeader>
-          {viewingDoc && <img src={viewingDoc} alt="Student doc" className="w-full rounded-lg" />}
+          {viewingDoc && (
+            <img
+              src={viewingDoc}
+              alt="Student doc"
+              className="w-full rounded-lg max-h-[75vh] object-contain bg-black/20"
+            />
+          )}
         </DialogContent>
       </Dialog>
 
