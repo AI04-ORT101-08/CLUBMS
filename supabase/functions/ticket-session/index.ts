@@ -173,7 +173,7 @@ Deno.serve(async (req) => {
           error: 'DEVICE_LOCKED',
           message: 'Vé đang được xem trên thiết bị khác'
         }), {
-          status: 423,
+          status: 200,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
