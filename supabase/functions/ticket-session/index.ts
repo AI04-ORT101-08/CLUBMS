@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
 
     if (action === 'create' || action === 'create_by_code' || action === 'create_by_id') {
       let ticket;
-      const ticketSelect = 'id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, ticket_image_url, events(title, event_date, location, ticket_template_url)';
+      const ticketSelect = 'id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, ticket_image_url, tier_id, events(title, event_date, location, ticket_template_url), event_ticket_tiers(name, ticket_template_url)';
 
       if (action === 'create') {
         const { data, error: ticketErr } = await supabase
@@ -139,15 +139,21 @@ Deno.serve(async (req) => {
         ticket = data;
       }
 
-      // Generate signed URL for ticket template if available
-      if (ticket.events?.ticket_template_url) {
+      // Determine template: prefer tier's template, fallback to event's
+      const tierTemplate = ticket.event_ticket_tiers?.ticket_template_url;
+      const templatePath = tierTemplate || ticket.events?.ticket_template_url;
+      if (templatePath) {
         const { data: signedData } = await supabase.storage
           .from('ticket-templates')
-          .createSignedUrl(ticket.events.ticket_template_url, 3600); // 1 hour
-        if (signedData?.signedUrl) {
+          .createSignedUrl(templatePath, 3600);
+        if (signedData?.signedUrl && ticket.events) {
           ticket.events.ticket_template_signed_url = signedData.signedUrl;
         }
       }
+      if (ticket.event_ticket_tiers?.name && ticket.events) {
+        ticket.events.tier_name = ticket.event_ticket_tiers.name;
+      }
+
 
       const currentTicketId = ticket.id;
 

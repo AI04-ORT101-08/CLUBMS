@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { eventId, userName, userEmail, quantity } = await req.json();
+    const { eventId, userName, userEmail, quantity, tierId } = await req.json();
 
     if (!eventId || !userName || !userEmail) {
       return new Response(
@@ -75,6 +75,21 @@ Deno.serve(async (req) => {
         JSON.stringify({ error: 'Event not found' }),
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
+    }
+
+    // Validate tier if provided
+    if (tierId) {
+      const { data: tier, error: tierError } = await supabaseAdmin
+        .from('event_ticket_tiers')
+        .select('id, event_id')
+        .eq('id', tierId)
+        .single();
+      if (tierError || !tier || tier.event_id !== eventId) {
+        return new Response(
+          JSON.stringify({ error: 'Invalid tier for this event' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
     }
 
     // Create registration with confirmed status
@@ -118,6 +133,15 @@ Deno.serve(async (req) => {
     }
 
     console.log('Generated tickets:', tickets);
+
+    // Assign tier to created tickets
+    if (tierId) {
+      const { error: updateTierErr } = await supabaseAdmin
+        .from('tickets')
+        .update({ tier_id: tierId })
+        .eq('registration_id', registration.id);
+      if (updateTierErr) console.error('Failed to set tier_id:', updateTierErr);
+    }
 
     // Send ticket email
     try {

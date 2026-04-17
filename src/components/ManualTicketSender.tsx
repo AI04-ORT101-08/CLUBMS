@@ -1,12 +1,15 @@
 import { useState, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Send, Upload, Download, CheckCircle2, XCircle, FileSpreadsheet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import * as XLSX from "xlsx";
+import TicketTiersManager from "./TicketTiersManager";
 
 interface ManualTicketSenderProps {
   eventId: string;
@@ -17,9 +20,12 @@ interface BulkEntry {
   name: string;
   email: string;
   quantity: number;
+  tierName?: string;
   status: "pending" | "sending" | "success" | "error";
   message?: string;
 }
+
+const NO_TIER = "__none__";
 
 const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) => {
   const { toast } = useToast();
@@ -29,12 +35,32 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [tierId, setTierId] = useState<string>(NO_TIER);
   const [sending, setSending] = useState(false);
 
   // Bulk upload
   const [bulkEntries, setBulkEntries] = useState<BulkEntry[]>([]);
   const [bulkSending, setBulkSending] = useState(false);
   const [bulkProgress, setBulkProgress] = useState(0);
+
+  const { data: tiers = [] } = useQuery({
+    queryKey: ["ticket-tiers", eventId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("event_ticket_tiers")
+        .select("id, name")
+        .eq("event_id", eventId)
+        .order("sort_order");
+      if (error) throw error;
+      return data as { id: string; name: string }[];
+    },
+  });
+
+  const resolveTierId = (tierName?: string): string | null => {
+    if (!tierName) return null;
+    const found = tiers.find((t) => t.name.toLowerCase() === tierName.toLowerCase().trim());
+    return found?.id || null;
+  };
 
   const sendSingleTicket = async () => {
     if (!name.trim() || !email.trim()) {
@@ -49,7 +75,13 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
     setSending(true);
     try {
       const { data, error } = await supabase.functions.invoke("manual-send-ticket", {
-        body: { eventId, userName: name.trim(), userEmail: email.trim(), quantity },
+        body: {
+          eventId,
+          userName: name.trim(),
+          userEmail: email.trim(),
+          quantity,
+          tierId: tierId === NO_TIER ? null : tierId,
+        },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -58,6 +90,7 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
       setName("");
       setEmail("");
       setQuantity(1);
+      setTierId(NO_TIER);
     } catch (err: any) {
       toast({ title: "Lỗi gửi vé", description: err.message, variant: "destructive" });
     }
@@ -67,12 +100,12 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
   const downloadTemplate = () => {
     const wb = XLSX.utils.book_new();
     const wsData = [
-      ["Họ tên", "Email", "Số lượng vé"],
-      ["Nguyễn Văn A", "a@example.com", 1],
-      ["Trần Thị B", "b@example.com", 2],
+      ["Họ tên", "Email", "Số lượng vé", "Hạng vé (tuỳ chọn)"],
+      ["Nguyễn Văn A", "a@example.com", 1, tiers[0]?.name || "VIP"],
+      ["Trần Thị B", "b@example.com", 2, ""],
     ];
     const ws = XLSX.utils.aoa_to_sheet(wsData);
-    ws["!cols"] = [{ wch: 25 }, { wch: 30 }, { wch: 15 }];
+    ws["!cols"] = [{ wch: 25 }, { wch: 30 }, { wch: 15 }, { wch: 20 }];
     XLSX.utils.book_append_sheet(wb, ws, "Danh sách");
     XLSX.writeFile(wb, `mau-gui-ve-${eventTitle.replace(/[^a-zA-Z0-9]/g, "_")}.xlsx`);
   };
@@ -88,7 +121,6 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows: any[][] = XLSX.utils.sheet_to_json(ws, { header: 1 });
 
-        // Skip header row
         const entries: BulkEntry[] = [];
         for (let i = 1; i < rows.length; i++) {
           const row = rows[i];
@@ -97,6 +129,7 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
             name: String(row[0]).trim(),
             email: String(row[1]).trim(),
             quantity: parseInt(String(row[2] || 1)) || 1,
+            tierName: row[3] ? String(row[3]).trim() : undefined,
             status: "pending",
           });
         }
@@ -129,12 +162,17 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
       setBulkEntries([...updated]);
 
       try {
+        const resolvedTier = resolveTierId(updated[i].tierName);
+        if (updated[i].tierName && !resolvedTier) {
+          throw new Error(`Không tìm thấy hạng vé "${updated[i].tierName}"`);
+        }
         const { data, error } = await supabase.functions.invoke("manual-send-ticket", {
           body: {
             eventId,
             userName: updated[i].name,
             userEmail: updated[i].email,
             quantity: updated[i].quantity,
+            tierId: resolvedTier,
           },
         });
         if (error) throw error;
@@ -161,12 +199,15 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
 
   return (
     <div className="space-y-6">
+      {/* Tier management */}
+      <TicketTiersManager eventId={eventId} />
+
       {/* Single ticket form */}
       <div className="rounded-lg border p-4 space-y-4">
         <h3 className="font-semibold text-sm flex items-center gap-2">
           <Send className="h-4 w-4" /> Gửi vé thủ công
         </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>
             <Label htmlFor="manual-name" className="text-xs">Họ tên</Label>
             <Input
@@ -199,6 +240,20 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
               onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
               disabled={sending}
             />
+          </div>
+          <div>
+            <Label className="text-xs">Hạng vé</Label>
+            <Select value={tierId} onValueChange={setTierId} disabled={sending}>
+              <SelectTrigger>
+                <SelectValue placeholder="Mặc định" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_TIER}>Mặc định (template event)</SelectItem>
+                {tiers.map((t) => (
+                  <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
         <Button onClick={sendSingleTicket} disabled={sending} className="w-full md:w-auto">
@@ -233,6 +288,12 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
             onChange={handleFileUpload}
           />
         </div>
+
+        {tiers.length > 0 && (
+          <p className="text-xs text-muted-foreground">
+            Cột "Hạng vé" trong file Excel phải khớp tên với một trong các hạng đã tạo: {tiers.map(t => t.name).join(", ")}
+          </p>
+        )}
 
         {bulkEntries.length > 0 && (
           <div className="space-y-3">
@@ -275,6 +336,7 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
                     <th className="text-left p-2 font-medium">Họ tên</th>
                     <th className="text-left p-2 font-medium">Email</th>
                     <th className="text-center p-2 font-medium">SL</th>
+                    <th className="text-center p-2 font-medium">Hạng</th>
                     <th className="text-center p-2 font-medium">Trạng thái</th>
                   </tr>
                 </thead>
@@ -285,6 +347,13 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
                       <td className="p-2">{entry.name}</td>
                       <td className="p-2 text-muted-foreground">{entry.email}</td>
                       <td className="p-2 text-center">{entry.quantity}</td>
+                      <td className="p-2 text-center">
+                        {entry.tierName ? (
+                          <Badge variant="secondary" className="text-[10px]">{entry.tierName}</Badge>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">—</span>
+                        )}
+                      </td>
                       <td className="p-2 text-center">
                         {entry.status === "pending" && (
                           <Badge variant="outline" className="text-[10px]">Chờ gửi</Badge>
