@@ -81,12 +81,25 @@ Deno.serve(async (req) => {
     if (tierId) {
       const { data: tier, error: tierError } = await supabaseAdmin
         .from('event_ticket_tiers')
-        .select('id, event_id')
+        .select('id, event_id, name')
         .eq('id', tierId)
-        .single();
-      if (tierError || !tier || tier.event_id !== eventId) {
+        .maybeSingle();
+      console.log('Tier lookup:', { tierId, eventId, tier, tierError });
+      if (tierError) {
         return new Response(
-          JSON.stringify({ error: 'Invalid tier for this event' }),
+          JSON.stringify({ error: `Tier lookup failed: ${tierError.message}` }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      if (!tier) {
+        return new Response(
+          JSON.stringify({ error: `Hạng vé không tồn tại (id=${tierId})` }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      if (tier.event_id !== eventId) {
+        return new Response(
+          JSON.stringify({ error: `Hạng vé "${tier.name}" không thuộc sự kiện này` }),
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
