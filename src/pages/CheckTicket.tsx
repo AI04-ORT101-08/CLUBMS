@@ -509,8 +509,22 @@ const CheckTicket = () => {
     : "";
   const qrData = typeof ticket.qr_data === "object" ? ticket.qr_data : {};
 
+  // Background priority: custom tier color > FPT orange > default dark gradient
+  const tierColor: string | undefined = (ticket as any).tier_background_color;
+  const bgStyle: React.CSSProperties = { userSelect: "none", WebkitUserSelect: "none" };
+  let bgClass = "";
+  if (tierColor) {
+    bgStyle.backgroundColor = tierColor;
+    bgStyle.backgroundImage = `radial-gradient(ellipse at top, ${tierColor}ee 0%, ${tierColor} 60%, #000000 140%)`;
+  } else if ((ticket as any).is_fpt_student) {
+    bgStyle.backgroundColor = "#7a2e00";
+    bgStyle.backgroundImage = "radial-gradient(ellipse at top, #c2410c 0%, #7a2e00 55%, #2a0f00 130%)";
+  } else {
+    bgClass = "bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950";
+  }
+
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 overflow-y-auto scrollbar-none" style={{ userSelect: "none", WebkitUserSelect: "none" }}>
+    <div className={`fixed inset-0 ${bgClass} overflow-y-auto scrollbar-none`} style={bgStyle}>
       <div className="min-h-full py-6 px-4 relative">
       {/* Watermark overlay */}
       <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden" aria-hidden="true">
