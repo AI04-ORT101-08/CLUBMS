@@ -181,19 +181,10 @@ const TicketView = () => {
   const eventDate = ticket.events?.event_date ? format(new Date(ticket.events.event_date), "dd/MM/yyyy HH:mm") : "";
   const qrData = typeof ticket.qr_data === 'object' ? ticket.qr_data : {};
 
-  // Background priority: custom tier color > FPT orange > default dark gradient
+  // Ticket code color: custom tier color > FPT orange > default pink
   const tierColor: string | undefined = ticket.tier_background_color;
-  const bgStyle: React.CSSProperties = { userSelect: "none", WebkitUserSelect: "none" };
-  let bgClass = "";
-  if (tierColor) {
-    bgStyle.backgroundColor = tierColor;
-    bgStyle.backgroundImage = `radial-gradient(ellipse at top, ${tierColor}ee 0%, ${tierColor} 60%, #000000 140%)`;
-  } else if (ticket.is_fpt_student) {
-    bgStyle.backgroundColor = "#f97316";
-    bgStyle.backgroundImage = "linear-gradient(135deg, #fb923c 0%, #f97316 50%, #ea580c 100%)";
-  } else {
-    bgClass = "bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950";
-  }
+  const codeColor = tierColor || (ticket.is_fpt_student ? "#fb923c" : undefined);
+
 
   return (
     <div className={`fixed inset-0 ${bgClass} overflow-y-auto scrollbar-none`} style={bgStyle}>
