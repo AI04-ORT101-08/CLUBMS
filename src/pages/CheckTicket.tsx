@@ -459,7 +459,22 @@ const CheckTicket = () => {
                         </div>
                         <p className="text-xs text-muted-foreground">{t.user_name} • {t.user_email}</p>
                       </div>
-                      <div className="flex-shrink-0 space-y-1">
+                      <div className="flex-shrink-0 space-y-1 flex flex-col items-end">
+                        {(t as any).tier_name && (() => {
+                          const tColor = (t as any).tier_background_color;
+                          return (
+                            <Badge
+                              className="text-xs border font-semibold"
+                              style={tColor ? {
+                                backgroundColor: `${tColor}33`,
+                                borderColor: `${tColor}80`,
+                                color: tColor,
+                              } : undefined}
+                            >
+                              🎫 {(t as any).tier_name}
+                            </Badge>
+                          );
+                        })()}
                         {(t as any).is_fpt_student && (
                           <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-xs">
                             <GraduationCap className="w-3 h-3 mr-1" /> SV FPT
