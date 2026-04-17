@@ -43,6 +43,8 @@ interface TicketInfo {
   checked_in_at: string | null;
   checkin_photo_url: string | null;
   is_fpt_student?: boolean;
+  tier_name?: string | null;
+  tier_background_color?: string | null;
 }
 
 type Phase = "scan" | "ticket-info" | "camera" | "preview" | "result";
@@ -84,14 +86,19 @@ export default function CheckInDialog({
       const normalizedCode = code.toUpperCase().trim();
       const { data: ticket, error: findError } = await supabase
         .from("tickets")
-        .select("id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student")
+        .select("id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, tier_id, event_ticket_tiers(name, background_color)")
         .eq("event_id", eventId)
         .eq("ticket_code", normalizedCode);
 
       if (findError) throw new Error("Lỗi truy vấn cơ sở dữ liệu");
       if (!ticket || ticket.length === 0) throw new Error("Mã vé không hợp lệ hoặc không thuộc sự kiện này");
 
-      return ticket[0] as unknown as TicketInfo;
+      const t: any = ticket[0];
+      return {
+        ...t,
+        tier_name: t.event_ticket_tiers?.name || null,
+        tier_background_color: t.event_ticket_tiers?.background_color || null,
+      } as TicketInfo;
     },
     onSuccess: (data) => {
       setScannedTicket(data);
@@ -347,11 +354,28 @@ export default function CheckInDialog({
                   <span className="text-sm text-muted-foreground">Email:</span>
                   <span className="text-sm">{scannedTicket.user_email}</span>
                 </div>
-                {scannedTicket.is_fpt_student && (
-                  <div className="flex justify-center">
-                    <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30">
-                      <GraduationCap className="w-3 h-3 mr-1" /> Sinh viên FPT
-                    </Badge>
+                {(scannedTicket.tier_name || scannedTicket.is_fpt_student) && (
+                  <div className="flex justify-center flex-wrap gap-2">
+                    {scannedTicket.tier_name && (() => {
+                      const tColor = scannedTicket.tier_background_color;
+                      return (
+                        <Badge
+                          className="border font-semibold"
+                          style={tColor ? {
+                            backgroundColor: `${tColor}33`,
+                            borderColor: `${tColor}80`,
+                            color: tColor,
+                          } : undefined}
+                        >
+                          🎫 {scannedTicket.tier_name}
+                        </Badge>
+                      );
+                    })()}
+                    {scannedTicket.is_fpt_student && (
+                      <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30">
+                        <GraduationCap className="w-3 h-3 mr-1" /> Sinh viên FPT
+                      </Badge>
+                    )}
                   </div>
                 )}
 

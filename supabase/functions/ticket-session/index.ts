@@ -39,12 +39,13 @@ Deno.serve(async (req) => {
 
       const trimmed = query.trim().toLowerCase();
       let tickets: any[] = [];
+      const searchSelect = 'id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, tier_id, events(title, event_date, location), event_ticket_tiers(name, background_color)';
 
       // Check if it looks like an email
       if (trimmed.includes('@')) {
         const { data } = await supabase
           .from('tickets')
-          .select('id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, events(title, event_date, location)')
+          .select(searchSelect)
           .ilike('user_email', trimmed);
         tickets = data || [];
       } else {
@@ -59,7 +60,7 @@ Deno.serve(async (req) => {
           if (emails.length > 0) {
             const { data } = await supabase
               .from('tickets')
-              .select('id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, events(title, event_date, location)')
+              .select(searchSelect)
               .in('user_email', emails);
             tickets = data || [];
           }
@@ -76,7 +77,7 @@ Deno.serve(async (req) => {
           if (kioskEmails.length > 0) {
             const { data: kioskTickets } = await supabase
               .from('tickets')
-              .select('id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, events(title, event_date, location)')
+              .select(searchSelect)
               .in('user_email', kioskEmails);
             if (kioskTickets) {
               const existingIds = new Set(tickets.map(t => t.id));
@@ -87,6 +88,13 @@ Deno.serve(async (req) => {
           }
         }
       }
+
+      // Flatten tier info onto each ticket
+      tickets = tickets.map((t: any) => ({
+        ...t,
+        tier_name: t.event_ticket_tiers?.name || null,
+        tier_background_color: t.event_ticket_tiers?.background_color || null,
+      }));
 
       return new Response(JSON.stringify({ tickets }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

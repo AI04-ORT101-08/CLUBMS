@@ -273,6 +273,20 @@ const TicketView = () => {
               {eventDate && <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{eventDate}</span>}
               {ticket.events?.location && <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{ticket.events.location}</span>}
             </div>
+            {ticket.events?.tier_name && (
+              <div className="mt-3">
+                <Badge
+                  className="text-[10px] border font-semibold"
+                  style={tierColor ? {
+                    backgroundColor: `${tierColor}33`,
+                    borderColor: `${tierColor}80`,
+                    color: tierColor,
+                  } : undefined}
+                >
+                  🎫 {ticket.events.tier_name}
+                </Badge>
+              </div>
+            )}
           </div>
 
           {/* Ticket code */}
