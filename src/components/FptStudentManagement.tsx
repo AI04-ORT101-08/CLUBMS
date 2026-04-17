@@ -280,7 +280,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                     <TableCell>{r.khoa}</TableCell>
                     <TableCell className="text-sm">{r.email}</TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="sm" onClick={() => setViewingDoc(r.student_doc_url)}>
+                      <Button variant="ghost" size="sm" onClick={() => openDoc(r.student_doc_url)} disabled={loadingDoc}>
                         <Eye className="h-3.5 w-3.5" />
                       </Button>
                     </TableCell>
