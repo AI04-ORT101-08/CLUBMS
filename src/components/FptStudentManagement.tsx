@@ -30,7 +30,31 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [viewingDoc, setViewingDoc] = useState<string | null>(null);
+  const [loadingDoc, setLoadingDoc] = useState(false);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
+
+  const openDoc = async (url: string) => {
+    setLoadingDoc(true);
+    setViewingDoc(null);
+    try {
+      // Extract path after bucket name from public URL
+      const match = url.match(/\/storage\/v1\/object\/(?:public|sign)\/fpt-student-docs\/([^?]+)/);
+      const path = match ? decodeURIComponent(match[1]) : null;
+      if (!path) {
+        setViewingDoc(url);
+        return;
+      }
+      const { data, error } = await supabase.storage
+        .from("fpt-student-docs")
+        .createSignedUrl(path, 600);
+      if (error) throw error;
+      setViewingDoc(data.signedUrl);
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: "Không thể mở ảnh: " + (err.message || ""), variant: "destructive" });
+    } finally {
+      setLoadingDoc(false);
+    }
+  };
   const [rejectReason, setRejectReason] = useState("");
   const [quotaInput, setQuotaInput] = useState(fptTicketQuota?.toString() || "");
   const [savingQuota, setSavingQuota] = useState(false);
@@ -256,7 +280,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                     <TableCell>{r.khoa}</TableCell>
                     <TableCell className="text-sm">{r.email}</TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="sm" onClick={() => setViewingDoc(r.student_doc_url)}>
+                      <Button variant="ghost" size="sm" onClick={() => openDoc(r.student_doc_url)} disabled={loadingDoc}>
                         <Eye className="h-3.5 w-3.5" />
                       </Button>
                     </TableCell>
@@ -295,7 +319,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                   {getStatusBadge(r.status)}
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" className="text-xs" onClick={() => setViewingDoc(r.student_doc_url)}>
+                  <Button variant="outline" size="sm" className="text-xs" onClick={() => openDoc(r.student_doc_url)} disabled={loadingDoc}>
                     <Eye className="h-3 w-3 mr-1" /> Xem ảnh
                   </Button>
                   {r.status === "pending" && (
