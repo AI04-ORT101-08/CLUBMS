@@ -625,7 +625,7 @@ const CheckTicket = () => {
           <div className="p-5 border-b border-gray-800 flex flex-col sm:flex-row sm:items-start gap-4">
             <div className="flex-1">
               <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Mã vé</p>
-              <p className="text-3xl font-bold font-mono text-pink-400 tracking-widest">{ticket.ticket_code}</p>
+              <p className={`text-3xl font-bold font-mono tracking-widest ${codeColor ? "" : "text-pink-400"}`} style={codeColor ? { color: codeColor } : undefined}>{ticket.ticket_code}</p>
             </div>
             <div className="text-[11px] space-y-1.5 text-gray-500 bg-gray-800/50 rounded-lg p-3 sm:max-w-[200px]">
               <div className="flex items-center gap-1.5">
