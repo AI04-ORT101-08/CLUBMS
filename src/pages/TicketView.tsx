@@ -278,7 +278,7 @@ const TicketView = () => {
           {/* Ticket code */}
           <div className="p-5 border-b border-gray-800">
             <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Mã vé</p>
-            <p className="text-3xl font-bold font-mono text-pink-400 tracking-widest">{ticket.ticket_code}</p>
+            <p className={`text-3xl font-bold font-mono tracking-widest ${codeColor ? "" : "text-pink-400"}`} style={codeColor ? { color: codeColor } : undefined}>{ticket.ticket_code}</p>
           </div>
 
           {/* Info grid */}
