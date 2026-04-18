@@ -25,6 +25,7 @@ import TemplatePositionEditor, { Position, TemplateStyles } from "@/components/T
 import EventAnalytics from "@/components/EventAnalytics";
 import FptStudentManagement from "@/components/FptStudentManagement";
 import ManualTicketSender from "@/components/ManualTicketSender";
+import KioskTabContent from "@/components/KioskTabContent";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
