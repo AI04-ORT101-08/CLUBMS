@@ -1078,7 +1078,7 @@ const Events = () => {
             </DialogHeader>
             
             <Tabs defaultValue="analytics" className="w-full">
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="analytics">
                   <BarChart3 className="h-4 w-4 mr-1.5" /> Phân tích
                 </TabsTrigger>
@@ -1090,6 +1090,9 @@ const Events = () => {
                 </TabsTrigger>
                 <TabsTrigger value="manual-send">
                   <SendHorizonal className="h-4 w-4 mr-1.5" /> Gửi vé
+                </TabsTrigger>
+                <TabsTrigger value="kiosk">
+                  <Monitor className="h-4 w-4 mr-1.5" /> Kiosk
                 </TabsTrigger>
               </TabsList>
 
