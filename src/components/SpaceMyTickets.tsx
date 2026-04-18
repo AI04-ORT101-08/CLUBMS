@@ -53,15 +53,23 @@ const SpaceMyTickets = ({ isDark }: SpaceMyTicketsProps) => {
   const [selectedTicket, setSelectedTicket] = useState<TicketData | null>(null);
 
   const { data: tickets, isLoading } = useQuery({
-    queryKey: ["space-my-tickets", user?.id],
+    queryKey: ["space-my-tickets", user?.id, user?.email],
     queryFn: async () => {
+      // Lấy vé khớp user_id HOẶC email (vé thủ công có thể chưa được gán user_id)
+      const userEmail = user!.email ?? "";
       const { data, error } = await supabase
         .from("tickets")
-        .select("id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, created_at, view_token, ticket_image_url, qr_data, events(title, event_date, location, ticket_template_url)")
-        .eq("user_id", user!.id)
+        .select("id, user_id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, created_at, view_token, ticket_image_url, qr_data, events(title, event_date, location, ticket_template_url)")
+        .or(`user_id.eq.${user!.id}${userEmail ? `,user_email.eq.${userEmail}` : ""}`)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      
+
+      // Tự động gán user_id cho vé thủ công khớp email để các lần sau truy vấn nhanh hơn
+      const orphanIds = (data ?? []).filter((t: any) => !t.user_id && t.user_email === userEmail).map((t: any) => t.id);
+      if (orphanIds.length > 0) {
+        await supabase.from("tickets").update({ user_id: user!.id }).in("id", orphanIds);
+      }
+
       // Generate signed URLs for templates
       const tickets = data?.map(t => ({ ...t, qr_data: t.qr_data as any })) as unknown as TicketData[];
       if (tickets) {
