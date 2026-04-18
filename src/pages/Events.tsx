@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine, TestTube2, Settings2, BarChart3, GraduationCap, SendHorizonal } from "lucide-react";
+import { Calendar, MapPin, Users, Plus, Pencil, Trash2, Upload, Ticket, ListOrdered, ScanLine, TestTube2, Settings2, BarChart3, GraduationCap, SendHorizonal, Monitor, Copy } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime, fromZonedTime } from "date-fns-tz";
 import { Badge } from "@/components/ui/badge";
@@ -83,6 +83,9 @@ const Events = () => {
     code_marker_color: "#00FF00",
     template_setup_mode: "color" as "color" | "manual",
     fpt_ticket_quota: "",
+    kiosk_enabled: false,
+    kiosk_password: "",
+    kiosk_price: "",
   });
   const [ticketTemplate, setTicketTemplate] = useState<File | null>(null);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
@@ -265,6 +268,9 @@ const Events = () => {
           template_styles: templateStyles ? JSON.parse(JSON.stringify(templateStyles)) : null,
           thumbnail_url,
           fpt_ticket_quota: newEvent.fpt_ticket_quota ? parseInt(newEvent.fpt_ticket_quota) : null,
+          kiosk_enabled: newEvent.kiosk_enabled,
+          kiosk_password_hash: newEvent.kiosk_enabled && newEvent.kiosk_password ? newEvent.kiosk_password : null,
+          kiosk_price: newEvent.kiosk_enabled && newEvent.kiosk_price ? parseFloat(newEvent.kiosk_price) : null,
           created_by: user?.id,
         }])
         .select()
@@ -367,6 +373,9 @@ const Events = () => {
           template_styles: templateStyles ? JSON.parse(JSON.stringify(templateStyles)) : null,
           thumbnail_url,
           fpt_ticket_quota: updates.fpt_ticket_quota ? parseInt(updates.fpt_ticket_quota) : null,
+          kiosk_enabled: updates.kiosk_enabled,
+          kiosk_password_hash: updates.kiosk_enabled && updates.kiosk_password ? updates.kiosk_password : ((editingEvent as any)?.kiosk_password_hash ?? null),
+          kiosk_price: updates.kiosk_enabled && updates.kiosk_price ? parseFloat(updates.kiosk_price) : null,
         })
         .eq("id", id)
         .select()
@@ -474,6 +483,9 @@ const Events = () => {
       code_marker_color: "#00FF00",
       template_setup_mode: "color",
       fpt_ticket_quota: "",
+      kiosk_enabled: false,
+      kiosk_password: "",
+      kiosk_price: "",
     });
     setTicketTemplate(null);
     setThumbnailFile(null);
@@ -561,6 +573,9 @@ const Events = () => {
       code_marker_color: (event as any).ticket_code_marker_color || "#00FF00",
       template_setup_mode: ((event as any).template_setup_mode as "color" | "manual") || "color",
       fpt_ticket_quota: (event as any).fpt_ticket_quota?.toString() || "",
+      kiosk_enabled: (event as any).kiosk_enabled || false,
+      kiosk_password: "",
+      kiosk_price: (event as any).kiosk_price?.toString() || "",
     });
     setQrPosition((event as any).qr_position || null);
     setCodePosition((event as any).code_position || null);

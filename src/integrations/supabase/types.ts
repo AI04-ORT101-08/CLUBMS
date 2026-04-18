@@ -396,6 +396,9 @@ export type Database = {
           fpt_ticket_quota: number | null
           id: string
           is_unlimited_tickets: boolean
+          kiosk_enabled: boolean
+          kiosk_password_hash: string | null
+          kiosk_price: number | null
           location: string | null
           max_participants: number | null
           qr_position: Json | null
@@ -422,6 +425,9 @@ export type Database = {
           fpt_ticket_quota?: number | null
           id?: string
           is_unlimited_tickets?: boolean
+          kiosk_enabled?: boolean
+          kiosk_password_hash?: string | null
+          kiosk_price?: number | null
           location?: string | null
           max_participants?: number | null
           qr_position?: Json | null
@@ -448,6 +454,9 @@ export type Database = {
           fpt_ticket_quota?: number | null
           id?: string
           is_unlimited_tickets?: boolean
+          kiosk_enabled?: boolean
+          kiosk_password_hash?: string | null
+          kiosk_price?: number | null
           location?: string | null
           max_participants?: number | null
           qr_position?: Json | null
@@ -643,116 +652,6 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "google_sheets_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      kiosk_transactions: {
-        Row: {
-          confirmed_at: string | null
-          confirmed_by: string | null
-          created_at: string
-          customer_email: string
-          customer_name: string
-          customer_phone: string | null
-          id: string
-          kiosk_id: string
-          payment_method: string
-          payment_status: string
-          quantity: number
-          total_amount: number
-          transaction_code: string | null
-          updated_at: string
-        }
-        Insert: {
-          confirmed_at?: string | null
-          confirmed_by?: string | null
-          created_at?: string
-          customer_email: string
-          customer_name: string
-          customer_phone?: string | null
-          id?: string
-          kiosk_id: string
-          payment_method?: string
-          payment_status?: string
-          quantity?: number
-          total_amount: number
-          transaction_code?: string | null
-          updated_at?: string
-        }
-        Update: {
-          confirmed_at?: string | null
-          confirmed_by?: string | null
-          created_at?: string
-          customer_email?: string
-          customer_name?: string
-          customer_phone?: string | null
-          id?: string
-          kiosk_id?: string
-          payment_method?: string
-          payment_status?: string
-          quantity?: number
-          total_amount?: number
-          transaction_code?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "kiosk_transactions_confirmed_by_fkey"
-            columns: ["confirmed_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "kiosk_transactions_kiosk_id_fkey"
-            columns: ["kiosk_id"]
-            isOneToOne: false
-            referencedRelation: "kiosks"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      kiosks: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          description: string | null
-          id: string
-          is_active: boolean
-          name: string
-          password_hash: string
-          ticket_price: number
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          id?: string
-          is_active?: boolean
-          name: string
-          password_hash: string
-          ticket_price?: number
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          id?: string
-          is_active?: boolean
-          name?: string
-          password_hash?: string
-          ticket_price?: number
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "kiosks_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"

@@ -196,16 +196,6 @@ const Navigation = () => {
           </DrawerClose>
           <DrawerClose asChild>
             <NavLink
-              to="/kiosk"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-              activeClassName="bg-primary text-primary-foreground hover:bg-primary"
-            >
-              <QrCode className="h-4 w-4" />
-              <span>Kiosk</span>
-            </NavLink>
-          </DrawerClose>
-          <DrawerClose asChild>
-            <NavLink
               to="/club-funds"
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
               activeClassName="bg-primary text-primary-foreground hover:bg-primary"
@@ -224,14 +214,6 @@ const Navigation = () => {
           >
             <CreditCard className="h-4 w-4" />
             <span>Payment</span>
-          </NavLink>
-          <NavLink
-            to="/kiosk"
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-            activeClassName="bg-primary text-primary-foreground hover:bg-primary"
-          >
-            <QrCode className="h-4 w-4" />
-            <span>Kiosk</span>
           </NavLink>
           <NavLink
             to="/club-funds"
