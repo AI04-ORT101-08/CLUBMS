@@ -1283,6 +1283,18 @@ const Events = () => {
                   />
                 )}
               </TabsContent>
+
+              <TabsContent value="kiosk" className="mt-4">
+                {viewingEventId && manageEventData && (
+                  <KioskTabContent
+                    event={manageEventData}
+                    onSaved={(updated) => {
+                      setManageEventData({ ...manageEventData, ...updated } as any);
+                      queryClient.invalidateQueries({ queryKey: ["events"] });
+                    }}
+                  />
+                )}
+              </TabsContent>
             </Tabs>
           </DialogContent>
         </Dialog>
