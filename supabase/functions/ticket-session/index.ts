@@ -128,7 +128,7 @@ Deno.serve(async (req) => {
 
         if (ticketErr || !data) {
           return new Response(JSON.stringify({ error: 'NOT_FOUND' }), {
-            status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           });
         }
         ticket = data;
@@ -141,7 +141,7 @@ Deno.serve(async (req) => {
 
         if (ticketErr || !data) {
           return new Response(JSON.stringify({ error: 'NOT_FOUND' }), {
-            status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           });
         }
         ticket = data;
