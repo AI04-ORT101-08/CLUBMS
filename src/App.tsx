@@ -48,7 +48,6 @@ import SpaceBuyTicketsPage from "./pages/SpaceBuyTicketsPage";
 import SpaceMyTicketsPage from "./pages/SpaceMyTicketsPage";
 import BugReports from "./pages/BugReports";
 import BugReportDetail from "./pages/BugReportDetail";
-import KioskAdmin from "./pages/KioskAdmin";
 import SpeakerAdmin from "./pages/SpeakerAdmin";
 import Donate from "./pages/Donate";
 import Discord from "./pages/Discord";
@@ -80,6 +79,7 @@ const AnimatedRoutes = () => {
         <Route path="/payment/:eventId/checkout" element={<P><EventCheckout /></P>} />
         <Route path="/payment/:eventId/fpt-register" element={<P><FptStudentRegisterPage /></P>} />
         <Route path="/kiosk" element={<P><Kiosk /></P>} />
+        <Route path="/kiosk/:eventId" element={<P><Kiosk /></P>} />
         <Route path="/members" element={<ProtectedRoute requireAdmin><P><Members /></P></ProtectedRoute>} />
         <Route path="/sync-accounts" element={<ProtectedRoute requireSuperAdmin><P><SyncAccounts /></P></ProtectedRoute>} />
         <Route path="/user-management" element={<ProtectedRoute requireAdmin><P><UserManagement /></P></ProtectedRoute>} />
@@ -105,7 +105,6 @@ const AnimatedRoutes = () => {
         <Route path="/space/my-tickets" element={<P><SpaceMyTicketsPage /></P>} />
         <Route path="/bug-reports" element={<ProtectedRoute requireAdmin><P><BugReports /></P></ProtectedRoute>} />
         <Route path="/bug-reports/:id" element={<ProtectedRoute requireAdmin><P><BugReportDetail /></P></ProtectedRoute>} />
-        <Route path="/kiosk-admin" element={<ProtectedRoute requireAdmin><P><KioskAdmin /></P></ProtectedRoute>} />
         <Route path="/speaker-admin" element={<ProtectedRoute requireAdmin><P><SpeakerAdmin /></P></ProtectedRoute>} />
         <Route path="/donate" element={<P><Donate /></P>} />
         <Route path="/discord" element={<P><Discord /></P>} />
