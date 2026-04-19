@@ -44,11 +44,34 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
   });
 
   const metrics = useMemo(() => {
-    if (!registrations) return { revenue: 0, ticketsSold: 0, buyers: 0, checkedIn: 0 };
+    if (!registrations) return { revenue: 0, ticketsSold: 0, fptTickets: 0, normalTickets: 0, manualTickets: 0, buyers: 0, checkedIn: 0 };
     const paid = registrations.filter((r: any) => r.payment_status === "completed");
+    let fptTickets = 0, normalTickets = 0, manualTickets = 0;
+    paid.forEach((r: any) => {
+      const tickets = r.tickets || [];
+      const count = tickets.length || r.quantity || 0;
+      if (r.payment_method === "manual") {
+        manualTickets += count;
+      } else if (r.payment_method === "fpt_student") {
+        fptTickets += count;
+      } else {
+        // Fallback: check ticket-level is_fpt_student flag
+        const fptInTickets = tickets.filter((t: any) => t.is_fpt_student).length;
+        const otherInTickets = tickets.filter((t: any) => !t.is_fpt_student).length;
+        if (tickets.length > 0) {
+          fptTickets += fptInTickets;
+          normalTickets += otherInTickets;
+        } else {
+          normalTickets += count;
+        }
+      }
+    });
     return {
       revenue: paid.reduce((sum: number, r: any) => sum + (r.total_amount || 0), 0),
-      ticketsSold: paid.reduce((sum: number, r: any) => sum + (r.quantity || 0), 0),
+      ticketsSold: fptTickets + normalTickets + manualTickets,
+      fptTickets,
+      normalTickets,
+      manualTickets,
       buyers: paid.length,
       checkedIn: paid.reduce((sum: number, r: any) => {
         const tickets = r.tickets || [];
