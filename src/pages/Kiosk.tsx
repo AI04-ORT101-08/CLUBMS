@@ -48,7 +48,7 @@ const Kiosk = () => {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [authenticatedKiosk, setAuthenticatedKiosk] = useState<KioskData | null>(null);
-  const [eventList, setEventList] = useState<{ id: string; title: string }[]>([]);
+  const [eventList, setEventList] = useState<{ id: string; title: string; thumbnail_url?: string | null }[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(eventId);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
