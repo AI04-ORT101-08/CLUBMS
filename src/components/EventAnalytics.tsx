@@ -72,8 +72,10 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
       }
     });
 
-    // Đếm số người mua duy nhất (theo user_id nếu có, fallback email) để tránh đếm trùng khi 1 người tạo nhiều đơn
-    const uniqueBuyers = new Set(paid.map((r: any) => r.user_id || r.user_email?.toLowerCase()).filter(Boolean));
+    // Chỉ đếm người mua từ đơn đăng ký thường (loại trừ FPT student & manual),
+    // unique theo user_id (fallback email) để tránh trùng khi 1 người mua nhiều đơn
+    const normalPaid = paid.filter((r: any) => r.payment_method !== "manual" && r.payment_method !== "fpt_student");
+    const uniqueBuyers = new Set(normalPaid.map((r: any) => r.user_id || r.user_email?.toLowerCase()).filter(Boolean));
 
     return {
       revenue: paid.reduce((sum: number, r: any) => sum + (r.total_amount || 0), 0),
