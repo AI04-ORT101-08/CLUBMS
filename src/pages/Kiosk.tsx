@@ -215,11 +215,11 @@ const Kiosk = () => {
       if (!eventId) {
         const { data, error } = await supabase
           .from("events")
-          .select("id, title")
+          .select("id, title, thumbnail_url")
           .eq("kiosk_enabled", true)
           .order("event_date", { ascending: true });
         if (!error && data) {
-          setEventList(data as { id: string; title: string }[]);
+          setEventList(data as { id: string; title: string; thumbnail_url?: string | null }[]);
         }
       }
     };
