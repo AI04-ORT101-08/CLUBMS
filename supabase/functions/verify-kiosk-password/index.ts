@@ -107,6 +107,9 @@ Deno.serve(async (req) => {
           ticket_price: event.kiosk_price ?? event.ticket_price ?? 0,
           allow_sepay: (event as any).kiosk_allow_sepay !== false,
           allow_cash: (event as any).kiosk_allow_cash !== false,
+          thumbnail_url: (event as any).thumbnail_url ?? null,
+          event_date: (event as any).event_date ?? null,
+          location: (event as any).location ?? null,
         }
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
