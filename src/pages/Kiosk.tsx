@@ -520,7 +520,7 @@ const Kiosk = () => {
   const total = (authenticatedKiosk.ticket_price || 0) * quantity;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 p-4 lg:p-6">
       <WarningDialog />
       {/* Header */}
       <div className="max-w-3xl mx-auto mb-4 flex items-center justify-between">
