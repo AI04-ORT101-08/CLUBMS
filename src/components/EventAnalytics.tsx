@@ -44,11 +44,34 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
   });
 
   const metrics = useMemo(() => {
-    if (!registrations) return { revenue: 0, ticketsSold: 0, buyers: 0, checkedIn: 0 };
+    if (!registrations) return { revenue: 0, ticketsSold: 0, fptTickets: 0, normalTickets: 0, manualTickets: 0, buyers: 0, checkedIn: 0 };
     const paid = registrations.filter((r: any) => r.payment_status === "completed");
+    let fptTickets = 0, normalTickets = 0, manualTickets = 0;
+    paid.forEach((r: any) => {
+      const tickets = r.tickets || [];
+      const count = tickets.length || r.quantity || 0;
+      if (r.payment_method === "manual") {
+        manualTickets += count;
+      } else if (r.payment_method === "fpt_student") {
+        fptTickets += count;
+      } else {
+        // Fallback: check ticket-level is_fpt_student flag
+        const fptInTickets = tickets.filter((t: any) => t.is_fpt_student).length;
+        const otherInTickets = tickets.filter((t: any) => !t.is_fpt_student).length;
+        if (tickets.length > 0) {
+          fptTickets += fptInTickets;
+          normalTickets += otherInTickets;
+        } else {
+          normalTickets += count;
+        }
+      }
+    });
     return {
       revenue: paid.reduce((sum: number, r: any) => sum + (r.total_amount || 0), 0),
-      ticketsSold: paid.reduce((sum: number, r: any) => sum + (r.quantity || 0), 0),
+      ticketsSold: fptTickets + normalTickets + manualTickets,
+      fptTickets,
+      normalTickets,
+      manualTickets,
       buyers: paid.length,
       checkedIn: paid.reduce((sum: number, r: any) => {
         const tickets = r.tickets || [];
@@ -227,7 +250,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
   return (
     <div className="space-y-6">
       {/* Metrics */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <Card className="bg-white/5 border-white/10">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
@@ -238,10 +261,26 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
         </Card>
         <Card className="bg-white/5 border-white/10">
           <CardContent className="p-4">
-            <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
-              <Ticket className="h-3.5 w-3.5" /> Vé đã bán
+            <div className="flex items-center gap-2 text-xs mb-1 text-pink-400">
+              <Ticket className="h-3.5 w-3.5" /> Vé thường
             </div>
-            <p className="text-lg font-bold">{metrics.ticketsSold}</p>
+            <p className="text-lg font-bold">{metrics.normalTickets}</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-white/5 border-white/10">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 text-xs mb-1 text-orange-400">
+              <Ticket className="h-3.5 w-3.5" /> Vé SV FPT
+            </div>
+            <p className="text-lg font-bold">{metrics.fptTickets}</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-white/5 border-white/10">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 text-xs mb-1 text-blue-400">
+              <Ticket className="h-3.5 w-3.5" /> Vé thủ công
+            </div>
+            <p className="text-lg font-bold">{metrics.manualTickets}</p>
           </CardContent>
         </Card>
         <Card className="bg-white/5 border-white/10">
