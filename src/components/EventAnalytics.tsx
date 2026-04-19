@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,12 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
-import { Download, DollarSign, Users, Ticket, TrendingUp, Search, ArrowUpDown } from "lucide-react";
+import { Download, DollarSign, Users, Ticket, TrendingUp, Search, ArrowUpDown, Trash2 } from "lucide-react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 import ExcelJS from "exceljs";
@@ -29,13 +34,32 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
   const [sortField, setSortField] = useState<SortField>("created_at");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [ticketToDelete, setTicketToDelete] = useState<{ id: string; code: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const queryClient = useQueryClient();
+
+  const handleDeleteTicket = async () => {
+    if (!ticketToDelete) return;
+    setIsDeleting(true);
+    try {
+      const { error } = await supabase.from("tickets").delete().eq("id", ticketToDelete.id);
+      if (error) throw error;
+      toast.success(`Đã xoá vé ${ticketToDelete.code}`);
+      setTicketToDelete(null);
+      await queryClient.invalidateQueries({ queryKey: ["event-analytics", eventId] });
+    } catch (e: any) {
+      toast.error(e?.message || "Không thể xoá vé");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const { data: registrations, isLoading } = useQuery({
     queryKey: ["event-analytics", eventId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("event_registrations")
-        .select(`*, tickets(ticket_code, is_checked_in, checked_in_at, checkin_photo_url)`)
+        .select(`*, tickets(id, ticket_code, is_checked_in, checked_in_at, checkin_photo_url)`)
         .eq("event_id", eventId)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -443,6 +467,15 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
                             <div key={i} className="text-xs font-mono flex items-center gap-1">
                               {t.ticket_code}
                               {t.is_checked_in && <Badge variant="default" className="text-[10px] px-1 py-0">✓</Badge>}
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-5 w-5 text-destructive hover:text-destructive hover:bg-destructive/10"
+                                onClick={() => setTicketToDelete({ id: t.id, code: t.ticket_code })}
+                                title="Xoá vé (vi phạm)"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
                             </div>
                           ))}
                         </TableCell>
@@ -473,8 +506,16 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
                     {r.tickets?.length > 0 && (
                       <div className="border-t border-white/10 pt-1.5 flex flex-wrap gap-1">
                         {r.tickets.map((t: any, i: number) => (
-                          <span key={i} className="text-[10px] font-mono bg-white/10 px-1.5 py-0.5 rounded">
+                          <span key={i} className="text-[10px] font-mono bg-white/10 px-1.5 py-0.5 rounded inline-flex items-center gap-1">
                             {t.ticket_code} {t.is_checked_in ? "✓" : ""}
+                            <button
+                              type="button"
+                              onClick={() => setTicketToDelete({ id: t.id, code: t.ticket_code })}
+                              className="text-destructive hover:opacity-80"
+                              aria-label="Xoá vé"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
                           </span>
                         ))}
                       </div>
@@ -490,6 +531,28 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
           )}
         </CardContent>
       </Card>
+
+      <AlertDialog open={!!ticketToDelete} onOpenChange={(open) => !open && setTicketToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xoá vé vi phạm?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn sắp xoá vé <strong className="font-mono">{ticketToDelete?.code}</strong>. Hành động này không thể hoàn tác.
+              Vé sẽ bị vô hiệu hoá ngay lập tức và người dùng sẽ không còn truy cập được.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Huỷ</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); handleDeleteTicket(); }}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? "Đang xoá..." : "Xoá vé"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
