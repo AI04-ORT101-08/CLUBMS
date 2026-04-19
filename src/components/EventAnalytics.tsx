@@ -467,6 +467,15 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
                             <div key={i} className="text-xs font-mono flex items-center gap-1">
                               {t.ticket_code}
                               {t.is_checked_in && <Badge variant="default" className="text-[10px] px-1 py-0">✓</Badge>}
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-5 w-5 text-destructive hover:text-destructive hover:bg-destructive/10"
+                                onClick={() => setTicketToDelete({ id: t.id, code: t.ticket_code })}
+                                title="Xoá vé (vi phạm)"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
                             </div>
                           ))}
                         </TableCell>
