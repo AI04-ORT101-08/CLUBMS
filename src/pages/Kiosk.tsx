@@ -523,7 +523,7 @@ const Kiosk = () => {
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 p-4 lg:p-6">
       <WarningDialog />
       {/* Header */}
-      <div className="max-w-3xl mx-auto mb-4 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto mb-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <img src={miraiLogo} alt="" className="h-10 w-10 rounded-full object-cover" />
           <div>
