@@ -20,6 +20,8 @@ const KioskTabContent = ({ event, onSaved }: Props) => {
   const [price, setPrice] = useState<string>(
     event.kiosk_price != null ? String(event.kiosk_price) : ""
   );
+  const [allowSepay, setAllowSepay] = useState<boolean>(event.kiosk_allow_sepay !== false);
+  const [allowCash, setAllowCash] = useState<boolean>(event.kiosk_allow_cash !== false);
   const [saving, setSaving] = useState(false);
 
   const kioskUrl = `${window.location.origin}/kiosk/${event.id}`;
@@ -30,10 +32,16 @@ const KioskTabContent = ({ event, onSaved }: Props) => {
       toast({ title: "Cần mật khẩu", description: "Vui lòng đặt mật khẩu Kiosk.", variant: "destructive" });
       return;
     }
+    if (enabled && !allowSepay && !allowCash) {
+      toast({ title: "Cần ít nhất 1 phương thức", description: "Phải bật ít nhất 1 phương thức thanh toán (QR hoặc Tiền mặt).", variant: "destructive" });
+      return;
+    }
     setSaving(true);
     const updates: any = {
       kiosk_enabled: enabled,
       kiosk_price: enabled && price ? parseFloat(price) : null,
+      kiosk_allow_sepay: enabled ? allowSepay : true,
+      kiosk_allow_cash: enabled ? allowCash : true,
     };
     if (password) updates.kiosk_password_hash = password;
     if (!enabled) updates.kiosk_password_hash = null;
