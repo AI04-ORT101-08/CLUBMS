@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Copy, ExternalLink, Monitor, Save } from "lucide-react";
+import { Copy, ExternalLink, Monitor, Save, QrCode, Banknote } from "lucide-react";
 
 interface Props {
   event: any;
