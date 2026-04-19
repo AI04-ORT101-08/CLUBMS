@@ -34,6 +34,25 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
   const [sortField, setSortField] = useState<SortField>("created_at");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [ticketToDelete, setTicketToDelete] = useState<{ id: string; code: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const queryClient = useQueryClient();
+
+  const handleDeleteTicket = async () => {
+    if (!ticketToDelete) return;
+    setIsDeleting(true);
+    try {
+      const { error } = await supabase.from("tickets").delete().eq("id", ticketToDelete.id);
+      if (error) throw error;
+      toast.success(`Đã xoá vé ${ticketToDelete.code}`);
+      setTicketToDelete(null);
+      await queryClient.invalidateQueries({ queryKey: ["event-analytics", eventId] });
+    } catch (e: any) {
+      toast.error(e?.message || "Không thể xoá vé");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const { data: registrations, isLoading } = useQuery({
     queryKey: ["event-analytics", eventId],
