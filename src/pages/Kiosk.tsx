@@ -195,6 +195,15 @@ const Kiosk = () => {
     }
   }, [eventId]);
 
+  // Auto-select payment method when only one is allowed
+  useEffect(() => {
+    if (!authenticatedKiosk) return;
+    const allowSepay = (authenticatedKiosk as any).allow_sepay !== false;
+    const allowCash = (authenticatedKiosk as any).allow_cash !== false;
+    if (allowSepay && !allowCash && paymentMethod !== "sepay") setPaymentMethod("sepay");
+    else if (allowCash && !allowSepay && paymentMethod !== "cash") setPaymentMethod("cash");
+  }, [authenticatedKiosk, paymentMethod]);
+
   // Fetch list of kiosk-enabled events when no eventId in URL
   useEffect(() => {
     const fetchEvents = async () => {
@@ -524,23 +533,42 @@ const Kiosk = () => {
                     onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label>Phương thức thanh toán</Label>
-                  <RadioGroup value={paymentMethod} onValueChange={(v) => setPaymentMethod(v as PaymentMethod)}>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="sepay" id="pm-sepay" />
-                      <Label htmlFor="pm-sepay" className="flex items-center gap-2 cursor-pointer">
-                        <CreditCard className="h-4 w-4" /> Chuyển khoản (SePay)
-                      </Label>
+                {(() => {
+                  const allowSepay = (authenticatedKiosk as any)?.allow_sepay !== false;
+                  const allowCash = (authenticatedKiosk as any)?.allow_cash !== false;
+                  if (allowSepay && allowCash) {
+                    return (
+                      <div className="space-y-2">
+                        <Label>Phương thức thanh toán</Label>
+                        <RadioGroup value={paymentMethod} onValueChange={(v) => setPaymentMethod(v as PaymentMethod)}>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="sepay" id="pm-sepay" />
+                            <Label htmlFor="pm-sepay" className="flex items-center gap-2 cursor-pointer">
+                              <CreditCard className="h-4 w-4" /> Chuyển khoản (SePay)
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="cash" id="pm-cash" />
+                            <Label htmlFor="pm-cash" className="flex items-center gap-2 cursor-pointer">
+                              <Banknote className="h-4 w-4" /> Tiền mặt
+                            </Label>
+                          </div>
+                        </RadioGroup>
+                      </div>
+                    );
+                  }
+                  // Single method only — useEffect already syncs paymentMethod
+                  const single = allowCash ? "cash" : "sepay";
+                  return (
+                    <div className="space-y-2">
+                      <Label>Phương thức thanh toán</Label>
+                      <div className="flex items-center gap-2 rounded-lg border p-3 bg-muted/50">
+                        {single === "sepay" ? <CreditCard className="h-4 w-4" /> : <Banknote className="h-4 w-4" />}
+                        <span className="text-sm font-medium">{single === "sepay" ? "Chuyển khoản (SePay)" : "Tiền mặt"}</span>
+                      </div>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="cash" id="pm-cash" />
-                      <Label htmlFor="pm-cash" className="flex items-center gap-2 cursor-pointer">
-                        <Banknote className="h-4 w-4" /> Tiền mặt
-                      </Label>
-                    </div>
-                  </RadioGroup>
-                </div>
+                  );
+                })()}
                 <div className="flex items-center justify-between p-3 rounded-lg bg-muted">
                   <span>Tổng tiền:</span>
                   <strong className="text-lg">{total.toLocaleString("vi-VN")} VNĐ</strong>

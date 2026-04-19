@@ -396,6 +396,8 @@ export type Database = {
           fpt_ticket_quota: number | null
           id: string
           is_unlimited_tickets: boolean
+          kiosk_allow_cash: boolean
+          kiosk_allow_sepay: boolean
           kiosk_enabled: boolean
           kiosk_password_hash: string | null
           kiosk_price: number | null
@@ -425,6 +427,8 @@ export type Database = {
           fpt_ticket_quota?: number | null
           id?: string
           is_unlimited_tickets?: boolean
+          kiosk_allow_cash?: boolean
+          kiosk_allow_sepay?: boolean
           kiosk_enabled?: boolean
           kiosk_password_hash?: string | null
           kiosk_price?: number | null
@@ -454,6 +458,8 @@ export type Database = {
           fpt_ticket_quota?: number | null
           id?: string
           is_unlimited_tickets?: boolean
+          kiosk_allow_cash?: boolean
+          kiosk_allow_sepay?: boolean
           kiosk_enabled?: boolean
           kiosk_password_hash?: string | null
           kiosk_price?: number | null

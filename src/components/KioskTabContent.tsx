@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Copy, ExternalLink, Monitor, Save } from "lucide-react";
+import { Copy, ExternalLink, Monitor, Save, QrCode, Banknote } from "lucide-react";
 
 interface Props {
   event: any;
@@ -20,6 +20,8 @@ const KioskTabContent = ({ event, onSaved }: Props) => {
   const [price, setPrice] = useState<string>(
     event.kiosk_price != null ? String(event.kiosk_price) : ""
   );
+  const [allowSepay, setAllowSepay] = useState<boolean>(event.kiosk_allow_sepay !== false);
+  const [allowCash, setAllowCash] = useState<boolean>(event.kiosk_allow_cash !== false);
   const [saving, setSaving] = useState(false);
 
   const kioskUrl = `${window.location.origin}/kiosk/${event.id}`;
@@ -30,10 +32,16 @@ const KioskTabContent = ({ event, onSaved }: Props) => {
       toast({ title: "Cần mật khẩu", description: "Vui lòng đặt mật khẩu Kiosk.", variant: "destructive" });
       return;
     }
+    if (enabled && !allowSepay && !allowCash) {
+      toast({ title: "Cần ít nhất 1 phương thức", description: "Phải bật ít nhất 1 phương thức thanh toán (QR hoặc Tiền mặt).", variant: "destructive" });
+      return;
+    }
     setSaving(true);
     const updates: any = {
       kiosk_enabled: enabled,
       kiosk_price: enabled && price ? parseFloat(price) : null,
+      kiosk_allow_sepay: enabled ? allowSepay : true,
+      kiosk_allow_cash: enabled ? allowCash : true,
     };
     if (password) updates.kiosk_password_hash = password;
     if (!enabled) updates.kiosk_password_hash = null;
@@ -101,6 +109,31 @@ const KioskTabContent = ({ event, onSaved }: Props) => {
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
                 />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Phương thức thanh toán chấp nhận</Label>
+                <p className="text-xs text-muted-foreground">Khách hàng tại Kiosk sẽ thấy các tuỳ chọn được bật.</p>
+                <div className="flex items-center justify-between rounded-lg border border-white/10 p-3">
+                  <div className="flex items-center gap-2">
+                    <QrCode className="h-4 w-4" />
+                    <div>
+                      <Label className="text-sm font-medium">Chuyển khoản (QR SePay)</Label>
+                      <p className="text-xs text-muted-foreground mt-0.5">{allowSepay ? "Đang bật" : "Đã tắt"}</p>
+                    </div>
+                  </div>
+                  <Switch checked={allowSepay} onCheckedChange={setAllowSepay} />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-white/10 p-3">
+                  <div className="flex items-center gap-2">
+                    <Banknote className="h-4 w-4" />
+                    <div>
+                      <Label className="text-sm font-medium">Tiền mặt</Label>
+                      <p className="text-xs text-muted-foreground mt-0.5">{allowCash ? "Đang bật" : "Đã tắt"}</p>
+                    </div>
+                  </div>
+                  <Switch checked={allowCash} onCheckedChange={setAllowCash} />
+                </div>
               </div>
 
               <div className="space-y-2">

@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     // Event-based kiosk verification
     const { data: event, error: eventError } = await supabase
       .from('events')
-      .select('id, title, kiosk_enabled, kiosk_password_hash, kiosk_price, ticket_price')
+      .select('id, title, kiosk_enabled, kiosk_password_hash, kiosk_price, ticket_price, kiosk_allow_sepay, kiosk_allow_cash')
       .eq('id', eventId!)
       .single();
 
@@ -105,6 +105,8 @@ Deno.serve(async (req) => {
           id: event.id,
           name: event.title,
           ticket_price: event.kiosk_price ?? event.ticket_price ?? 0,
+          allow_sepay: (event as any).kiosk_allow_sepay !== false,
+          allow_cash: (event as any).kiosk_allow_cash !== false,
         }
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
