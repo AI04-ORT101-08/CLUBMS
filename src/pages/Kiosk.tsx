@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { QrCode, CheckCircle2, Lock, Monitor, Banknote, CreditCard, AlertTriangle, Clock, Copy } from "lucide-react";
+import { QrCode, CheckCircle2, Lock, Monitor, Banknote, CreditCard, AlertTriangle, Clock, Copy, Calendar, MapPin, Ticket } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import miraiLogo from "@/assets/mirai-logo.jpg";
@@ -24,6 +24,11 @@ interface KioskData {
   id: string; // event id
   name: string; // event title
   ticket_price: number;
+  allow_sepay?: boolean;
+  allow_cash?: boolean;
+  thumbnail_url?: string | null;
+  event_date?: string | null;
+  location?: string | null;
 }
 
 type PaymentMethod = "sepay" | "cash";
