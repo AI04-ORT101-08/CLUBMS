@@ -47,32 +47,41 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
     if (!registrations) return { revenue: 0, ticketsSold: 0, fptTickets: 0, normalTickets: 0, manualTickets: 0, buyers: 0, checkedIn: 0 };
     const paid = registrations.filter((r: any) => r.payment_status === "completed");
     let fptTickets = 0, normalTickets = 0, manualTickets = 0;
+
     paid.forEach((r: any) => {
       const tickets = r.tickets || [];
-      const count = tickets.length || r.quantity || 0;
+      // Số vé thực tế của đơn này: ưu tiên count tickets đã sinh, fallback về quantity
+      // Đảm bảo đúng cả khi 1 người mua nhiều vé trong 1 đơn HOẶC mua nhiều đơn
+      const ticketCount = tickets.length > 0 ? tickets.length : (r.quantity || 0);
+
       if (r.payment_method === "manual") {
-        manualTickets += count;
+        manualTickets += ticketCount;
       } else if (r.payment_method === "fpt_student") {
-        fptTickets += count;
+        fptTickets += ticketCount;
       } else {
-        // Fallback: check ticket-level is_fpt_student flag
-        const fptInTickets = tickets.filter((t: any) => t.is_fpt_student).length;
-        const otherInTickets = tickets.filter((t: any) => !t.is_fpt_student).length;
+        // SePay/kiosk/sepay-default: phân loại từng vé theo flag is_fpt_student (nếu có lẫn)
         if (tickets.length > 0) {
-          fptTickets += fptInTickets;
-          normalTickets += otherInTickets;
+          tickets.forEach((t: any) => {
+            if (t.is_fpt_student) fptTickets += 1;
+            else normalTickets += 1;
+          });
         } else {
-          normalTickets += count;
+          // Chưa sinh vé → fallback theo quantity, coi là vé thường
+          normalTickets += ticketCount;
         }
       }
     });
+
+    // Đếm số người mua duy nhất (theo user_id nếu có, fallback email) để tránh đếm trùng khi 1 người tạo nhiều đơn
+    const uniqueBuyers = new Set(paid.map((r: any) => r.user_id || r.user_email?.toLowerCase()).filter(Boolean));
+
     return {
       revenue: paid.reduce((sum: number, r: any) => sum + (r.total_amount || 0), 0),
       ticketsSold: fptTickets + normalTickets + manualTickets,
       fptTickets,
       normalTickets,
       manualTickets,
-      buyers: paid.length,
+      buyers: uniqueBuyers.size,
       checkedIn: paid.reduce((sum: number, r: any) => {
         const tickets = r.tickets || [];
         return sum + tickets.filter((t: any) => t.is_checked_in).length;
