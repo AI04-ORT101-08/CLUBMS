@@ -1,32 +1,34 @@
 
-User wants the "Vé đã bán" stat card in EventAnalytics split into 3 categories: FPT tickets, normal purchased tickets, and manually-sent tickets.
+Tối ưu Kiosk cho iPad ngang (1024×768 / 1180×820) — tận dụng layout 2 cột và hiển thị banner sự kiện.
 
-Need to check EventAnalytics.tsx to see current structure and how to differentiate ticket types.
+## Thay đổi
 
-Differentiation logic:
-- FPT tickets: `tickets.is_fpt_student = true`
-- Manual tickets: `event_registrations.payment_method = 'manual'` (need to verify) or registration created by admin without payment
-- Normal: paid via sepay/regular flow
+**1. Lấy thêm dữ liệu sự kiện**
+- Trong `verify-kiosk-password/index.ts`: trả thêm `thumbnail_url`, `event_date`, `location` (nếu có) cùng kiosk session.
 
-Need to check how manual tickets are stored — likely `manual-send-ticket` edge function creates registrations with a specific payment_method like `'manual'` or directly creates tickets.
+**2. Layout 2 cột cho iPad ngang (`src/pages/Kiosk.tsx`)**
+- Container chính chuyển từ `max-w-2xl` → `max-w-6xl`, dùng grid `lg:grid-cols-2 gap-6` cho các bước `info` / `payment` / `success`.
+- **Cột trái (Banner sự kiện)** — sticky, hiển thị:
+  - Ảnh thumbnail sự kiện (aspect-video, rounded-2xl, object-cover)
+  - Tên sự kiện (text-3xl bold)
+  - Ngày, địa điểm (icon Calendar, MapPin)
+  - Giá vé Kiosk nổi bật
+  - Logo MyMirai + tag "Kiosk thanh toán"
+- **Cột phải**: form nhập info / QR thanh toán / màn hình success hiện tại.
 
-## Plan
+**3. Responsive**
+- Mobile/portrait: vẫn 1 cột (banner trên, form dưới) — `grid-cols-1 lg:grid-cols-2`.
+- Trên iPad ngang (≥1024px): 2 cột chia đều, không scroll dọc thừa.
+- Tăng padding/font cho touch (`text-lg`, `h-12` cho input/button).
 
-**Goal:** Split the "Vé đã bán" card in Event Analytics into 3 separate breakdowns.
+**4. Màn hình login Kiosk**
+- Cũng mở rộng card login ra giữa với banner sự kiện đã chọn (preview ảnh + tên sau khi chọn event từ dropdown).
 
-### Changes
-1. **`src/components/EventAnalytics.tsx`**
-   - In the `metrics` `useMemo`, compute 3 counters from the registrations + tickets data:
-     - `fptTickets` — count tickets where `is_fpt_student = true`
-     - `manualTickets` — count tickets from registrations with `payment_method = 'manual'` (or equivalent marker used by `manual-send-ticket`)
-     - `normalTickets` — remaining paid tickets (sepay/kiosk)
-   - Replace the single "Vé đã bán" stat card with either:
-     - One main "Vé đã bán" card showing total + a small breakdown line (FPT / Thường / Thủ công), OR
-     - Three separate compact cards in the stats grid.
-   - Use the second approach (3 cards) for clearer visualization, keeping consistent styling with existing cards (icon + color: orange for FPT, pink for normal, blue for manual).
+## Files
 
-2. **Verify payment_method values** by checking `manual-send-ticket/index.ts` to confirm the exact marker used for manually-sent tickets so the filter is accurate.
+- `src/pages/Kiosk.tsx` — refactor JSX layout (login + 3 bước), không đổi business logic.
+- `supabase/functions/verify-kiosk-password/index.ts` — thêm field event vào response.
 
-### Technical notes
-- No DB schema changes needed — all data already present in `tickets.is_fpt_student` and `event_registrations.payment_method`.
-- Excel export in EventAnalytics can stay unchanged (out of scope).
+## Lưu ý
+- Không thay đổi logic thanh toán, realtime, fullscreen, auto-logout.
+- Thumbnail đã có sẵn trong bảng `events` (bucket `pandoru-images`).
