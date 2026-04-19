@@ -142,6 +142,10 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
   const buildWorkbook = async (regs: any[], partLabel?: string) => {
     const wb = new ExcelJS.Workbook();
 
+    // Tách dữ liệu theo loại vé
+    const fptRegs = regs.filter((r: any) => r.payment_method === "fpt_student");
+    const otherRegs = regs.filter((r: any) => r.payment_method !== "fpt_student");
+
     // Overview sheet
     const ws1 = wb.addWorksheet("Tổng quan");
     ws1.columns = [{ width: 20 }, { width: 30 }];
@@ -156,62 +160,67 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
       ["Đã check-in", metrics.checkedIn],
       [],
       ["Vé thường (SePay)", regs.filter((r: any) => r.payment_method === "sepay" || (!r.payment_method)).length],
-      ["Vé SV FPT", regs.filter((r: any) => r.payment_method === "fpt_student").length],
+      ["Vé SV FPT", fptRegs.length],
       ["Vé thủ công", regs.filter((r: any) => r.payment_method === "manual").length],
     ]);
 
-    // Buyers sheet
-    const ws2 = wb.addWorksheet("Danh sách người mua");
-    const headers = ["Tên", "Email", "SL", "Tổng tiền", "Loại vé", "Phương thức", "Mã giao dịch", "Trạng thái", "Thời gian mua", "Mã vé", "Check-in", "Ảnh check-in"];
-    ws2.columns = [
-      { width: 20 }, { width: 30 }, { width: 8 }, { width: 15 }, { width: 14 }, { width: 12 },
-      { width: 20 }, { width: 15 }, { width: 20 }, { width: 20 }, { width: 15 }, { width: 20 },
-    ];
-    const headerRow = ws2.addRow(headers);
-    headerRow.font = { bold: true };
+    // Helper: thêm bảng người mua vào 1 sheet
+    const addBuyersSheet = async (sheetName: string, data: any[]) => {
+      const ws = wb.addWorksheet(sheetName);
+      const headers = ["Tên", "Email", "SL", "Tổng tiền", "Loại vé", "Phương thức", "Mã giao dịch", "Trạng thái", "Thời gian mua", "Mã vé", "Check-in", "Ảnh check-in"];
+      ws.columns = [
+        { width: 20 }, { width: 30 }, { width: 8 }, { width: 15 }, { width: 14 }, { width: 12 },
+        { width: 20 }, { width: 15 }, { width: 20 }, { width: 20 }, { width: 15 }, { width: 20 },
+      ];
+      const headerRow = ws.addRow(headers);
+      headerRow.font = { bold: true };
 
-    for (const r of regs) {
-      const tickets = r.tickets || [];
-      const photoUrls = tickets.map((t: any) => t.checkin_photo_url).filter(Boolean);
+      for (const r of data) {
+        const tickets = r.tickets || [];
+        const photoUrls = tickets.map((t: any) => t.checkin_photo_url).filter(Boolean);
 
-      const ticketType = r.payment_method === "fpt_student" ? "SV FPT" 
-        : r.payment_method === "manual" ? "Thủ công" 
-        : "Thường";
+        const ticketType = r.payment_method === "fpt_student" ? "SV FPT"
+          : r.payment_method === "manual" ? "Thủ công"
+          : "Thường";
 
-      const row = ws2.addRow([
-        r.user_name,
-        r.user_email,
-        r.quantity,
-        r.total_amount,
-        ticketType,
-        r.payment_method === "fpt_student" ? "Miễn phí" : r.payment_method === "manual" ? "Thủ công" : r.payment_method || "sepay",
-        r.transaction_code || "",
-        r.payment_status === "completed" ? "Đã thanh toán" : r.payment_status === "pending" ? "Chờ thanh toán" : r.payment_status,
-        format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
-        tickets.map((t: any) => t.ticket_code).join(", "),
-        tickets.map((t: any) => t.is_checked_in ? "Đã check-in" : "Chưa").join(", "),
-        "",
-      ]);
+        const row = ws.addRow([
+          r.user_name,
+          r.user_email,
+          r.quantity,
+          r.total_amount,
+          ticketType,
+          r.payment_method === "fpt_student" ? "Miễn phí" : r.payment_method === "manual" ? "Thủ công" : r.payment_method || "sepay",
+          r.transaction_code || "",
+          r.payment_status === "completed" ? "Đã thanh toán" : r.payment_status === "pending" ? "Chờ thanh toán" : r.payment_status,
+          format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
+          tickets.map((t: any) => t.ticket_code).join(", "),
+          tickets.map((t: any) => t.is_checked_in ? "Đã check-in" : "Chưa").join(", "),
+          "",
+        ]);
 
-      if (photoUrls.length > 0) {
-        try {
-          const resp = await fetch(photoUrls[0]);
-          if (resp.ok) {
-            const buf = await resp.arrayBuffer();
-            const ext = photoUrls[0].includes(".png") ? "png" : "jpeg";
-            const imgId = wb.addImage({ buffer: buf, extension: ext });
-            const rowNum = row.number;
-            ws2.getRow(rowNum).height = 60;
-            ws2.addImage(imgId, {
-              tl: { col: 11, row: rowNum - 1 },
-              ext: { width: 80, height: 60 },
-            });
+        if (photoUrls.length > 0) {
+          try {
+            const resp = await fetch(photoUrls[0]);
+            if (resp.ok) {
+              const buf = await resp.arrayBuffer();
+              const ext = photoUrls[0].includes(".png") ? "png" : "jpeg";
+              const imgId = wb.addImage({ buffer: buf, extension: ext });
+              const rowNum = row.number;
+              ws.getRow(rowNum).height = 60;
+              ws.addImage(imgId, {
+                tl: { col: 11, row: rowNum - 1 },
+                ext: { width: 80, height: 60 },
+              });
+            }
+          } catch {
+            ws.getCell(row.number, 12).value = photoUrls[0];
           }
-        } catch {
-          ws2.getCell(row.number, 12).value = photoUrls[0];
         }
       }
-    }
+    };
+
+    if (otherRegs.length > 0) await addBuyersSheet("Vé thường & Thủ công", otherRegs);
+    if (fptRegs.length > 0) await addBuyersSheet("Vé SV FPT", fptRegs);
 
     return wb;
   };
