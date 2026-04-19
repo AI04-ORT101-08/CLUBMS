@@ -40,7 +40,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
     queryFn: async () => {
       const { data, error } = await supabase
         .from("event_registrations")
-        .select(`*, tickets(ticket_code, is_checked_in, checked_in_at, checkin_photo_url)`)
+        .select(`*, tickets(id, ticket_code, is_checked_in, checked_in_at, checkin_photo_url)`)
         .eq("event_id", eventId)
         .order("created_at", { ascending: false });
       if (error) throw error;
