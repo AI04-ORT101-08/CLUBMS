@@ -557,9 +557,8 @@ const Kiosk = () => {
                       </div>
                     );
                   }
-                  // Single method only — show as info, no choice
+                  // Single method only — useEffect already syncs paymentMethod
                   const single = allowCash ? "cash" : "sepay";
-                  if (paymentMethod !== single) setPaymentMethod(single as PaymentMethod);
                   return (
                     <div className="space-y-2">
                       <Label>Phương thức thanh toán</Label>
