@@ -506,8 +506,16 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
                     {r.tickets?.length > 0 && (
                       <div className="border-t border-white/10 pt-1.5 flex flex-wrap gap-1">
                         {r.tickets.map((t: any, i: number) => (
-                          <span key={i} className="text-[10px] font-mono bg-white/10 px-1.5 py-0.5 rounded">
+                          <span key={i} className="text-[10px] font-mono bg-white/10 px-1.5 py-0.5 rounded inline-flex items-center gap-1">
                             {t.ticket_code} {t.is_checked_in ? "✓" : ""}
+                            <button
+                              type="button"
+                              onClick={() => setTicketToDelete({ id: t.id, code: t.ticket_code })}
+                              className="text-destructive hover:opacity-80"
+                              aria-label="Xoá vé"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
                           </span>
                         ))}
                       </div>
@@ -523,6 +531,28 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
           )}
         </CardContent>
       </Card>
+
+      <AlertDialog open={!!ticketToDelete} onOpenChange={(open) => !open && setTicketToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xoá vé vi phạm?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn sắp xoá vé <strong className="font-mono">{ticketToDelete?.code}</strong>. Hành động này không thể hoàn tác.
+              Vé sẽ bị vô hiệu hoá ngay lập tức và người dùng sẽ không còn truy cập được.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Huỷ</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); handleDeleteTicket(); }}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? "Đang xoá..." : "Xoá vé"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
