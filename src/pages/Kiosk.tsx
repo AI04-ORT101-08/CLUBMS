@@ -195,6 +195,15 @@ const Kiosk = () => {
     }
   }, [eventId]);
 
+  // Auto-select payment method when only one is allowed
+  useEffect(() => {
+    if (!authenticatedKiosk) return;
+    const allowSepay = (authenticatedKiosk as any).allow_sepay !== false;
+    const allowCash = (authenticatedKiosk as any).allow_cash !== false;
+    if (allowSepay && !allowCash && paymentMethod !== "sepay") setPaymentMethod("sepay");
+    else if (allowCash && !allowSepay && paymentMethod !== "cash") setPaymentMethod("cash");
+  }, [authenticatedKiosk, paymentMethod]);
+
   // Fetch list of kiosk-enabled events when no eventId in URL
   useEffect(() => {
     const fetchEvents = async () => {
