@@ -543,7 +543,53 @@ const Kiosk = () => {
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div className="lg:sticky lg:top-4 space-y-4 rounded-2xl bg-gradient-to-br from-primary/15 via-primary/5 to-background p-5 border border-primary/20 shadow-[var(--shadow-soft)]">
+          {authenticatedKiosk.thumbnail_url ? (
+            <img
+              src={authenticatedKiosk.thumbnail_url}
+              alt={authenticatedKiosk.name}
+              className="w-full aspect-video object-cover rounded-xl border border-primary/20"
+            />
+          ) : (
+            <div className="w-full aspect-video rounded-xl border border-primary/20 bg-primary/5 flex items-center justify-center">
+              <Ticket className="h-16 w-16 text-primary/40" />
+            </div>
+          )}
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <img src={miraiLogo} alt="" className="h-8 w-8 rounded-full object-cover" />
+              <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
+                MyMirai · Kiosk thanh toán
+              </span>
+            </div>
+            <h2 className="text-2xl lg:text-3xl font-bold leading-tight">{authenticatedKiosk.name}</h2>
+            {authenticatedKiosk.event_date && (
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
+                <Calendar className="h-4 w-4" />
+                {new Date(authenticatedKiosk.event_date).toLocaleString("vi-VN", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </p>
+            )}
+            {authenticatedKiosk.location && (
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
+                <MapPin className="h-4 w-4" /> {authenticatedKiosk.location}
+              </p>
+            )}
+          </div>
+          <div className="rounded-xl bg-primary/10 border border-primary/20 p-4">
+            <p className="text-xs uppercase text-muted-foreground tracking-wider">Giá vé</p>
+            <p className="text-2xl lg:text-3xl font-bold text-primary">
+              {(authenticatedKiosk.ticket_price || 0).toLocaleString("vi-VN")} VNĐ
+            </p>
+          </div>
+        </div>
+        <div className="space-y-4">
         {step === "info" && (
           <Card>
             <CardHeader>
