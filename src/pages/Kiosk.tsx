@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { QrCode, CheckCircle2, Lock, Monitor, Banknote, CreditCard, AlertTriangle, Clock, Copy } from "lucide-react";
+import { QrCode, CheckCircle2, Lock, Monitor, Banknote, CreditCard, AlertTriangle, Clock, Copy, Calendar, MapPin, Ticket } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import miraiLogo from "@/assets/mirai-logo.jpg";
@@ -24,6 +24,11 @@ interface KioskData {
   id: string; // event id
   name: string; // event title
   ticket_price: number;
+  allow_sepay?: boolean;
+  allow_cash?: boolean;
+  thumbnail_url?: string | null;
+  event_date?: string | null;
+  location?: string | null;
 }
 
 type PaymentMethod = "sepay" | "cash";
@@ -43,7 +48,7 @@ const Kiosk = () => {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [authenticatedKiosk, setAuthenticatedKiosk] = useState<KioskData | null>(null);
-  const [eventList, setEventList] = useState<{ id: string; title: string }[]>([]);
+  const [eventList, setEventList] = useState<{ id: string; title: string; thumbnail_url?: string | null }[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(eventId);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -210,11 +215,11 @@ const Kiosk = () => {
       if (!eventId) {
         const { data, error } = await supabase
           .from("events")
-          .select("id, title")
+          .select("id, title, thumbnail_url")
           .eq("kiosk_enabled", true)
           .order("event_date", { ascending: true });
         if (!error && data) {
-          setEventList(data as { id: string; title: string }[]);
+          setEventList(data as { id: string; title: string; thumbnail_url?: string | null }[]);
         }
       }
     };
@@ -362,66 +367,105 @@ const Kiosk = () => {
     return `${m}:${sec.toString().padStart(2, "0")}`;
   };
 
+  // Selected event preview for login screen
+  const selectedEventPreview = eventList.find((ev) => ev.id === (eventId || selectedEventId)) as
+    | { id: string; title: string; thumbnail_url?: string | null }
+    | undefined;
+
   // Login screen
   if (!authenticatedKiosk) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md border-primary/20 shadow-[var(--shadow-medium)]">
-          <CardHeader className="text-center">
-            <img
-              src={miraiLogo}
-              alt="Mirai JC"
-              className="h-24 w-24 mx-auto mb-4 rounded-full object-cover shadow-[var(--shadow-medium)] border-4 border-primary/20"
-            />
-            <CardTitle className="text-2xl flex items-center justify-center gap-2">
-              <Lock className="h-6 w-6 text-primary" />
-              Đăng nhập Kiosk
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {!eventId && eventList.length > 0 && (
-              <div className="space-y-2">
-                <Label>Chọn sự kiện</Label>
-                <select
-                  value={selectedEventId || ""}
-                  onChange={(e) => setSelectedEventId(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md bg-background"
-                >
-                  <option value="">-- Chọn sự kiện --</option>
-                  {eventList.map((ev) => (
-                    <option key={ev.id} value={ev.id}>
-                      {ev.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-            {!eventId && eventList.length === 0 && (
-              <div className="text-center text-muted-foreground py-4">
-                <Monitor className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                <p>Không có sự kiện nào đang bật chế độ kiosk</p>
-              </div>
-            )}
-            {(eventId || selectedEventId) && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="password">Mật khẩu Kiosk</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value.toUpperCase())}
-                    placeholder="Nhập mật khẩu"
-                    className="text-center text-2xl tracking-widest font-mono"
-                    onKeyDown={(e) => e.key === "Enter" && handleLogin()}
-                  />
+      <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 flex items-center justify-center p-4 sm:p-6">
+        <Card className="w-full max-w-4xl border-primary/20 shadow-[var(--shadow-medium)] overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-2">
+            {/* Left: Brand / event preview */}
+            <div className="relative bg-gradient-to-br from-primary/15 via-primary/5 to-background p-8 flex flex-col justify-between min-h-[280px]">
+              <div className="flex items-center gap-3">
+                <img
+                  src={miraiLogo}
+                  alt="Mirai JC"
+                  className="h-14 w-14 rounded-full object-cover border-2 border-primary/30"
+                />
+                <div>
+                  <p className="font-bold text-lg leading-tight">MyMirai</p>
+                  <p className="text-xs text-muted-foreground">Kiosk thanh toán</p>
                 </div>
-                <Button onClick={handleLogin} disabled={isLoading || !password} className="w-full" size="lg">
-                  {isLoading ? "Đang xác thực..." : "Đăng nhập"}
-                </Button>
-              </>
-            )}
-          </CardContent>
+              </div>
+              {selectedEventPreview ? (
+                <div className="mt-6 space-y-3">
+                  {selectedEventPreview.thumbnail_url && (
+                    <img
+                      src={selectedEventPreview.thumbnail_url}
+                      alt={selectedEventPreview.title}
+                      className="w-full aspect-video object-cover rounded-xl border border-primary/20"
+                    />
+                  )}
+                  <p className="text-xl font-bold leading-tight">{selectedEventPreview.title}</p>
+                </div>
+              ) : (
+                <div className="mt-6 text-muted-foreground text-sm">
+                  <Ticket className="h-10 w-10 mb-2 opacity-50" />
+                  Vui lòng chọn sự kiện để bắt đầu phiên Kiosk.
+                </div>
+              )}
+            </div>
+
+            {/* Right: Login form */}
+            <CardContent className="p-8 space-y-5 flex flex-col justify-center">
+              <div className="text-center md:text-left">
+                <h2 className="text-2xl font-bold flex items-center gap-2 justify-center md:justify-start">
+                  <Lock className="h-6 w-6 text-primary" />
+                  Đăng nhập Kiosk
+                </h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Nhập mật khẩu để mở chế độ thanh toán.
+                </p>
+              </div>
+
+              {!eventId && eventList.length > 0 && (
+                <div className="space-y-2">
+                  <Label>Chọn sự kiện</Label>
+                  <select
+                    value={selectedEventId || ""}
+                    onChange={(e) => setSelectedEventId(e.target.value)}
+                    className="w-full h-12 px-3 border rounded-md bg-background text-base"
+                  >
+                    <option value="">-- Chọn sự kiện --</option>
+                    {eventList.map((ev) => (
+                      <option key={ev.id} value={ev.id}>
+                        {ev.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              {!eventId && eventList.length === 0 && (
+                <div className="text-center text-muted-foreground py-4">
+                  <Monitor className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                  <p>Không có sự kiện nào đang bật chế độ kiosk</p>
+                </div>
+              )}
+              {(eventId || selectedEventId) && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Mật khẩu Kiosk</Label>
+                    <Input
+                      id="password"
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value.toUpperCase())}
+                      placeholder="Nhập mật khẩu"
+                      className="h-14 text-center text-2xl tracking-widest font-mono"
+                      onKeyDown={(e) => e.key === "Enter" && handleLogin()}
+                    />
+                  </div>
+                  <Button onClick={handleLogin} disabled={isLoading || !password} className="w-full h-12 text-base" size="lg">
+                    {isLoading ? "Đang xác thực..." : "Đăng nhập"}
+                  </Button>
+                </>
+              )}
+            </CardContent>
+          </div>
         </Card>
       </div>
     );
@@ -476,10 +520,10 @@ const Kiosk = () => {
   const total = (authenticatedKiosk.ticket_price || 0) * quantity;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 p-4 lg:p-6">
       <WarningDialog />
       {/* Header */}
-      <div className="max-w-3xl mx-auto mb-4 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto mb-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <img src={miraiLogo} alt="" className="h-10 w-10 rounded-full object-cover" />
           <div>
@@ -499,7 +543,53 @@ const Kiosk = () => {
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div className="lg:sticky lg:top-4 space-y-4 rounded-2xl bg-gradient-to-br from-primary/15 via-primary/5 to-background p-5 border border-primary/20 shadow-[var(--shadow-soft)]">
+          {authenticatedKiosk.thumbnail_url ? (
+            <img
+              src={authenticatedKiosk.thumbnail_url}
+              alt={authenticatedKiosk.name}
+              className="w-full aspect-video object-cover rounded-xl border border-primary/20"
+            />
+          ) : (
+            <div className="w-full aspect-video rounded-xl border border-primary/20 bg-primary/5 flex items-center justify-center">
+              <Ticket className="h-16 w-16 text-primary/40" />
+            </div>
+          )}
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <img src={miraiLogo} alt="" className="h-8 w-8 rounded-full object-cover" />
+              <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
+                MyMirai · Kiosk thanh toán
+              </span>
+            </div>
+            <h2 className="text-2xl lg:text-3xl font-bold leading-tight">{authenticatedKiosk.name}</h2>
+            {authenticatedKiosk.event_date && (
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
+                <Calendar className="h-4 w-4" />
+                {new Date(authenticatedKiosk.event_date).toLocaleString("vi-VN", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </p>
+            )}
+            {authenticatedKiosk.location && (
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
+                <MapPin className="h-4 w-4" /> {authenticatedKiosk.location}
+              </p>
+            )}
+          </div>
+          <div className="rounded-xl bg-primary/10 border border-primary/20 p-4">
+            <p className="text-xs uppercase text-muted-foreground tracking-wider">Giá vé</p>
+            <p className="text-2xl lg:text-3xl font-bold text-primary">
+              {(authenticatedKiosk.ticket_price || 0).toLocaleString("vi-VN")} VNĐ
+            </p>
+          </div>
+        </div>
+        <div className="space-y-4">
         {step === "info" && (
           <Card>
             <CardHeader>
@@ -653,6 +743,7 @@ const Kiosk = () => {
             </CardContent>
           </Card>
         )}
+        </div>
       </div>
     </div>
   );
