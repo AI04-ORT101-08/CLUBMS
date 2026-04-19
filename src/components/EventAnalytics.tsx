@@ -232,14 +232,19 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
     setIsExporting(true);
 
     try {
-      if (registrations.length <= BATCH_SIZE) {
-        const wb = await buildWorkbook(registrations);
+      // Loại trừ các đơn đang chờ thanh toán
+      const exportData = registrations.filter((r: any) => r.payment_status !== "pending");
+
+      if (exportData.length === 0) return;
+
+      if (exportData.length <= BATCH_SIZE) {
+        const wb = await buildWorkbook(exportData);
         await downloadWorkbook(wb, `${eventTitle}_analytics.xlsx`);
       } else {
-        const totalParts = Math.ceil(registrations.length / BATCH_SIZE);
+        const totalParts = Math.ceil(exportData.length / BATCH_SIZE);
         for (let i = 0; i < totalParts; i++) {
-          const chunk = registrations.slice(i * BATCH_SIZE, (i + 1) * BATCH_SIZE);
-          const partLabel = `${i + 1}/${totalParts} (${i * BATCH_SIZE + 1}-${Math.min((i + 1) * BATCH_SIZE, registrations.length)})`;
+          const chunk = exportData.slice(i * BATCH_SIZE, (i + 1) * BATCH_SIZE);
+          const partLabel = `${i + 1}/${totalParts} (${i * BATCH_SIZE + 1}-${Math.min((i + 1) * BATCH_SIZE, exportData.length)})`;
           const wb = await buildWorkbook(chunk, partLabel);
           await downloadWorkbook(wb, `${eventTitle}_analytics_part${i + 1}.xlsx`);
         }
