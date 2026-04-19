@@ -250,7 +250,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
   return (
     <div className="space-y-6">
       {/* Metrics */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <Card className="bg-white/5 border-white/10">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
@@ -261,10 +261,26 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
         </Card>
         <Card className="bg-white/5 border-white/10">
           <CardContent className="p-4">
-            <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
-              <Ticket className="h-3.5 w-3.5" /> Vé đã bán
+            <div className="flex items-center gap-2 text-xs mb-1 text-pink-400">
+              <Ticket className="h-3.5 w-3.5" /> Vé thường
             </div>
-            <p className="text-lg font-bold">{metrics.ticketsSold}</p>
+            <p className="text-lg font-bold">{metrics.normalTickets}</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-white/5 border-white/10">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 text-xs mb-1 text-orange-400">
+              <Ticket className="h-3.5 w-3.5" /> Vé SV FPT
+            </div>
+            <p className="text-lg font-bold">{metrics.fptTickets}</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-white/5 border-white/10">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 text-xs mb-1 text-blue-400">
+              <Ticket className="h-3.5 w-3.5" /> Vé thủ công
+            </div>
+            <p className="text-lg font-bold">{metrics.manualTickets}</p>
           </CardContent>
         </Card>
         <Card className="bg-white/5 border-white/10">
