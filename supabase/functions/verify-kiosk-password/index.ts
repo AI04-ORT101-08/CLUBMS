@@ -93,8 +93,8 @@ Deno.serve(async (req) => {
 
     if (event.kiosk_password_hash !== password) {
       return new Response(
-        JSON.stringify({ error: 'Invalid password' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ valid: false, error: 'Invalid password' }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
