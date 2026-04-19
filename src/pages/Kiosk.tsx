@@ -743,6 +743,7 @@ const Kiosk = () => {
             </CardContent>
           </Card>
         )}
+        </div>
       </div>
     </div>
   );
