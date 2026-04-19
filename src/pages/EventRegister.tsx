@@ -318,7 +318,6 @@ const EventRegister = () => {
                              onChange={(e) => setGuestName(e.target.value)}
                              onBlur={() => markTouched("name")}
                              placeholder="Nhập họ và tên"
-                             className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
                            />
                          </div>
                          <div className="space-y-1">
@@ -333,7 +332,6 @@ const EventRegister = () => {
                              onChange={(e) => setGuestEmail(e.target.value)}
                              onBlur={() => markTouched("email")}
                              placeholder="Nhập email"
-                             className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
                            />
                            <p className="text-xs text-white/50">
                              Vé sẽ được gửi đến email này
@@ -351,7 +349,6 @@ const EventRegister = () => {
                              onChange={(e) => setGuestPhone(e.target.value)}
                              onBlur={() => markTouched("phone")}
                              placeholder="Nhập số điện thoại"
-                             className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
                            />
                          </div>
                       </div>
@@ -367,7 +364,6 @@ const EventRegister = () => {
                         value={quantity}
                         onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
                         required
-                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
                       />
                       {availableTickets !== null && (
                         <p className="text-xs text-white/50">
