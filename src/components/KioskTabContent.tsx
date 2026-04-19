@@ -112,6 +112,31 @@ const KioskTabContent = ({ event, onSaved }: Props) => {
               </div>
 
               <div className="space-y-2">
+                <Label className="text-sm font-medium">Phương thức thanh toán chấp nhận</Label>
+                <p className="text-xs text-muted-foreground">Khách hàng tại Kiosk sẽ thấy các tuỳ chọn được bật.</p>
+                <div className="flex items-center justify-between rounded-lg border border-white/10 p-3">
+                  <div className="flex items-center gap-2">
+                    <QrCode className="h-4 w-4" />
+                    <div>
+                      <Label className="text-sm font-medium">Chuyển khoản (QR SePay)</Label>
+                      <p className="text-xs text-muted-foreground mt-0.5">{allowSepay ? "Đang bật" : "Đã tắt"}</p>
+                    </div>
+                  </div>
+                  <Switch checked={allowSepay} onCheckedChange={setAllowSepay} />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-white/10 p-3">
+                  <div className="flex items-center gap-2">
+                    <Banknote className="h-4 w-4" />
+                    <div>
+                      <Label className="text-sm font-medium">Tiền mặt</Label>
+                      <p className="text-xs text-muted-foreground mt-0.5">{allowCash ? "Đang bật" : "Đã tắt"}</p>
+                    </div>
+                  </div>
+                  <Switch checked={allowCash} onCheckedChange={setAllowCash} />
+                </div>
+              </div>
+
+              <div className="space-y-2">
                 <Label>Link Kiosk</Label>
                 <div className="flex gap-2">
                   <Input readOnly value={kioskUrl} className="font-mono text-xs" />
