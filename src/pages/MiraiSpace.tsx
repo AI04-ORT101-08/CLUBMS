@@ -51,7 +51,7 @@ import {
   BookOpen,
   Bot,
 } from "lucide-react";
-import { Languages } from "lucide-react";
+import { Languages, Gamepad2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import hoyoverseLogo from "@/assets/hoyoverse-logo.png";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
@@ -2958,6 +2958,7 @@ const MiraiSpace = () => {
               { icon: Search, label: T("menu.findFriends"), onClick: () => setFriendSearchOpen(true) },
               { icon: ShoppingCart, label: T("menu.buyTickets"), onClick: () => navigate("/space/buy-tickets") },
               { icon: Ticket, label: T("menu.myTickets"), onClick: () => navigate("/space/my-tickets") },
+              { icon: Gamepad2, label: "Quiz Minigame", onClick: () => navigate("/space/quiz") },
               { icon: Heart, label: T("menu.donate"), onClick: () => navigate("/donate") },
               { 
                 customIcon: hoyoverseLogo, 
@@ -3150,6 +3151,12 @@ const MiraiSpace = () => {
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
                   >
                     <Ticket className="h-4 w-4" /> {T("menu.myTickets")}
+                  </button>
+                  <button
+                    onClick={() => navigate("/space/quiz")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-fuchsia-400 hover:bg-gray-800" : "text-fuchsia-600 hover:bg-fuchsia-50"}`}
+                  >
+                    <Gamepad2 className="h-4 w-4" /> Quiz Minigame
                   </button>
                   <button
                     onClick={() => navigate("/donate")}
