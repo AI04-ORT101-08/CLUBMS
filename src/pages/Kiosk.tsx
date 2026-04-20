@@ -226,13 +226,20 @@ const Kiosk = () => {
     fetchEvents();
   }, [eventId]);
 
-  // Force dark mode for the entire Kiosk page
+  // Force dark mode + lock scroll for the entire Kiosk page
   useEffect(() => {
     const root = document.documentElement;
+    const body = document.body;
     const prevDark = root.classList.contains("dark");
+    const prevHtmlOverflow = root.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
     root.classList.add("dark");
+    root.style.overflow = "hidden";
+    body.style.overflow = "hidden";
     return () => {
       if (!prevDark) root.classList.remove("dark");
+      root.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
     };
   }, []);
 
