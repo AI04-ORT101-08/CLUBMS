@@ -124,6 +124,19 @@ const Kiosk = () => {
 
   useEffect(() => {
     if (!authenticatedKiosk || step === "success") return;
+    // On the info step, only count down when the user has started entering info.
+    // Empty form = no countdown (kiosk idle, waiting for customer).
+    if (step === "info") {
+      const hasInfo =
+        customerName.trim() !== "" ||
+        customerEmail.trim() !== "" ||
+        customerPhone.trim() !== "";
+      if (!hasInfo) {
+        setInactivityCountdown(INACTIVITY_TIMEOUT);
+        setShowWarning(false);
+        return;
+      }
+    }
     inactivityTimerRef.current = setInterval(() => {
       setInactivityCountdown((prev) => {
         if (prev <= 1) {
@@ -138,7 +151,7 @@ const Kiosk = () => {
     return () => {
       if (inactivityTimerRef.current) clearInterval(inactivityTimerRef.current);
     };
-  }, [authenticatedKiosk, step, showWarning]);
+  }, [authenticatedKiosk, step, showWarning, customerName, customerEmail, customerPhone]);
 
   useEffect(() => {
     if (step !== "success") return;
