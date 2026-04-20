@@ -13,7 +13,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, Pencil, Trash2, Loader2, Sparkles, Trophy, BarChart3, Eye, Copy, Upload, Download, FileJson, Library, BookOpen } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, Loader2, Sparkles, Trophy, BarChart3, Eye, Copy, Upload, Download, FileJson, Library, BookOpen, Power, PowerOff } from "lucide-react";
 
 const sb = supabase as any;
 
@@ -127,6 +127,15 @@ const QuizAdmin = () => {
     if (error) return toast.error(error.message);
     toast.success("Đã xoá");
     if (selected?.id === id) setSelected(null);
+    loadQuizzes();
+  };
+
+  const toggleQuizStatus = async (q: Quiz) => {
+    const newStatus = q.status === "active" ? "archived" : "active";
+    const { error } = await sb.from("quizzes").update({ status: newStatus }).eq("id", q.id);
+    if (error) return toast.error(error.message);
+    toast.success(newStatus === "active" ? "Đã kích hoạt quiz" : "Đã tắt quiz");
+    if (selected?.id === q.id) setSelected({ ...selected, status: newStatus });
     loadQuizzes();
   };
 
@@ -833,13 +842,38 @@ const QuizAdmin = () => {
                         <TableRow key={q.id}>
                           <TableCell className="font-medium">{q.title}</TableCell>
                           <TableCell className="text-white/60 text-xs">{q.slug}</TableCell>
-                          <TableCell><Badge variant="outline">{q.status}</Badge></TableCell>
+                          <TableCell>
+                            <Badge
+                              variant="outline"
+                              className={
+                                q.status === "active"
+                                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/40"
+                                  : q.status === "archived"
+                                  ? "bg-zinc-500/20 text-zinc-300 border-zinc-400/40"
+                                  : "bg-amber-500/20 text-amber-300 border-amber-400/40"
+                              }
+                            >
+                              {q.status}
+                            </Badge>
+                          </TableCell>
                           <TableCell>{q.total_questions}</TableCell>
                           <TableCell className="text-xs text-white/60">
                             {q.created_at ? new Date(q.created_at).toLocaleString("vi-VN") : "—"}
                           </TableCell>
                           <TableCell className="flex gap-1 justify-end">
                             <Button size="sm" variant="outline" onClick={() => setSelected(q)}>Mở</Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => toggleQuizStatus(q)}
+                              title={q.status === "active" ? "Tắt (archive)" : "Kích hoạt"}
+                            >
+                              {q.status === "active" ? (
+                                <PowerOff className="h-4 w-4 text-rose-400" />
+                              ) : (
+                                <Power className="h-4 w-4 text-emerald-400" />
+                              )}
+                            </Button>
                             <Button size="icon" variant="ghost" onClick={() => duplicateQuiz(q)} title="Nhân bản">
                               <Copy className="h-4 w-4" />
                             </Button>
