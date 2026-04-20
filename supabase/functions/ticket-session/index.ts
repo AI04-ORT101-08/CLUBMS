@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
 
       const trimmed = query.trim().toLowerCase();
       let tickets: any[] = [];
-      const searchSelect = 'id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, tier_id, events(title, event_date, location), event_ticket_tiers(name, background_color)';
+      const searchSelect = 'id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, is_kiosk, event_id, tier_id, events(title, event_date, location), event_ticket_tiers(name, background_color)';
 
       // Check if it looks like an email
       if (trimmed.includes('@')) {
