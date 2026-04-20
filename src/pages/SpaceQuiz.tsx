@@ -343,33 +343,33 @@ const SpaceQuiz = () => {
 
           {stage === "result" && result && (
             <motion.div key="result" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-              <Card>
+              <Card className={cardCls}>
                 <CardHeader className="text-center">
                   {(() => { const r = getRank(result.correct_count, result.total_count); const Icon = r.icon; return <Icon className={`h-16 w-16 mx-auto ${r.color}`} />; })()}
-                  <CardTitle className="text-3xl mt-2">Hoàn thành!</CardTitle>
-                  <CardDescription className="text-white/70">Rank: <span className={`font-bold ${getRank(result.correct_count, result.total_count).color}`}>{getRank(result.correct_count, result.total_count).name}</span></CardDescription>
+                  <CardTitle className={`text-3xl mt-2 ${txt}`}>Hoàn thành!</CardTitle>
+                  <CardDescription className={txtMuted}>Rank: <span className={`font-bold ${getRank(result.correct_count, result.total_count).color}`}>{getRank(result.correct_count, result.total_count).name}</span></CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-3 gap-3 mb-4">
-                    <div className="text-center p-4 rounded-lg bg-white/5 border border-white/10">
+                    <div className={`text-center p-4 rounded-lg border ${tileCls}`}>
                       <div className="text-3xl font-bold text-fuchsia-400">{result.score}</div>
-                      <div className="text-xs text-white/60">điểm</div>
+                      <div className={`text-xs ${txtMuted}`}>điểm</div>
                     </div>
-                    <div className="text-center p-4 rounded-lg bg-white/5 border border-white/10">
+                    <div className={`text-center p-4 rounded-lg border ${tileCls}`}>
                       <div className="text-3xl font-bold text-emerald-400">{result.correct_count}/{result.total_count}</div>
-                      <div className="text-xs text-white/60">đúng</div>
+                      <div className={`text-xs ${txtMuted}`}>đúng</div>
                     </div>
-                    <div className="text-center p-4 rounded-lg bg-white/5 border border-white/10">
+                    <div className={`text-center p-4 rounded-lg border ${tileCls}`}>
                       <div className="text-3xl font-bold text-amber-400">#{result.rank}</div>
-                      <div className="text-xs text-white/60">hạng</div>
+                      <div className={`text-xs ${txtMuted}`}>hạng</div>
                     </div>
                   </div>
                   {result.rewards?.length > 0 && (
-                    <div className="p-4 rounded-lg bg-fuchsia-500/10 border border-fuchsia-400/40">
-                      <h3 className="font-bold flex items-center gap-2 mb-2"><Gift className="h-5 w-5 text-fuchsia-400" /> Phần thưởng nhận được</h3>
+                    <div className={`p-4 rounded-lg border ${isDark ? "bg-fuchsia-500/10 border-fuchsia-400/40" : "bg-fuchsia-50 border-fuchsia-200"}`}>
+                      <h3 className={`font-bold flex items-center gap-2 mb-2 ${txt}`}><Gift className="h-5 w-5 text-fuchsia-500" /> Phần thưởng nhận được</h3>
                       {result.rewards.map((rw: any, i: number) => (
-                        <div key={i} className="text-sm text-white/90 py-1">
-                          🎁 {rw.name} {rw.voucher_code && <code className="ml-2 px-2 py-0.5 bg-white/10 rounded">{rw.voucher_code}</code>}
+                        <div key={i} className={`text-sm py-1 ${txt}`}>
+                          🎁 {rw.name} {rw.voucher_code && <code className={`ml-2 px-2 py-0.5 rounded ${isDark ? "bg-white/10" : "bg-gray-200"}`}>{rw.voucher_code}</code>}
                         </div>
                       ))}
                     </div>
@@ -378,15 +378,15 @@ const SpaceQuiz = () => {
               </Card>
 
               {leaderboard.length > 0 && (
-                <Card>
-                  <CardHeader><CardTitle className="flex items-center gap-2"><Trophy className="h-5 w-5 text-amber-400" /> Bảng xếp hạng</CardTitle></CardHeader>
+                <Card className={cardCls}>
+                  <CardHeader><CardTitle className={`flex items-center gap-2 ${txt}`}><Trophy className="h-5 w-5 text-amber-500" /> Bảng xếp hạng</CardTitle></CardHeader>
                   <CardContent className="space-y-2">
                     {leaderboard.map((lb: any) => (
-                      <div key={lb.user_id + lb.submitted_at} className={`flex items-center gap-3 p-2 rounded ${lb.user_id === user?.id ? "bg-fuchsia-500/20" : "bg-white/5"}`}>
+                      <div key={lb.user_id + lb.submitted_at} className={`flex items-center gap-3 p-2 rounded ${lb.user_id === user?.id ? (isDark ? "bg-fuchsia-500/20" : "bg-fuchsia-50") : (isDark ? "bg-gray-800/60" : "bg-gray-50")}`}>
                         <span className="w-8 text-center font-bold">{lb.rank <= 3 ? ["🥇","🥈","🥉"][lb.rank-1] : `#${lb.rank}`}</span>
-                        <span className="flex-1 truncate">{lb.full_name || "Ẩn danh"}</span>
-                        <span className="text-fuchsia-400 font-bold">{lb.score}đ</span>
-                        <span className="text-white/60 text-xs font-mono">{Math.floor(lb.duration_seconds/60)}:{String(lb.duration_seconds%60).padStart(2,"0")}</span>
+                        <span className={`flex-1 truncate ${txt}`}>{lb.full_name || "Ẩn danh"}</span>
+                        <span className="text-fuchsia-500 font-bold">{lb.score}đ</span>
+                        <span className={`text-xs font-mono ${txtMuted}`}>{Math.floor(lb.duration_seconds/60)}:{String(lb.duration_seconds%60).padStart(2,"0")}</span>
                       </div>
                     ))}
                   </CardContent>
@@ -394,19 +394,19 @@ const SpaceQuiz = () => {
               )}
 
               {review && review.length > 0 && (
-                <Card>
-                  <CardHeader><CardTitle>Xem lại bài làm</CardTitle></CardHeader>
+                <Card className={cardCls}>
+                  <CardHeader><CardTitle className={txt}>Xem lại bài làm</CardTitle></CardHeader>
                   <CardContent className="space-y-4">
                     {review.map((r: any, i: number) => (
-                      <div key={r.question_id} className="p-3 rounded-lg bg-white/5 border border-white/10">
+                      <div key={r.question_id} className={`p-3 rounded-lg border ${tileCls}`}>
                         <div className="flex items-start gap-2 mb-2">
-                          {r.is_correct ? <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" /> : <XCircle className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />}
-                          <div className="font-medium">{i+1}. {r.question}</div>
+                          {r.is_correct ? <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" /> : <XCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />}
+                          <div className={`font-medium ${txt}`}>{i+1}. {r.question}</div>
                         </div>
-                        <div className="text-sm text-white/70 ml-7 space-y-1">
-                          <div>Đáp án đúng: <span className="text-emerald-400 font-bold uppercase">{typeof r.correct_answer === "string" ? r.correct_answer : JSON.stringify(r.correct_answer)}</span></div>
-                          {!r.is_correct && <div>Bạn chọn: <span className="text-red-400 uppercase">{r.selected_answer || "—"}</span></div>}
-                          {r.explanation && <div className="text-white/60 italic">💡 {r.explanation}</div>}
+                        <div className={`text-sm ml-7 space-y-1 ${txtMuted}`}>
+                          <div>Đáp án đúng: <span className="text-emerald-500 font-bold uppercase">{typeof r.correct_answer === "string" ? r.correct_answer : JSON.stringify(r.correct_answer)}</span></div>
+                          {!r.is_correct && <div>Bạn chọn: <span className="text-red-500 uppercase">{r.selected_answer || "—"}</span></div>}
+                          {r.explanation && <div className={`italic ${txtSubtle}`}>💡 {r.explanation}</div>}
                         </div>
                       </div>
                     ))}
