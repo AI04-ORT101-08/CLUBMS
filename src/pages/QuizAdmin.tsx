@@ -384,6 +384,60 @@ const QuizAdmin = () => {
     URL.revokeObjectURL(url);
   };
 
+  // Mẫu JSON chỉ chứa câu hỏi (dùng để import vào quiz đã tồn tại)
+  const downloadQuestionsSampleJson = () => {
+    const sample = {
+      questions: [
+        {
+          question_type: "single_choice",
+          question: "Tác giả của Dandadan là ai?",
+          category: "Anime",
+          topic: "Dandadan",
+          difficulty: "medium",
+          choices: [
+            { id: "a", text: "Yukinobu Tatsu" },
+            { id: "b", text: "Tatsuki Fujimoto" },
+            { id: "c", text: "Gege Akutami" },
+            { id: "d", text: "Koyoharu Gotouge" },
+          ],
+          correct_answer: "a",
+          explanation: "Dandadan được sáng tác bởi Yukinobu Tatsu.",
+          source_note: "Shueisha — Shonen Jump+",
+          points: 10,
+          time_limit: 20,
+          display_order: 0,
+          is_active: true,
+          tags: ["anime", "manga"],
+        },
+        {
+          question_type: "single_choice",
+          question: "Producer Vocaloid nổi tiếng với 'Senbonzakura'?",
+          category: "Vocaloid",
+          topic: "Producers",
+          difficulty: "easy",
+          choices: [
+            { id: "a", text: "wowaka" },
+            { id: "b", text: "Kurousa-P" },
+            { id: "c", text: "DECO*27" },
+            { id: "d", text: "Mitchie M" },
+          ],
+          correct_answer: "b",
+          explanation: "Senbonzakura được sáng tác bởi Kurousa-P năm 2011.",
+          points: 10,
+          time_limit: 20,
+          display_order: 1,
+          is_active: true,
+          tags: ["vocaloid"],
+        },
+      ],
+    };
+    const blob = new Blob([JSON.stringify(sample, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "quiz-questions-sample.json"; a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="min-h-screen p-4 md:p-8 pt-20 md:pt-24">
       <div className="max-w-7xl mx-auto">
