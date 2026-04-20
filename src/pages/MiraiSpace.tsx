@@ -51,7 +51,7 @@ import {
   BookOpen,
   Bot,
 } from "lucide-react";
-import { Languages } from "lucide-react";
+import { Languages, Gamepad2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import hoyoverseLogo from "@/assets/hoyoverse-logo.png";
 import SpaceModDashboard from "@/components/SpaceModDashboard";
