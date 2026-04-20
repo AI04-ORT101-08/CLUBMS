@@ -620,32 +620,36 @@ const Kiosk = () => {
                     return (
                       <div className="space-y-2">
                         <Label>Phương thức thanh toán</Label>
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 gap-2">
                           <button
                             type="button"
                             onClick={() => setPaymentMethod("sepay")}
-                            className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 p-5 transition-all ${
+                            className={`flex items-center justify-center gap-2 rounded-lg border-2 px-3 py-3 transition-all ${
                               paymentMethod === "sepay"
-                                ? "border-primary bg-primary/10 shadow-md"
-                                : "border-border bg-card hover:border-primary/50"
+                                ? "border-primary bg-primary/10 text-foreground shadow-sm"
+                                : "border-border bg-muted/30 text-muted-foreground hover:border-primary/50 hover:text-foreground"
                             }`}
                           >
-                            <CreditCard className={`h-8 w-8 ${paymentMethod === "sepay" ? "text-primary" : "text-muted-foreground"}`} />
-                            <span className="font-semibold">Chuyển khoản</span>
-                            <span className="text-xs text-muted-foreground">SePay QR</span>
+                            <CreditCard className={`h-5 w-5 ${paymentMethod === "sepay" ? "text-primary" : ""}`} />
+                            <div className="flex flex-col items-start leading-tight">
+                              <span className="text-sm font-semibold">Chuyển khoản</span>
+                              <span className="text-[11px] opacity-70">SePay QR</span>
+                            </div>
                           </button>
                           <button
                             type="button"
                             onClick={() => setPaymentMethod("cash")}
-                            className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 p-5 transition-all ${
+                            className={`flex items-center justify-center gap-2 rounded-lg border-2 px-3 py-3 transition-all ${
                               paymentMethod === "cash"
-                                ? "border-primary bg-primary/10 shadow-md"
-                                : "border-border bg-card hover:border-primary/50"
+                                ? "border-primary bg-primary/10 text-foreground shadow-sm"
+                                : "border-border bg-muted/30 text-muted-foreground hover:border-primary/50 hover:text-foreground"
                             }`}
                           >
-                            <Banknote className={`h-8 w-8 ${paymentMethod === "cash" ? "text-primary" : "text-muted-foreground"}`} />
-                            <span className="font-semibold">Tiền mặt</span>
-                            <span className="text-xs text-muted-foreground">Tại quầy</span>
+                            <Banknote className={`h-5 w-5 ${paymentMethod === "cash" ? "text-primary" : ""}`} />
+                            <div className="flex flex-col items-start leading-tight">
+                              <span className="text-sm font-semibold">Tiền mặt</span>
+                              <span className="text-[11px] opacity-70">Tại quầy</span>
+                            </div>
                           </button>
                         </div>
                       </div>
