@@ -676,6 +676,120 @@ const QuizAdmin = () => {
 
                   {/* TIPS */}
                   <section className="space-y-2 rounded-lg bg-sky-500/10 border border-sky-500/20 p-4">
+                    <h3 className="text-base font-bold text-sky-400">🎯 Ví dụ theo từng loại câu hỏi</h3>
+                  </section>
+
+                  {/* SINGLE CHOICE */}
+                  <section className="space-y-3">
+                    <h3 className="text-lg font-bold text-emerald-400">① Single Choice — Trắc nghiệm 1 đáp án</h3>
+                    <p className="text-white/70 text-xs">Chỉ có 1 đáp án đúng. <code>correct_answer</code> là <strong>string</strong> chứa id đáp án.</p>
+                    <div className="rounded-lg bg-black/40 border border-white/10 p-4 overflow-x-auto">
+                      <pre className="text-xs text-emerald-300 whitespace-pre">{`{
+  "question": "Thủ đô của Nhật Bản là gì?",
+  "question_type": "single_choice",
+  "choices": [
+    { "id": "a", "text": "Tokyo" },
+    { "id": "b", "text": "Osaka" },
+    { "id": "c", "text": "Kyoto" },
+    { "id": "d", "text": "Nagoya" }
+  ],
+  "correct_answer": "a",
+  "difficulty": "easy",
+  "points": 10,
+  "time_limit": 15,
+  "explanation": "Tokyo là thủ đô của Nhật Bản từ 1868."
+}`}</pre>
+                    </div>
+                  </section>
+
+                  {/* MULTIPLE CHOICE */}
+                  <section className="space-y-3">
+                    <h3 className="text-lg font-bold text-fuchsia-400">② Multiple Choice — Trắc nghiệm nhiều đáp án</h3>
+                    <p className="text-white/70 text-xs">Có thể có 2+ đáp án đúng. <code>correct_answer</code> là <strong>mảng string</strong> chứa các id đáp án đúng. Người chơi phải chọn đúng <strong>tất cả</strong> để được điểm.</p>
+                    <div className="rounded-lg bg-black/40 border border-white/10 p-4 overflow-x-auto">
+                      <pre className="text-xs text-fuchsia-300 whitespace-pre">{`{
+  "question": "Những nhân vật nào thuộc băng Mũ Rơm trong One Piece?",
+  "question_type": "multiple_choice",
+  "choices": [
+    { "id": "a", "text": "Luffy" },
+    { "id": "b", "text": "Naruto" },
+    { "id": "c", "text": "Zoro" },
+    { "id": "d", "text": "Goku" },
+    { "id": "e", "text": "Nami" }
+  ],
+  "correct_answer": ["a", "c", "e"],
+  "difficulty": "medium",
+  "points": 20,
+  "time_limit": 25,
+  "explanation": "Luffy, Zoro và Nami đều là thành viên băng Mũ Rơm."
+}`}</pre>
+                    </div>
+                  </section>
+
+                  {/* TRUE/FALSE */}
+                  <section className="space-y-3">
+                    <h3 className="text-lg font-bold text-amber-400">③ True / False — Đúng hoặc Sai</h3>
+                    <p className="text-white/70 text-xs">Chỉ có 2 đáp án cố định: <code>"a"</code> = Đúng, <code>"b"</code> = Sai. <code>correct_answer</code> là <strong>string</strong>.</p>
+                    <div className="rounded-lg bg-black/40 border border-white/10 p-4 overflow-x-auto">
+                      <pre className="text-xs text-amber-300 whitespace-pre">{`{
+  "question": "Attack on Titan được sáng tác bởi Hajime Isayama.",
+  "question_type": "true_false",
+  "choices": [
+    { "id": "a", "text": "Đúng" },
+    { "id": "b", "text": "Sai" }
+  ],
+  "correct_answer": "a",
+  "difficulty": "easy",
+  "points": 5,
+  "time_limit": 10,
+  "explanation": "Hajime Isayama là tác giả manga Attack on Titan (Shingeki no Kyojin)."
+}`}</pre>
+                    </div>
+                  </section>
+
+                  {/* COMPARISON TABLE */}
+                  <section className="space-y-3">
+                    <h3 className="text-lg font-bold text-rose-400">⚖️ So sánh nhanh các loại câu hỏi</h3>
+                    <div className="overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="text-white/80">Loại</TableHead>
+                            <TableHead className="text-white/80">question_type</TableHead>
+                            <TableHead className="text-white/80">Số choices</TableHead>
+                            <TableHead className="text-white/80">correct_answer</TableHead>
+                            <TableHead className="text-white/80">Cách chấm điểm</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody className="text-xs">
+                          <TableRow>
+                            <TableCell className="font-medium text-emerald-300">Single Choice</TableCell>
+                            <TableCell className="font-mono">single_choice</TableCell>
+                            <TableCell>2 — 6</TableCell>
+                            <TableCell className="font-mono">"a"</TableCell>
+                            <TableCell>Đúng id → full điểm</TableCell>
+                          </TableRow>
+                          <TableRow>
+                            <TableCell className="font-medium text-fuchsia-300">Multiple Choice</TableCell>
+                            <TableCell className="font-mono">multiple_choice</TableCell>
+                            <TableCell>3 — 6</TableCell>
+                            <TableCell className="font-mono">["a","c"]</TableCell>
+                            <TableCell>Phải chọn đúng <strong>tất cả</strong> id, không thừa không thiếu</TableCell>
+                          </TableRow>
+                          <TableRow>
+                            <TableCell className="font-medium text-amber-300">True / False</TableCell>
+                            <TableCell className="font-mono">true_false</TableCell>
+                            <TableCell>Bắt buộc 2</TableCell>
+                            <TableCell className="font-mono">"a" hoặc "b"</TableCell>
+                            <TableCell>Đúng id → full điểm</TableCell>
+                          </TableRow>
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </section>
+
+                  {/* TIPS */}
+                  <section className="space-y-2 rounded-lg bg-sky-500/10 border border-sky-500/20 p-4">
                     <h3 className="text-base font-bold text-sky-400">💡 Mẹo & Lưu ý</h3>
                     <ul className="list-disc list-inside space-y-1 text-white/70 text-xs">
                       <li><strong>choices.id</strong> phải là chữ cái thường liên tiếp: a, b, c, d, e... Tối đa 6 đáp án.</li>
