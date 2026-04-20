@@ -160,6 +160,10 @@ const KioskTabContent = ({ event, onSaved }: Props) => {
           </Button>
         </CardContent>
       </Card>
+
+      {event.kiosk_enabled && event.kiosk_allow_cash !== false && (
+        <KioskCashApproval eventId={event.id} />
+      )}
     </div>
   );
 };
