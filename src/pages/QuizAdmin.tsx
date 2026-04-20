@@ -204,18 +204,40 @@ const QuizAdmin = () => {
     try {
       const text = await file.text();
       const json = JSON.parse(text);
-      if (Array.isArray(json.questions)) {
-        const cleaned = json.questions.map((q: any) => ({
-          quiz_id: selected.id, question: q.question, category: q.category, topic: q.topic,
-          difficulty: q.difficulty, choices: q.choices, correct_answer: q.correct_answer,
-          explanation: q.explanation, points: q.points || 10, time_limit: q.time_limit || 20,
-          display_order: q.display_order || 0, is_active: q.is_active !== false,
-        }));
-        const { error } = await sb.from("quiz_questions").insert(cleaned);
-        if (error) return toast.error(error.message);
-        toast.success(`Đã import ${cleaned.length} câu`);
-        loadDetails(selected.id);
+      // Hỗ trợ 3 định dạng:
+      //  1) { questions: [...] }   (chỉ câu hỏi)
+      //  2) [ {...}, {...} ]        (mảng câu hỏi trực tiếp)
+      //  3) { quiz: {...}, questions: [...] } -> chỉ lấy phần questions
+      const list: any[] = Array.isArray(json)
+        ? json
+        : Array.isArray(json.questions)
+          ? json.questions
+          : [];
+      if (list.length === 0) {
+        return toast.error("File phải là mảng câu hỏi hoặc chứa { questions: [...] }");
       }
+      const baseOrder = questions.length;
+      const cleaned = list.map((q: any, i: number) => ({
+        quiz_id: selected.id,
+        question_type: q.question_type || "single_choice",
+        question: q.question,
+        category: q.category ?? null,
+        topic: q.topic ?? null,
+        difficulty: q.difficulty || "easy",
+        choices: q.choices || [],
+        correct_answer: q.correct_answer,
+        explanation: q.explanation ?? null,
+        source_note: q.source_note ?? null,
+        points: q.points ?? 10,
+        time_limit: q.time_limit ?? 20,
+        display_order: q.display_order ?? baseOrder + i,
+        is_active: q.is_active !== false,
+        tags: q.tags ?? [],
+      }));
+      const { error } = await sb.from("quiz_questions").insert(cleaned);
+      if (error) return toast.error(error.message);
+      toast.success(`Đã import ${cleaned.length} câu hỏi`);
+      loadDetails(selected.id);
     } catch (e: any) { toast.error("File không hợp lệ"); }
   };
 
@@ -384,6 +406,60 @@ const QuizAdmin = () => {
     URL.revokeObjectURL(url);
   };
 
+  // Mẫu JSON chỉ chứa câu hỏi (dùng để import vào quiz đã tồn tại)
+  const downloadQuestionsSampleJson = () => {
+    const sample = {
+      questions: [
+        {
+          question_type: "single_choice",
+          question: "Tác giả của Dandadan là ai?",
+          category: "Anime",
+          topic: "Dandadan",
+          difficulty: "medium",
+          choices: [
+            { id: "a", text: "Yukinobu Tatsu" },
+            { id: "b", text: "Tatsuki Fujimoto" },
+            { id: "c", text: "Gege Akutami" },
+            { id: "d", text: "Koyoharu Gotouge" },
+          ],
+          correct_answer: "a",
+          explanation: "Dandadan được sáng tác bởi Yukinobu Tatsu.",
+          source_note: "Shueisha — Shonen Jump+",
+          points: 10,
+          time_limit: 20,
+          display_order: 0,
+          is_active: true,
+          tags: ["anime", "manga"],
+        },
+        {
+          question_type: "single_choice",
+          question: "Producer Vocaloid nổi tiếng với 'Senbonzakura'?",
+          category: "Vocaloid",
+          topic: "Producers",
+          difficulty: "easy",
+          choices: [
+            { id: "a", text: "wowaka" },
+            { id: "b", text: "Kurousa-P" },
+            { id: "c", text: "DECO*27" },
+            { id: "d", text: "Mitchie M" },
+          ],
+          correct_answer: "b",
+          explanation: "Senbonzakura được sáng tác bởi Kurousa-P năm 2011.",
+          points: 10,
+          time_limit: 20,
+          display_order: 1,
+          is_active: true,
+          tags: ["vocaloid"],
+        },
+      ],
+    };
+    const blob = new Blob([JSON.stringify(sample, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "quiz-questions-sample.json"; a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="min-h-screen p-4 md:p-8 pt-20 md:pt-24">
       <div className="max-w-7xl mx-auto">
@@ -544,9 +620,12 @@ const QuizAdmin = () => {
                       <div className="flex flex-wrap gap-2">
                         <Button size="sm" variant="outline" onClick={() => window.open("/space/quiz", "_blank")}><Eye className="h-4 w-4 mr-1" />Preview</Button>
                         <Button size="sm" variant="outline" onClick={exportJson}>Export JSON</Button>
+                        <Button size="sm" variant="outline" onClick={downloadQuestionsSampleJson}>
+                          <Download className="h-4 w-4 mr-1" />Mẫu câu hỏi
+                        </Button>
                         <label className="cursor-pointer">
                           <input type="file" accept="application/json" className="hidden" onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
-                          <span className="inline-flex items-center justify-center px-3 h-9 rounded-md border border-input bg-background hover:bg-accent text-sm">Import JSON</span>
+                          <span className="inline-flex items-center justify-center px-3 h-9 rounded-md border border-input bg-background hover:bg-accent text-sm">Import câu hỏi</span>
                         </label>
                         <Button size="sm" variant="outline" onClick={() => duplicateQuiz(selected)}><Copy className="h-4 w-4 mr-1" />Nhân bản</Button>
                         <Button size="sm" variant="outline" onClick={() => { setEditingQuiz(selected); setQuizDialog(true); }}><Pencil className="h-4 w-4 mr-1" />Sửa</Button>
