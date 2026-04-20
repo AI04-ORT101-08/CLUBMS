@@ -204,18 +204,40 @@ const QuizAdmin = () => {
     try {
       const text = await file.text();
       const json = JSON.parse(text);
-      if (Array.isArray(json.questions)) {
-        const cleaned = json.questions.map((q: any) => ({
-          quiz_id: selected.id, question: q.question, category: q.category, topic: q.topic,
-          difficulty: q.difficulty, choices: q.choices, correct_answer: q.correct_answer,
-          explanation: q.explanation, points: q.points || 10, time_limit: q.time_limit || 20,
-          display_order: q.display_order || 0, is_active: q.is_active !== false,
-        }));
-        const { error } = await sb.from("quiz_questions").insert(cleaned);
-        if (error) return toast.error(error.message);
-        toast.success(`Đã import ${cleaned.length} câu`);
-        loadDetails(selected.id);
+      // Hỗ trợ 3 định dạng:
+      //  1) { questions: [...] }   (chỉ câu hỏi)
+      //  2) [ {...}, {...} ]        (mảng câu hỏi trực tiếp)
+      //  3) { quiz: {...}, questions: [...] } -> chỉ lấy phần questions
+      const list: any[] = Array.isArray(json)
+        ? json
+        : Array.isArray(json.questions)
+          ? json.questions
+          : [];
+      if (list.length === 0) {
+        return toast.error("File phải là mảng câu hỏi hoặc chứa { questions: [...] }");
       }
+      const baseOrder = questions.length;
+      const cleaned = list.map((q: any, i: number) => ({
+        quiz_id: selected.id,
+        question_type: q.question_type || "single_choice",
+        question: q.question,
+        category: q.category ?? null,
+        topic: q.topic ?? null,
+        difficulty: q.difficulty || "easy",
+        choices: q.choices || [],
+        correct_answer: q.correct_answer,
+        explanation: q.explanation ?? null,
+        source_note: q.source_note ?? null,
+        points: q.points ?? 10,
+        time_limit: q.time_limit ?? 20,
+        display_order: q.display_order ?? baseOrder + i,
+        is_active: q.is_active !== false,
+        tags: q.tags ?? [],
+      }));
+      const { error } = await sb.from("quiz_questions").insert(cleaned);
+      if (error) return toast.error(error.message);
+      toast.success(`Đã import ${cleaned.length} câu hỏi`);
+      loadDetails(selected.id);
     } catch (e: any) { toast.error("File không hợp lệ"); }
   };
 
