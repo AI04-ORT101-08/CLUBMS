@@ -224,26 +224,26 @@ const SpaceQuiz = () => {
             <motion.div key="list" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
               <div className="mb-8 text-center">
                 <Sparkles className="h-12 w-12 mx-auto text-fuchsia-400 mb-3" />
-                <h1 className="text-4xl md:text-5xl font-bold text-white mb-2">Mirai Quiz</h1>
-                <p className="text-white/70">Trả lời đúng để nhận voucher và phần thưởng độc quyền!</p>
+                <h1 className={`text-4xl md:text-5xl font-bold mb-2 bg-gradient-to-r ${isDark ? "from-pink-400 to-fuchsia-400" : "from-pink-500 to-fuchsia-600"} bg-clip-text text-transparent`}>Mirai Quiz</h1>
+                <p className={txtMuted}>Trả lời đúng để nhận voucher và phần thưởng độc quyền!</p>
               </div>
               {quizzes.length === 0 ? (
-                <Card><CardContent className="py-16 text-center text-white/60">Chưa có quiz nào đang hoạt động.</CardContent></Card>
+                <Card className={cardCls}><CardContent className={`py-16 text-center ${txtMuted}`}>Chưa có quiz nào đang hoạt động.</CardContent></Card>
               ) : (
                 <div className="grid gap-4">
                   {quizzes.map((q) => (
                     <motion.div key={q.id} whileHover={{ scale: 1.01 }}>
-                      <Card className="cursor-pointer overflow-hidden" onClick={() => startQuiz(q)}>
+                      <Card className={`cursor-pointer overflow-hidden ${cardCls}`} onClick={() => startQuiz(q)}>
                         <CardHeader>
                           <div className="flex items-start justify-between gap-4">
                             <div>
-                              <CardTitle className="text-2xl">{q.title}</CardTitle>
-                              <CardDescription className="mt-2 text-white/70">{q.description}</CardDescription>
+                              <CardTitle className={`text-2xl ${txt}`}>{q.title}</CardTitle>
+                              <CardDescription className={`mt-2 ${txtMuted}`}>{q.description}</CardDescription>
                             </div>
-                            <ChevronRight className="h-6 w-6 text-white/40 shrink-0" />
+                            <ChevronRight className={`h-6 w-6 shrink-0 ${txtSubtle}`} />
                           </div>
                         </CardHeader>
-                        <CardContent className="flex flex-wrap gap-3 text-sm text-white/70">
+                        <CardContent className={`flex flex-wrap gap-3 text-sm ${txtMuted}`}>
                           <span className="flex items-center gap-1"><Target className="h-4 w-4" /> {q.total_questions} câu</span>
                           <span className="flex items-center gap-1"><Clock className="h-4 w-4" /> {q.timer_mode === "whole_quiz" ? `${Math.round((q.whole_quiz_time_seconds||0)/60)} phút/lượt` : q.timer_mode === "per_question" ? "Tính giờ từng câu" : "Không giới hạn"}</span>
                           <span className="flex items-center gap-1"><Gift className="h-4 w-4" /> Voucher</span>
