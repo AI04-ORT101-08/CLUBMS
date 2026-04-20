@@ -13,7 +13,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, Pencil, Trash2, Loader2, Sparkles, Trophy, BarChart3, Eye, Copy } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, Loader2, Sparkles, Trophy, BarChart3, Eye, Copy, Upload, Download, FileJson, Library } from "lucide-react";
 
 const sb = supabase as any;
 
@@ -219,6 +219,171 @@ const QuizAdmin = () => {
     } catch (e: any) { toast.error("File không hợp lệ"); }
   };
 
+  // Import a full quiz pack (quiz + questions + optional rewards) from JSON
+  const importQuizPack = async (file: File) => {
+    try {
+      const text = await file.text();
+      const json = JSON.parse(text);
+      if (!json.quiz || !json.quiz.title || !json.quiz.slug) {
+        return toast.error("File phải có { quiz: { slug, title, ... }, questions: [...], rewards?: [...] }");
+      }
+      if (!Array.isArray(json.questions) || json.questions.length === 0) {
+        return toast.error("Cần ít nhất 1 câu hỏi trong 'questions'");
+      }
+      // Ensure unique slug
+      const baseSlug = json.quiz.slug;
+      const finalSlug = `${baseSlug}-${Date.now().toString(36)}`;
+      const quizPayload: any = {
+        slug: finalSlug,
+        title: json.quiz.title,
+        description: json.quiz.description ?? null,
+        cover_image: json.quiz.cover_image ?? null,
+        status: json.quiz.status || "draft",
+        start_at: json.quiz.start_at ?? null,
+        end_at: json.quiz.end_at ?? null,
+        total_questions: json.quiz.total_questions ?? json.questions.length,
+        max_attempts_per_day: json.quiz.max_attempts_per_day ?? 1,
+        timer_mode: json.quiz.timer_mode || "per_question",
+        whole_quiz_time_seconds: json.quiz.whole_quiz_time_seconds ?? null,
+        shuffle_questions: json.quiz.shuffle_questions ?? true,
+        shuffle_choices: json.quiz.shuffle_choices ?? true,
+        show_review_after_submit: json.quiz.show_review_after_submit ?? true,
+        passing_score: json.quiz.passing_score ?? 0,
+      };
+      const { data: nq, error: qErr } = await sb.from("quizzes").insert(quizPayload).select().single();
+      if (qErr) return toast.error("Lỗi tạo quiz: " + qErr.message);
+
+      const questionsPayload = json.questions.map((q: any, i: number) => ({
+        quiz_id: nq.id,
+        question_type: q.question_type || "single_choice",
+        question: q.question,
+        category: q.category ?? null,
+        topic: q.topic ?? null,
+        difficulty: q.difficulty || "easy",
+        choices: q.choices || [],
+        correct_answer: q.correct_answer,
+        explanation: q.explanation ?? null,
+        source_note: q.source_note ?? null,
+        points: q.points ?? 10,
+        time_limit: q.time_limit ?? 20,
+        display_order: q.display_order ?? i,
+        is_active: q.is_active !== false,
+        tags: q.tags ?? [],
+      }));
+      const { error: qsErr } = await sb.from("quiz_questions").insert(questionsPayload);
+      if (qsErr) return toast.error("Lỗi import câu hỏi: " + qsErr.message);
+
+      if (Array.isArray(json.rewards) && json.rewards.length > 0) {
+        const rewardsPayload = json.rewards.map((r: any, i: number) => ({
+          quiz_id: nq.id,
+          reward_type: r.reward_type || "voucher",
+          name: r.name,
+          description: r.description ?? null,
+          icon_url: r.icon_url ?? null,
+          rank_position: r.rank_position ?? null,
+          min_score_required: r.min_score_required ?? 0,
+          total_stock: r.total_stock ?? null,
+          first_time_only: r.first_time_only !== false,
+          is_active: r.is_active !== false,
+          display_order: r.display_order ?? i,
+          metadata: r.metadata ?? {},
+        }));
+        const { error: rErr } = await sb.from("quiz_rewards").insert(rewardsPayload);
+        if (rErr) toast.error("Quiz đã tạo nhưng lỗi reward: " + rErr.message);
+      }
+
+      toast.success(`Đã import bộ "${nq.title}" với ${questionsPayload.length} câu`);
+      await loadQuizzes();
+      setSelected(nq);
+    } catch (e: any) {
+      toast.error("File JSON không hợp lệ: " + (e?.message || ""));
+    }
+  };
+
+  const downloadSampleJson = () => {
+    const sample = {
+      quiz: {
+        slug: "sample-quiz",
+        title: "Bộ câu hỏi mẫu",
+        description: "Mô tả ngắn về bộ câu hỏi",
+        cover_image: null,
+        status: "draft",
+        total_questions: 2,
+        max_attempts_per_day: 1,
+        timer_mode: "per_question",
+        whole_quiz_time_seconds: null,
+        shuffle_questions: true,
+        shuffle_choices: true,
+        show_review_after_submit: true,
+        passing_score: 0,
+        start_at: null,
+        end_at: null,
+      },
+      questions: [
+        {
+          question_type: "single_choice",
+          question: "Tác giả của Dandadan là ai?",
+          category: "Anime",
+          topic: "Dandadan",
+          difficulty: "medium",
+          choices: [
+            { id: "a", text: "Yukinobu Tatsu" },
+            { id: "b", text: "Tatsuki Fujimoto" },
+            { id: "c", text: "Gege Akutami" },
+            { id: "d", text: "Koyoharu Gotouge" },
+          ],
+          correct_answer: "a",
+          explanation: "Dandadan được sáng tác bởi Yukinobu Tatsu.",
+          source_note: "Shueisha — Shonen Jump+",
+          points: 10,
+          time_limit: 20,
+          display_order: 0,
+          is_active: true,
+          tags: ["anime", "manga"],
+        },
+        {
+          question_type: "single_choice",
+          question: "Producer Vocaloid nổi tiếng với 'Senbonzakura'?",
+          category: "Vocaloid",
+          topic: "Producers",
+          difficulty: "easy",
+          choices: [
+            { id: "a", text: "wowaka" },
+            { id: "b", text: "Kurousa-P" },
+            { id: "c", text: "DECO*27" },
+            { id: "d", text: "Mitchie M" },
+          ],
+          correct_answer: "b",
+          explanation: "Senbonzakura được sáng tác bởi Kurousa-P năm 2011.",
+          points: 10,
+          time_limit: 20,
+          display_order: 1,
+          is_active: true,
+          tags: ["vocaloid"],
+        },
+      ],
+      rewards: [
+        {
+          reward_type: "voucher",
+          name: "Voucher hạng 1",
+          description: "Voucher cho người chơi đứng nhất",
+          rank_position: 1,
+          min_score_required: 0,
+          total_stock: 1,
+          first_time_only: true,
+          is_active: true,
+          display_order: 0,
+          metadata: { discount_amount: 50000, expires_in_days: 30 },
+        },
+      ],
+    };
+    const blob = new Blob([JSON.stringify(sample, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "quiz-sample.json"; a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="min-h-screen p-4 md:p-8 pt-20 md:pt-24">
       <div className="max-w-7xl mx-auto">
@@ -227,15 +392,131 @@ const QuizAdmin = () => {
         </Button>
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold flex items-center gap-2 text-white"><Sparkles className="h-7 w-7 text-fuchsia-400" /> Quản lý Quiz</h1>
-          <Button onClick={() => { setEditingQuiz(emptyQuiz); setQuizDialog(true); }}>
-            <Plus className="mr-2 h-4 w-4" /> Tạo quiz mới
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={downloadSampleJson}>
+              <Download className="mr-2 h-4 w-4" /> Tải JSON mẫu
+            </Button>
+            <label className="cursor-pointer">
+              <input
+                type="file"
+                accept="application/json"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) importQuizPack(f);
+                  e.target.value = "";
+                }}
+              />
+              <span className="inline-flex items-center justify-center px-4 h-10 rounded-md border border-input bg-background hover:bg-accent text-sm font-medium">
+                <Upload className="mr-2 h-4 w-4" /> Import bộ JSON
+              </span>
+            </label>
+            <Button onClick={() => { setEditingQuiz(emptyQuiz); setQuizDialog(true); }}>
+              <Plus className="mr-2 h-4 w-4" /> Tạo quiz mới
+            </Button>
+          </div>
         </div>
 
         {loading ? (
           <div className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></div>
         ) : (
-          <div className="grid lg:grid-cols-[300px_1fr] gap-4">
+          <Tabs defaultValue="manage" className="space-y-4">
+            <TabsList>
+              <TabsTrigger value="manage"><Sparkles className="h-4 w-4 mr-1" />Quản lý quiz</TabsTrigger>
+              <TabsTrigger value="library"><Library className="h-4 w-4 mr-1" />Bộ câu hỏi ({quizzes.length})</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="library">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <FileJson className="h-4 w-4 text-fuchsia-400" /> Tất cả bộ câu hỏi
+                  </CardTitle>
+                  <div className="text-xs text-white/60">
+                    Quản lý các bộ đã import từ JSON hoặc tạo thủ công. Bấm "Mở" để vào chi tiết.
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Tiêu đề</TableHead>
+                        <TableHead>Slug</TableHead>
+                        <TableHead>Trạng thái</TableHead>
+                        <TableHead>Số câu</TableHead>
+                        <TableHead>Tạo lúc</TableHead>
+                        <TableHead></TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {quizzes.map((q) => (
+                        <TableRow key={q.id}>
+                          <TableCell className="font-medium">{q.title}</TableCell>
+                          <TableCell className="text-white/60 text-xs">{q.slug}</TableCell>
+                          <TableCell><Badge variant="outline">{q.status}</Badge></TableCell>
+                          <TableCell>{q.total_questions}</TableCell>
+                          <TableCell className="text-xs text-white/60">
+                            {q.created_at ? new Date(q.created_at).toLocaleString("vi-VN") : "—"}
+                          </TableCell>
+                          <TableCell className="flex gap-1 justify-end">
+                            <Button size="sm" variant="outline" onClick={() => setSelected(q)}>Mở</Button>
+                            <Button size="icon" variant="ghost" onClick={() => duplicateQuiz(q)} title="Nhân bản">
+                              <Copy className="h-4 w-4" />
+                            </Button>
+                            <Button size="icon" variant="ghost" onClick={() => deleteQuiz(q.id)} title="Xoá">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                      {quizzes.length === 0 && (
+                        <TableRow>
+                          <TableCell colSpan={6} className="text-center text-white/60 py-8">
+                            Chưa có bộ câu hỏi nào. Bấm "Import bộ JSON" hoặc "Tạo quiz mới" ở trên.
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+
+              <Card className="mt-4">
+                <CardHeader>
+                  <CardTitle className="text-base">Định dạng file JSON</CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm text-white/70 space-y-2">
+                  <p>File JSON cần có cấu trúc sau (bấm <b>Tải JSON mẫu</b> để xem ví dụ đầy đủ):</p>
+                  <pre className="text-xs bg-black/30 p-3 rounded-lg overflow-x-auto border border-white/10">{`{
+  "quiz": { "slug", "title", "description", "status", "total_questions",
+            "max_attempts_per_day", "timer_mode", "whole_quiz_time_seconds",
+            "shuffle_questions", "shuffle_choices", "show_review_after_submit",
+            "passing_score", "start_at", "end_at", "cover_image" },
+  "questions": [{
+    "question_type": "single_choice",
+    "question": "...", "category", "topic", "difficulty",
+    "choices": [{ "id": "a", "text": "..." }, ...],
+    "correct_answer": "a",
+    "explanation", "source_note", "points", "time_limit",
+    "display_order", "is_active", "tags": []
+  }],
+  "rewards": [{
+    "reward_type": "voucher" | "badge" | "custom",
+    "name", "description", "icon_url", "rank_position",
+    "min_score_required", "total_stock", "first_time_only",
+    "is_active", "display_order",
+    "metadata": { "discount_amount": 50000, "expires_in_days": 30 }
+  }]
+}`}</pre>
+                  <p className="text-xs text-white/50">
+                    Slug sẽ được tự động hậu tố để tránh trùng. Tất cả câu hỏi sẽ được tạo mới cho bộ vừa import.
+                  </p>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="manage">
+            <div className="grid lg:grid-cols-[300px_1fr] gap-4">
             <Card>
               <CardHeader><CardTitle className="text-base">Bộ quiz</CardTitle></CardHeader>
               <CardContent className="space-y-2 max-h-[70vh] overflow-y-auto">
@@ -360,7 +641,9 @@ const QuizAdmin = () => {
             ) : (
               <Card><CardContent className="py-16 text-center text-white/60">Chọn một quiz từ danh sách để xem chi tiết.</CardContent></Card>
             )}
-          </div>
+            </div>
+            </TabsContent>
+          </Tabs>
         )}
 
         {/* Quiz Dialog */}
