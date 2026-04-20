@@ -60,12 +60,40 @@ const KioskCashApproval = ({ eventId }: Props) => {
       .from("event_registrations")
       .update({ payment_status: "completed" })
       .eq("id", id);
-    setProcessingId(null);
     if (error) {
+      setProcessingId(null);
       toast({ title: "Lỗi", description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Đã xác nhận", description: "Đã xác nhận thanh toán tiền mặt. Vé sẽ được gửi tự động." });
+
+    // Generate tickets, then send confirmation email
+    const { error: ticketError } = await supabase.functions.invoke("generate-ticket", {
+      body: { registrationId: id },
+    });
+    if (ticketError) {
+      setProcessingId(null);
+      toast({
+        title: "Đã xác nhận nhưng tạo vé lỗi",
+        description: ticketError.message,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const { error: emailError } = await supabase.functions.invoke("send-ticket-email", {
+      body: { registrationId: id },
+    });
+    setProcessingId(null);
+    if (emailError) {
+      toast({
+        title: "Đã xác nhận, nhưng gửi email lỗi",
+        description: emailError.message,
+        variant: "destructive",
+      });
+      return;
+    }
+    toast({ title: "Đã xác nhận", description: "Đã xác nhận thanh toán tiền mặt. Vé đã được gửi qua email." });
+    fetchPending();
   };
 
   const handleCancel = async (id: string) => {
