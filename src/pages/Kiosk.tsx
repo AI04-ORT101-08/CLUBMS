@@ -389,7 +389,7 @@ const Kiosk = () => {
   // Login screen
   if (!authenticatedKiosk) {
     return (
-      <div className="fixed inset-0 overflow-y-auto bg-background flex items-center justify-center p-4 sm:p-6">
+      <div className="fixed inset-0 overflow-y-auto bg-background/80 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6">
         <Card className="w-full max-w-4xl border-primary/20 shadow-[var(--shadow-medium)] overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-2">
             {/* Left: Brand / event preview */}
@@ -510,7 +510,7 @@ const Kiosk = () => {
   const total = (authenticatedKiosk.ticket_price || 0) * quantity;
 
   return (
-    <div className="fixed inset-0 overflow-y-auto bg-background p-4 lg:p-6">
+    <div className="fixed inset-0 overflow-y-auto bg-background/80 backdrop-blur-xl p-4 lg:p-6">
       <WarningDialog />
       {/* Header */}
       <div className="max-w-6xl mx-auto mb-4 flex items-center justify-between">
