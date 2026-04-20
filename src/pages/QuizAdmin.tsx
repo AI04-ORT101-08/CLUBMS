@@ -500,6 +500,7 @@ const QuizAdmin = () => {
             <TabsList>
               <TabsTrigger value="manage"><Sparkles className="h-4 w-4 mr-1" />Quản lý quiz</TabsTrigger>
               <TabsTrigger value="library"><Library className="h-4 w-4 mr-1" />Bộ câu hỏi ({quizzes.length})</TabsTrigger>
+              <TabsTrigger value="docs"><BookOpen className="h-4 w-4 mr-1" />Hướng dẫn JSON</TabsTrigger>
             </TabsList>
 
             <TabsContent value="docs">
