@@ -620,9 +620,12 @@ const QuizAdmin = () => {
                       <div className="flex flex-wrap gap-2">
                         <Button size="sm" variant="outline" onClick={() => window.open("/space/quiz", "_blank")}><Eye className="h-4 w-4 mr-1" />Preview</Button>
                         <Button size="sm" variant="outline" onClick={exportJson}>Export JSON</Button>
+                        <Button size="sm" variant="outline" onClick={downloadQuestionsSampleJson}>
+                          <Download className="h-4 w-4 mr-1" />Mẫu câu hỏi
+                        </Button>
                         <label className="cursor-pointer">
                           <input type="file" accept="application/json" className="hidden" onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
-                          <span className="inline-flex items-center justify-center px-3 h-9 rounded-md border border-input bg-background hover:bg-accent text-sm">Import JSON</span>
+                          <span className="inline-flex items-center justify-center px-3 h-9 rounded-md border border-input bg-background hover:bg-accent text-sm">Import câu hỏi</span>
                         </label>
                         <Button size="sm" variant="outline" onClick={() => duplicateQuiz(selected)}><Copy className="h-4 w-4 mr-1" />Nhân bản</Button>
                         <Button size="sm" variant="outline" onClick={() => { setEditingQuiz(selected); setQuizDialog(true); }}><Pencil className="h-4 w-4 mr-1" />Sửa</Button>
