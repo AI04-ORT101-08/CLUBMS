@@ -197,18 +197,24 @@ const SpaceQuiz = () => {
   const currentQ = questions[currentIdx];
   const progress = questions.length > 0 ? ((currentIdx + 1) / questions.length) * 100 : 0;
 
+  const txt = isDark ? "text-gray-100" : "text-gray-900";
+  const txtMuted = isDark ? "text-gray-400" : "text-gray-600";
+  const txtSubtle = isDark ? "text-gray-500" : "text-gray-500";
+  const cardCls = isDark ? "bg-gray-900 border-gray-800" : "bg-white border-gray-200 shadow-sm";
+  const tileCls = isDark ? "bg-gray-800/60 border-gray-700" : "bg-gray-50 border-gray-200";
+
   if (authLoading || (stage === "list" && loading)) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      <div className={`min-h-screen flex items-center justify-center ${isDark ? "bg-black" : "bg-gray-50"}`}>
+        <Loader2 className="h-10 w-10 animate-spin text-pink-500" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen p-4 md:p-8 pt-20 md:pt-24">
+    <div className={`min-h-screen p-4 md:p-8 pt-20 md:pt-24 ${isDark ? "bg-black" : "bg-gray-50"} ${txt}`}>
       <div className="max-w-4xl mx-auto">
-        <Button variant="ghost" onClick={() => stage === "list" ? navigate("/space") : resetToList()} className="mb-4 text-white/80 hover:text-white">
+        <Button variant="ghost" onClick={() => stage === "list" ? navigate("/space") : resetToList()} className={`mb-4 ${txtMuted} hover:${txt}`}>
           <ArrowLeft className="mr-2 h-4 w-4" />
           {stage === "list" ? "Quay lại MiraiSpace" : "Về danh sách quiz"}
         </Button>
