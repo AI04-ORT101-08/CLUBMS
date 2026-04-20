@@ -2958,6 +2958,7 @@ const MiraiSpace = () => {
               { icon: Search, label: T("menu.findFriends"), onClick: () => setFriendSearchOpen(true) },
               { icon: ShoppingCart, label: T("menu.buyTickets"), onClick: () => navigate("/space/buy-tickets") },
               { icon: Ticket, label: T("menu.myTickets"), onClick: () => navigate("/space/my-tickets") },
+              { icon: Gamepad2, label: "Quiz Minigame", onClick: () => navigate("/space/quiz") },
               { icon: Heart, label: T("menu.donate"), onClick: () => navigate("/donate") },
               { 
                 customIcon: hoyoverseLogo, 
