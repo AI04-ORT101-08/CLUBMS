@@ -13,7 +13,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, Pencil, Trash2, Loader2, Sparkles, Trophy, BarChart3, Eye, Copy, Upload, Download, FileJson, Library } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, Loader2, Sparkles, Trophy, BarChart3, Eye, Copy, Upload, Download, FileJson, Library, BookOpen } from "lucide-react";
 
 const sb = supabase as any;
 
@@ -500,7 +500,197 @@ const QuizAdmin = () => {
             <TabsList>
               <TabsTrigger value="manage"><Sparkles className="h-4 w-4 mr-1" />Quản lý quiz</TabsTrigger>
               <TabsTrigger value="library"><Library className="h-4 w-4 mr-1" />Bộ câu hỏi ({quizzes.length})</TabsTrigger>
+              <TabsTrigger value="docs"><BookOpen className="h-4 w-4 mr-1" />Hướng dẫn JSON</TabsTrigger>
             </TabsList>
+
+            <TabsContent value="docs">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-sky-400" /> Hướng dẫn soạn file JSON
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-8 text-sm leading-relaxed">
+                  {/* FORMAT 1 */}
+                  <section className="space-y-3">
+                    <h3 className="text-lg font-bold text-sky-400">📄 Định dạng 1: Chỉ câu hỏi (Question-only)</h3>
+                    <p className="text-white/70">Dùng khi bạn muốn <strong>import thêm câu hỏi</strong> vào một quiz đã có sẵn. File chỉ chứa mảng câu hỏi, không cần thông tin quiz.</p>
+                    <div className="rounded-lg bg-black/40 border border-white/10 p-4 overflow-x-auto">
+                      <pre className="text-xs text-green-300 whitespace-pre">{`[
+  {
+    "question": "Ai là tác giả của manga One Piece?",
+    "choices": [
+      { "id": "a", "text": "Eiichiro Oda" },
+      { "id": "b", "text": "Akira Toriyama" },
+      { "id": "c", "text": "Masashi Kishimoto" },
+      { "id": "d", "text": "Tite Kubo" }
+    ],
+    "correct_answer": "a",
+    "question_type": "single_choice",
+    "difficulty": "easy",
+    "category": "Manga",
+    "topic": "Tác giả",
+    "explanation": "Eiichiro Oda bắt đầu serialise One Piece từ 1997.",
+    "points": 10,
+    "time_limit": 20,
+    "tags": ["manga", "one-piece"],
+    "source_note": "Wikipedia"
+  }
+]`}</pre>
+                    </div>
+                    <p className="text-white/50 text-xs">💡 Cũng chấp nhận dạng <code className="bg-white/10 px-1 rounded">{"{ \"questions\": [...] }"}</code></p>
+                  </section>
+
+                  {/* FORMAT 2 */}
+                  <section className="space-y-3">
+                    <h3 className="text-lg font-bold text-fuchsia-400">📦 Định dạng 2: Quiz Pack đầy đủ</h3>
+                    <p className="text-white/70">Dùng khi bạn muốn <strong>tạo quiz mới hoàn chỉnh</strong> kèm câu hỏi và phần thưởng (ở tab Bộ câu hỏi).</p>
+                    <div className="rounded-lg bg-black/40 border border-white/10 p-4 overflow-x-auto">
+                      <pre className="text-xs text-fuchsia-300 whitespace-pre">{`{
+  "title": "Anime Quiz Vol. 1",
+  "slug": "anime-quiz-vol-1",
+  "description": "Bộ câu hỏi về anime và manga",
+  "status": "draft",
+  "total_questions": 25,
+  "max_attempts_per_day": 3,
+  "timer_mode": "per_question",
+  "whole_quiz_time_seconds": 600,
+  "shuffle_questions": true,
+  "shuffle_choices": true,
+  "show_review_after_submit": true,
+  "passing_score": 50,
+  "questions": [ ... ],
+  "rewards": [
+    {
+      "reward_type": "voucher",
+      "name": "Voucher 50K",
+      "description": "Giảm 50.000đ cho sự kiện tiếp theo",
+      "rank_position": 1,
+      "min_score_required": 80,
+      "total_stock": 5,
+      "first_time_only": true,
+      "metadata": {
+        "discount_amount": 50000,
+        "expires_in_days": 30
+      }
+    }
+  ]
+}`}</pre>
+                    </div>
+                  </section>
+
+                  {/* FIELD REFERENCE */}
+                  <section className="space-y-3">
+                    <h3 className="text-lg font-bold text-amber-400">📋 Chi tiết các trường câu hỏi</h3>
+                    <div className="overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="text-white/80 w-40">Trường</TableHead>
+                            <TableHead className="text-white/80 w-24">Bắt buộc</TableHead>
+                            <TableHead className="text-white/80 w-32">Kiểu</TableHead>
+                            <TableHead className="text-white/80 w-32">Mặc định</TableHead>
+                            <TableHead className="text-white/80">Mô tả</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody className="text-xs">
+                          <TableRow><TableCell className="font-mono text-green-300">question</TableCell><TableCell><Badge variant="destructive" className="text-[10px]">Bắt buộc</Badge></TableCell><TableCell>string</TableCell><TableCell>—</TableCell><TableCell>Nội dung câu hỏi</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-green-300">choices</TableCell><TableCell><Badge variant="destructive" className="text-[10px]">Bắt buộc</Badge></TableCell><TableCell>{"array<{id, text}>"}</TableCell><TableCell>—</TableCell><TableCell>Mảng đáp án. Mỗi phần tử có <code>id</code> (a/b/c/d) và <code>text</code></TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-green-300">correct_answer</TableCell><TableCell><Badge variant="destructive" className="text-[10px]">Bắt buộc</Badge></TableCell><TableCell>string | string[]</TableCell><TableCell>—</TableCell><TableCell>ID đáp án đúng. Single choice: <code>"a"</code>. Multi choice: <code>["a","c"]</code></TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">question_type</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>string</TableCell><TableCell>"single_choice"</TableCell><TableCell>Loại: <code>single_choice</code> | <code>multiple_choice</code> | <code>true_false</code></TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">difficulty</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>string</TableCell><TableCell>"easy"</TableCell><TableCell>Độ khó: <code>easy</code> | <code>medium</code> | <code>hard</code> | <code>extreme</code></TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">category</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>string</TableCell><TableCell>null</TableCell><TableCell>Phân loại lớn (VD: "Manga", "Anime", "Game")</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">topic</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>string</TableCell><TableCell>null</TableCell><TableCell>Chủ đề cụ thể (VD: "Naruto", "One Piece")</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">explanation</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>string</TableCell><TableCell>""</TableCell><TableCell>Giải thích đáp án đúng (hiện sau khi nộp)</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">points</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>number</TableCell><TableCell>10</TableCell><TableCell>Điểm thưởng khi trả lời đúng</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">time_limit</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>number</TableCell><TableCell>20</TableCell><TableCell>Giới hạn thời gian mỗi câu (giây)</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">tags</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>string[]</TableCell><TableCell>null</TableCell><TableCell>Mảng tag tự do (VD: <code>["anime", "2024"]</code>)</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">source_note</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>string</TableCell><TableCell>null</TableCell><TableCell>Ghi chú nguồn tham khảo</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">display_order</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>number</TableCell><TableCell>Tự tính</TableCell><TableCell>Thứ tự hiển thị, tự gán nếu bỏ trống</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">is_active</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>boolean</TableCell><TableCell>true</TableCell><TableCell>Câu hỏi có hoạt động không</TableCell></TableRow>
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </section>
+
+                  {/* QUIZ FIELDS */}
+                  <section className="space-y-3">
+                    <h3 className="text-lg font-bold text-amber-400">📋 Chi tiết các trường Quiz (chỉ dùng cho Định dạng 2)</h3>
+                    <div className="overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="text-white/80 w-44">Trường</TableHead>
+                            <TableHead className="text-white/80 w-24">Bắt buộc</TableHead>
+                            <TableHead className="text-white/80 w-32">Kiểu</TableHead>
+                            <TableHead className="text-white/80 w-32">Mặc định</TableHead>
+                            <TableHead className="text-white/80">Mô tả</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody className="text-xs">
+                          <TableRow><TableCell className="font-mono text-green-300">title</TableCell><TableCell><Badge variant="destructive" className="text-[10px]">Bắt buộc</Badge></TableCell><TableCell>string</TableCell><TableCell>—</TableCell><TableCell>Tên quiz hiển thị</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-green-300">slug</TableCell><TableCell><Badge variant="destructive" className="text-[10px]">Bắt buộc</Badge></TableCell><TableCell>string</TableCell><TableCell>—</TableCell><TableCell>Slug URL (chữ thường, gạch ngang, không dấu)</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">description</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>string</TableCell><TableCell>""</TableCell><TableCell>Mô tả ngắn về quiz</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">status</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>string</TableCell><TableCell>"draft"</TableCell><TableCell><code>draft</code> | <code>scheduled</code> | <code>active</code> | <code>archived</code></TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">total_questions</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>number</TableCell><TableCell>25</TableCell><TableCell>Số câu hỏi mỗi lượt chơi</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">max_attempts_per_day</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>number</TableCell><TableCell>1</TableCell><TableCell>Số lượt chơi tối đa/ngày</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">timer_mode</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>string</TableCell><TableCell>"per_question"</TableCell><TableCell><code>per_question</code> | <code>whole_quiz</code> | <code>none</code></TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">whole_quiz_time_seconds</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>number</TableCell><TableCell>600</TableCell><TableCell>Thời gian toàn lượt (giây), dùng khi timer_mode = whole_quiz</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">shuffle_questions</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>boolean</TableCell><TableCell>true</TableCell><TableCell>Xáo trộn thứ tự câu hỏi</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">shuffle_choices</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>boolean</TableCell><TableCell>true</TableCell><TableCell>Xáo trộn đáp án</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">passing_score</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>number</TableCell><TableCell>0</TableCell><TableCell>Điểm tối thiểu để đạt (0 = không yêu cầu)</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">show_review_after_submit</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>boolean</TableCell><TableCell>true</TableCell><TableCell>Cho phép xem lại đáp án sau khi nộp</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">questions</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>array</TableCell><TableCell>[]</TableCell><TableCell>Mảng câu hỏi (xem bảng ở trên)</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">rewards</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>array</TableCell><TableCell>[]</TableCell><TableCell>Mảng phần thưởng</TableCell></TableRow>
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </section>
+
+                  {/* REWARD FIELDS */}
+                  <section className="space-y-3">
+                    <h3 className="text-lg font-bold text-amber-400">🏆 Chi tiết các trường Reward</h3>
+                    <div className="overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="text-white/80 w-44">Trường</TableHead>
+                            <TableHead className="text-white/80 w-24">Bắt buộc</TableHead>
+                            <TableHead className="text-white/80 w-32">Kiểu</TableHead>
+                            <TableHead className="text-white/80">Mô tả</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody className="text-xs">
+                          <TableRow><TableCell className="font-mono text-green-300">reward_type</TableCell><TableCell><Badge variant="destructive" className="text-[10px]">Bắt buộc</Badge></TableCell><TableCell>string</TableCell><TableCell><code>voucher</code> | <code>badge</code> | <code>custom</code></TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-green-300">name</TableCell><TableCell><Badge variant="destructive" className="text-[10px]">Bắt buộc</Badge></TableCell><TableCell>string</TableCell><TableCell>Tên phần thưởng</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">description</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>string</TableCell><TableCell>Mô tả chi tiết</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">rank_position</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>number</TableCell><TableCell>Hạng xếp hạng (1 = nhất, null = generic)</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">min_score_required</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>number</TableCell><TableCell>Điểm tối thiểu để nhận thưởng</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">total_stock</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>number</TableCell><TableCell>Tổng số lượng (null = vô hạn)</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">first_time_only</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>boolean</TableCell><TableCell>Chỉ nhận 1 lần duy nhất</TableCell></TableRow>
+                          <TableRow><TableCell className="font-mono text-sky-300">metadata</TableCell><TableCell><Badge className="text-[10px] bg-white/10">Tùy chọn</Badge></TableCell><TableCell>object</TableCell><TableCell>Voucher: <code>{"{ discount_amount, expires_in_days }"}</code></TableCell></TableRow>
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </section>
+
+                  {/* TIPS */}
+                  <section className="space-y-2 rounded-lg bg-sky-500/10 border border-sky-500/20 p-4">
+                    <h3 className="text-base font-bold text-sky-400">💡 Mẹo & Lưu ý</h3>
+                    <ul className="list-disc list-inside space-y-1 text-white/70 text-xs">
+                      <li><strong>choices.id</strong> phải là chữ cái thường liên tiếp: a, b, c, d, e... Tối đa 6 đáp án.</li>
+                      <li><strong>correct_answer</strong> ở <code>single_choice</code>/<code>true_false</code> là string đơn (<code>"a"</code>), ở <code>multiple_choice</code> là mảng (<code>["a","c"]</code>).</li>
+                      <li><strong>true_false</strong>: chỉ cần 2 choice, id <code>"a"</code> (Đúng) và <code>"b"</code> (Sai).</li>
+                      <li><strong>tags</strong> là mảng string tự do, dùng để phân loại/lọc câu hỏi.</li>
+                      <li><strong>display_order</strong> sẽ tự động gán khi import nếu bỏ trống.</li>
+                      <li><strong>slug</strong> phải là duy nhất, chỉ chứa chữ thường, số và dấu gạch ngang.</li>
+                      <li>File JSON phải có encoding <strong>UTF-8</strong> để hỗ trợ tiếng Việt.</li>
+                      <li>Import câu hỏi (Định dạng 1) sẽ <strong>thêm</strong> vào cuối quiz, không ghi đè.</li>
+                    </ul>
+                  </section>
+                </CardContent>
+              </Card>
+            </TabsContent>
 
             <TabsContent value="library">
               <Card>
