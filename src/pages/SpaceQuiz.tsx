@@ -56,6 +56,11 @@ const SpaceQuiz = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
 
+  const [spaceTheme] = useState<"light" | "dark">(
+    () => (localStorage.getItem("space-theme") as "light" | "dark") || "light",
+  );
+  const isDark = spaceTheme === "dark";
+
   const [stage, setStage] = useState<Stage>("list");
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [activeQuiz, setActiveQuiz] = useState<Quiz | null>(null);
