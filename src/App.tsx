@@ -53,6 +53,8 @@ import Donate from "./pages/Donate";
 import Discord from "./pages/Discord";
 import DiscordAuth from "./pages/DiscordAuth";
 import Unsubscribe from "./pages/Unsubscribe";
+import SpaceQuiz from "./pages/SpaceQuiz";
+import QuizAdmin from "./pages/QuizAdmin";
 import Footer from "./components/Footer";
 import BugReportBubble from "./components/BugReportBubble";
 import PageTransition from "./components/PageTransition";
@@ -103,6 +105,8 @@ const AnimatedRoutes = () => {
         <Route path="/space/profile" element={<P><SpaceProfile /></P>} />
         <Route path="/space/buy-tickets" element={<P><SpaceBuyTicketsPage /></P>} />
         <Route path="/space/my-tickets" element={<P><SpaceMyTicketsPage /></P>} />
+        <Route path="/space/quiz" element={<P><SpaceQuiz /></P>} />
+        <Route path="/admin/quiz" element={<ProtectedRoute requireAdmin><P><QuizAdmin /></P></ProtectedRoute>} />
         <Route path="/bug-reports" element={<ProtectedRoute requireAdmin><P><BugReports /></P></ProtectedRoute>} />
         <Route path="/bug-reports/:id" element={<ProtectedRoute requireAdmin><P><BugReportDetail /></P></ProtectedRoute>} />
         <Route path="/speaker-admin" element={<ProtectedRoute requireAdmin><P><SpeakerAdmin /></P></ProtectedRoute>} />
