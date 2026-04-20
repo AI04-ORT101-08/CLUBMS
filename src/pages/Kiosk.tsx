@@ -389,7 +389,7 @@ const Kiosk = () => {
   // Login screen
   if (!authenticatedKiosk) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary-light/10 flex items-center justify-center p-4 sm:p-6">
+      <div className="fixed inset-0 overflow-y-auto bg-background flex items-center justify-center p-4 sm:p-6">
         <Card className="w-full max-w-4xl border-primary/20 shadow-[var(--shadow-medium)] overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-2">
             {/* Left: Brand / event preview */}
