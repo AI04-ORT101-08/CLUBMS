@@ -510,7 +510,7 @@ const Kiosk = () => {
   const total = (authenticatedKiosk.ticket_price || 0) * quantity;
 
   return (
-    <div className="fixed inset-0 overflow-y-auto bg-background p-4 lg:p-6">
+    <div className="fixed inset-0 overflow-y-auto bg-background/80 backdrop-blur-xl p-4 lg:p-6">
       <WarningDialog />
       {/* Header */}
       <div className="max-w-6xl mx-auto mb-4 flex items-center justify-between">
