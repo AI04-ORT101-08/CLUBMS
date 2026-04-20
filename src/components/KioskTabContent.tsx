@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Copy, ExternalLink, Monitor, Save, QrCode, Banknote } from "lucide-react";
+import KioskCashApproval from "./KioskCashApproval";
 
 interface Props {
   event: any;
