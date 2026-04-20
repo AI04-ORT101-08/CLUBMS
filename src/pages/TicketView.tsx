@@ -216,6 +216,11 @@ const TicketView = () => {
           <div className="flex items-center justify-center gap-2">
             <Ticket className="w-6 h-6 text-pink-400" />
             <h1 className="text-xl font-bold text-gray-100">Vé sự kiện</h1>
+            {ticket.is_kiosk && (
+              <Badge className="bg-amber-500/90 text-amber-950 border-0 font-bold tracking-wider">
+                KIOSK
+              </Badge>
+            )}
           </div>
           <p className="text-xs text-gray-500 flex items-center justify-center gap-1">
             <Lock className="w-3 h-3" /> Bảo mật - Chỉ xem được trên 1 thiết bị
