@@ -272,9 +272,6 @@ const Kiosk = () => {
         setAuthenticatedKiosk(data.kiosk);
         sessionStorage.setItem("authenticatedKiosk", JSON.stringify(data.kiosk));
         toast.success(`Chào mừng đến ${data.kiosk.name}!`);
-        try {
-          await document.documentElement.requestFullscreen();
-        } catch {}
       } else {
         toast.error(data?.error || "Mật khẩu không đúng");
       }
