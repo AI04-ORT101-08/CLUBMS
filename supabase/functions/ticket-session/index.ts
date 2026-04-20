@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
 
     if (action === 'create' || action === 'create_by_code' || action === 'create_by_id') {
       let ticket;
-      const ticketSelect = 'id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, ticket_image_url, tier_id, events(title, event_date, location, ticket_template_url), event_ticket_tiers(name, ticket_template_url, background_color)';
+      const ticketSelect = 'id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, is_kiosk, event_id, ticket_image_url, tier_id, events(title, event_date, location, ticket_template_url, kiosk_ticket_template_url, kiosk_ticket_background_color), event_ticket_tiers(name, ticket_template_url, background_color)';
 
       if (action === 'create') {
         const { data, error: ticketErr } = await supabase
