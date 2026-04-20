@@ -258,36 +258,36 @@ const SpaceQuiz = () => {
 
           {stage === "intro" && activeQuiz && (
             <motion.div key="intro" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
-              <Card>
+              <Card className={cardCls}>
                 <CardHeader className="text-center">
                   <Sparkles className="h-14 w-14 mx-auto text-fuchsia-400 mb-2" />
-                  <CardTitle className="text-3xl">{activeQuiz.title}</CardTitle>
-                  <CardDescription className="text-white/70 mt-2">{activeQuiz.description}</CardDescription>
+                  <CardTitle className={`text-3xl ${txt}`}>{activeQuiz.title}</CardTitle>
+                  <CardDescription className={`mt-2 ${txtMuted}`}>{activeQuiz.description}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    <div className="p-4 rounded-lg bg-white/5 border border-white/10 text-center">
+                    <div className={`p-4 rounded-lg border text-center ${tileCls}`}>
                       <Target className="h-6 w-6 mx-auto text-sky-400 mb-1" />
-                      <div className="text-2xl font-bold">{activeQuiz.total_questions}</div>
-                      <div className="text-xs text-white/60">câu hỏi</div>
+                      <div className={`text-2xl font-bold ${txt}`}>{activeQuiz.total_questions}</div>
+                      <div className={`text-xs ${txtMuted}`}>câu hỏi</div>
                     </div>
-                    <div className="p-4 rounded-lg bg-white/5 border border-white/10 text-center">
+                    <div className={`p-4 rounded-lg border text-center ${tileCls}`}>
                       <Clock className="h-6 w-6 mx-auto text-amber-400 mb-1" />
-                      <div className="text-sm font-bold">{activeQuiz.timer_mode === "whole_quiz" ? `${Math.round((activeQuiz.whole_quiz_time_seconds||0)/60)} phút` : activeQuiz.timer_mode === "per_question" ? "Mỗi câu" : "∞"}</div>
-                      <div className="text-xs text-white/60">thời gian</div>
+                      <div className={`text-sm font-bold ${txt}`}>{activeQuiz.timer_mode === "whole_quiz" ? `${Math.round((activeQuiz.whole_quiz_time_seconds||0)/60)} phút` : activeQuiz.timer_mode === "per_question" ? "Mỗi câu" : "∞"}</div>
+                      <div className={`text-xs ${txtMuted}`}>thời gian</div>
                     </div>
-                    <div className="p-4 rounded-lg bg-white/5 border border-white/10 text-center">
+                    <div className={`p-4 rounded-lg border text-center ${tileCls}`}>
                       <Trophy className="h-6 w-6 mx-auto text-fuchsia-400 mb-1" />
-                      <div className="text-2xl font-bold">{activeQuiz.max_attempts_per_day}</div>
-                      <div className="text-xs text-white/60">lượt/ngày</div>
+                      <div className={`text-2xl font-bold ${txt}`}>{activeQuiz.max_attempts_per_day}</div>
+                      <div className={`text-xs ${txtMuted}`}>lượt/ngày</div>
                     </div>
                   </div>
-                  <div className="text-sm text-white/70 space-y-1 p-4 rounded-lg bg-white/5 border border-white/10">
+                  <div className={`text-sm space-y-1 p-4 rounded-lg border ${tileCls} ${txtMuted}`}>
                     <p>📝 Mỗi câu chỉ có 1 đáp án đúng.</p>
                     <p>🏆 Top 3 nhanh & điểm cao nhất sẽ nhận voucher.</p>
                     <p>⚠️ Khi đã bắt đầu, không thể tạm dừng.</p>
                   </div>
-                  <Button size="lg" className="w-full" onClick={beginAttempt} disabled={loading}>
+                  <Button size="lg" className="w-full bg-gradient-to-r from-pink-500 to-fuchsia-600 hover:from-pink-600 hover:to-fuchsia-700 text-white" onClick={beginAttempt} disabled={loading}>
                     {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <>Bắt đầu thử thách <Sparkles className="ml-2 h-4 w-4" /></>}
                   </Button>
                 </CardContent>
