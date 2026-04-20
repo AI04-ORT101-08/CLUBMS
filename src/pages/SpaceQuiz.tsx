@@ -297,7 +297,7 @@ const SpaceQuiz = () => {
 
           {stage === "playing" && currentQ && (
             <motion.div key={`q-${currentIdx}`} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }}>
-              <div className="mb-4 flex items-center justify-between text-sm text-white/80">
+              <div className={`mb-4 flex items-center justify-between text-sm ${txtMuted}`}>
                 <span>Câu {currentIdx + 1}/{questions.length}</span>
                 {activeQuiz?.timer_mode !== "none" && (
                   <span className="flex items-center gap-1 font-mono">
@@ -306,15 +306,15 @@ const SpaceQuiz = () => {
                 )}
               </div>
               <Progress value={progress} className="mb-6 h-2" />
-              <Card>
+              <Card className={cardCls}>
                 <CardHeader>
                   <div className="flex flex-wrap gap-2 mb-2">
                     <Badge className={difficultyColor[currentQ.difficulty]}>{currentQ.difficulty.toUpperCase()}</Badge>
-                    {currentQ.category && <Badge variant="outline" className="text-white/70 border-white/20">{currentQ.category}</Badge>}
-                    {currentQ.topic && <Badge variant="outline" className="text-white/70 border-white/20">{currentQ.topic}</Badge>}
-                    <Badge variant="outline" className="text-white/70 border-white/20">+{currentQ.points} điểm</Badge>
+                    {currentQ.category && <Badge variant="outline" className={txtMuted}>{currentQ.category}</Badge>}
+                    {currentQ.topic && <Badge variant="outline" className={txtMuted}>{currentQ.topic}</Badge>}
+                    <Badge variant="outline" className={txtMuted}>+{currentQ.points} điểm</Badge>
                   </div>
-                  <CardTitle className="text-xl md:text-2xl leading-relaxed">{currentQ.question}</CardTitle>
+                  <CardTitle className={`text-xl md:text-2xl leading-relaxed ${txt}`}>{currentQ.question}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {currentQ.choices.map((c) => {
@@ -323,13 +323,17 @@ const SpaceQuiz = () => {
                       <button
                         key={c.id}
                         onClick={() => handleSelect(currentQ.id, c.id)}
-                        className={`w-full text-left p-4 rounded-lg border transition-all ${selected ? "bg-fuchsia-500/20 border-fuchsia-400 text-white" : "bg-white/5 border-white/10 text-white/90 hover:bg-white/10"}`}
+                        className={`w-full text-left p-4 rounded-lg border transition-all ${
+                          selected
+                            ? (isDark ? "bg-fuchsia-500/20 border-fuchsia-400 text-white" : "bg-fuchsia-50 border-fuchsia-500 text-fuchsia-900")
+                            : (isDark ? "bg-gray-800/60 border-gray-700 text-gray-100 hover:bg-gray-700/60" : "bg-gray-50 border-gray-200 text-gray-800 hover:bg-gray-100")
+                        }`}
                       >
                         <span className="font-bold mr-2 uppercase">{c.id}.</span>{c.text}
                       </button>
                     );
                   })}
-                  <Button onClick={handleNext} disabled={!answers[currentQ.id] || submitting} size="lg" className="w-full mt-4">
+                  <Button onClick={handleNext} disabled={!answers[currentQ.id] || submitting} size="lg" className="w-full mt-4 bg-gradient-to-r from-pink-500 to-fuchsia-600 hover:from-pink-600 hover:to-fuchsia-700 text-white">
                     {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : currentIdx === questions.length - 1 ? "Nộp bài" : "Câu tiếp theo"}
                   </Button>
                 </CardContent>
