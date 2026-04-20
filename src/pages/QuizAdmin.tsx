@@ -130,6 +130,15 @@ const QuizAdmin = () => {
     loadQuizzes();
   };
 
+  const toggleQuizStatus = async (q: Quiz) => {
+    const newStatus = q.status === "active" ? "archived" : "active";
+    const { error } = await sb.from("quizzes").update({ status: newStatus }).eq("id", q.id);
+    if (error) return toast.error(error.message);
+    toast.success(newStatus === "active" ? "Đã kích hoạt quiz" : "Đã tắt quiz");
+    if (selected?.id === q.id) setSelected({ ...selected, status: newStatus });
+    loadQuizzes();
+  };
+
   const duplicateQuiz = async (q: Quiz) => {
     const newSlug = `${q.slug}-copy-${Date.now()}`;
     const { data: nq, error } = await sb.from("quizzes").insert({
