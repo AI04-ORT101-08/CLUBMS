@@ -226,13 +226,20 @@ const Kiosk = () => {
     fetchEvents();
   }, [eventId]);
 
-  // Force dark mode for the entire Kiosk page
+  // Force dark mode + lock scroll for the entire Kiosk page
   useEffect(() => {
     const root = document.documentElement;
+    const body = document.body;
     const prevDark = root.classList.contains("dark");
+    const prevHtmlOverflow = root.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
     root.classList.add("dark");
+    root.style.overflow = "hidden";
+    body.style.overflow = "hidden";
     return () => {
       if (!prevDark) root.classList.remove("dark");
+      root.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
     };
   }, []);
 
@@ -613,20 +620,34 @@ const Kiosk = () => {
                     return (
                       <div className="space-y-2">
                         <Label>Phương thức thanh toán</Label>
-                        <RadioGroup value={paymentMethod} onValueChange={(v) => setPaymentMethod(v as PaymentMethod)}>
-                          <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="sepay" id="pm-sepay" />
-                            <Label htmlFor="pm-sepay" className="flex items-center gap-2 cursor-pointer">
-                              <CreditCard className="h-4 w-4" /> Chuyển khoản (SePay)
-                            </Label>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="cash" id="pm-cash" />
-                            <Label htmlFor="pm-cash" className="flex items-center gap-2 cursor-pointer">
-                              <Banknote className="h-4 w-4" /> Tiền mặt
-                            </Label>
-                          </div>
-                        </RadioGroup>
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setPaymentMethod("sepay")}
+                            className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 p-5 transition-all ${
+                              paymentMethod === "sepay"
+                                ? "border-primary bg-primary/10 shadow-md"
+                                : "border-border bg-card hover:border-primary/50"
+                            }`}
+                          >
+                            <CreditCard className={`h-8 w-8 ${paymentMethod === "sepay" ? "text-primary" : "text-muted-foreground"}`} />
+                            <span className="font-semibold">Chuyển khoản</span>
+                            <span className="text-xs text-muted-foreground">SePay QR</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPaymentMethod("cash")}
+                            className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 p-5 transition-all ${
+                              paymentMethod === "cash"
+                                ? "border-primary bg-primary/10 shadow-md"
+                                : "border-border bg-card hover:border-primary/50"
+                            }`}
+                          >
+                            <Banknote className={`h-8 w-8 ${paymentMethod === "cash" ? "text-primary" : "text-muted-foreground"}`} />
+                            <span className="font-semibold">Tiền mặt</span>
+                            <span className="text-xs text-muted-foreground">Tại quầy</span>
+                          </button>
+                        </div>
                       </div>
                     );
                   }
