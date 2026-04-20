@@ -147,9 +147,10 @@ Deno.serve(async (req) => {
         ticket = data;
       }
 
-      // Determine template: prefer tier's template, fallback to event's
+      // Determine template: kiosk template (if is_kiosk) > tier's template > event's default
+      const kioskTemplate = ticket.is_kiosk ? ticket.events?.kiosk_ticket_template_url : null;
       const tierTemplate = ticket.event_ticket_tiers?.ticket_template_url;
-      const templatePath = tierTemplate || ticket.events?.ticket_template_url;
+      const templatePath = kioskTemplate || tierTemplate || ticket.events?.ticket_template_url;
       if (templatePath) {
         const { data: signedData } = await supabase.storage
           .from('ticket-templates')
@@ -161,8 +162,10 @@ Deno.serve(async (req) => {
       if (ticket.event_ticket_tiers?.name && ticket.events) {
         ticket.events.tier_name = ticket.event_ticket_tiers.name;
       }
-      // Expose tier background color for the viewer
-      if (ticket.event_ticket_tiers?.background_color) {
+      // Expose tier background color for the viewer (kiosk overrides)
+      if (ticket.is_kiosk && ticket.events?.kiosk_ticket_background_color) {
+        ticket.tier_background_color = ticket.events.kiosk_ticket_background_color;
+      } else if (ticket.event_ticket_tiers?.background_color) {
         ticket.tier_background_color = ticket.event_ticket_tiers.background_color;
       }
 
