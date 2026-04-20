@@ -901,6 +901,323 @@ export type Database = {
         }
         Relationships: []
       }
+      quiz_attempt_answers: {
+        Row: {
+          answered_at: string
+          attempt_id: string
+          id: string
+          is_correct: boolean
+          points_awarded: number
+          question_id: string
+          selected_answer: Json | null
+        }
+        Insert: {
+          answered_at?: string
+          attempt_id: string
+          id?: string
+          is_correct?: boolean
+          points_awarded?: number
+          question_id: string
+          selected_answer?: Json | null
+        }
+        Update: {
+          answered_at?: string
+          attempt_id?: string
+          id?: string
+          is_correct?: boolean
+          points_awarded?: number
+          question_id?: string
+          selected_answer?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_attempt_answers_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_attempts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_attempt_answers_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_attempts: {
+        Row: {
+          correct_count: number
+          created_at: string
+          duration_seconds: number | null
+          id: string
+          ip_address: string | null
+          question_snapshot: Json
+          quiz_id: string
+          reward_granted: boolean
+          score: number
+          started_at: string
+          status: Database["public"]["Enums"]["quiz_attempt_status"]
+          submitted_at: string | null
+          total_count: number
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          correct_count?: number
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          ip_address?: string | null
+          question_snapshot?: Json
+          quiz_id: string
+          reward_granted?: boolean
+          score?: number
+          started_at?: string
+          status?: Database["public"]["Enums"]["quiz_attempt_status"]
+          submitted_at?: string | null
+          total_count?: number
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          correct_count?: number
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          ip_address?: string | null
+          question_snapshot?: Json
+          quiz_id?: string
+          reward_granted?: boolean
+          score?: number
+          started_at?: string
+          status?: Database["public"]["Enums"]["quiz_attempt_status"]
+          submitted_at?: string | null
+          total_count?: number
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_attempts_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_questions: {
+        Row: {
+          category: string | null
+          choices: Json
+          correct_answer: Json
+          created_at: string
+          difficulty: Database["public"]["Enums"]["quiz_difficulty"]
+          display_order: number
+          explanation: string | null
+          id: string
+          is_active: boolean
+          points: number
+          question: string
+          question_type: Database["public"]["Enums"]["quiz_question_type"]
+          quiz_id: string
+          source_note: string | null
+          tags: Json | null
+          time_limit: number
+          topic: string | null
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          choices?: Json
+          correct_answer: Json
+          created_at?: string
+          difficulty?: Database["public"]["Enums"]["quiz_difficulty"]
+          display_order?: number
+          explanation?: string | null
+          id?: string
+          is_active?: boolean
+          points?: number
+          question: string
+          question_type?: Database["public"]["Enums"]["quiz_question_type"]
+          quiz_id: string
+          source_note?: string | null
+          tags?: Json | null
+          time_limit?: number
+          topic?: string | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          choices?: Json
+          correct_answer?: Json
+          created_at?: string
+          difficulty?: Database["public"]["Enums"]["quiz_difficulty"]
+          display_order?: number
+          explanation?: string | null
+          id?: string
+          is_active?: boolean
+          points?: number
+          question?: string
+          question_type?: Database["public"]["Enums"]["quiz_question_type"]
+          quiz_id?: string
+          source_note?: string | null
+          tags?: Json | null
+          time_limit?: number
+          topic?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_questions_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_rewards: {
+        Row: {
+          created_at: string
+          description: string | null
+          display_order: number
+          first_time_only: boolean
+          granted_count: number
+          icon_url: string | null
+          id: string
+          is_active: boolean
+          metadata: Json | null
+          min_score_required: number
+          name: string
+          quiz_id: string
+          rank_position: number | null
+          reward_type: Database["public"]["Enums"]["quiz_reward_type"]
+          total_stock: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          first_time_only?: boolean
+          granted_count?: number
+          icon_url?: string | null
+          id?: string
+          is_active?: boolean
+          metadata?: Json | null
+          min_score_required?: number
+          name: string
+          quiz_id: string
+          rank_position?: number | null
+          reward_type: Database["public"]["Enums"]["quiz_reward_type"]
+          total_stock?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          first_time_only?: boolean
+          granted_count?: number
+          icon_url?: string | null
+          id?: string
+          is_active?: boolean
+          metadata?: Json | null
+          min_score_required?: number
+          name?: string
+          quiz_id?: string
+          rank_position?: number | null
+          reward_type?: Database["public"]["Enums"]["quiz_reward_type"]
+          total_stock?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_rewards_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quizzes: {
+        Row: {
+          cover_image: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          end_at: string | null
+          id: string
+          max_attempts_per_day: number
+          passing_score: number
+          show_review_after_submit: boolean
+          shuffle_choices: boolean
+          shuffle_questions: boolean
+          slug: string
+          start_at: string | null
+          status: Database["public"]["Enums"]["quiz_status"]
+          timer_mode: Database["public"]["Enums"]["quiz_timer_mode"]
+          title: string
+          total_questions: number
+          updated_at: string
+          whole_quiz_time_seconds: number | null
+        }
+        Insert: {
+          cover_image?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_at?: string | null
+          id?: string
+          max_attempts_per_day?: number
+          passing_score?: number
+          show_review_after_submit?: boolean
+          shuffle_choices?: boolean
+          shuffle_questions?: boolean
+          slug: string
+          start_at?: string | null
+          status?: Database["public"]["Enums"]["quiz_status"]
+          timer_mode?: Database["public"]["Enums"]["quiz_timer_mode"]
+          title: string
+          total_questions?: number
+          updated_at?: string
+          whole_quiz_time_seconds?: number | null
+        }
+        Update: {
+          cover_image?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_at?: string | null
+          id?: string
+          max_attempts_per_day?: number
+          passing_score?: number
+          show_review_after_submit?: boolean
+          shuffle_choices?: boolean
+          shuffle_questions?: boolean
+          slug?: string
+          start_at?: string | null
+          status?: Database["public"]["Enums"]["quiz_status"]
+          timer_mode?: Database["public"]["Enums"]["quiz_timer_mode"]
+          title?: string
+          total_questions?: number
+          updated_at?: string
+          whole_quiz_time_seconds?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quizzes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       registration_codes: {
         Row: {
           code: string
@@ -1946,6 +2263,67 @@ export type Database = {
         }
         Relationships: []
       }
+      user_reward_claims: {
+        Row: {
+          attempt_id: string
+          claim_status: Database["public"]["Enums"]["reward_claim_status"]
+          claimed_at: string
+          id: string
+          metadata: Json | null
+          quiz_id: string
+          rank_achieved: number | null
+          reward_id: string
+          user_id: string
+          voucher_id: string | null
+        }
+        Insert: {
+          attempt_id: string
+          claim_status?: Database["public"]["Enums"]["reward_claim_status"]
+          claimed_at?: string
+          id?: string
+          metadata?: Json | null
+          quiz_id: string
+          rank_achieved?: number | null
+          reward_id: string
+          user_id: string
+          voucher_id?: string | null
+        }
+        Update: {
+          attempt_id?: string
+          claim_status?: Database["public"]["Enums"]["reward_claim_status"]
+          claimed_at?: string
+          id?: string
+          metadata?: Json | null
+          quiz_id?: string
+          rank_achieved?: number | null
+          reward_id?: string
+          user_id?: string
+          voucher_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_reward_claims_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_attempts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_reward_claims_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_reward_claims_reward_id_fkey"
+            columns: ["reward_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_rewards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1992,6 +2370,19 @@ export type Database = {
         Args: { p_registration_id: string }
         Returns: Json
       }
+      get_quiz_attempt_review: { Args: { p_attempt_id: string }; Returns: Json }
+      get_quiz_leaderboard: {
+        Args: { p_limit?: number; p_quiz_id: string }
+        Returns: {
+          avatar_url: string
+          duration_seconds: number
+          full_name: string
+          rank: number
+          score: number
+          submitted_at: string
+          user_id: string
+        }[]
+      }
       get_user_department: {
         Args: { user_email: string }
         Returns: Database["public"]["Enums"]["department_type"]
@@ -2020,6 +2411,11 @@ export type Database = {
           read_ct: number
         }[]
       }
+      start_quiz_attempt: { Args: { p_quiz_id: string }; Returns: Json }
+      submit_quiz_attempt: {
+        Args: { p_answers: Json; p_attempt_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role:
@@ -2029,7 +2425,19 @@ export type Database = {
         | "department_leader"
         | "external"
       department_type: "nhân sự" | "media" | "content" | "tài chính" | "design"
+      quiz_attempt_status: "in_progress" | "submitted" | "expired" | "abandoned"
+      quiz_difficulty: "easy" | "medium" | "hard" | "extreme"
+      quiz_question_type:
+        | "single_choice"
+        | "multiple_select"
+        | "image"
+        | "audio"
+        | "text_input"
+      quiz_reward_type: "voucher" | "badge" | "custom"
+      quiz_status: "draft" | "scheduled" | "active" | "archived"
+      quiz_timer_mode: "per_question" | "whole_quiz" | "none"
       recipient_type: "all" | "department" | "individual"
+      reward_claim_status: "granted" | "pending" | "failed" | "revoked"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2165,7 +2573,20 @@ export const Constants = {
         "external",
       ],
       department_type: ["nhân sự", "media", "content", "tài chính", "design"],
+      quiz_attempt_status: ["in_progress", "submitted", "expired", "abandoned"],
+      quiz_difficulty: ["easy", "medium", "hard", "extreme"],
+      quiz_question_type: [
+        "single_choice",
+        "multiple_select",
+        "image",
+        "audio",
+        "text_input",
+      ],
+      quiz_reward_type: ["voucher", "badge", "custom"],
+      quiz_status: ["draft", "scheduled", "active", "archived"],
+      quiz_timer_mode: ["per_question", "whole_quiz", "none"],
       recipient_type: ["all", "department", "individual"],
+      reward_claim_status: ["granted", "pending", "failed", "revoked"],
     },
   },
 } as const
