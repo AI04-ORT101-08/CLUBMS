@@ -226,6 +226,16 @@ const Kiosk = () => {
     fetchEvents();
   }, [eventId]);
 
+  // Force dark mode for the entire Kiosk page
+  useEffect(() => {
+    const root = document.documentElement;
+    const prevDark = root.classList.contains("dark");
+    root.classList.add("dark");
+    return () => {
+      if (!prevDark) root.classList.remove("dark");
+    };
+  }, []);
+
   useEffect(() => {
     const handleFs = () => setIsFullscreen(!!document.fullscreenElement);
     setIsFullscreen(!!document.fullscreenElement);
