@@ -1,0 +1,482 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { toast } from "sonner";
+import { ArrowLeft, Plus, Pencil, Trash2, Loader2, Sparkles, Trophy, BarChart3, Eye, Copy } from "lucide-react";
+
+const sb = supabase as any;
+
+type Quiz = any;
+type Question = any;
+type Reward = any;
+
+const emptyQuiz: Partial<Quiz> = {
+  slug: "",
+  title: "",
+  description: "",
+  status: "draft",
+  total_questions: 25,
+  max_attempts_per_day: 1,
+  timer_mode: "per_question",
+  whole_quiz_time_seconds: 600,
+  shuffle_questions: true,
+  shuffle_choices: true,
+  show_review_after_submit: true,
+  passing_score: 0,
+};
+
+const emptyQuestion: Partial<Question> = {
+  question: "",
+  category: "",
+  topic: "",
+  difficulty: "easy",
+  choices: [{ id: "a", text: "" }, { id: "b", text: "" }, { id: "c", text: "" }, { id: "d", text: "" }],
+  correct_answer: "a",
+  explanation: "",
+  points: 10,
+  time_limit: 20,
+  display_order: 0,
+  is_active: true,
+};
+
+const emptyReward: Partial<Reward> = {
+  reward_type: "voucher",
+  name: "",
+  description: "",
+  rank_position: 1,
+  min_score_required: 0,
+  total_stock: 1,
+  first_time_only: true,
+  is_active: true,
+  display_order: 0,
+  metadata: { discount_amount: 50000, expires_in_days: 30 },
+};
+
+const QuizAdmin = () => {
+  const navigate = useNavigate();
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<Quiz | null>(null);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [rewards, setRewards] = useState<Reward[]>([]);
+  const [stats, setStats] = useState<{ attempts: number; submitted: number; avgScore: number; rewards: number } | null>(null);
+
+  const [quizDialog, setQuizDialog] = useState(false);
+  const [editingQuiz, setEditingQuiz] = useState<Partial<Quiz>>(emptyQuiz);
+
+  const [questionDialog, setQuestionDialog] = useState(false);
+  const [editingQ, setEditingQ] = useState<Partial<Question>>(emptyQuestion);
+
+  const [rewardDialog, setRewardDialog] = useState(false);
+  const [editingR, setEditingR] = useState<Partial<Reward>>(emptyReward);
+
+  useEffect(() => { loadQuizzes(); }, []);
+  useEffect(() => { if (selected) loadDetails(selected.id); }, [selected]);
+
+  const loadQuizzes = async () => {
+    setLoading(true);
+    const { data, error } = await sb.from("quizzes").select("*").order("created_at", { ascending: false });
+    if (error) toast.error(error.message); else setQuizzes(data || []);
+    setLoading(false);
+  };
+
+  const loadDetails = async (quizId: string) => {
+    const [{ data: qs }, { data: rs }, { data: at }] = await Promise.all([
+      sb.from("quiz_questions").select("*").eq("quiz_id", quizId).order("display_order"),
+      sb.from("quiz_rewards").select("*").eq("quiz_id", quizId).order("display_order"),
+      sb.from("quiz_attempts").select("score,status").eq("quiz_id", quizId),
+    ]);
+    setQuestions(qs || []);
+    setRewards(rs || []);
+    const submitted = (at || []).filter((a: any) => a.status === "submitted");
+    const avg = submitted.length ? submitted.reduce((s: number, a: any) => s + a.score, 0) / submitted.length : 0;
+    const { count: rwCount } = await sb.from("user_reward_claims").select("*", { count: "exact", head: true }).eq("quiz_id", quizId);
+    setStats({ attempts: at?.length || 0, submitted: submitted.length, avgScore: Math.round(avg), rewards: rwCount || 0 });
+  };
+
+  const saveQuiz = async () => {
+    const payload = { ...editingQuiz };
+    if (!payload.slug || !payload.title) { toast.error("Cần slug và title"); return; }
+    if (editingQuiz.id) {
+      const { error } = await sb.from("quizzes").update(payload).eq("id", editingQuiz.id);
+      if (error) return toast.error(error.message);
+      toast.success("Đã cập nhật quiz");
+    } else {
+      const { error } = await sb.from("quizzes").insert(payload);
+      if (error) return toast.error(error.message);
+      toast.success("Đã tạo quiz");
+    }
+    setQuizDialog(false);
+    loadQuizzes();
+  };
+
+  const deleteQuiz = async (id: string) => {
+    if (!confirm("Xoá quiz và toàn bộ dữ liệu liên quan?")) return;
+    const { error } = await sb.from("quizzes").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Đã xoá");
+    if (selected?.id === id) setSelected(null);
+    loadQuizzes();
+  };
+
+  const duplicateQuiz = async (q: Quiz) => {
+    const newSlug = `${q.slug}-copy-${Date.now()}`;
+    const { data: nq, error } = await sb.from("quizzes").insert({
+      ...q, id: undefined, created_at: undefined, updated_at: undefined,
+      slug: newSlug, title: q.title + " (Copy)", status: "draft",
+    }).select().single();
+    if (error) return toast.error(error.message);
+    const { data: qs } = await sb.from("quiz_questions").select("*").eq("quiz_id", q.id);
+    if (qs?.length) {
+      const cleaned = qs.map((x: any) => ({ ...x, id: undefined, created_at: undefined, updated_at: undefined, quiz_id: nq.id }));
+      await sb.from("quiz_questions").insert(cleaned);
+    }
+    toast.success("Đã nhân bản");
+    loadQuizzes();
+  };
+
+  const saveQuestion = async () => {
+    if (!selected) return;
+    const payload: any = { ...editingQ, quiz_id: selected.id };
+    if (editingQ.id) {
+      const { error } = await sb.from("quiz_questions").update(payload).eq("id", editingQ.id);
+      if (error) return toast.error(error.message);
+    } else {
+      payload.display_order = questions.length;
+      const { error } = await sb.from("quiz_questions").insert(payload);
+      if (error) return toast.error(error.message);
+    }
+    toast.success("Đã lưu câu hỏi");
+    setQuestionDialog(false);
+    loadDetails(selected.id);
+  };
+
+  const deleteQuestion = async (id: string) => {
+    if (!confirm("Xoá câu hỏi?")) return;
+    await sb.from("quiz_questions").delete().eq("id", id);
+    if (selected) loadDetails(selected.id);
+  };
+
+  const saveReward = async () => {
+    if (!selected) return;
+    const payload: any = { ...editingR, quiz_id: selected.id };
+    if (editingR.id) {
+      const { error } = await sb.from("quiz_rewards").update(payload).eq("id", editingR.id);
+      if (error) return toast.error(error.message);
+    } else {
+      const { error } = await sb.from("quiz_rewards").insert(payload);
+      if (error) return toast.error(error.message);
+    }
+    toast.success("Đã lưu phần thưởng");
+    setRewardDialog(false);
+    loadDetails(selected.id);
+  };
+
+  const deleteReward = async (id: string) => {
+    if (!confirm("Xoá phần thưởng?")) return;
+    await sb.from("quiz_rewards").delete().eq("id", id);
+    if (selected) loadDetails(selected.id);
+  };
+
+  const exportJson = () => {
+    if (!selected) return;
+    const payload = { quiz: selected, questions, rewards };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `${selected.slug}.json`; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importJson = async (file: File) => {
+    if (!selected) return;
+    try {
+      const text = await file.text();
+      const json = JSON.parse(text);
+      if (Array.isArray(json.questions)) {
+        const cleaned = json.questions.map((q: any) => ({
+          quiz_id: selected.id, question: q.question, category: q.category, topic: q.topic,
+          difficulty: q.difficulty, choices: q.choices, correct_answer: q.correct_answer,
+          explanation: q.explanation, points: q.points || 10, time_limit: q.time_limit || 20,
+          display_order: q.display_order || 0, is_active: q.is_active !== false,
+        }));
+        const { error } = await sb.from("quiz_questions").insert(cleaned);
+        if (error) return toast.error(error.message);
+        toast.success(`Đã import ${cleaned.length} câu`);
+        loadDetails(selected.id);
+      }
+    } catch (e: any) { toast.error("File không hợp lệ"); }
+  };
+
+  return (
+    <div className="min-h-screen p-4 md:p-8 pt-20 md:pt-24">
+      <div className="max-w-7xl mx-auto">
+        <Button variant="ghost" onClick={() => navigate("/admin")} className="mb-4 text-white/80 hover:text-white">
+          <ArrowLeft className="mr-2 h-4 w-4" /> Về Admin
+        </Button>
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-3xl font-bold flex items-center gap-2 text-white"><Sparkles className="h-7 w-7 text-fuchsia-400" /> Quản lý Quiz</h1>
+          <Button onClick={() => { setEditingQuiz(emptyQuiz); setQuizDialog(true); }}>
+            <Plus className="mr-2 h-4 w-4" /> Tạo quiz mới
+          </Button>
+        </div>
+
+        {loading ? (
+          <div className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></div>
+        ) : (
+          <div className="grid lg:grid-cols-[300px_1fr] gap-4">
+            <Card>
+              <CardHeader><CardTitle className="text-base">Bộ quiz</CardTitle></CardHeader>
+              <CardContent className="space-y-2 max-h-[70vh] overflow-y-auto">
+                {quizzes.map((q) => (
+                  <div key={q.id} className={`p-3 rounded-lg cursor-pointer border ${selected?.id === q.id ? "bg-fuchsia-500/20 border-fuchsia-400" : "bg-white/5 border-white/10 hover:bg-white/10"}`} onClick={() => setSelected(q)}>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-medium truncate">{q.title}</div>
+                      <Badge variant="outline" className="text-xs">{q.status}</Badge>
+                    </div>
+                    <div className="text-xs text-white/60 truncate">{q.slug}</div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            {selected ? (
+              <div className="space-y-4">
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div>
+                        <CardTitle>{selected.title}</CardTitle>
+                        <div className="text-sm text-white/60">{selected.description}</div>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <Button size="sm" variant="outline" onClick={() => window.open("/space/quiz", "_blank")}><Eye className="h-4 w-4 mr-1" />Preview</Button>
+                        <Button size="sm" variant="outline" onClick={exportJson}>Export JSON</Button>
+                        <label className="cursor-pointer">
+                          <input type="file" accept="application/json" className="hidden" onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
+                          <span className="inline-flex items-center justify-center px-3 h-9 rounded-md border border-input bg-background hover:bg-accent text-sm">Import JSON</span>
+                        </label>
+                        <Button size="sm" variant="outline" onClick={() => duplicateQuiz(selected)}><Copy className="h-4 w-4 mr-1" />Nhân bản</Button>
+                        <Button size="sm" variant="outline" onClick={() => { setEditingQuiz(selected); setQuizDialog(true); }}><Pencil className="h-4 w-4 mr-1" />Sửa</Button>
+                        <Button size="sm" variant="destructive" onClick={() => deleteQuiz(selected.id)}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
+                    </div>
+                  </CardHeader>
+                </Card>
+
+                <Tabs defaultValue="questions">
+                  <TabsList>
+                    <TabsTrigger value="questions">Câu hỏi ({questions.length})</TabsTrigger>
+                    <TabsTrigger value="rewards">Phần thưởng ({rewards.length})</TabsTrigger>
+                    <TabsTrigger value="stats">Thống kê</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="questions">
+                    <Card>
+                      <CardHeader className="flex flex-row items-center justify-between">
+                        <CardTitle className="text-base">Danh sách câu hỏi</CardTitle>
+                        <Button size="sm" onClick={() => { setEditingQ(emptyQuestion); setQuestionDialog(true); }}><Plus className="h-4 w-4 mr-1" />Thêm câu</Button>
+                      </CardHeader>
+                      <CardContent>
+                        <Table>
+                          <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Câu hỏi</TableHead><TableHead>Loại</TableHead><TableHead>Điểm</TableHead><TableHead></TableHead></TableRow></TableHeader>
+                          <TableBody>
+                            {questions.map((q, i) => (
+                              <TableRow key={q.id}>
+                                <TableCell>{i + 1}</TableCell>
+                                <TableCell className="max-w-md truncate">{q.question}</TableCell>
+                                <TableCell><Badge variant="outline">{q.difficulty}</Badge></TableCell>
+                                <TableCell>{q.points}</TableCell>
+                                <TableCell className="flex gap-1">
+                                  <Button size="icon" variant="ghost" onClick={() => { setEditingQ({ ...q, choices: q.choices, correct_answer: q.correct_answer }); setQuestionDialog(true); }}><Pencil className="h-4 w-4" /></Button>
+                                  <Button size="icon" variant="ghost" onClick={() => deleteQuestion(q.id)}><Trash2 className="h-4 w-4" /></Button>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="rewards">
+                    <Card>
+                      <CardHeader className="flex flex-row items-center justify-between">
+                        <CardTitle className="text-base">Phần thưởng</CardTitle>
+                        <Button size="sm" onClick={() => { setEditingR(emptyReward); setRewardDialog(true); }}><Plus className="h-4 w-4 mr-1" />Thêm thưởng</Button>
+                      </CardHeader>
+                      <CardContent>
+                        <Table>
+                          <TableHeader><TableRow><TableHead>Tên</TableHead><TableHead>Loại</TableHead><TableHead>Hạng</TableHead><TableHead>Điểm tối thiểu</TableHead><TableHead>Stock</TableHead><TableHead>Đã phát</TableHead><TableHead></TableHead></TableRow></TableHeader>
+                          <TableBody>
+                            {rewards.map((r) => (
+                              <TableRow key={r.id}>
+                                <TableCell>{r.name}</TableCell>
+                                <TableCell><Badge>{r.reward_type}</Badge></TableCell>
+                                <TableCell>{r.rank_position || "—"}</TableCell>
+                                <TableCell>{r.min_score_required}</TableCell>
+                                <TableCell>{r.total_stock || "∞"}</TableCell>
+                                <TableCell>{r.granted_count}</TableCell>
+                                <TableCell className="flex gap-1">
+                                  <Button size="icon" variant="ghost" onClick={() => { setEditingR({ ...r, metadata: r.metadata || {} }); setRewardDialog(true); }}><Pencil className="h-4 w-4" /></Button>
+                                  <Button size="icon" variant="ghost" onClick={() => deleteReward(r.id)}><Trash2 className="h-4 w-4" /></Button>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="stats">
+                    <Card>
+                      <CardHeader><CardTitle className="text-base flex items-center gap-2"><BarChart3 className="h-4 w-4" />Thống kê</CardTitle></CardHeader>
+                      <CardContent>
+                        {stats ? (
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div className="p-4 rounded-lg bg-white/5 border border-white/10"><div className="text-3xl font-bold text-sky-400">{stats.attempts}</div><div className="text-xs text-white/60">Tổng lượt</div></div>
+                            <div className="p-4 rounded-lg bg-white/5 border border-white/10"><div className="text-3xl font-bold text-emerald-400">{stats.submitted}</div><div className="text-xs text-white/60">Đã nộp</div></div>
+                            <div className="p-4 rounded-lg bg-white/5 border border-white/10"><div className="text-3xl font-bold text-amber-400">{stats.avgScore}</div><div className="text-xs text-white/60">Điểm TB</div></div>
+                            <div className="p-4 rounded-lg bg-white/5 border border-white/10"><div className="text-3xl font-bold text-fuchsia-400">{stats.rewards}</div><div className="text-xs text-white/60">Reward đã phát</div></div>
+                          </div>
+                        ) : <div className="text-white/60">Đang tải...</div>}
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                </Tabs>
+              </div>
+            ) : (
+              <Card><CardContent className="py-16 text-center text-white/60">Chọn một quiz từ danh sách để xem chi tiết.</CardContent></Card>
+            )}
+          </div>
+        )}
+
+        {/* Quiz Dialog */}
+        <Dialog open={quizDialog} onOpenChange={setQuizDialog}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader><DialogTitle>{editingQuiz.id ? "Sửa Quiz" : "Tạo Quiz mới"}</DialogTitle></DialogHeader>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Slug</Label><Input value={editingQuiz.slug || ""} onChange={(e) => setEditingQuiz({ ...editingQuiz, slug: e.target.value })} /></div>
+                <div><Label>Tiêu đề</Label><Input value={editingQuiz.title || ""} onChange={(e) => setEditingQuiz({ ...editingQuiz, title: e.target.value })} /></div>
+              </div>
+              <div><Label>Mô tả</Label><Textarea value={editingQuiz.description || ""} onChange={(e) => setEditingQuiz({ ...editingQuiz, description: e.target.value })} /></div>
+              <div className="grid grid-cols-3 gap-3">
+                <div><Label>Trạng thái</Label>
+                  <Select value={editingQuiz.status as string} onValueChange={(v) => setEditingQuiz({ ...editingQuiz, status: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent><SelectItem value="draft">Nháp</SelectItem><SelectItem value="scheduled">Lên lịch</SelectItem><SelectItem value="active">Hoạt động</SelectItem><SelectItem value="archived">Lưu trữ</SelectItem></SelectContent>
+                  </Select>
+                </div>
+                <div><Label>Số câu/lượt</Label><Input type="number" value={editingQuiz.total_questions || 25} onChange={(e) => setEditingQuiz({ ...editingQuiz, total_questions: parseInt(e.target.value) })} /></div>
+                <div><Label>Lượt/ngày</Label><Input type="number" value={editingQuiz.max_attempts_per_day || 1} onChange={(e) => setEditingQuiz({ ...editingQuiz, max_attempts_per_day: parseInt(e.target.value) })} /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Chế độ Timer</Label>
+                  <Select value={editingQuiz.timer_mode as string} onValueChange={(v) => setEditingQuiz({ ...editingQuiz, timer_mode: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent><SelectItem value="per_question">Mỗi câu</SelectItem><SelectItem value="whole_quiz">Toàn lượt</SelectItem><SelectItem value="none">Không giới hạn</SelectItem></SelectContent>
+                  </Select>
+                </div>
+                <div><Label>Thời gian toàn lượt (giây)</Label><Input type="number" value={editingQuiz.whole_quiz_time_seconds || 0} onChange={(e) => setEditingQuiz({ ...editingQuiz, whole_quiz_time_seconds: parseInt(e.target.value) })} /></div>
+              </div>
+              <div className="flex items-center gap-4 flex-wrap">
+                <label className="flex items-center gap-2"><Switch checked={!!editingQuiz.shuffle_questions} onCheckedChange={(v) => setEditingQuiz({ ...editingQuiz, shuffle_questions: v })} /> Trộn câu</label>
+                <label className="flex items-center gap-2"><Switch checked={!!editingQuiz.shuffle_choices} onCheckedChange={(v) => setEditingQuiz({ ...editingQuiz, shuffle_choices: v })} /> Trộn đáp án</label>
+                <label className="flex items-center gap-2"><Switch checked={!!editingQuiz.show_review_after_submit} onCheckedChange={(v) => setEditingQuiz({ ...editingQuiz, show_review_after_submit: v })} /> Cho xem lại</label>
+              </div>
+            </div>
+            <DialogFooter><Button variant="outline" onClick={() => setQuizDialog(false)}>Hủy</Button><Button onClick={saveQuiz}>Lưu</Button></DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Question Dialog */}
+        <Dialog open={questionDialog} onOpenChange={setQuestionDialog}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader><DialogTitle>{editingQ.id ? "Sửa câu hỏi" : "Thêm câu hỏi"}</DialogTitle></DialogHeader>
+            <div className="space-y-3">
+              <div><Label>Câu hỏi</Label><Textarea value={editingQ.question || ""} onChange={(e) => setEditingQ({ ...editingQ, question: e.target.value })} /></div>
+              <div className="grid grid-cols-3 gap-3">
+                <div><Label>Danh mục</Label><Input value={editingQ.category || ""} onChange={(e) => setEditingQ({ ...editingQ, category: e.target.value })} /></div>
+                <div><Label>Chủ đề</Label><Input value={editingQ.topic || ""} onChange={(e) => setEditingQ({ ...editingQ, topic: e.target.value })} /></div>
+                <div><Label>Độ khó</Label>
+                  <Select value={editingQ.difficulty as string} onValueChange={(v) => setEditingQ({ ...editingQ, difficulty: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent><SelectItem value="easy">Dễ</SelectItem><SelectItem value="medium">Trung bình</SelectItem><SelectItem value="hard">Khó</SelectItem><SelectItem value="extreme">Cực khó</SelectItem></SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div>
+                <Label>4 đáp án (chọn đáp án đúng)</Label>
+                {(editingQ.choices as any[] || []).map((c: any, idx: number) => (
+                  <div key={c.id} className="flex items-center gap-2 mt-2">
+                    <input type="radio" name="correct" checked={editingQ.correct_answer === c.id} onChange={() => setEditingQ({ ...editingQ, correct_answer: c.id })} />
+                    <span className="font-bold uppercase w-6">{c.id}</span>
+                    <Input value={c.text} onChange={(e) => {
+                      const newChoices = [...(editingQ.choices as any[])];
+                      newChoices[idx] = { ...c, text: e.target.value };
+                      setEditingQ({ ...editingQ, choices: newChoices });
+                    }} />
+                  </div>
+                ))}
+              </div>
+              <div><Label>Giải thích</Label><Textarea value={editingQ.explanation || ""} onChange={(e) => setEditingQ({ ...editingQ, explanation: e.target.value })} /></div>
+              <div className="grid grid-cols-3 gap-3">
+                <div><Label>Điểm</Label><Input type="number" value={editingQ.points || 10} onChange={(e) => setEditingQ({ ...editingQ, points: parseInt(e.target.value) })} /></div>
+                <div><Label>Time limit (s)</Label><Input type="number" value={editingQ.time_limit || 20} onChange={(e) => setEditingQ({ ...editingQ, time_limit: parseInt(e.target.value) })} /></div>
+                <div><Label>Thứ tự</Label><Input type="number" value={editingQ.display_order || 0} onChange={(e) => setEditingQ({ ...editingQ, display_order: parseInt(e.target.value) })} /></div>
+              </div>
+            </div>
+            <DialogFooter><Button variant="outline" onClick={() => setQuestionDialog(false)}>Hủy</Button><Button onClick={saveQuestion}>Lưu</Button></DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Reward Dialog */}
+        <Dialog open={rewardDialog} onOpenChange={setRewardDialog}>
+          <DialogContent className="max-w-xl">
+            <DialogHeader><DialogTitle className="flex items-center gap-2"><Trophy className="h-5 w-5 text-amber-400" />{editingR.id ? "Sửa thưởng" : "Thêm thưởng"}</DialogTitle></DialogHeader>
+            <div className="space-y-3">
+              <div><Label>Tên thưởng</Label><Input value={editingR.name || ""} onChange={(e) => setEditingR({ ...editingR, name: e.target.value })} /></div>
+              <div><Label>Mô tả</Label><Textarea value={editingR.description || ""} onChange={(e) => setEditingR({ ...editingR, description: e.target.value })} /></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Loại</Label>
+                  <Select value={editingR.reward_type as string} onValueChange={(v) => setEditingR({ ...editingR, reward_type: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent><SelectItem value="voucher">Voucher</SelectItem><SelectItem value="badge">Huy hiệu</SelectItem><SelectItem value="custom">Vật phẩm tùy chỉnh</SelectItem></SelectContent>
+                  </Select>
+                </div>
+                <div><Label>Hạng (1, 2, 3...)</Label><Input type="number" value={editingR.rank_position || ""} onChange={(e) => setEditingR({ ...editingR, rank_position: e.target.value ? parseInt(e.target.value) : null })} /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Điểm tối thiểu</Label><Input type="number" value={editingR.min_score_required || 0} onChange={(e) => setEditingR({ ...editingR, min_score_required: parseInt(e.target.value) })} /></div>
+                <div><Label>Số lượng</Label><Input type="number" value={editingR.total_stock || ""} onChange={(e) => setEditingR({ ...editingR, total_stock: e.target.value ? parseInt(e.target.value) : null })} /></div>
+              </div>
+              {editingR.reward_type === "voucher" && (
+                <div className="grid grid-cols-2 gap-3 p-3 rounded-lg bg-white/5 border border-white/10">
+                  <div><Label>Mệnh giá voucher (đ)</Label><Input type="number" value={(editingR.metadata as any)?.discount_amount || 0} onChange={(e) => setEditingR({ ...editingR, metadata: { ...(editingR.metadata as any), discount_amount: parseInt(e.target.value) } })} /></div>
+                  <div><Label>Hết hạn sau (ngày)</Label><Input type="number" value={(editingR.metadata as any)?.expires_in_days || 30} onChange={(e) => setEditingR({ ...editingR, metadata: { ...(editingR.metadata as any), expires_in_days: parseInt(e.target.value) } })} /></div>
+                </div>
+              )}
+              <label className="flex items-center gap-2"><Switch checked={!!editingR.first_time_only} onCheckedChange={(v) => setEditingR({ ...editingR, first_time_only: v })} /> Chỉ nhận 1 lần</label>
+            </div>
+            <DialogFooter><Button variant="outline" onClick={() => setRewardDialog(false)}>Hủy</Button><Button onClick={saveReward}>Lưu</Button></DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
+  );
+};
+
+export default QuizAdmin;

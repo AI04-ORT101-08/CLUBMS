@@ -1,0 +1,411 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import { Loader2, Sparkles, Trophy, Clock, Target, ArrowLeft, Crown, Medal, Award, ChevronRight, CheckCircle2, XCircle, Gift } from "lucide-react";
+
+type Quiz = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  cover_image: string | null;
+  total_questions: number;
+  max_attempts_per_day: number;
+  timer_mode: "per_question" | "whole_quiz" | "none";
+  whole_quiz_time_seconds: number | null;
+  shuffle_choices: boolean;
+  show_review_after_submit: boolean;
+};
+
+type Question = {
+  id: string;
+  question: string;
+  category: string | null;
+  topic: string | null;
+  difficulty: "easy" | "medium" | "hard" | "extreme";
+  choices: { id: string; text: string }[];
+  points: number;
+  time_limit: number;
+};
+
+type Stage = "list" | "intro" | "playing" | "result";
+
+const difficultyColor: Record<string, string> = {
+  easy: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
+  medium: "bg-sky-500/20 text-sky-300 border-sky-500/40",
+  hard: "bg-amber-500/20 text-amber-300 border-amber-500/40",
+  extreme: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40",
+};
+
+const getRank = (score: number, total: number) => {
+  const pct = total > 0 ? (score / total) * 100 : 0;
+  if (pct >= 90) return { name: "Monster", color: "text-fuchsia-400", icon: Crown };
+  if (pct >= 70) return { name: "Sensei", color: "text-amber-400", icon: Trophy };
+  if (pct >= 40) return { name: "Otaku", color: "text-sky-400", icon: Medal };
+  return { name: "Newbie", color: "text-emerald-400", icon: Award };
+};
+
+const SpaceQuiz = () => {
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+
+  const [stage, setStage] = useState<Stage>("list");
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  const [activeQuiz, setActiveQuiz] = useState<Quiz | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const [attemptId, setAttemptId] = useState<string | null>(null);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<any>(null);
+  const [review, setReview] = useState<any[] | null>(null);
+  const [leaderboard, setLeaderboard] = useState<any[]>([]);
+  const submittedRef = useRef(false);
+
+  useEffect(() => {
+    if (!authLoading && !user) navigate("/space/auth");
+  }, [user, authLoading, navigate]);
+
+  useEffect(() => {
+    if (stage === "list") loadQuizzes();
+  }, [stage]);
+
+  const loadQuizzes = async () => {
+    setLoading(true);
+    const { data, error } = await (supabase as any)
+      .from("quizzes")
+      .select("*")
+      .eq("status", "active")
+      .order("created_at", { ascending: false });
+    if (error) toast.error("Không tải được danh sách quiz");
+    setQuizzes(data || []);
+    setLoading(false);
+  };
+
+  const startQuiz = async (quiz: Quiz) => {
+    setActiveQuiz(quiz);
+    setStage("intro");
+  };
+
+  const beginAttempt = async () => {
+    if (!activeQuiz) return;
+    setLoading(true);
+    const { data, error } = await (supabase as any).rpc("start_quiz_attempt", { p_quiz_id: activeQuiz.id });
+    setLoading(false);
+    if (error) {
+      toast.error(error.message || "Không thể bắt đầu quiz");
+      return;
+    }
+    let qs: Question[] = data.questions || [];
+    if (activeQuiz.shuffle_choices) {
+      qs = qs.map((q) => ({ ...q, choices: [...q.choices].sort(() => Math.random() - 0.5) }));
+    }
+    setQuestions(qs);
+    setAttemptId(data.attempt_id);
+    setAnswers({});
+    setCurrentIdx(0);
+    submittedRef.current = false;
+    if (activeQuiz.timer_mode === "whole_quiz") {
+      setTimeLeft(activeQuiz.whole_quiz_time_seconds || 600);
+    } else if (activeQuiz.timer_mode === "per_question") {
+      setTimeLeft(qs[0]?.time_limit || 20);
+    } else {
+      setTimeLeft(0);
+    }
+    setStage("playing");
+  };
+
+  // Timer
+  useEffect(() => {
+    if (stage !== "playing" || !activeQuiz || activeQuiz.timer_mode === "none") return;
+    if (timeLeft <= 0) {
+      if (activeQuiz.timer_mode === "whole_quiz") submitAttempt();
+      else handleNext();
+      return;
+    }
+    const t = setTimeout(() => setTimeLeft((v) => v - 1), 1000);
+    return () => clearTimeout(t);
+  }, [timeLeft, stage]);
+
+  const handleSelect = (qid: string, choiceId: string) => {
+    setAnswers((a) => ({ ...a, [qid]: choiceId }));
+  };
+
+  const handleNext = () => {
+    if (currentIdx < questions.length - 1) {
+      const next = currentIdx + 1;
+      setCurrentIdx(next);
+      if (activeQuiz?.timer_mode === "per_question") {
+        setTimeLeft(questions[next].time_limit || 20);
+      }
+    } else {
+      submitAttempt();
+    }
+  };
+
+  const submitAttempt = async () => {
+    if (submittedRef.current || !attemptId) return;
+    submittedRef.current = true;
+    setSubmitting(true);
+    // Server expects answers as JSON: { [questionId]: answerValue }
+    const payload: Record<string, string> = {};
+    Object.entries(answers).forEach(([qid, val]) => { payload[qid] = val; });
+    const { data, error } = await (supabase as any).rpc("submit_quiz_attempt", {
+      p_attempt_id: attemptId,
+      p_answers: payload,
+    });
+    setSubmitting(false);
+    if (error) {
+      toast.error(error.message || "Lỗi nộp bài");
+      submittedRef.current = false;
+      return;
+    }
+    setResult(data);
+    if (data.show_review) {
+      const { data: rev } = await (supabase as any).rpc("get_quiz_attempt_review", { p_attempt_id: attemptId });
+      setReview(rev || []);
+    }
+    const { data: lb } = await (supabase as any).rpc("get_quiz_leaderboard", { p_quiz_id: activeQuiz!.id, p_limit: 10 });
+    setLeaderboard(lb || []);
+    setStage("result");
+  };
+
+  const resetToList = () => {
+    setStage("list");
+    setActiveQuiz(null);
+    setAttemptId(null);
+    setResult(null);
+    setReview(null);
+    setLeaderboard([]);
+  };
+
+  const currentQ = questions[currentIdx];
+  const progress = questions.length > 0 ? ((currentIdx + 1) / questions.length) * 100 : 0;
+
+  if (authLoading || (stage === "list" && loading)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen p-4 md:p-8 pt-20 md:pt-24">
+      <div className="max-w-4xl mx-auto">
+        <Button variant="ghost" onClick={() => stage === "list" ? navigate("/space") : resetToList()} className="mb-4 text-white/80 hover:text-white">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          {stage === "list" ? "Quay lại MiraiSpace" : "Về danh sách quiz"}
+        </Button>
+
+        <AnimatePresence mode="wait">
+          {stage === "list" && (
+            <motion.div key="list" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <div className="mb-8 text-center">
+                <Sparkles className="h-12 w-12 mx-auto text-fuchsia-400 mb-3" />
+                <h1 className="text-4xl md:text-5xl font-bold text-white mb-2">Mirai Quiz</h1>
+                <p className="text-white/70">Trả lời đúng để nhận voucher và phần thưởng độc quyền!</p>
+              </div>
+              {quizzes.length === 0 ? (
+                <Card><CardContent className="py-16 text-center text-white/60">Chưa có quiz nào đang hoạt động.</CardContent></Card>
+              ) : (
+                <div className="grid gap-4">
+                  {quizzes.map((q) => (
+                    <motion.div key={q.id} whileHover={{ scale: 1.01 }}>
+                      <Card className="cursor-pointer overflow-hidden" onClick={() => startQuiz(q)}>
+                        <CardHeader>
+                          <div className="flex items-start justify-between gap-4">
+                            <div>
+                              <CardTitle className="text-2xl">{q.title}</CardTitle>
+                              <CardDescription className="mt-2 text-white/70">{q.description}</CardDescription>
+                            </div>
+                            <ChevronRight className="h-6 w-6 text-white/40 shrink-0" />
+                          </div>
+                        </CardHeader>
+                        <CardContent className="flex flex-wrap gap-3 text-sm text-white/70">
+                          <span className="flex items-center gap-1"><Target className="h-4 w-4" /> {q.total_questions} câu</span>
+                          <span className="flex items-center gap-1"><Clock className="h-4 w-4" /> {q.timer_mode === "whole_quiz" ? `${Math.round((q.whole_quiz_time_seconds||0)/60)} phút/lượt` : q.timer_mode === "per_question" ? "Tính giờ từng câu" : "Không giới hạn"}</span>
+                          <span className="flex items-center gap-1"><Gift className="h-4 w-4" /> Voucher</span>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          )}
+
+          {stage === "intro" && activeQuiz && (
+            <motion.div key="intro" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
+              <Card>
+                <CardHeader className="text-center">
+                  <Sparkles className="h-14 w-14 mx-auto text-fuchsia-400 mb-2" />
+                  <CardTitle className="text-3xl">{activeQuiz.title}</CardTitle>
+                  <CardDescription className="text-white/70 mt-2">{activeQuiz.description}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    <div className="p-4 rounded-lg bg-white/5 border border-white/10 text-center">
+                      <Target className="h-6 w-6 mx-auto text-sky-400 mb-1" />
+                      <div className="text-2xl font-bold">{activeQuiz.total_questions}</div>
+                      <div className="text-xs text-white/60">câu hỏi</div>
+                    </div>
+                    <div className="p-4 rounded-lg bg-white/5 border border-white/10 text-center">
+                      <Clock className="h-6 w-6 mx-auto text-amber-400 mb-1" />
+                      <div className="text-sm font-bold">{activeQuiz.timer_mode === "whole_quiz" ? `${Math.round((activeQuiz.whole_quiz_time_seconds||0)/60)} phút` : activeQuiz.timer_mode === "per_question" ? "Mỗi câu" : "∞"}</div>
+                      <div className="text-xs text-white/60">thời gian</div>
+                    </div>
+                    <div className="p-4 rounded-lg bg-white/5 border border-white/10 text-center">
+                      <Trophy className="h-6 w-6 mx-auto text-fuchsia-400 mb-1" />
+                      <div className="text-2xl font-bold">{activeQuiz.max_attempts_per_day}</div>
+                      <div className="text-xs text-white/60">lượt/ngày</div>
+                    </div>
+                  </div>
+                  <div className="text-sm text-white/70 space-y-1 p-4 rounded-lg bg-white/5 border border-white/10">
+                    <p>📝 Mỗi câu chỉ có 1 đáp án đúng.</p>
+                    <p>🏆 Top 3 nhanh & điểm cao nhất sẽ nhận voucher.</p>
+                    <p>⚠️ Khi đã bắt đầu, không thể tạm dừng.</p>
+                  </div>
+                  <Button size="lg" className="w-full" onClick={beginAttempt} disabled={loading}>
+                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <>Bắt đầu thử thách <Sparkles className="ml-2 h-4 w-4" /></>}
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+
+          {stage === "playing" && currentQ && (
+            <motion.div key={`q-${currentIdx}`} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }}>
+              <div className="mb-4 flex items-center justify-between text-sm text-white/80">
+                <span>Câu {currentIdx + 1}/{questions.length}</span>
+                {activeQuiz?.timer_mode !== "none" && (
+                  <span className="flex items-center gap-1 font-mono">
+                    <Clock className="h-4 w-4" /> {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, "0")}
+                  </span>
+                )}
+              </div>
+              <Progress value={progress} className="mb-6 h-2" />
+              <Card>
+                <CardHeader>
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    <Badge className={difficultyColor[currentQ.difficulty]}>{currentQ.difficulty.toUpperCase()}</Badge>
+                    {currentQ.category && <Badge variant="outline" className="text-white/70 border-white/20">{currentQ.category}</Badge>}
+                    {currentQ.topic && <Badge variant="outline" className="text-white/70 border-white/20">{currentQ.topic}</Badge>}
+                    <Badge variant="outline" className="text-white/70 border-white/20">+{currentQ.points} điểm</Badge>
+                  </div>
+                  <CardTitle className="text-xl md:text-2xl leading-relaxed">{currentQ.question}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {currentQ.choices.map((c) => {
+                    const selected = answers[currentQ.id] === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        onClick={() => handleSelect(currentQ.id, c.id)}
+                        className={`w-full text-left p-4 rounded-lg border transition-all ${selected ? "bg-fuchsia-500/20 border-fuchsia-400 text-white" : "bg-white/5 border-white/10 text-white/90 hover:bg-white/10"}`}
+                      >
+                        <span className="font-bold mr-2 uppercase">{c.id}.</span>{c.text}
+                      </button>
+                    );
+                  })}
+                  <Button onClick={handleNext} disabled={!answers[currentQ.id] || submitting} size="lg" className="w-full mt-4">
+                    {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : currentIdx === questions.length - 1 ? "Nộp bài" : "Câu tiếp theo"}
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+
+          {stage === "result" && result && (
+            <motion.div key="result" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+              <Card>
+                <CardHeader className="text-center">
+                  {(() => { const r = getRank(result.correct_count, result.total_count); const Icon = r.icon; return <Icon className={`h-16 w-16 mx-auto ${r.color}`} />; })()}
+                  <CardTitle className="text-3xl mt-2">Hoàn thành!</CardTitle>
+                  <CardDescription className="text-white/70">Rank: <span className={`font-bold ${getRank(result.correct_count, result.total_count).color}`}>{getRank(result.correct_count, result.total_count).name}</span></CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-3 gap-3 mb-4">
+                    <div className="text-center p-4 rounded-lg bg-white/5 border border-white/10">
+                      <div className="text-3xl font-bold text-fuchsia-400">{result.score}</div>
+                      <div className="text-xs text-white/60">điểm</div>
+                    </div>
+                    <div className="text-center p-4 rounded-lg bg-white/5 border border-white/10">
+                      <div className="text-3xl font-bold text-emerald-400">{result.correct_count}/{result.total_count}</div>
+                      <div className="text-xs text-white/60">đúng</div>
+                    </div>
+                    <div className="text-center p-4 rounded-lg bg-white/5 border border-white/10">
+                      <div className="text-3xl font-bold text-amber-400">#{result.rank}</div>
+                      <div className="text-xs text-white/60">hạng</div>
+                    </div>
+                  </div>
+                  {result.rewards?.length > 0 && (
+                    <div className="p-4 rounded-lg bg-fuchsia-500/10 border border-fuchsia-400/40">
+                      <h3 className="font-bold flex items-center gap-2 mb-2"><Gift className="h-5 w-5 text-fuchsia-400" /> Phần thưởng nhận được</h3>
+                      {result.rewards.map((rw: any, i: number) => (
+                        <div key={i} className="text-sm text-white/90 py-1">
+                          🎁 {rw.name} {rw.voucher_code && <code className="ml-2 px-2 py-0.5 bg-white/10 rounded">{rw.voucher_code}</code>}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {leaderboard.length > 0 && (
+                <Card>
+                  <CardHeader><CardTitle className="flex items-center gap-2"><Trophy className="h-5 w-5 text-amber-400" /> Bảng xếp hạng</CardTitle></CardHeader>
+                  <CardContent className="space-y-2">
+                    {leaderboard.map((lb: any) => (
+                      <div key={lb.user_id + lb.submitted_at} className={`flex items-center gap-3 p-2 rounded ${lb.user_id === user?.id ? "bg-fuchsia-500/20" : "bg-white/5"}`}>
+                        <span className="w-8 text-center font-bold">{lb.rank <= 3 ? ["🥇","🥈","🥉"][lb.rank-1] : `#${lb.rank}`}</span>
+                        <span className="flex-1 truncate">{lb.full_name || "Ẩn danh"}</span>
+                        <span className="text-fuchsia-400 font-bold">{lb.score}đ</span>
+                        <span className="text-white/60 text-xs font-mono">{Math.floor(lb.duration_seconds/60)}:{String(lb.duration_seconds%60).padStart(2,"0")}</span>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
+
+              {review && review.length > 0 && (
+                <Card>
+                  <CardHeader><CardTitle>Xem lại bài làm</CardTitle></CardHeader>
+                  <CardContent className="space-y-4">
+                    {review.map((r: any, i: number) => (
+                      <div key={r.question_id} className="p-3 rounded-lg bg-white/5 border border-white/10">
+                        <div className="flex items-start gap-2 mb-2">
+                          {r.is_correct ? <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" /> : <XCircle className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />}
+                          <div className="font-medium">{i+1}. {r.question}</div>
+                        </div>
+                        <div className="text-sm text-white/70 ml-7 space-y-1">
+                          <div>Đáp án đúng: <span className="text-emerald-400 font-bold uppercase">{typeof r.correct_answer === "string" ? r.correct_answer : JSON.stringify(r.correct_answer)}</span></div>
+                          {!r.is_correct && <div>Bạn chọn: <span className="text-red-400 uppercase">{r.selected_answer || "—"}</span></div>}
+                          {r.explanation && <div className="text-white/60 italic">💡 {r.explanation}</div>}
+                        </div>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
+
+              <Button onClick={resetToList} variant="outline" className="w-full">Về danh sách quiz</Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
+export default SpaceQuiz;
