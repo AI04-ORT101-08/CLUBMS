@@ -480,6 +480,11 @@ const CheckTicket = () => {
                             <GraduationCap className="w-3 h-3 mr-1" /> SV FPT
                           </Badge>
                         )}
+                        {(t as any).is_kiosk && (
+                          <Badge className="bg-amber-500/90 text-amber-950 border-0 text-xs font-bold tracking-wider">
+                            KIOSK
+                          </Badge>
+                        )}
                         {t.is_checked_in ? (
                           <Badge className="bg-green-500 text-xs">Đã check-in</Badge>
                         ) : (

@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
 
       const trimmed = query.trim().toLowerCase();
       let tickets: any[] = [];
-      const searchSelect = 'id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, tier_id, events(title, event_date, location), event_ticket_tiers(name, background_color)';
+      const searchSelect = 'id, ticket_code, user_name, user_email, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, is_kiosk, event_id, tier_id, events(title, event_date, location), event_ticket_tiers(name, background_color)';
 
       // Check if it looks like an email
       if (trimmed.includes('@')) {
@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
 
     if (action === 'create' || action === 'create_by_code' || action === 'create_by_id') {
       let ticket;
-      const ticketSelect = 'id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, event_id, ticket_image_url, tier_id, events(title, event_date, location, ticket_template_url), event_ticket_tiers(name, ticket_template_url, background_color)';
+      const ticketSelect = 'id, ticket_code, user_name, user_email, qr_data, is_checked_in, checked_in_at, checkin_photo_url, is_fpt_student, is_kiosk, event_id, ticket_image_url, tier_id, events(title, event_date, location, ticket_template_url, kiosk_ticket_template_url, kiosk_ticket_background_color), event_ticket_tiers(name, ticket_template_url, background_color)';
 
       if (action === 'create') {
         const { data, error: ticketErr } = await supabase
@@ -147,9 +147,10 @@ Deno.serve(async (req) => {
         ticket = data;
       }
 
-      // Determine template: prefer tier's template, fallback to event's
+      // Determine template: kiosk template (if is_kiosk) > tier's template > event's default
+      const kioskTemplate = ticket.is_kiosk ? ticket.events?.kiosk_ticket_template_url : null;
       const tierTemplate = ticket.event_ticket_tiers?.ticket_template_url;
-      const templatePath = tierTemplate || ticket.events?.ticket_template_url;
+      const templatePath = kioskTemplate || tierTemplate || ticket.events?.ticket_template_url;
       if (templatePath) {
         const { data: signedData } = await supabase.storage
           .from('ticket-templates')
@@ -161,8 +162,10 @@ Deno.serve(async (req) => {
       if (ticket.event_ticket_tiers?.name && ticket.events) {
         ticket.events.tier_name = ticket.event_ticket_tiers.name;
       }
-      // Expose tier background color for the viewer
-      if (ticket.event_ticket_tiers?.background_color) {
+      // Expose tier background color for the viewer (kiosk overrides)
+      if (ticket.is_kiosk && ticket.events?.kiosk_ticket_background_color) {
+        ticket.tier_background_color = ticket.events.kiosk_ticket_background_color;
+      } else if (ticket.event_ticket_tiers?.background_color) {
         ticket.tier_background_color = ticket.event_ticket_tiers.background_color;
       }
 

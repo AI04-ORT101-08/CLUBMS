@@ -401,6 +401,8 @@ export type Database = {
           kiosk_enabled: boolean
           kiosk_password_hash: string | null
           kiosk_price: number | null
+          kiosk_ticket_background_color: string | null
+          kiosk_ticket_template_url: string | null
           location: string | null
           max_participants: number | null
           qr_position: Json | null
@@ -432,6 +434,8 @@ export type Database = {
           kiosk_enabled?: boolean
           kiosk_password_hash?: string | null
           kiosk_price?: number | null
+          kiosk_ticket_background_color?: string | null
+          kiosk_ticket_template_url?: string | null
           location?: string | null
           max_participants?: number | null
           qr_position?: Json | null
@@ -463,6 +467,8 @@ export type Database = {
           kiosk_enabled?: boolean
           kiosk_password_hash?: string | null
           kiosk_price?: number | null
+          kiosk_ticket_background_color?: string | null
+          kiosk_ticket_template_url?: string | null
           location?: string | null
           max_participants?: number | null
           qr_position?: Json | null
@@ -1840,6 +1846,7 @@ export type Database = {
           id: string
           is_checked_in: boolean
           is_fpt_student: boolean
+          is_kiosk: boolean
           qr_data: Json
           registration_id: string
           ticket_code: string
@@ -1859,6 +1866,7 @@ export type Database = {
           id?: string
           is_checked_in?: boolean
           is_fpt_student?: boolean
+          is_kiosk?: boolean
           qr_data: Json
           registration_id: string
           ticket_code: string
@@ -1878,6 +1886,7 @@ export type Database = {
           id?: string
           is_checked_in?: boolean
           is_fpt_student?: boolean
+          is_kiosk?: boolean
           qr_data?: Json
           registration_id?: string
           ticket_code?: string
