@@ -8,6 +8,9 @@ import { ArrowLeft, QrCode, Loader2, Stamp as StampIcon, Sparkles, Gift } from "
 import StampCard from "@/components/stamps/StampCard";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
+import { useIsMobile } from "@/hooks/use-mobile";
+import bgDesktop from "@/assets/bg-desktop.jpg";
+import bgMobile from "@/assets/bg-mobile.jpg";
 
 interface Campaign {
   id: string;
@@ -29,6 +32,8 @@ interface Stamp {
 
 export default function SpaceStamps() {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
+  const bgImage = isMobile ? bgMobile : bgDesktop;
   const [loading, setLoading] = useState(true);
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [stamps, setStamps] = useState<Stamp[]>([]);
@@ -86,7 +91,12 @@ export default function SpaceStamps() {
   const expired = campaign?.end_at && new Date(campaign.end_at) < new Date();
 
   return (
-    <div className="min-h-screen pb-32">
+    <div className="relative min-h-screen pb-32">
+      <div
+        className="fixed inset-0 bg-cover bg-center bg-no-repeat -z-10"
+        style={{ backgroundImage: `url(${bgImage})` }}
+      />
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm -z-10" />
       {/* Header */}
       <div className="sticky top-0 z-20 border-b border-white/10 bg-background/80 backdrop-blur-xl">
         <div className="container mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
