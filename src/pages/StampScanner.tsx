@@ -1,0 +1,134 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Html5Qrcode } from "html5-qrcode";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ArrowLeft, Loader2, Keyboard } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import StampClaimDialog from "@/components/stamps/StampClaimDialog";
+
+export default function StampScanner() {
+  const navigate = useNavigate();
+  const scannerRef = useRef<Html5Qrcode | null>(null);
+  const [starting, setStarting] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualToken, setManualToken] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{
+    stamp: { name: string; description?: string | null; image_url?: string | null };
+    alreadyClaimed: boolean;
+    isComplete: boolean;
+    completionMessage: string;
+  } | null>(null);
+  const lastScanRef = useRef<{ token: string; ts: number }>({ token: "", ts: 0 });
+
+  const handleToken = async (token: string) => {
+    const now = Date.now();
+    if (lastScanRef.current.token === token && now - lastScanRef.current.ts < 2000) return;
+    lastScanRef.current = { token, ts: now };
+    if (busy || result) return;
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.rpc("claim_stamp", { p_token: token });
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      const r = data as any;
+      setResult({
+        stamp: r.stamp,
+        alreadyClaimed: r.already_claimed,
+        isComplete: r.is_complete,
+        completionMessage: r.completion_message,
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    const id = "stamp-qr-reader";
+    const inst = new Html5Qrcode(id);
+    scannerRef.current = inst;
+    inst
+      .start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 260, height: 260 } },
+        (text) => handleToken(text.trim()),
+        () => {},
+      )
+      .then(() => setStarting(false))
+      .catch((e) => {
+        setStarting(false);
+        setError(e?.message || "Không thể mở camera. Hãy cấp quyền camera hoặc nhập mã thủ công.");
+      });
+    return () => {
+      inst.stop().catch(() => {}).finally(() => inst.clear().catch(() => {}));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const onConfirm = () => {
+    setResult(null);
+    toast.success("Đã thêm vào bộ sưu tập!");
+    navigate("/space/stamps");
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-black">
+      <div className="flex items-center justify-between p-4">
+        <Button size="icon" variant="ghost" className="text-white" onClick={() => navigate("/space/stamps")}>
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <span className="text-sm font-medium text-white">Quét QR</span>
+        <Button size="icon" variant="ghost" className="text-white" onClick={() => setManualOpen((o) => !o)}>
+          <Keyboard className="h-5 w-5" />
+        </Button>
+      </div>
+
+      <div className="relative flex-1">
+        <div id="stamp-qr-reader" className="absolute inset-0 [&_video]:h-full [&_video]:w-full [&_video]:object-cover" />
+        {starting && (
+          <div className="absolute inset-0 flex items-center justify-center text-white">
+            <Loader2 className="h-6 w-6 animate-spin" />
+          </div>
+        )}
+        {error && (
+          <div className="absolute inset-x-4 top-20 rounded-xl bg-destructive/20 p-3 text-center text-sm text-white">
+            {error}
+          </div>
+        )}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="h-64 w-64 rounded-2xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.4)]" />
+        </div>
+      </div>
+
+      {manualOpen && (
+        <div className="space-y-2 border-t border-white/10 bg-black/80 p-4">
+          <p className="text-xs text-white/70">Nhập mã token thủ công:</p>
+          <div className="flex gap-2">
+            <Input
+              value={manualToken}
+              onChange={(e) => setManualToken(e.target.value)}
+              className="bg-white/10 text-white"
+              placeholder="Token..."
+            />
+            <Button onClick={() => handleToken(manualToken.trim())} disabled={!manualToken || busy}>
+              Gửi
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <StampClaimDialog
+        open={!!result}
+        onOpenChange={(o) => !o && setResult(null)}
+        stamp={result?.stamp ?? null}
+        alreadyClaimed={result?.alreadyClaimed ?? false}
+        onConfirm={onConfirm}
+      />
+    </div>
+  );
+}
