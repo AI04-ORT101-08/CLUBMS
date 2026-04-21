@@ -81,6 +81,27 @@ export const initAntiDevtools = () => {
   // Skip in dev mode to allow debugging
   if (import.meta.env.DEV) return;
 
+  // Skip when running inside an iframe (e.g., Lovable preview/editor).
+  // outerWidth/innerWidth diff detection gives false positives in iframes
+  // because outerWidth refers to the parent browser window.
+  try {
+    if (window.self !== window.top) return;
+  } catch {
+    // Cross-origin access throws → definitely in an iframe, skip.
+    return;
+  }
+
+  // Skip on Lovable preview/staging hosts
+  const host = window.location.hostname;
+  if (
+    host.endsWith(".lovable.app") ||
+    host.endsWith(".lovable.dev") ||
+    host === "localhost" ||
+    host === "127.0.0.1"
+  ) {
+    return;
+  }
+
   // Block keyboard shortcuts
   window.addEventListener("keydown", (e) => {
     const key = e.key?.toLowerCase();
