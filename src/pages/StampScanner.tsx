@@ -12,6 +12,7 @@ export default function StampScanner() {
   const navigate = useNavigate();
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const [starting, setStarting] = useState(true);
+  const [isScanning, setIsScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [manualOpen, setManualOpen] = useState(false);
   const [manualToken, setManualToken] = useState("");
@@ -49,33 +50,59 @@ export default function StampScanner() {
     }
   };
 
-  useEffect(() => {
-    const id = "stamp-qr-reader";
-    const inst = new Html5Qrcode(id);
-    scannerRef.current = inst;
-    const containerWidth = scannerContainerRef.current?.offsetWidth ?? 320;
-    const qrboxSize = Math.floor(containerWidth * 0.78);
-    inst
-      .start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: { width: qrboxSize, height: qrboxSize } },
-        (text) => handleToken(text.trim()),
-        () => {},
-      )
-      .then(() => setStarting(false))
-      .catch((e) => {
-        setStarting(false);
-        setError(e?.message || "Không thể mở camera. Hãy cấp quyền camera hoặc nhập mã thủ công.");
-      });
-    return () => {
+  const stopScanner = async () => {
+    if (scannerRef.current) {
       try {
-        const p = inst.stop() as unknown as Promise<void> | void;
-        if (p && typeof (p as Promise<void>).then === "function") {
-          (p as Promise<void>).then(() => inst.clear()).catch(() => {});
-        } else {
-          try { inst.clear(); } catch {}
-        }
+        await scannerRef.current.stop();
       } catch {}
+      try {
+        scannerRef.current.clear();
+      } catch {}
+      scannerRef.current = null;
+    }
+    setIsScanning(false);
+  };
+
+  const startScanner = async () => {
+    if (!scannerContainerRef.current || scannerRef.current) return;
+
+    try {
+      setStarting(true);
+      setError(null);
+
+      const scanner = new Html5Qrcode("stamp-qr-reader");
+      scannerRef.current = scanner;
+      const containerWidth = scannerContainerRef.current.offsetWidth;
+      const qrboxSize = Math.floor(containerWidth * 0.6);
+
+      await scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: qrboxSize, height: qrboxSize }, aspectRatio: 1 },
+        (decodedText) => {
+          void stopScanner();
+          void handleToken(decodedText.trim());
+        },
+        () => {},
+      );
+
+      setIsScanning(true);
+      setStarting(false);
+    } catch (e: any) {
+      setStarting(false);
+      setIsScanning(false);
+      scannerRef.current = null;
+      setError(e?.message || "Không thể mở camera. Hãy cấp quyền camera hoặc nhập mã thủ công.");
+    }
+  };
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void startScanner();
+    }, 100);
+
+    return () => {
+      window.clearTimeout(timer);
+      void stopScanner();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -98,38 +125,28 @@ export default function StampScanner() {
         </Button>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-5 pb-10 pt-2">
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-5 pb-10 pt-2">
         <div
+          id="stamp-qr-reader"
           ref={scannerContainerRef}
-          className="relative aspect-square w-full max-w-[320px] overflow-hidden rounded-[28px] bg-black"
+          className="relative w-full max-w-[320px] aspect-square overflow-hidden rounded-[28px] bg-black [&>div]:!border-none [&_video]:!object-cover [&_#qr-shaded-region]:!border-[40px] [&_#qr-shaded-region]:!border-solid [&_#html5-qrcode-anchor-scan-type-change]:!hidden [&_#html5-qrcode-button-camera-permission]:!hidden [&_#html5-qrcode-button-camera-start]:!hidden [&_#html5-qrcode-button-camera-stop]:!hidden [&_img]:!hidden"
         >
-          <div
-            id="stamp-qr-reader"
-            className="absolute inset-0 [&>div]:!h-full [&>div]:!w-full [&>div]:!border-none [&_video]:!absolute [&_video]:!left-1/2 [&_video]:!top-1/2 [&_video]:!min-h-full [&_video]:!min-w-full [&_video]:!h-auto [&_video]:!w-auto [&_video]:!-translate-x-1/2 [&_video]:!-translate-y-1/2 [&_video]:!object-cover [&_#qr-shaded-region]:!border-0 [&_img]:hidden"
-          />
-
           {starting ? (
-            <div className="absolute inset-0 flex items-center justify-center text-white">
+            <div className="absolute inset-0 z-10 flex items-center justify-center text-white">
               <Loader2 className="h-6 w-6 animate-spin" />
             </div>
           ) : null}
 
           {error ? (
-            <div className="absolute inset-x-4 top-4 rounded-xl bg-destructive/20 p-3 text-center text-sm text-white">
+            <div className="absolute inset-x-4 top-4 z-10 rounded-xl bg-destructive/20 p-3 text-center text-sm text-white">
               {error}
             </div>
           ) : null}
-
-          <div className="pointer-events-none absolute inset-0 rounded-[28px] border-2 border-white/80" />
-          <div className="pointer-events-none absolute inset-0">
-            <div className="absolute left-0 top-0 h-12 w-12 border-l-4 border-t-4 border-white/90" />
-            <div className="absolute right-0 top-0 h-12 w-12 border-r-4 border-t-4 border-white/90" />
-            <div className="absolute bottom-0 left-0 h-12 w-12 border-b-4 border-l-4 border-white/90" />
-            <div className="absolute bottom-0 right-0 h-12 w-12 border-b-4 border-r-4 border-white/90" />
-          </div>
         </div>
 
-        <p className="text-center text-sm text-white/70">Đưa mã QR vào chính giữa khung để quét</p>
+        <p className="text-center text-sm text-white/70">
+          {isScanning ? "Đưa mã QR vào khung hình để quét" : "Đang khởi động camera..."}
+        </p>
       </div>
 
       {manualOpen ? (
