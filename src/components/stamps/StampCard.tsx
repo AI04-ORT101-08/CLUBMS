@@ -1,4 +1,4 @@
-import { Lock, HelpCircle } from "lucide-react";
+import { Lock } from "lucide-react";
 
 interface Props {
   name: string;
@@ -22,7 +22,7 @@ export default function StampCard({ name, imageUrl, isHidden, collected, onClick
           src={imageUrl}
           alt={collected ? name : "Locked"}
           className={`h-full w-full object-cover transition ${
-            showHidden ? "blur-xl scale-110 grayscale" : showBlur ? "blur-md grayscale opacity-60" : ""
+            showHidden ? "blur-md scale-105 grayscale opacity-70" : showBlur ? "blur-md grayscale opacity-60" : ""
           }`}
         />
       ) : (
@@ -30,18 +30,14 @@ export default function StampCard({ name, imageUrl, isHidden, collected, onClick
           —
         </div>
       )}
-      {!collected && (
+      {!collected && !showHidden && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-          {showHidden ? (
-            <HelpCircle className="h-8 w-8 text-white/80" strokeWidth={2.5} />
-          ) : (
-            <Lock className="h-6 w-6 text-white/80" />
-          )}
+          <Lock className="h-6 w-6 text-white/80" />
         </div>
       )}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2">
         <p className="truncate text-center text-xs font-medium text-white">
-          {showHidden ? "Bí mật" : name}
+          {showHidden ? "" : name}
         </p>
       </div>
     </button>
