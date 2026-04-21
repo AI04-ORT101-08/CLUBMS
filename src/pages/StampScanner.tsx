@@ -107,16 +107,19 @@ export default function StampScanner() {
             id="stamp-qr-reader"
             className="absolute inset-0 [&>div]:!h-full [&>div]:!w-full [&>div]:!border-none [&_video]:!absolute [&_video]:!left-1/2 [&_video]:!top-1/2 [&_video]:!min-h-full [&_video]:!min-w-full [&_video]:!h-auto [&_video]:!w-auto [&_video]:!-translate-x-1/2 [&_video]:!-translate-y-1/2 [&_video]:!object-cover [&_#qr-shaded-region]:!border-0 [&_img]:hidden"
           />
-          {starting && (
+
+          {starting ? (
             <div className="absolute inset-0 flex items-center justify-center text-white">
               <Loader2 className="h-6 w-6 animate-spin" />
             </div>
-          )}
-          {error && (
+          ) : null}
+
+          {error ? (
             <div className="absolute inset-x-4 top-4 rounded-xl bg-destructive/20 p-3 text-center text-sm text-white">
               {error}
             </div>
-          )}
+          ) : null}
+
           <div className="pointer-events-none absolute inset-0 rounded-[28px] border-2 border-white/80" />
           <div className="pointer-events-none absolute inset-0">
             <div className="absolute left-0 top-0 h-12 w-12 border-l-4 border-t-4 border-white/90" />
@@ -125,10 +128,11 @@ export default function StampScanner() {
             <div className="absolute bottom-0 right-0 h-12 w-12 border-b-4 border-r-4 border-white/90" />
           </div>
         </div>
+
         <p className="text-center text-sm text-white/70">Đưa mã QR vào chính giữa khung để quét</p>
       </div>
 
-      {manualOpen && (
+      {manualOpen ? (
         <div className="space-y-2 border-t border-white/10 bg-black/80 p-4">
           <p className="text-xs text-white/70">Nhập mã token thủ công:</p>
           <div className="flex gap-2">
@@ -143,7 +147,7 @@ export default function StampScanner() {
             </Button>
           </div>
         </div>
-      )}
+      ) : null}
 
       <StampClaimDialog
         open={!!result}
