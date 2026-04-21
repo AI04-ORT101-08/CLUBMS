@@ -65,7 +65,14 @@ export default function StampScanner() {
         setError(e?.message || "Không thể mở camera. Hãy cấp quyền camera hoặc nhập mã thủ công.");
       });
     return () => {
-      inst.stop().catch(() => {}).finally(() => inst.clear().catch(() => {}));
+      try {
+        const p = inst.stop() as unknown as Promise<void> | void;
+        if (p && typeof (p as Promise<void>).then === "function") {
+          (p as Promise<void>).then(() => inst.clear()).catch(() => {});
+        } else {
+          try { inst.clear(); } catch {}
+        }
+      } catch {}
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
