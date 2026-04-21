@@ -95,8 +95,11 @@ export default function StampScanner() {
         </Button>
       </div>
 
-      <div className="relative flex-1">
-        <div id="stamp-qr-reader" className="absolute inset-0 [&_video]:h-full [&_video]:w-full [&_video]:object-cover" />
+      <div className="relative flex-1 overflow-hidden">
+        <div
+          id="stamp-qr-reader"
+          className="absolute inset-0 [&>div]:!h-full [&>div]:!w-full [&_video]:!h-full [&_video]:!w-full [&_video]:!object-cover [&_img]:hidden"
+        />
         {starting && (
           <div className="absolute inset-0 flex items-center justify-center text-white">
             <Loader2 className="h-6 w-6 animate-spin" />
