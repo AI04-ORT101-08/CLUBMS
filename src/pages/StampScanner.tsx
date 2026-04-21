@@ -126,7 +126,6 @@ export default function StampScanner() {
           </div>
         </div>
         <p className="text-center text-sm text-white/70">Đưa mã QR vào chính giữa khung để quét</p>
-        </div>
       </div>
 
       {manualOpen && (
