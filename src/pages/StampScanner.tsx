@@ -71,7 +71,7 @@ export default function StampScanner() {
       setStarting(true);
       setError(null);
 
-      const scanner = new Html5Qrcode(scannerMountRef.current);
+      const scanner = new Html5Qrcode("stamp-qr-reader-mount");
       scannerRef.current = scanner;
       const containerWidth = scannerContainerRef.current.offsetWidth;
       const qrboxSize = Math.floor(containerWidth * 0.6);
@@ -131,7 +131,7 @@ export default function StampScanner() {
           ref={scannerContainerRef}
           className="relative w-full max-w-[320px] aspect-square overflow-hidden rounded-[28px] bg-black [&>div]:!border-none [&_video]:!object-cover [&_#qr-shaded-region]:!border-[40px] [&_#qr-shaded-region]:!border-solid [&_#html5-qrcode-anchor-scan-type-change]:!hidden [&_#html5-qrcode-button-camera-permission]:!hidden [&_#html5-qrcode-button-camera-start]:!hidden [&_#html5-qrcode-button-camera-stop]:!hidden [&_img]:!hidden"
         >
-          <div ref={scannerMountRef} className="absolute inset-0" />
+          <div id="stamp-qr-reader-mount" ref={scannerMountRef} className="absolute inset-0" />
           {starting ? (
             <div className="absolute inset-0 z-10 flex items-center justify-center text-white">
               <Loader2 className="h-6 w-6 animate-spin" />
