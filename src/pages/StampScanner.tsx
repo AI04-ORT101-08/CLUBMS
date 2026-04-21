@@ -54,11 +54,11 @@ export default function StampScanner() {
     const inst = new Html5Qrcode(id);
     scannerRef.current = inst;
     const containerWidth = scannerContainerRef.current?.offsetWidth ?? 320;
-    const qrboxSize = Math.floor(containerWidth * 0.72);
+    const qrboxSize = Math.floor(containerWidth * 0.78);
     inst
       .start(
         { facingMode: "environment" },
-        { fps: 10, qrbox: { width: qrboxSize, height: qrboxSize }, aspectRatio: 1 },
+        { fps: 10, qrbox: { width: qrboxSize, height: qrboxSize } },
         (text) => handleToken(text.trim()),
         () => {},
       )
@@ -98,28 +98,34 @@ export default function StampScanner() {
         </Button>
       </div>
 
-      <div className="flex flex-1 items-center justify-center px-5 pb-10 pt-2">
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-5 pb-10 pt-2">
         <div
           ref={scannerContainerRef}
-          className="relative w-full max-w-sm overflow-hidden rounded-[28px] bg-black aspect-[3/4]"
+          className="relative aspect-square w-full max-w-[320px] overflow-hidden rounded-[28px] bg-black"
         >
           <div
             id="stamp-qr-reader"
-            className="absolute inset-0 [&>div]:!h-full [&>div]:!w-full [&>div]:!border-none [&_video]:!h-full [&_video]:!w-full [&_video]:!object-cover [&_#qr-shaded-region]:!border-0 [&_img]:hidden"
+            className="absolute inset-0 [&>div]:!h-full [&>div]:!w-full [&>div]:!border-none [&_video]:!absolute [&_video]:!left-1/2 [&_video]:!top-1/2 [&_video]:!min-h-full [&_video]:!min-w-full [&_video]:!h-auto [&_video]:!w-auto [&_video]:!-translate-x-1/2 [&_video]:!-translate-y-1/2 [&_video]:!object-cover [&_#qr-shaded-region]:!border-0 [&_img]:hidden"
           />
-        {starting && (
-          <div className="absolute inset-0 flex items-center justify-center text-white">
-            <Loader2 className="h-6 w-6 animate-spin" />
+          {starting && (
+            <div className="absolute inset-0 flex items-center justify-center text-white">
+              <Loader2 className="h-6 w-6 animate-spin" />
+            </div>
+          )}
+          {error && (
+            <div className="absolute inset-x-4 top-4 rounded-xl bg-destructive/20 p-3 text-center text-sm text-white">
+              {error}
+            </div>
+          )}
+          <div className="pointer-events-none absolute inset-0 rounded-[28px] border-2 border-white/80" />
+          <div className="pointer-events-none absolute inset-0">
+            <div className="absolute left-0 top-0 h-12 w-12 border-l-4 border-t-4 border-white/90" />
+            <div className="absolute right-0 top-0 h-12 w-12 border-r-4 border-t-4 border-white/90" />
+            <div className="absolute bottom-0 left-0 h-12 w-12 border-b-4 border-l-4 border-white/90" />
+            <div className="absolute bottom-0 right-0 h-12 w-12 border-b-4 border-r-4 border-white/90" />
           </div>
-        )}
-        {error && (
-          <div className="absolute inset-x-4 top-20 rounded-xl bg-destructive/20 p-3 text-center text-sm text-white">
-            {error}
-          </div>
-        )}
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-64 w-64 rounded-2xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.42)]" />
         </div>
+        <p className="text-center text-sm text-white/70">Đưa mã QR vào chính giữa khung để quét</p>
         </div>
       </div>
 
