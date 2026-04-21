@@ -1975,6 +1975,166 @@ export type Database = {
           },
         ]
       }
+      stamp_campaigns: {
+        Row: {
+          completion_message: string
+          cover_image_url: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          end_at: string | null
+          id: string
+          is_active: boolean
+          name: string
+          start_at: string | null
+          total_stamps: number
+          updated_at: string
+        }
+        Insert: {
+          completion_message?: string
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_at?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          start_at?: string | null
+          total_stamps?: number
+          updated_at?: string
+        }
+        Update: {
+          completion_message?: string
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_at?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          start_at?: string | null
+          total_stamps?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      stamp_claims: {
+        Row: {
+          campaign_id: string
+          claimed_at: string
+          id: string
+          stamp_id: string
+          user_id: string
+        }
+        Insert: {
+          campaign_id: string
+          claimed_at?: string
+          id?: string
+          stamp_id: string
+          user_id: string
+        }
+        Update: {
+          campaign_id?: string
+          claimed_at?: string
+          id?: string
+          stamp_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stamp_claims_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "stamp_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stamp_claims_stamp_id_fkey"
+            columns: ["stamp_id"]
+            isOneToOne: false
+            referencedRelation: "stamps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stamp_completions: {
+        Row: {
+          campaign_id: string
+          completed_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          campaign_id: string
+          completed_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          campaign_id?: string
+          completed_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stamp_completions_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "stamp_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stamps: {
+        Row: {
+          campaign_id: string
+          claim_token: string
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          is_hidden: boolean
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          campaign_id: string
+          claim_token: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_hidden?: boolean
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          campaign_id?: string
+          claim_token?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_hidden?: boolean
+          name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stamps_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "stamp_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -2358,6 +2518,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_stamp: { Args: { p_token: string }; Returns: Json }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
