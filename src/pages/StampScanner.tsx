@@ -18,6 +18,7 @@ export default function StampScanner() {
   const [manualToken, setManualToken] = useState("");
   const [busy, setBusy] = useState(false);
   const scannerContainerRef = useRef<HTMLDivElement | null>(null);
+  const scannerMountRef = useRef<HTMLDivElement | null>(null);
   const [result, setResult] = useState<{
     stamp: { name: string; description?: string | null; image_url?: string | null };
     alreadyClaimed: boolean;
@@ -64,13 +65,13 @@ export default function StampScanner() {
   };
 
   const startScanner = async () => {
-    if (!scannerContainerRef.current || scannerRef.current) return;
+    if (!scannerContainerRef.current || !scannerMountRef.current || scannerRef.current) return;
 
     try {
       setStarting(true);
       setError(null);
 
-      const scanner = new Html5Qrcode("stamp-qr-reader");
+      const scanner = new Html5Qrcode("stamp-qr-reader-mount");
       scannerRef.current = scanner;
       const containerWidth = scannerContainerRef.current.offsetWidth;
       const qrboxSize = Math.floor(containerWidth * 0.6);
@@ -127,10 +128,10 @@ export default function StampScanner() {
 
       <div className="flex flex-1 flex-col items-center justify-center gap-4 px-5 pb-10 pt-2">
         <div
-          id="stamp-qr-reader"
           ref={scannerContainerRef}
           className="relative w-full max-w-[320px] aspect-square overflow-hidden rounded-[28px] bg-black [&>div]:!border-none [&_video]:!object-cover [&_#qr-shaded-region]:!border-[40px] [&_#qr-shaded-region]:!border-solid [&_#html5-qrcode-anchor-scan-type-change]:!hidden [&_#html5-qrcode-button-camera-permission]:!hidden [&_#html5-qrcode-button-camera-start]:!hidden [&_#html5-qrcode-button-camera-stop]:!hidden [&_img]:!hidden"
         >
+          <div id="stamp-qr-reader-mount" ref={scannerMountRef} className="absolute inset-0" />
           {starting ? (
             <div className="absolute inset-0 z-10 flex items-center justify-center text-white">
               <Loader2 className="h-6 w-6 animate-spin" />
