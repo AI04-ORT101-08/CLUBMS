@@ -559,6 +559,44 @@ const Kiosk = () => {
   return (
     <div className="fixed inset-0 overflow-y-auto bg-background/80 backdrop-blur-xl p-4 lg:p-6">
       <WarningDialog />
+      <AlertDialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Lock className="h-5 w-5 text-primary" />
+              Xác nhận đăng xuất Kiosk
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Vui lòng nhập lại mật khẩu Kiosk để xác nhận đăng xuất khỏi phiên này.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-2 py-2">
+            <Label htmlFor="logout-password">Mật khẩu Kiosk</Label>
+            <Input
+              id="logout-password"
+              type="password"
+              value={logoutPassword}
+              onChange={(e) => setLogoutPassword(e.target.value.toUpperCase())}
+              placeholder="Nhập mật khẩu"
+              className="h-12 text-center text-xl tracking-widest font-mono"
+              onKeyDown={(e) => e.key === "Enter" && !isVerifyingLogout && confirmLogout()}
+              autoFocus
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isVerifyingLogout}>Hủy</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                confirmLogout();
+              }}
+              disabled={isVerifyingLogout || !logoutPassword}
+            >
+              {isVerifyingLogout ? "Đang xác thực..." : "Đăng xuất"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {/* Header */}
       <div className="max-w-6xl mx-auto mb-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
