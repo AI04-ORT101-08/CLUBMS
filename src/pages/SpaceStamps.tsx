@@ -8,6 +8,7 @@ import { ArrowLeft, QrCode, Loader2, Stamp as StampIcon, Sparkles, Gift } from "
 import StampCard from "@/components/stamps/StampCard";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
+import GlassBackground from "@/components/GlassBackground";
 
 interface Campaign {
   id: string;
@@ -86,7 +87,8 @@ export default function SpaceStamps() {
   const expired = campaign?.end_at && new Date(campaign.end_at) < new Date();
 
   return (
-    <div className="min-h-screen pb-32">
+    <div className="relative min-h-screen pb-32">
+      <GlassBackground />
       {/* Header */}
       <div className="sticky top-0 z-20 border-b border-white/10 bg-background/80 backdrop-blur-xl">
         <div className="container mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
