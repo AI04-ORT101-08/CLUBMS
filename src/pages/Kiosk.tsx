@@ -18,6 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogAction,
+  AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
 
 interface KioskData {
@@ -64,6 +65,10 @@ const Kiosk = () => {
   const [inactivityCountdown, setInactivityCountdown] = useState(INACTIVITY_TIMEOUT);
   const [showWarning, setShowWarning] = useState(false);
   const [successCountdown, setSuccessCountdown] = useState(SUCCESS_COUNTDOWN);
+
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [logoutPassword, setLogoutPassword] = useState("");
+  const [isVerifyingLogout, setIsVerifyingLogout] = useState(false);
 
   const inactivityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -314,10 +319,39 @@ const Kiosk = () => {
   };
 
   const handleLogout = () => {
-    sessionStorage.removeItem("authenticatedKiosk");
-    setAuthenticatedKiosk(null);
-    setPassword("");
-    resetForm();
+    setLogoutPassword("");
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = async () => {
+    const targetId = authenticatedKiosk?.id;
+    const trimmed = logoutPassword.trim();
+    if (!targetId || !trimmed) {
+      toast.error("Vui lòng nhập mật khẩu Kiosk");
+      return;
+    }
+    setIsVerifyingLogout(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("verify-kiosk-password", {
+        body: { eventId: targetId, password: trimmed },
+      });
+      if (error) throw error;
+      if (data?.success) {
+        sessionStorage.removeItem("authenticatedKiosk");
+        setAuthenticatedKiosk(null);
+        setPassword("");
+        resetForm();
+        setShowLogoutConfirm(false);
+        setLogoutPassword("");
+        toast.success("Đã đăng xuất Kiosk");
+      } else {
+        toast.error(data?.error || "Mật khẩu không đúng");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Không thể xác thực");
+    } finally {
+      setIsVerifyingLogout(false);
+    }
   };
 
   const generateTransactionCode = () => {
@@ -525,6 +559,44 @@ const Kiosk = () => {
   return (
     <div className="fixed inset-0 overflow-y-auto bg-background/80 backdrop-blur-xl p-4 lg:p-6">
       <WarningDialog />
+      <AlertDialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Lock className="h-5 w-5 text-primary" />
+              Xác nhận đăng xuất Kiosk
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Vui lòng nhập lại mật khẩu Kiosk để xác nhận đăng xuất khỏi phiên này.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-2 py-2">
+            <Label htmlFor="logout-password">Mật khẩu Kiosk</Label>
+            <Input
+              id="logout-password"
+              type="password"
+              value={logoutPassword}
+              onChange={(e) => setLogoutPassword(e.target.value.toUpperCase())}
+              placeholder="Nhập mật khẩu"
+              className="h-12 text-center text-xl tracking-widest font-mono"
+              onKeyDown={(e) => e.key === "Enter" && !isVerifyingLogout && confirmLogout()}
+              autoFocus
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isVerifyingLogout}>Hủy</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                confirmLogout();
+              }}
+              disabled={isVerifyingLogout || !logoutPassword}
+            >
+              {isVerifyingLogout ? "Đang xác thực..." : "Đăng xuất"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {/* Header */}
       <div className="max-w-6xl mx-auto mb-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
