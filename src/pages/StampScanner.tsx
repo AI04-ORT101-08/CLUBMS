@@ -16,6 +16,7 @@ export default function StampScanner() {
   const [manualOpen, setManualOpen] = useState(false);
   const [manualToken, setManualToken] = useState("");
   const [busy, setBusy] = useState(false);
+  const scannerContainerRef = useRef<HTMLDivElement | null>(null);
   const [result, setResult] = useState<{
     stamp: { name: string; description?: string | null; image_url?: string | null };
     alreadyClaimed: boolean;
@@ -52,10 +53,12 @@ export default function StampScanner() {
     const id = "stamp-qr-reader";
     const inst = new Html5Qrcode(id);
     scannerRef.current = inst;
+    const containerWidth = scannerContainerRef.current?.offsetWidth ?? 320;
+    const qrboxSize = Math.floor(containerWidth * 0.72);
     inst
       .start(
         { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 260, height: 260 } },
+        { fps: 10, qrbox: { width: qrboxSize, height: qrboxSize }, aspectRatio: 1 },
         (text) => handleToken(text.trim()),
         () => {},
       )
@@ -95,11 +98,15 @@ export default function StampScanner() {
         </Button>
       </div>
 
-      <div className="relative flex-1 overflow-hidden">
+      <div className="flex flex-1 items-center justify-center px-5 pb-10 pt-2">
         <div
-          id="stamp-qr-reader"
-          className="absolute inset-0 [&>div]:!h-full [&>div]:!w-full [&_video]:!h-full [&_video]:!w-full [&_video]:!object-cover [&_img]:hidden"
-        />
+          ref={scannerContainerRef}
+          className="relative w-full max-w-sm overflow-hidden rounded-[28px] bg-black aspect-[3/4]"
+        >
+          <div
+            id="stamp-qr-reader"
+            className="absolute inset-0 [&>div]:!h-full [&>div]:!w-full [&>div]:!border-none [&_video]:!h-full [&_video]:!w-full [&_video]:!object-cover [&_#qr-shaded-region]:!border-0 [&_img]:hidden"
+          />
         {starting && (
           <div className="absolute inset-0 flex items-center justify-center text-white">
             <Loader2 className="h-6 w-6 animate-spin" />
@@ -111,7 +118,8 @@ export default function StampScanner() {
           </div>
         )}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-64 w-64 rounded-2xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.4)]" />
+          <div className="h-64 w-64 rounded-2xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.42)]" />
+        </div>
         </div>
       </div>
 
