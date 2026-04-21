@@ -18,6 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogAction,
+  AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
 
 interface KioskData {
@@ -64,6 +65,10 @@ const Kiosk = () => {
   const [inactivityCountdown, setInactivityCountdown] = useState(INACTIVITY_TIMEOUT);
   const [showWarning, setShowWarning] = useState(false);
   const [successCountdown, setSuccessCountdown] = useState(SUCCESS_COUNTDOWN);
+
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [logoutPassword, setLogoutPassword] = useState("");
+  const [isVerifyingLogout, setIsVerifyingLogout] = useState(false);
 
   const inactivityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -314,10 +319,39 @@ const Kiosk = () => {
   };
 
   const handleLogout = () => {
-    sessionStorage.removeItem("authenticatedKiosk");
-    setAuthenticatedKiosk(null);
-    setPassword("");
-    resetForm();
+    setLogoutPassword("");
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = async () => {
+    const targetId = authenticatedKiosk?.id;
+    const trimmed = logoutPassword.trim();
+    if (!targetId || !trimmed) {
+      toast.error("Vui lòng nhập mật khẩu Kiosk");
+      return;
+    }
+    setIsVerifyingLogout(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("verify-kiosk-password", {
+        body: { eventId: targetId, password: trimmed },
+      });
+      if (error) throw error;
+      if (data?.success) {
+        sessionStorage.removeItem("authenticatedKiosk");
+        setAuthenticatedKiosk(null);
+        setPassword("");
+        resetForm();
+        setShowLogoutConfirm(false);
+        setLogoutPassword("");
+        toast.success("Đã đăng xuất Kiosk");
+      } else {
+        toast.error(data?.error || "Mật khẩu không đúng");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Không thể xác thực");
+    } finally {
+      setIsVerifyingLogout(false);
+    }
   };
 
   const generateTransactionCode = () => {
