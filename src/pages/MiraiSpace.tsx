@@ -3161,6 +3161,12 @@ const MiraiSpace = () => {
                     <Gamepad2 className="h-4 w-4" /> Quiz Minigame
                   </button>
                   <button
+                    onClick={() => navigate("/space/stamps")}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-orange-400 hover:bg-gray-800" : "text-orange-600 hover:bg-orange-50"}`}
+                  >
+                    <Stamp className="h-4 w-4" /> Stamp Collect
+                  </button>
+                  <button
                     onClick={() => navigate("/donate")}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
                   >
