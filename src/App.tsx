@@ -55,6 +55,10 @@ import DiscordAuth from "./pages/DiscordAuth";
 import Unsubscribe from "./pages/Unsubscribe";
 import SpaceQuiz from "./pages/SpaceQuiz";
 import QuizAdmin from "./pages/QuizAdmin";
+import SpaceStamps from "./pages/SpaceStamps";
+import StampScanner from "./pages/StampScanner";
+import StampAdmin from "./pages/StampAdmin";
+import StampCampaignDetail from "./pages/StampCampaignDetail";
 import Footer from "./components/Footer";
 import BugReportBubble from "./components/BugReportBubble";
 import PageTransition from "./components/PageTransition";
@@ -106,7 +110,11 @@ const AnimatedRoutes = () => {
         <Route path="/space/buy-tickets" element={<P><SpaceBuyTicketsPage /></P>} />
         <Route path="/space/my-tickets" element={<P><SpaceMyTicketsPage /></P>} />
         <Route path="/space/quiz" element={<P><SpaceQuiz /></P>} />
+        <Route path="/space/stamps" element={<P><SpaceStamps /></P>} />
+        <Route path="/space/stamps/scan" element={<P><StampScanner /></P>} />
         <Route path="/admin/quiz" element={<ProtectedRoute requireAdmin><P><QuizAdmin /></P></ProtectedRoute>} />
+        <Route path="/admin/stamps" element={<ProtectedRoute requireAdmin><P><StampAdmin /></P></ProtectedRoute>} />
+        <Route path="/admin/stamps/:campaignId" element={<ProtectedRoute requireAdmin><P><StampCampaignDetail /></P></ProtectedRoute>} />
         <Route path="/bug-reports" element={<ProtectedRoute requireAdmin><P><BugReports /></P></ProtectedRoute>} />
         <Route path="/bug-reports/:id" element={<ProtectedRoute requireAdmin><P><BugReportDetail /></P></ProtectedRoute>} />
         <Route path="/speaker-admin" element={<ProtectedRoute requireAdmin><P><SpeakerAdmin /></P></ProtectedRoute>} />
