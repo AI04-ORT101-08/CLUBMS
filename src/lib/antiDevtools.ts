@@ -113,7 +113,6 @@ export const initAntiDevtools = () => {
     ) {
       e.preventDefault();
       e.stopPropagation();
-      trigger();
     }
   });
 
