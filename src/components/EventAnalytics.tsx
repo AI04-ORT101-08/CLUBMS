@@ -831,10 +831,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
           <DialogHeader>
             <DialogTitle>Đồng bộ Google Sheets</DialogTitle>
             <DialogDescription>
-              {(() => {
-                const cfg = getStoredConfig();
-                return cfg ? <>Đang sync với sheet <strong>{cfg.sheetName}</strong>. Bạn muốn làm gì?</> : null;
-              })()}
+              Đang sync với sheet <strong>{getStoredConfig()?.sheetName || ""}</strong>. Bạn muốn làm gì?
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-2 py-2">
