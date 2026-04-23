@@ -221,8 +221,11 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
   const buildTabsData = (regs: any[]) => {
     const fptRegs = regs.filter((r: any) => r.payment_method === "fpt_student");
     const otherRegs = regs.filter((r: any) => r.payment_method !== "fpt_student");
-    const sepayRegs = regs.filter((r: any) => r.payment_method === "sepay" || !r.payment_method);
     const manualRegs = regs.filter((r: any) => r.payment_method === "manual");
+    const sepayRegs = regs.filter(
+      (r: any) =>
+        r.payment_method !== "manual" && r.payment_method !== "fpt_student"
+    );
 
     // Đếm số VÉ thực tế (không phải số đơn) — fallback về quantity nếu chưa sinh vé
     const countTickets = (list: any[]) =>
@@ -231,9 +234,26 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
         return sum + (t.length > 0 ? t.length : (r.quantity || 0));
       }, 0);
 
-    const sepayTickets = countTickets(sepayRegs);
-    const fptTickets = countTickets(fptRegs);
     const manualTickets = countTickets(manualRegs);
+
+    // Trong đơn SePay vẫn có thể chứa lẫn vé FPT (flag is_fpt_student trên ticket).
+    // Phân loại từng ticket giống logic hiển thị trên web để số liệu khớp.
+    let sepayNormalTickets = 0;
+    let sepayFptTickets = 0;
+    sepayRegs.forEach((r: any) => {
+      const tickets = r.tickets || [];
+      if (tickets.length > 0) {
+        tickets.forEach((t: any) => {
+          if (t.is_fpt_student) sepayFptTickets += 1;
+          else sepayNormalTickets += 1;
+        });
+      } else {
+        sepayNormalTickets += r.quantity || 0;
+      }
+    });
+
+    const fptTickets = countTickets(fptRegs) + sepayFptTickets;
+    const sepayTickets = sepayNormalTickets;
     const totalTickets = sepayTickets + fptTickets + manualTickets;
 
     const revenue = regs.reduce((s, r) => s + (r.total_amount || 0), 0);
