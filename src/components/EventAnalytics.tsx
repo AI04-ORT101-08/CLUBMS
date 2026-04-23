@@ -201,7 +201,14 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
 
     setIsSyncing(true);
     try {
-      const exportData = registrations.filter((r: any) => r.payment_status !== "pending");
+      // Chỉ sync vé đã xác nhận thành công (completed) — bao gồm vé thường, FPT và thủ công.
+      // Loại bỏ pending/expired/cancelled/...
+      const exportData = registrations.filter((r: any) => r.payment_status === "completed");
+      if (exportData.length === 0) {
+        toast.error("Không có vé nào đã xác nhận để đồng bộ");
+        setIsSyncing(false);
+        return;
+      }
       const tabTitle = syncTabName.trim();
 
       // 1. Tạo tab mới (truyền tabTitle qua field `range`)
@@ -213,7 +220,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
 
       // 2. Build dữ liệu (giống file Excel, không kèm ảnh)
       const headers = [
-        "Tên", "Email", "SL", "Tổng tiền", "Loại vé", "Phương thức",
+        "Tên", "Email", "SL", "Tổng tiền", "Loại vé", "Hạng vé", "Phương thức",
         "Mã giao dịch", "Trạng thái", "Thời gian mua", "Mã vé", "Check-in",
       ];
       const overview: any[][] = [
@@ -235,18 +242,21 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
         const tickets = r.tickets || [];
         const ticketType = r.payment_method === "fpt_student" ? "SV FPT"
           : r.payment_method === "manual" ? "Thủ công" : "Thường";
+        const tierNames = Array.from(
+          new Set(tickets.map((t: any) => t.tier?.name).filter(Boolean))
+        ).join(", ");
         return [
           r.user_name || "",
           r.user_email || "",
           r.quantity || 0,
           r.total_amount || 0,
           ticketType,
+          tierNames,
           r.payment_method === "fpt_student" ? "Miễn phí"
             : r.payment_method === "manual" ? "Thủ công"
             : r.payment_method || "sepay",
           r.transaction_code || "",
-          r.payment_status === "completed" ? "Đã thanh toán"
-            : r.payment_status === "pending" ? "Chờ thanh toán" : r.payment_status,
+          "Đã thanh toán",
           format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
           tickets.map((t: any) => t.ticket_code).join(", "),
           tickets.map((t: any) => (t.is_checked_in ? "Đã check-in" : "Chưa")).join(", "),
