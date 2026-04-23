@@ -166,6 +166,117 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
 
   const [isExporting, setIsExporting] = useState(false);
 
+  // Sync to Google Sheets
+  const [syncDialogOpen, setSyncDialogOpen] = useState(false);
+  const [selectedSheetId, setSelectedSheetId] = useState<string>("");
+  const [syncTabName, setSyncTabName] = useState("");
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  const { data: googleSheets } = useQuery({
+    queryKey: ["google-sheets-list"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("google_sheets")
+        .select("id, sheet_id, name")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const openSyncDialog = () => {
+    const safeTitle = eventTitle.replace(/[\\/?*\[\]]/g, "").slice(0, 80);
+    setSyncTabName(`${safeTitle} - ${format(new Date(), "dd/MM HH:mm")}`);
+    setSelectedSheetId("");
+    setSyncDialogOpen(true);
+  };
+
+  const syncToGoogleSheets = async () => {
+    if (!registrations || !selectedSheetId || !syncTabName.trim()) {
+      toast.error("Vui lòng chọn sheet và đặt tên tab");
+      return;
+    }
+    const target = googleSheets?.find((s) => s.id === selectedSheetId);
+    if (!target) return;
+
+    setIsSyncing(true);
+    try {
+      const exportData = registrations.filter((r: any) => r.payment_status !== "pending");
+      const tabTitle = syncTabName.trim();
+
+      // 1. Tạo tab mới (truyền tabTitle qua field `range`)
+      const { data: addRes, error: addErr } = await supabase.functions.invoke("google-sheets", {
+        body: { action: "addSheet", sheetId: target.sheet_id, range: tabTitle },
+      });
+      if (addErr) throw addErr;
+      if (!addRes?.success) throw new Error(addRes?.error || "Không thể tạo tab");
+
+      // 2. Build dữ liệu (giống file Excel, không kèm ảnh)
+      const headers = [
+        "Tên", "Email", "SL", "Tổng tiền", "Loại vé", "Phương thức",
+        "Mã giao dịch", "Trạng thái", "Thời gian mua", "Mã vé", "Check-in",
+      ];
+      const overview: any[][] = [
+        ["Phân tích sự kiện", eventTitle],
+        ["Ngày xuất", format(new Date(), "dd/MM/yyyy HH:mm")],
+        [],
+        ["Tổng doanh thu", metrics.revenue],
+        ["Tổng vé bán", metrics.ticketsSold],
+        ["Người mua", metrics.buyers],
+        ["Đã check-in", metrics.checkedIn],
+        ["Vé thường", metrics.normalTickets],
+        ["Vé SV FPT", metrics.fptTickets],
+        ["Vé thủ công", metrics.manualTickets],
+        [],
+        headers,
+      ];
+
+      const rows = exportData.map((r: any) => {
+        const tickets = r.tickets || [];
+        const ticketType = r.payment_method === "fpt_student" ? "SV FPT"
+          : r.payment_method === "manual" ? "Thủ công" : "Thường";
+        return [
+          r.user_name || "",
+          r.user_email || "",
+          r.quantity || 0,
+          r.total_amount || 0,
+          ticketType,
+          r.payment_method === "fpt_student" ? "Miễn phí"
+            : r.payment_method === "manual" ? "Thủ công"
+            : r.payment_method || "sepay",
+          r.transaction_code || "",
+          r.payment_status === "completed" ? "Đã thanh toán"
+            : r.payment_status === "pending" ? "Chờ thanh toán" : r.payment_status,
+          format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
+          tickets.map((t: any) => t.ticket_code).join(", "),
+          tickets.map((t: any) => (t.is_checked_in ? "Đã check-in" : "Chưa")).join(", "),
+        ];
+      });
+
+      const allValues = [...overview, ...rows];
+
+      // 3. Ghi data
+      const { data: updRes, error: updErr } = await supabase.functions.invoke("google-sheets", {
+        body: {
+          action: "update",
+          sheetId: target.sheet_id,
+          range: `'${tabTitle}'!A1`,
+          values: allValues,
+        },
+      });
+      if (updErr) throw updErr;
+      if (!updRes?.success) throw new Error(updRes?.error || "Không thể ghi dữ liệu");
+
+      toast.success(`Đã đồng bộ ${rows.length} đơn vào tab "${tabTitle}"`);
+      setSyncDialogOpen(false);
+    } catch (e: any) {
+      console.error(e);
+      toast.error("Lỗi đồng bộ: " + (e?.message || "Không xác định"));
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   const BATCH_SIZE = 100;
 
   const buildWorkbook = async (regs: any[], partLabel?: string) => {
