@@ -198,7 +198,6 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
     },
   });
 
-  const openSyncDialog = () => {
   // Khi bấm "Sync Sheet" — nếu đã có config trước đó → mở popup chọn (Cập nhật / Đổi sheet)
   const handleSyncClick = () => {
     const existing = getStoredConfig();
