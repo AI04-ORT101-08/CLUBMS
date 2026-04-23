@@ -632,7 +632,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
               <Button variant="outline" size="sm" onClick={exportExcel} className="shrink-0" disabled={isExporting}>
                 <Download className="h-4 w-4 mr-1" /> {isExporting ? "Đang xuất..." : "Excel"}
               </Button>
-              <Button variant="outline" size="sm" onClick={openSyncDialog} className="shrink-0">
+              <Button variant="outline" size="sm" onClick={handleSyncClick} className="shrink-0">
                 <FileSpreadsheet className="h-4 w-4 mr-1" /> Sync Sheet
               </Button>
             </div>
@@ -777,9 +777,9 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
       <Dialog open={syncDialogOpen} onOpenChange={setSyncDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Đồng bộ sang Google Sheets</DialogTitle>
+            <DialogTitle>Thiết lập đồng bộ Google Sheets</DialogTitle>
             <DialogDescription>
-              Chọn Google Sheet đã liên kết. Một tab mới sẽ được tạo với dữ liệu phân tích sự kiện.
+              Chọn sheet đích. Hệ thống sẽ tạo 3 tab giống file Excel: Tổng quan, Vé thường &amp; Thủ công, Vé SV FPT.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
@@ -802,21 +802,74 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
               )}
             </div>
             <div className="space-y-2">
-              <Label>Tên tab mới</Label>
+              <Label>Tiền tố tên tab</Label>
               <Input
-                value={syncTabName}
-                onChange={(e) => setSyncTabName(e.target.value)}
-                placeholder="Tên tab"
-                maxLength={100}
+                value={syncTabPrefix}
+                onChange={(e) => setSyncTabPrefix(e.target.value)}
+                placeholder="Ví dụ: Sự kiện X - 24/04 10:00"
+                maxLength={60}
               />
+              <p className="text-xs text-muted-foreground">
+                Sẽ tạo: "{syncTabPrefix.trim() || "..."} - Tổng quan", " - Vé thường &amp; TC", " - Vé SV FPT".
+              </p>
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setSyncDialogOpen(false)} disabled={isSyncing}>
               Huỷ
             </Button>
-            <Button onClick={syncToGoogleSheets} disabled={isSyncing || !selectedSheetId || !syncTabName.trim()}>
-              {isSyncing ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Đang sync...</> : "Đồng bộ"}
+            <Button onClick={setupNewSync} disabled={isSyncing || !selectedSheetId || !syncTabPrefix.trim()}>
+              {isSyncing ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Đang tạo...</> : "Tạo & đồng bộ"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Popup chọn: Cập nhật dữ liệu / Đổi sheet */}
+      <Dialog open={syncChoiceOpen} onOpenChange={setSyncChoiceOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Đồng bộ Google Sheets</DialogTitle>
+            <DialogDescription>
+              {(() => {
+                const cfg = getStoredConfig();
+                return cfg ? <>Đang sync với sheet <strong>{cfg.sheetName}</strong>. Bạn muốn làm gì?</> : null;
+              })()}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2 py-2">
+            <Button
+              onClick={updateExistingSync}
+              disabled={isSyncing}
+              className="justify-start h-auto py-3"
+            >
+              <div className="text-left">
+                <div className="font-semibold flex items-center gap-2">
+                  {isSyncing && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Cập nhật dữ liệu
+                </div>
+                <div className="text-xs opacity-80 mt-0.5 font-normal">
+                  Ghi đè dữ liệu mới vào các tab đã tạo trước đó.
+                </div>
+              </div>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={openNewSheetDialog}
+              disabled={isSyncing}
+              className="justify-start h-auto py-3"
+            >
+              <div className="text-left">
+                <div className="font-semibold">Đổi sheet</div>
+                <div className="text-xs opacity-80 mt-0.5 font-normal">
+                  Chọn sheet khác và tạo bộ tab mới. Sheet cũ giữ nguyên.
+                </div>
+              </div>
+            </Button>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setSyncChoiceOpen(false)} disabled={isSyncing}>
+              Huỷ
             </Button>
           </DialogFooter>
         </DialogContent>
