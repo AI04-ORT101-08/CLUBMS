@@ -652,6 +652,55 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
       </Card>
 
       <AlertDialog open={!!ticketToDelete} onOpenChange={(open) => !open && setTicketToDelete(null)}>
+
+      <Dialog open={syncDialogOpen} onOpenChange={setSyncDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Đồng bộ sang Google Sheets</DialogTitle>
+            <DialogDescription>
+              Chọn Google Sheet đã liên kết. Một tab mới sẽ được tạo với dữ liệu phân tích sự kiện.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label>Google Sheet</Label>
+              <select
+                value={selectedSheetId}
+                onChange={(e) => setSelectedSheetId(e.target.value)}
+                className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="">-- Chọn sheet --</option>
+                {googleSheets?.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+              {(!googleSheets || googleSheets.length === 0) && (
+                <p className="text-xs text-muted-foreground">
+                  Chưa có Google Sheet nào. Vào trang Google Sheets để thêm.
+                </p>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label>Tên tab mới</Label>
+              <Input
+                value={syncTabName}
+                onChange={(e) => setSyncTabName(e.target.value)}
+                placeholder="Tên tab"
+                maxLength={100}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSyncDialogOpen(false)} disabled={isSyncing}>
+              Huỷ
+            </Button>
+            <Button onClick={syncToGoogleSheets} disabled={isSyncing || !selectedSheetId || !syncTabName.trim()}>
+              {isSyncing ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Đang sync...</> : "Đồng bộ"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Xoá vé vi phạm?</AlertDialogTitle>
