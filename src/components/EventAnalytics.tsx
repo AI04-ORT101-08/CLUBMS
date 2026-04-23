@@ -9,10 +9,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Download, DollarSign, Users, Ticket, TrendingUp, Search, ArrowUpDown, Trash2 } from "lucide-react";
+import { FileSpreadsheet, Loader2 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
@@ -160,6 +165,117 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
   };
 
   const [isExporting, setIsExporting] = useState(false);
+
+  // Sync to Google Sheets
+  const [syncDialogOpen, setSyncDialogOpen] = useState(false);
+  const [selectedSheetId, setSelectedSheetId] = useState<string>("");
+  const [syncTabName, setSyncTabName] = useState("");
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  const { data: googleSheets } = useQuery({
+    queryKey: ["google-sheets-list"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("google_sheets")
+        .select("id, sheet_id, name")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const openSyncDialog = () => {
+    const safeTitle = eventTitle.replace(/[\\/?*\[\]]/g, "").slice(0, 80);
+    setSyncTabName(`${safeTitle} - ${format(new Date(), "dd/MM HH:mm")}`);
+    setSelectedSheetId("");
+    setSyncDialogOpen(true);
+  };
+
+  const syncToGoogleSheets = async () => {
+    if (!registrations || !selectedSheetId || !syncTabName.trim()) {
+      toast.error("Vui lòng chọn sheet và đặt tên tab");
+      return;
+    }
+    const target = googleSheets?.find((s) => s.id === selectedSheetId);
+    if (!target) return;
+
+    setIsSyncing(true);
+    try {
+      const exportData = registrations.filter((r: any) => r.payment_status !== "pending");
+      const tabTitle = syncTabName.trim();
+
+      // 1. Tạo tab mới (truyền tabTitle qua field `range`)
+      const { data: addRes, error: addErr } = await supabase.functions.invoke("google-sheets", {
+        body: { action: "addSheet", sheetId: target.sheet_id, range: tabTitle },
+      });
+      if (addErr) throw addErr;
+      if (!addRes?.success) throw new Error(addRes?.error || "Không thể tạo tab");
+
+      // 2. Build dữ liệu (giống file Excel, không kèm ảnh)
+      const headers = [
+        "Tên", "Email", "SL", "Tổng tiền", "Loại vé", "Phương thức",
+        "Mã giao dịch", "Trạng thái", "Thời gian mua", "Mã vé", "Check-in",
+      ];
+      const overview: any[][] = [
+        ["Phân tích sự kiện", eventTitle],
+        ["Ngày xuất", format(new Date(), "dd/MM/yyyy HH:mm")],
+        [],
+        ["Tổng doanh thu", metrics.revenue],
+        ["Tổng vé bán", metrics.ticketsSold],
+        ["Người mua", metrics.buyers],
+        ["Đã check-in", metrics.checkedIn],
+        ["Vé thường", metrics.normalTickets],
+        ["Vé SV FPT", metrics.fptTickets],
+        ["Vé thủ công", metrics.manualTickets],
+        [],
+        headers,
+      ];
+
+      const rows = exportData.map((r: any) => {
+        const tickets = r.tickets || [];
+        const ticketType = r.payment_method === "fpt_student" ? "SV FPT"
+          : r.payment_method === "manual" ? "Thủ công" : "Thường";
+        return [
+          r.user_name || "",
+          r.user_email || "",
+          r.quantity || 0,
+          r.total_amount || 0,
+          ticketType,
+          r.payment_method === "fpt_student" ? "Miễn phí"
+            : r.payment_method === "manual" ? "Thủ công"
+            : r.payment_method || "sepay",
+          r.transaction_code || "",
+          r.payment_status === "completed" ? "Đã thanh toán"
+            : r.payment_status === "pending" ? "Chờ thanh toán" : r.payment_status,
+          format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
+          tickets.map((t: any) => t.ticket_code).join(", "),
+          tickets.map((t: any) => (t.is_checked_in ? "Đã check-in" : "Chưa")).join(", "),
+        ];
+      });
+
+      const allValues = [...overview, ...rows];
+
+      // 3. Ghi data
+      const { data: updRes, error: updErr } = await supabase.functions.invoke("google-sheets", {
+        body: {
+          action: "update",
+          sheetId: target.sheet_id,
+          range: `'${tabTitle}'!A1`,
+          values: allValues,
+        },
+      });
+      if (updErr) throw updErr;
+      if (!updRes?.success) throw new Error(updRes?.error || "Không thể ghi dữ liệu");
+
+      toast.success(`Đã đồng bộ ${rows.length} đơn vào tab "${tabTitle}"`);
+      setSyncDialogOpen(false);
+    } catch (e: any) {
+      console.error(e);
+      toast.error("Lỗi đồng bộ: " + (e?.message || "Không xác định"));
+    } finally {
+      setIsSyncing(false);
+    }
+  };
 
   const BATCH_SIZE = 100;
 
@@ -415,6 +531,9 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
               <Button variant="outline" size="sm" onClick={exportExcel} className="shrink-0" disabled={isExporting}>
                 <Download className="h-4 w-4 mr-1" /> {isExporting ? "Đang xuất..." : "Excel"}
               </Button>
+              <Button variant="outline" size="sm" onClick={openSyncDialog} className="shrink-0">
+                <FileSpreadsheet className="h-4 w-4 mr-1" /> Sync Sheet
+              </Button>
             </div>
           </div>
         </CardHeader>
@@ -553,6 +672,54 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={syncDialogOpen} onOpenChange={setSyncDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Đồng bộ sang Google Sheets</DialogTitle>
+            <DialogDescription>
+              Chọn Google Sheet đã liên kết. Một tab mới sẽ được tạo với dữ liệu phân tích sự kiện.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label>Google Sheet</Label>
+              <select
+                value={selectedSheetId}
+                onChange={(e) => setSelectedSheetId(e.target.value)}
+                className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="">-- Chọn sheet --</option>
+                {googleSheets?.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+              {(!googleSheets || googleSheets.length === 0) && (
+                <p className="text-xs text-muted-foreground">
+                  Chưa có Google Sheet nào. Vào trang Google Sheets để thêm.
+                </p>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label>Tên tab mới</Label>
+              <Input
+                value={syncTabName}
+                onChange={(e) => setSyncTabName(e.target.value)}
+                placeholder="Tên tab"
+                maxLength={100}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSyncDialogOpen(false)} disabled={isSyncing}>
+              Huỷ
+            </Button>
+            <Button onClick={syncToGoogleSheets} disabled={isSyncing || !selectedSheetId || !syncTabName.trim()}>
+              {isSyncing ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Đang sync...</> : "Đồng bộ"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

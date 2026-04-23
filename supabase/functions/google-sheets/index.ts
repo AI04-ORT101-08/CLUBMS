@@ -221,6 +221,61 @@ serve(async (req) => {
       });
     }
 
+    if (action === 'addSheet') {
+      // The new tab title is passed via the `range` field from the client
+      const sheetTitle = range as string;
+      if (!sheetTitle) {
+        throw new Error('Sheet title (range) is required for addSheet');
+      }
+      const url = `${baseUrl}:batchUpdate`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          requests: [{ addSheet: { properties: { title: sheetTitle } } }],
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.text();
+        console.error('Google API Error:', error);
+        // Tab có thể đã tồn tại — coi như thành công
+        if (error.includes('already exists')) {
+          return new Response(JSON.stringify({ success: true, alreadyExists: true }), {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+        throw new Error(`Failed to add sheet tab: ${error}`);
+      }
+
+      const data = await response.json();
+      return new Response(JSON.stringify({ success: true, reply: data.replies?.[0] }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (action === 'clear') {
+      if (!range) {
+        throw new Error('Range is required for clear');
+      }
+      const url = `${baseUrl}/values/${encodeURIComponent(range)}:clear`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!response.ok) {
+        const error = await response.text();
+        console.error('Google API Error:', error);
+        throw new Error(`Failed to clear range: ${error}`);
+      }
+      return new Response(JSON.stringify({ success: true }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     throw new Error(`Unknown action: ${action}`);
 
   } catch (error: unknown) {
