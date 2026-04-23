@@ -221,19 +221,45 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
   const buildTabsData = (regs: any[]) => {
     const fptRegs = regs.filter((r: any) => r.payment_method === "fpt_student");
     const otherRegs = regs.filter((r: any) => r.payment_method !== "fpt_student");
+    const sepayRegs = regs.filter((r: any) => r.payment_method === "sepay" || !r.payment_method);
+    const manualRegs = regs.filter((r: any) => r.payment_method === "manual");
+
+    // Đếm số VÉ thực tế (không phải số đơn) — fallback về quantity nếu chưa sinh vé
+    const countTickets = (list: any[]) =>
+      list.reduce((sum, r) => {
+        const t = r.tickets || [];
+        return sum + (t.length > 0 ? t.length : (r.quantity || 0));
+      }, 0);
+
+    const sepayTickets = countTickets(sepayRegs);
+    const fptTickets = countTickets(fptRegs);
+    const manualTickets = countTickets(manualRegs);
+    const totalTickets = sepayTickets + fptTickets + manualTickets;
+
+    const revenue = regs.reduce((s, r) => s + (r.total_amount || 0), 0);
+
+    // Người mua: unique theo user_id / email, chỉ tính đơn SePay (giống logic metrics)
+    const uniqueBuyers = new Set(
+      sepayRegs.map((r: any) => r.user_id || r.user_email?.toLowerCase()).filter(Boolean)
+    );
+
+    const checkedIn = regs.reduce((sum, r) => {
+      const t = r.tickets || [];
+      return sum + t.filter((x: any) => x.is_checked_in).length;
+    }, 0);
 
     const overview: any[][] = [
       ["Phân tích sự kiện", eventTitle],
       ["Ngày xuất", format(new Date(), "dd/MM/yyyy HH:mm")],
       [],
-      ["Tổng doanh thu", metrics.revenue],
-      ["Tổng vé bán", metrics.ticketsSold],
-      ["Số người mua", metrics.buyers],
-      ["Đã check-in", metrics.checkedIn],
+      ["Tổng doanh thu", revenue],
+      ["Tổng vé bán", totalTickets],
+      ["Số người mua", uniqueBuyers.size],
+      ["Đã check-in", checkedIn],
       [],
-      ["Vé thường (SePay)", regs.filter((r: any) => r.payment_method === "sepay" || !r.payment_method).length],
-      ["Vé SV FPT", fptRegs.length],
-      ["Vé thủ công", regs.filter((r: any) => r.payment_method === "manual").length],
+      ["Vé thường (SePay)", sepayTickets],
+      ["Vé SV FPT", fptTickets],
+      ["Vé thủ công", manualTickets],
     ];
 
     const headers = [
