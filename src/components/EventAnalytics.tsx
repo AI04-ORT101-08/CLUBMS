@@ -531,6 +531,9 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
               <Button variant="outline" size="sm" onClick={exportExcel} className="shrink-0" disabled={isExporting}>
                 <Download className="h-4 w-4 mr-1" /> {isExporting ? "Đang xuất..." : "Excel"}
               </Button>
+              <Button variant="outline" size="sm" onClick={openSyncDialog} className="shrink-0">
+                <FileSpreadsheet className="h-4 w-4 mr-1" /> Sync Sheet
+              </Button>
             </div>
           </div>
         </CardHeader>
