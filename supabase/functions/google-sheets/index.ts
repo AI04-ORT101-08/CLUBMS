@@ -222,8 +222,11 @@ serve(async (req) => {
     }
 
     if (action === 'addSheet') {
-      const { sheetTitle } = await (async () => ({ sheetTitle: (await Promise.resolve(range)) as string }))();
-      // Note: we passed the new tab title via `range` from client for simplicity
+      // The new tab title is passed via the `range` field from the client
+      const sheetTitle = range as string;
+      if (!sheetTitle) {
+        throw new Error('Sheet title (range) is required for addSheet');
+      }
       const url = `${baseUrl}:batchUpdate`;
       const response = await fetch(url, {
         method: 'POST',
