@@ -264,7 +264,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
 
     const headers = [
       "Tên", "Email", "SL", "Tổng tiền", "Loại vé", "Hạng vé", "Phương thức",
-      "Mã giao dịch", "Trạng thái", "Thời gian mua", "Mã vé", "Check-in",
+      "Mã giao dịch", "Trạng thái", "Thời gian mua", "Mã vé", "Check-in", "Ảnh check-in",
     ];
     const buildRows = (data: any[]) => {
       const rows = data.map((r: any) => {
@@ -274,6 +274,9 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
         const tierNames = Array.from(
           new Set(tickets.map((t: any) => t.tier?.name).filter(Boolean))
         ).join(", ");
+        // Lấy ảnh check-in đầu tiên có sẵn → dùng IMAGE() để embed trực tiếp vào ô
+        const photoUrl = tickets.find((t: any) => t.checkin_photo_url)?.checkin_photo_url || "";
+        const photoCell = photoUrl ? `=IMAGE("${photoUrl}", 4, 80, 80)` : "";
         return [
           r.user_name || "",
           r.user_email || "",
@@ -289,6 +292,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
           format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
           tickets.map((t: any) => t.ticket_code).join(", "),
           tickets.map((t: any) => (t.is_checked_in ? "Đã check-in" : "Chưa")).join(", "),
+          photoCell,
         ];
       });
       return [headers, ...rows];
