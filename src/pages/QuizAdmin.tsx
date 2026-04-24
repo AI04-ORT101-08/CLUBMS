@@ -71,6 +71,7 @@ const QuizAdmin = () => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [stats, setStats] = useState<{ attempts: number; submitted: number; avgScore: number; rewards: number } | null>(null);
+  const [quizMaxScores, setQuizMaxScores] = useState<Record<string, { base: number; max: number; questionCount: number }>>({});
 
   const [quizDialog, setQuizDialog] = useState(false);
   const [editingQuiz, setEditingQuiz] = useState<Partial<Quiz>>(emptyQuiz);
@@ -89,6 +90,41 @@ const QuizAdmin = () => {
     const { data, error } = await sb.from("quizzes").select("*").order("created_at", { ascending: false });
     if (error) toast.error(error.message); else setQuizzes(data || []);
     setLoading(false);
+    // Tải tổng điểm tối đa cho mỗi quiz (base + 50% time bonus)
+    if (data && data.length > 0) {
+      const ids = data.map((q: any) => q.id);
+      const { data: qs } = await sb
+        .from("quiz_questions")
+        .select("quiz_id, points, is_active")
+        .in("quiz_id", ids)
+        .eq("is_active", true);
+      const map: Record<string, { base: number; max: number; questionCount: number }> = {};
+      data.forEach((quiz: any) => {
+        const quizQs = (qs || []).filter((x: any) => x.quiz_id === quiz.id);
+        const totalAvailable = quizQs.length;
+        const limit = quiz.total_questions || totalAvailable;
+        const sorted = quizQs.map((x: any) => x.points || 0).sort((a: number, b: number) => b - a);
+        const used = sorted.slice(0, limit);
+        const base = used.reduce((s: number, p: number) => s + p, 0);
+        // Giả định người chơi mất ~2.5s/câu để hoàn thành
+        const estDuration = used.length * 2.5;
+        let timeBudget = 0;
+        if (quiz.timer_mode === "whole_quiz" && quiz.whole_quiz_time_seconds) {
+          timeBudget = quiz.whole_quiz_time_seconds;
+        } else if (quiz.timer_mode === "per_question") {
+          // mặc định 20s/câu (theo schema) — nếu admin set khác thì sẽ chính xác hơn khi vào chi tiết
+          timeBudget = used.length * 20;
+        }
+        let timeBonus = 0;
+        if (timeBudget > 0) {
+          const ratio = Math.max(0, (timeBudget - estDuration) / timeBudget);
+          timeBonus = Math.round(base * 0.5 * ratio);
+        }
+        const max = base + timeBonus;
+        map[quiz.id] = { base, max, questionCount: used.length };
+      });
+      setQuizMaxScores(map);
+    }
   };
 
   const loadDetails = async (quizId: string) => {
@@ -833,6 +869,7 @@ const QuizAdmin = () => {
                         <TableHead>Slug</TableHead>
                         <TableHead>Trạng thái</TableHead>
                         <TableHead>Số câu</TableHead>
+                        <TableHead>Điểm tối đa</TableHead>
                         <TableHead>Tạo lúc</TableHead>
                         <TableHead></TableHead>
                       </TableRow>
@@ -857,6 +894,18 @@ const QuizAdmin = () => {
                             </Badge>
                           </TableCell>
                           <TableCell>{q.total_questions}</TableCell>
+                          <TableCell>
+                            {quizMaxScores[q.id] ? (
+                              <div className="flex flex-col">
+                                <span className="font-bold text-fuchsia-300">{quizMaxScores[q.id].max}đ</span>
+                                <span className="text-[10px] text-white/50">
+                                  {quizMaxScores[q.id].base}đ gốc + {quizMaxScores[q.id].max - quizMaxScores[q.id].base}đ thưởng
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-white/40 text-xs">—</span>
+                            )}
+                          </TableCell>
                           <TableCell className="text-xs text-white/60">
                             {q.created_at ? new Date(q.created_at).toLocaleString("vi-VN") : "—"}
                           </TableCell>
