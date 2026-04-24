@@ -869,6 +869,7 @@ const QuizAdmin = () => {
                         <TableHead>Slug</TableHead>
                         <TableHead>Trạng thái</TableHead>
                         <TableHead>Số câu</TableHead>
+                        <TableHead>Điểm tối đa</TableHead>
                         <TableHead>Tạo lúc</TableHead>
                         <TableHead></TableHead>
                       </TableRow>
@@ -893,6 +894,18 @@ const QuizAdmin = () => {
                             </Badge>
                           </TableCell>
                           <TableCell>{q.total_questions}</TableCell>
+                          <TableCell>
+                            {quizMaxScores[q.id] ? (
+                              <div className="flex flex-col">
+                                <span className="font-bold text-fuchsia-300">{quizMaxScores[q.id].max}đ</span>
+                                <span className="text-[10px] text-white/50">
+                                  {quizMaxScores[q.id].base}đ gốc + {quizMaxScores[q.id].max - quizMaxScores[q.id].base}đ thưởng
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-white/40 text-xs">—</span>
+                            )}
+                          </TableCell>
                           <TableCell className="text-xs text-white/60">
                             {q.created_at ? new Date(q.created_at).toLocaleString("vi-VN") : "—"}
                           </TableCell>
