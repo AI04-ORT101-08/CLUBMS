@@ -82,6 +82,10 @@ const QuizAdmin = () => {
   const [rewardDialog, setRewardDialog] = useState(false);
   const [editingR, setEditingR] = useState<Partial<Reward>>(emptyReward);
 
+  const [leaderboard, setLeaderboard] = useState<any[]>([]);
+  const [loadingLb, setLoadingLb] = useState(false);
+  const [granting, setGranting] = useState(false);
+
   useEffect(() => { loadQuizzes(); }, []);
   useEffect(() => { if (selected) loadDetails(selected.id); }, [selected]);
 
