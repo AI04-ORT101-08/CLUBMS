@@ -71,6 +71,7 @@ const QuizAdmin = () => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [stats, setStats] = useState<{ attempts: number; submitted: number; avgScore: number; rewards: number } | null>(null);
+  const [quizMaxScores, setQuizMaxScores] = useState<Record<string, { base: number; max: number; questionCount: number }>>({});
 
   const [quizDialog, setQuizDialog] = useState(false);
   const [editingQuiz, setEditingQuiz] = useState<Partial<Quiz>>(emptyQuiz);
@@ -89,6 +90,29 @@ const QuizAdmin = () => {
     const { data, error } = await sb.from("quizzes").select("*").order("created_at", { ascending: false });
     if (error) toast.error(error.message); else setQuizzes(data || []);
     setLoading(false);
+    // Tải tổng điểm tối đa cho mỗi quiz (base + 50% time bonus)
+    if (data && data.length > 0) {
+      const ids = data.map((q: any) => q.id);
+      const { data: qs } = await sb
+        .from("quiz_questions")
+        .select("quiz_id, points, is_active")
+        .in("quiz_id", ids)
+        .eq("is_active", true);
+      const map: Record<string, { base: number; max: number; questionCount: number }> = {};
+      data.forEach((quiz: any) => {
+        const quizQs = (qs || []).filter((x: any) => x.quiz_id === quiz.id);
+        const totalAvailable = quizQs.length;
+        const limit = quiz.total_questions || totalAvailable;
+        // Lấy n câu có điểm cao nhất để tính max lý thuyết
+        const sorted = quizQs.map((x: any) => x.points || 0).sort((a: number, b: number) => b - a);
+        const used = sorted.slice(0, limit);
+        const base = used.reduce((s: number, p: number) => s + p, 0);
+        // time_bonus tối đa = base * 0.5 (khi nộp ngay tức khắc, 2.5s/câu << time_budget)
+        const max = Math.round(base * 1.5);
+        map[quiz.id] = { base, max, questionCount: used.length };
+      });
+      setQuizMaxScores(map);
+    }
   };
 
   const loadDetails = async (quizId: string) => {
