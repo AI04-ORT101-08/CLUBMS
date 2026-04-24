@@ -103,12 +103,24 @@ const QuizAdmin = () => {
         const quizQs = (qs || []).filter((x: any) => x.quiz_id === quiz.id);
         const totalAvailable = quizQs.length;
         const limit = quiz.total_questions || totalAvailable;
-        // Lấy n câu có điểm cao nhất để tính max lý thuyết
         const sorted = quizQs.map((x: any) => x.points || 0).sort((a: number, b: number) => b - a);
         const used = sorted.slice(0, limit);
         const base = used.reduce((s: number, p: number) => s + p, 0);
-        // time_bonus tối đa = base * 0.5 (khi nộp ngay tức khắc, 2.5s/câu << time_budget)
-        const max = Math.round(base * 1.5);
+        // Giả định người chơi mất ~2.5s/câu để hoàn thành
+        const estDuration = used.length * 2.5;
+        let timeBudget = 0;
+        if (quiz.timer_mode === "whole_quiz" && quiz.whole_quiz_time_seconds) {
+          timeBudget = quiz.whole_quiz_time_seconds;
+        } else if (quiz.timer_mode === "per_question") {
+          // mặc định 20s/câu (theo schema) — nếu admin set khác thì sẽ chính xác hơn khi vào chi tiết
+          timeBudget = used.length * 20;
+        }
+        let timeBonus = 0;
+        if (timeBudget > 0) {
+          const ratio = Math.max(0, (timeBudget - estDuration) / timeBudget);
+          timeBonus = Math.round(base * 0.5 * ratio);
+        }
+        const max = base + timeBonus;
         map[quiz.id] = { base, max, questionCount: used.length };
       });
       setQuizMaxScores(map);
