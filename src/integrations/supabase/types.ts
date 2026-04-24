@@ -2548,6 +2548,10 @@ export type Database = {
         Args: { user_email: string }
         Returns: Database["public"]["Enums"]["department_type"]
       }
+      grant_quiz_rewards_by_leaderboard: {
+        Args: { p_quiz_id: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
