@@ -353,7 +353,12 @@ const SpaceQuiz = () => {
                   <div className="grid grid-cols-3 gap-3 mb-4">
                     <div className={`text-center p-4 rounded-lg border ${tileCls}`}>
                       <div className="text-3xl font-bold text-fuchsia-400">{result.score}</div>
-                      <div className={`text-xs ${txtMuted}`}>điểm</div>
+                      <div className={`text-xs ${txtMuted}`}>điểm cuối</div>
+                      {typeof result.time_bonus === "number" && (
+                        <div className={`text-[10px] mt-1 ${txtSubtle}`}>
+                          {result.base_score}đ + {result.time_bonus}đ thưởng
+                        </div>
+                      )}
                     </div>
                     <div className={`text-center p-4 rounded-lg border ${tileCls}`}>
                       <div className="text-3xl font-bold text-emerald-400">{result.correct_count}/{result.total_count}</div>
