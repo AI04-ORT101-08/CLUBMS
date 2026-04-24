@@ -369,16 +369,10 @@ const SpaceQuiz = () => {
                       <div className={`text-xs ${txtMuted}`}>hạng</div>
                     </div>
                   </div>
-                  {result.rewards?.length > 0 && (
-                    <div className={`p-4 rounded-lg border ${isDark ? "bg-fuchsia-500/10 border-fuchsia-400/40" : "bg-fuchsia-50 border-fuchsia-200"}`}>
-                      <h3 className={`font-bold flex items-center gap-2 mb-2 ${txt}`}><Gift className="h-5 w-5 text-fuchsia-500" /> Phần thưởng nhận được</h3>
-                      {result.rewards.map((rw: any, i: number) => (
-                        <div key={i} className={`text-sm py-1 ${txt}`}>
-                          🎁 {rw.name} {rw.voucher_code && <code className={`ml-2 px-2 py-0.5 rounded ${isDark ? "bg-white/10" : "bg-gray-200"}`}>{rw.voucher_code}</code>}
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <div className={`p-4 rounded-lg border ${isDark ? "bg-fuchsia-500/10 border-fuchsia-400/40" : "bg-fuchsia-50 border-fuchsia-200"}`}>
+                    <h3 className={`font-bold flex items-center gap-2 mb-1 ${txt}`}><Gift className="h-5 w-5 text-fuchsia-500" /> Phần thưởng</h3>
+                    <p className={`text-sm ${txtMuted}`}>Phần thưởng sẽ được Ban tổ chức phát sau khi kết thúc dựa trên bảng xếp hạng. Theo dõi vị trí của bạn ở bảng dưới đây nhé!</p>
+                  </div>
                 </CardContent>
               </Card>
 

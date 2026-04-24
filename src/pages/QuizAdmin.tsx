@@ -13,7 +13,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, Pencil, Trash2, Loader2, Sparkles, Trophy, BarChart3, Eye, Copy, Upload, Download, FileJson, Library, BookOpen, Power, PowerOff } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, Loader2, Sparkles, Trophy, BarChart3, Eye, Copy, Upload, Download, FileJson, Library, BookOpen, Power, PowerOff, Gift, Crown, Medal, Award } from "lucide-react";
 
 const sb = supabase as any;
 
@@ -82,6 +82,10 @@ const QuizAdmin = () => {
   const [rewardDialog, setRewardDialog] = useState(false);
   const [editingR, setEditingR] = useState<Partial<Reward>>(emptyReward);
 
+  const [leaderboard, setLeaderboard] = useState<any[]>([]);
+  const [loadingLb, setLoadingLb] = useState(false);
+  const [granting, setGranting] = useState(false);
+
   useEffect(() => { loadQuizzes(); }, []);
   useEffect(() => { if (selected) loadDetails(selected.id); }, [selected]);
 
@@ -139,6 +143,26 @@ const QuizAdmin = () => {
     const avg = submitted.length ? submitted.reduce((s: number, a: any) => s + a.score, 0) / submitted.length : 0;
     const { count: rwCount } = await sb.from("user_reward_claims").select("*", { count: "exact", head: true }).eq("quiz_id", quizId);
     setStats({ attempts: at?.length || 0, submitted: submitted.length, avgScore: Math.round(avg), rewards: rwCount || 0 });
+    loadLeaderboard(quizId);
+  };
+
+  const loadLeaderboard = async (quizId: string) => {
+    setLoadingLb(true);
+    const { data, error } = await sb.rpc("get_quiz_leaderboard", { p_quiz_id: quizId, p_limit: 100 });
+    if (error) toast.error("Lỗi tải bảng xếp hạng: " + error.message);
+    setLeaderboard(data || []);
+    setLoadingLb(false);
+  };
+
+  const grantRewards = async () => {
+    if (!selected) return;
+    if (!confirm("Phát thưởng dựa trên bảng xếp hạng hiện tại? Mỗi người chỉ nhận mỗi loại quà tối đa 1 lần.")) return;
+    setGranting(true);
+    const { data, error } = await sb.rpc("grant_quiz_rewards_by_leaderboard", { p_quiz_id: selected.id });
+    setGranting(false);
+    if (error) return toast.error("Lỗi phát thưởng: " + error.message);
+    toast.success(`Đã phát ${data?.granted || 0} phần thưởng (bỏ qua ${data?.skipped || 0} đã nhận trước đó)`);
+    loadDetails(selected.id);
   };
 
   const saveQuiz = async () => {
@@ -1026,6 +1050,7 @@ const QuizAdmin = () => {
                   <TabsList>
                     <TabsTrigger value="questions">Câu hỏi ({questions.length})</TabsTrigger>
                     <TabsTrigger value="rewards">Phần thưởng ({rewards.length})</TabsTrigger>
+                    <TabsTrigger value="leaderboard"><Trophy className="h-4 w-4 mr-1" />Bảng xếp hạng ({leaderboard.length})</TabsTrigger>
                     <TabsTrigger value="stats">Thống kê</TabsTrigger>
                   </TabsList>
 
@@ -1099,6 +1124,52 @@ const QuizAdmin = () => {
                             <div className="p-4 rounded-lg bg-white/5 border border-white/10"><div className="text-3xl font-bold text-fuchsia-400">{stats.rewards}</div><div className="text-xs text-white/60">Reward đã phát</div></div>
                           </div>
                         ) : <div className="text-white/60">Đang tải...</div>}
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="leaderboard">
+                    <Card>
+                      <CardHeader className="flex flex-row items-center justify-between gap-3 flex-wrap">
+                        <div>
+                          <CardTitle className="text-base flex items-center gap-2"><Trophy className="h-4 w-4 text-amber-400" />Bảng xếp hạng</CardTitle>
+                          <p className="text-xs text-white/60 mt-1">Phát thưởng dựa trên thứ hạng và điểm tối thiểu của từng phần thưởng. Mỗi user nhận tối đa 1 lần mỗi loại quà.</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="outline" onClick={() => loadLeaderboard(selected.id)} disabled={loadingLb}>
+                            {loadingLb ? <Loader2 className="h-4 w-4 animate-spin" /> : "Tải lại"}
+                          </Button>
+                          <Button size="sm" onClick={grantRewards} disabled={granting || leaderboard.length === 0} className="bg-gradient-to-r from-pink-500 to-fuchsia-600 hover:from-pink-600 hover:to-fuchsia-700">
+                            {granting ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Gift className="h-4 w-4 mr-1" />}
+                            Phát thưởng ngay
+                          </Button>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        {loadingLb ? (
+                          <div className="text-center py-8 text-white/60"><Loader2 className="h-5 w-5 animate-spin inline mr-2" />Đang tải...</div>
+                        ) : leaderboard.length === 0 ? (
+                          <div className="text-center py-8 text-white/60">Chưa có lượt thi nào.</div>
+                        ) : (
+                          <Table>
+                            <TableHeader><TableRow><TableHead>Hạng</TableHead><TableHead>Người chơi</TableHead><TableHead>Điểm</TableHead><TableHead>Đúng</TableHead><TableHead>Thời gian</TableHead><TableHead>Nộp lúc</TableHead></TableRow></TableHeader>
+                            <TableBody>
+                              {leaderboard.map((lb: any) => {
+                                const rankIcon = lb.rank === 1 ? <Crown className="h-4 w-4 text-amber-400 inline mr-1" /> : lb.rank === 2 ? <Medal className="h-4 w-4 text-gray-300 inline mr-1" /> : lb.rank === 3 ? <Award className="h-4 w-4 text-amber-700 inline mr-1" /> : null;
+                                return (
+                                  <TableRow key={(lb.user_id || "") + lb.submitted_at}>
+                                    <TableCell className="font-bold">{rankIcon}#{lb.rank}</TableCell>
+                                    <TableCell>{lb.full_name || "Ẩn danh"}</TableCell>
+                                    <TableCell className="text-fuchsia-400 font-bold">{lb.score}đ</TableCell>
+                                    <TableCell>{lb.correct_count}/{lb.total_count}</TableCell>
+                                    <TableCell className="font-mono text-xs">{Math.floor((lb.duration_seconds || 0)/60)}:{String((lb.duration_seconds || 0)%60).padStart(2,"0")}</TableCell>
+                                    <TableCell className="text-xs text-white/60">{lb.submitted_at ? new Date(lb.submitted_at).toLocaleString("vi-VN") : "—"}</TableCell>
+                                  </TableRow>
+                                );
+                              })}
+                            </TableBody>
+                          </Table>
+                        )}
                       </CardContent>
                     </Card>
                   </TabsContent>
