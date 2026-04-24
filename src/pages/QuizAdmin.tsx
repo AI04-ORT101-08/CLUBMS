@@ -1050,6 +1050,7 @@ const QuizAdmin = () => {
                   <TabsList>
                     <TabsTrigger value="questions">Câu hỏi ({questions.length})</TabsTrigger>
                     <TabsTrigger value="rewards">Phần thưởng ({rewards.length})</TabsTrigger>
+                    <TabsTrigger value="leaderboard"><Trophy className="h-4 w-4 mr-1" />Bảng xếp hạng ({leaderboard.length})</TabsTrigger>
                     <TabsTrigger value="stats">Thống kê</TabsTrigger>
                   </TabsList>
 
@@ -1123,6 +1124,52 @@ const QuizAdmin = () => {
                             <div className="p-4 rounded-lg bg-white/5 border border-white/10"><div className="text-3xl font-bold text-fuchsia-400">{stats.rewards}</div><div className="text-xs text-white/60">Reward đã phát</div></div>
                           </div>
                         ) : <div className="text-white/60">Đang tải...</div>}
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="leaderboard">
+                    <Card>
+                      <CardHeader className="flex flex-row items-center justify-between gap-3 flex-wrap">
+                        <div>
+                          <CardTitle className="text-base flex items-center gap-2"><Trophy className="h-4 w-4 text-amber-400" />Bảng xếp hạng</CardTitle>
+                          <p className="text-xs text-white/60 mt-1">Phát thưởng dựa trên thứ hạng và điểm tối thiểu của từng phần thưởng. Mỗi user nhận tối đa 1 lần mỗi loại quà.</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="outline" onClick={() => loadLeaderboard(selected.id)} disabled={loadingLb}>
+                            {loadingLb ? <Loader2 className="h-4 w-4 animate-spin" /> : "Tải lại"}
+                          </Button>
+                          <Button size="sm" onClick={grantRewards} disabled={granting || leaderboard.length === 0} className="bg-gradient-to-r from-pink-500 to-fuchsia-600 hover:from-pink-600 hover:to-fuchsia-700">
+                            {granting ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Gift className="h-4 w-4 mr-1" />}
+                            Phát thưởng ngay
+                          </Button>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        {loadingLb ? (
+                          <div className="text-center py-8 text-white/60"><Loader2 className="h-5 w-5 animate-spin inline mr-2" />Đang tải...</div>
+                        ) : leaderboard.length === 0 ? (
+                          <div className="text-center py-8 text-white/60">Chưa có lượt thi nào.</div>
+                        ) : (
+                          <Table>
+                            <TableHeader><TableRow><TableHead>Hạng</TableHead><TableHead>Người chơi</TableHead><TableHead>Điểm</TableHead><TableHead>Đúng</TableHead><TableHead>Thời gian</TableHead><TableHead>Nộp lúc</TableHead></TableRow></TableHeader>
+                            <TableBody>
+                              {leaderboard.map((lb: any) => {
+                                const rankIcon = lb.rank === 1 ? <Crown className="h-4 w-4 text-amber-400 inline mr-1" /> : lb.rank === 2 ? <Medal className="h-4 w-4 text-gray-300 inline mr-1" /> : lb.rank === 3 ? <Award className="h-4 w-4 text-amber-700 inline mr-1" /> : null;
+                                return (
+                                  <TableRow key={(lb.user_id || "") + lb.submitted_at}>
+                                    <TableCell className="font-bold">{rankIcon}#{lb.rank}</TableCell>
+                                    <TableCell>{lb.full_name || "Ẩn danh"}</TableCell>
+                                    <TableCell className="text-fuchsia-400 font-bold">{lb.score}đ</TableCell>
+                                    <TableCell>{lb.correct_count}/{lb.total_count}</TableCell>
+                                    <TableCell className="font-mono text-xs">{Math.floor((lb.duration_seconds || 0)/60)}:{String((lb.duration_seconds || 0)%60).padStart(2,"0")}</TableCell>
+                                    <TableCell className="text-xs text-white/60">{lb.submitted_at ? new Date(lb.submitted_at).toLocaleString("vi-VN") : "—"}</TableCell>
+                                  </TableRow>
+                                );
+                              })}
+                            </TableBody>
+                          </Table>
+                        )}
                       </CardContent>
                     </Card>
                   </TabsContent>
