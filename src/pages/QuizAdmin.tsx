@@ -143,6 +143,26 @@ const QuizAdmin = () => {
     const avg = submitted.length ? submitted.reduce((s: number, a: any) => s + a.score, 0) / submitted.length : 0;
     const { count: rwCount } = await sb.from("user_reward_claims").select("*", { count: "exact", head: true }).eq("quiz_id", quizId);
     setStats({ attempts: at?.length || 0, submitted: submitted.length, avgScore: Math.round(avg), rewards: rwCount || 0 });
+    loadLeaderboard(quizId);
+  };
+
+  const loadLeaderboard = async (quizId: string) => {
+    setLoadingLb(true);
+    const { data, error } = await sb.rpc("get_quiz_leaderboard", { p_quiz_id: quizId, p_limit: 100 });
+    if (error) toast.error("Lỗi tải bảng xếp hạng: " + error.message);
+    setLeaderboard(data || []);
+    setLoadingLb(false);
+  };
+
+  const grantRewards = async () => {
+    if (!selected) return;
+    if (!confirm("Phát thưởng dựa trên bảng xếp hạng hiện tại? Mỗi người chỉ nhận mỗi loại quà tối đa 1 lần.")) return;
+    setGranting(true);
+    const { data, error } = await sb.rpc("grant_quiz_rewards_by_leaderboard", { p_quiz_id: selected.id });
+    setGranting(false);
+    if (error) return toast.error("Lỗi phát thưởng: " + error.message);
+    toast.success(`Đã phát ${data?.granted || 0} phần thưởng (bỏ qua ${data?.skipped || 0} đã nhận trước đó)`);
+    loadDetails(selected.id);
   };
 
   const saveQuiz = async () => {
