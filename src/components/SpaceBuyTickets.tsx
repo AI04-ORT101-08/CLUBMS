@@ -217,14 +217,13 @@ const SpaceCheckout = ({ isDark, registrationId, userName, userEmail, quantity, 
             ))}
             <div className={`flex items-center justify-between text-xs pt-1 border-t ${isDark ? "border-gray-800" : "border-gray-100"}`}>
               <span className={isDark ? "text-gray-500" : "text-gray-400"}>Nội dung CK</span>
-              <div className="flex items-center gap-1">
-                <span className="font-medium text-red-400 text-[10px] truncate max-w-[140px]">{registrationId}</span>
-                <button onClick={() => copyToClipboard(registrationId, "Nội dung")} className={`p-1 rounded ${isDark ? "hover:bg-gray-800 text-gray-500" : "hover:bg-gray-100 text-gray-400"}`}>
-                  <Copy className="h-3 w-3" />
-                </button>
-              </div>
+              <span className="font-medium text-red-400 text-[10px] truncate max-w-[140px] tracking-wider">
+                {registrationId.length > 6
+                  ? `${registrationId.slice(0, 3)} ${"x".repeat(Math.max(registrationId.length - 6, 4))} ${registrationId.slice(-3)}`
+                  : registrationId}
+              </span>
             </div>
-            <p className={`text-[10px] mt-1 ${isDark ? "text-yellow-400/70" : "text-yellow-600/70"}`}>⚠️ Nhập đúng nội dung CK để tự động xác nhận</p>
+            <p className={`text-[10px] mt-1 ${isDark ? "text-yellow-400/70" : "text-yellow-600/70"}`}>⚠️ Vui lòng quét QR để chuyển khoản. Không hỗ trợ chuyển khoản thủ công.</p>
           </div>
         )}
       </div>

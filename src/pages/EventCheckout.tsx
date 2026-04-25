@@ -331,13 +331,14 @@ const EventCheckout = () => {
                         ))}
                         <div className="flex items-center justify-between pt-1 border-t border-white/10">
                           <span className="text-white/60 text-xs">Nội dung CK</span>
-                          <div className="flex items-center gap-1">
-                            <span className="font-medium text-red-400 text-xs truncate max-w-[180px]">{registrationId}</span>
-                            <CopyBtn text={registrationId} label="Nội dung" />
-                          </div>
+                          <span className="font-medium text-red-400 text-xs truncate max-w-[180px] tracking-wider">
+                            {registrationId.length > 6
+                              ? `${registrationId.slice(0, 3)} ${"x".repeat(Math.max(registrationId.length - 6, 4))} ${registrationId.slice(-3)}`
+                              : registrationId}
+                          </span>
                         </div>
                       </div>
-                      <p className="text-xs text-yellow-400/80 mt-2">⚠️ Nhập đúng nội dung CK để tự động xác nhận</p>
+                      <p className="text-xs text-yellow-400/80 mt-2">⚠️ Vui lòng quét mã QR để chuyển khoản. Không hỗ trợ chuyển khoản thủ công.</p>
                     </div>
                   )}
                 </div>
