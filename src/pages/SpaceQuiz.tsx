@@ -285,13 +285,29 @@ const SpaceQuiz = () => {
                         </CardContent>
                         <CardContent onClick={(e) => e.stopPropagation()} className="pt-0">
                           <div className={`rounded-lg border p-3 ${tileCls}`}>
-                            <div className={`flex items-center gap-2 mb-2 text-sm font-semibold ${txt}`}>
-                              <Trophy className="h-4 w-4 text-amber-500" /> Top 5 bảng xếp hạng
+                            <div className={`flex items-center justify-between mb-2 text-sm font-semibold ${txt}`}>
+                              <span className="flex items-center gap-2">
+                                <Trophy className="h-4 w-4 text-amber-500" />
+                                {expandedLb[q.id] ? "Toàn bộ bảng xếp hạng" : "Top 5 bảng xếp hạng"}
+                              </span>
+                              {(listLeaderboards[q.id]?.length ?? 0) > 0 && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => toggleFullLeaderboard(q.id)}
+                                  disabled={fullLbLoading[q.id]}
+                                  className={`h-7 px-2 text-xs ${txtMuted}`}
+                                >
+                                  {fullLbLoading[q.id]
+                                    ? <Loader2 className="h-3 w-3 animate-spin" />
+                                    : expandedLb[q.id] ? "Thu gọn" : "Hiển thị toàn bộ"}
+                                </Button>
+                              )}
                             </div>
                             {(listLeaderboards[q.id]?.length ?? 0) === 0 ? (
                               <div className={`text-xs py-2 ${txtMuted}`}>Chưa có ai hoàn thành. Hãy là người đầu tiên!</div>
                             ) : (
-                              <div className="space-y-1">
+                              <div className={`space-y-1 ${expandedLb[q.id] ? "max-h-80 overflow-y-auto pr-1" : ""}`}>
                                 {listLeaderboards[q.id].map((lb: any) => (
                                   <div key={lb.user_id + lb.submitted_at} className={`flex items-center gap-2 text-xs p-1.5 rounded ${lb.user_id === user?.id ? (isDark ? "bg-fuchsia-500/20" : "bg-fuchsia-50") : ""}`}>
                                     <span className="w-6 text-center font-bold">{lb.rank <= 3 ? ["🥇","🥈","🥉"][lb.rank-1] : `#${lb.rank}`}</span>
