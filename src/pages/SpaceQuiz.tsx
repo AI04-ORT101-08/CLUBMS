@@ -76,6 +76,8 @@ const SpaceQuiz = () => {
   const [review, setReview] = useState<any[] | null>(null);
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const submittedRef = useRef(false);
+  const [introLeaderboard, setIntroLeaderboard] = useState<any[]>([]);
+  const [introLbLoading, setIntroLbLoading] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) navigate("/space/auth");
@@ -100,6 +102,11 @@ const SpaceQuiz = () => {
   const startQuiz = async (quiz: Quiz) => {
     setActiveQuiz(quiz);
     setStage("intro");
+    setIntroLeaderboard([]);
+    setIntroLbLoading(true);
+    const { data: lb } = await (supabase as any).rpc("get_quiz_leaderboard", { p_quiz_id: quiz.id, p_limit: 10 });
+    setIntroLeaderboard(lb || []);
+    setIntroLbLoading(false);
   };
 
   const beginAttempt = async () => {
@@ -290,6 +297,31 @@ const SpaceQuiz = () => {
                   <Button size="lg" className="w-full bg-gradient-to-r from-pink-500 to-fuchsia-600 hover:from-pink-600 hover:to-fuchsia-700 text-white" onClick={beginAttempt} disabled={loading}>
                     {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <>Bắt đầu thử thách <Sparkles className="ml-2 h-4 w-4" /></>}
                   </Button>
+                </CardContent>
+              </Card>
+
+              <Card className={`${cardCls} mt-4`}>
+                <CardHeader>
+                  <CardTitle className={`flex items-center gap-2 ${txt}`}>
+                    <Trophy className="h-5 w-5 text-amber-500" /> Bảng xếp hạng hiện tại
+                  </CardTitle>
+                  <CardDescription className={txtMuted}>Top 10 người chơi điểm cao nhất.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  {introLbLoading ? (
+                    <div className="flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-fuchsia-400" /></div>
+                  ) : introLeaderboard.length === 0 ? (
+                    <div className={`text-center py-6 text-sm ${txtMuted}`}>Chưa có ai hoàn thành quiz này. Hãy là người đầu tiên!</div>
+                  ) : (
+                    introLeaderboard.map((lb: any) => (
+                      <div key={lb.user_id + lb.submitted_at} className={`flex items-center gap-3 p-2 rounded ${lb.user_id === user?.id ? (isDark ? "bg-fuchsia-500/20" : "bg-fuchsia-50") : (isDark ? "bg-gray-800/60" : "bg-gray-50")}`}>
+                        <span className="w-8 text-center font-bold">{lb.rank <= 3 ? ["🥇","🥈","🥉"][lb.rank-1] : `#${lb.rank}`}</span>
+                        <span className={`flex-1 truncate ${txt}`}>{lb.full_name || "Ẩn danh"}</span>
+                        <span className="text-fuchsia-500 font-bold">{lb.score}đ</span>
+                        <span className={`text-xs font-mono ${txtMuted}`}>{Math.floor(lb.duration_seconds/60)}:{String(lb.duration_seconds%60).padStart(2,"0")}</span>
+                      </div>
+                    ))
+                  )}
                 </CardContent>
               </Card>
             </motion.div>
