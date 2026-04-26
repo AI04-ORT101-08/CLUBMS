@@ -87,6 +87,18 @@ const SpaceQuiz = () => {
   }, [user, authLoading, navigate]);
 
   useEffect(() => {
+    const bg = isDark ? "#000000" : "#f9fafb";
+    const prevHtml = document.documentElement.style.backgroundColor;
+    const prevBody = document.body.style.backgroundColor;
+    document.documentElement.style.backgroundColor = bg;
+    document.body.style.backgroundColor = bg;
+    return () => {
+      document.documentElement.style.backgroundColor = prevHtml;
+      document.body.style.backgroundColor = prevBody;
+    };
+  }, [isDark]);
+
+  useEffect(() => {
     if (stage === "list") loadQuizzes();
   }, [stage]);
 
