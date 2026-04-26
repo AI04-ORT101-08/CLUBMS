@@ -79,6 +79,8 @@ const SpaceQuiz = () => {
   const [introLeaderboard, setIntroLeaderboard] = useState<any[]>([]);
   const [introLbLoading, setIntroLbLoading] = useState(false);
   const [listLeaderboards, setListLeaderboards] = useState<Record<string, any[]>>({});
+  const [expandedLb, setExpandedLb] = useState<Record<string, boolean>>({});
+  const [fullLbLoading, setFullLbLoading] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!authLoading && !user) navigate("/space/auth");
@@ -107,6 +109,22 @@ const SpaceQuiz = () => {
       }),
     );
     setListLeaderboards(Object.fromEntries(entries));
+  };
+
+  const toggleFullLeaderboard = async (quizId: string) => {
+    const isExpanded = expandedLb[quizId];
+    if (isExpanded) {
+      // Collapse: refetch top 5
+      setExpandedLb((s) => ({ ...s, [quizId]: false }));
+      const { data: lb } = await (supabase as any).rpc("get_quiz_leaderboard", { p_quiz_id: quizId, p_limit: 5 });
+      setListLeaderboards((s) => ({ ...s, [quizId]: lb || [] }));
+      return;
+    }
+    setFullLbLoading((s) => ({ ...s, [quizId]: true }));
+    const { data: lb } = await (supabase as any).rpc("get_quiz_leaderboard", { p_quiz_id: quizId, p_limit: 1000 });
+    setListLeaderboards((s) => ({ ...s, [quizId]: lb || [] }));
+    setExpandedLb((s) => ({ ...s, [quizId]: true }));
+    setFullLbLoading((s) => ({ ...s, [quizId]: false }));
   };
 
   const startQuiz = async (quiz: Quiz) => {
