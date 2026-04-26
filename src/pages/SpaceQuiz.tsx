@@ -78,6 +78,7 @@ const SpaceQuiz = () => {
   const submittedRef = useRef(false);
   const [introLeaderboard, setIntroLeaderboard] = useState<any[]>([]);
   const [introLbLoading, setIntroLbLoading] = useState(false);
+  const [listLeaderboards, setListLeaderboards] = useState<Record<string, any[]>>({});
 
   useEffect(() => {
     if (!authLoading && !user) navigate("/space/auth");
@@ -95,8 +96,17 @@ const SpaceQuiz = () => {
       .eq("status", "active")
       .order("created_at", { ascending: false });
     if (error) toast.error("Không tải được danh sách quiz");
-    setQuizzes(data || []);
+    const list: Quiz[] = data || [];
+    setQuizzes(list);
     setLoading(false);
+    // Fetch top 5 leaderboard for each quiz in parallel
+    const entries = await Promise.all(
+      list.map(async (q) => {
+        const { data: lb } = await (supabase as any).rpc("get_quiz_leaderboard", { p_quiz_id: q.id, p_limit: 5 });
+        return [q.id, lb || []] as const;
+      }),
+    );
+    setListLeaderboards(Object.fromEntries(entries));
   };
 
   const startQuiz = async (quiz: Quiz) => {
@@ -254,6 +264,27 @@ const SpaceQuiz = () => {
                           <span className="flex items-center gap-1"><Target className="h-4 w-4" /> {q.total_questions} câu</span>
                           <span className="flex items-center gap-1"><Clock className="h-4 w-4" /> {q.timer_mode === "whole_quiz" ? `${Math.round((q.whole_quiz_time_seconds||0)/60)} phút/lượt` : q.timer_mode === "per_question" ? "Tính giờ từng câu" : "Không giới hạn"}</span>
                           <span className="flex items-center gap-1"><Gift className="h-4 w-4" /> Voucher</span>
+                        </CardContent>
+                        <CardContent onClick={(e) => e.stopPropagation()} className="pt-0">
+                          <div className={`rounded-lg border p-3 ${tileCls}`}>
+                            <div className={`flex items-center gap-2 mb-2 text-sm font-semibold ${txt}`}>
+                              <Trophy className="h-4 w-4 text-amber-500" /> Top 5 bảng xếp hạng
+                            </div>
+                            {(listLeaderboards[q.id]?.length ?? 0) === 0 ? (
+                              <div className={`text-xs py-2 ${txtMuted}`}>Chưa có ai hoàn thành. Hãy là người đầu tiên!</div>
+                            ) : (
+                              <div className="space-y-1">
+                                {listLeaderboards[q.id].map((lb: any) => (
+                                  <div key={lb.user_id + lb.submitted_at} className={`flex items-center gap-2 text-xs p-1.5 rounded ${lb.user_id === user?.id ? (isDark ? "bg-fuchsia-500/20" : "bg-fuchsia-50") : ""}`}>
+                                    <span className="w-6 text-center font-bold">{lb.rank <= 3 ? ["🥇","🥈","🥉"][lb.rank-1] : `#${lb.rank}`}</span>
+                                    <span className={`flex-1 truncate ${txt}`}>{lb.full_name || "Ẩn danh"}</span>
+                                    <span className="text-fuchsia-500 font-bold">{lb.score}đ</span>
+                                    <span className={`font-mono ${txtMuted}`}>{Math.floor(lb.duration_seconds/60)}:{String(lb.duration_seconds%60).padStart(2,"0")}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         </CardContent>
                       </Card>
                     </motion.div>
