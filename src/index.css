@@ -479,36 +479,46 @@ html:not(.dark) .dropdown-light-mode button:hover {
 }
 /* Seamless marquee animation for long text in music player */
 @keyframes marquee-seamless {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
+/* Default state: only show first segment, allow truncation */
+.track-title-text,
+.track-title__inner {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-title-text .marquee-segment,
+.track-title__inner .marquee-segment {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* Hide duplicate by default */
+.track-title-text .marquee-segment + .marquee-segment,
+.track-title__inner .marquee-segment + .marquee-segment {
+  display: none;
+}
+
+/* Active marquee state */
 .track-title-text.is-overflow,
 .track-title__inner.is-overflow {
-  display: inline-flex;
+  display: flex;
   flex-wrap: nowrap;
   width: max-content;
-  animation: marquee-seamless var(--marquee-duration, 12s) linear infinite;
+  overflow: visible;
+  text-overflow: clip;
+  animation: marquee-seamless var(--marquee-duration, 15s) linear infinite;
+  will-change: transform;
 }
 
 .track-title-text.is-overflow .marquee-segment,
 .track-title__inner.is-overflow .marquee-segment {
-  display: inline-block;
+  display: inline-block !important;
   padding-right: 2.5rem;
   flex-shrink: 0;
-}
-
-/* When not overflowing, hide the duplicate copy */
-.track-title-text:not(.is-overflow) .marquee-segment + .marquee-segment,
-.track-title__inner:not(.is-overflow) .marquee-segment + .marquee-segment {
-  display: none;
-}
-
-.track-title-text:not(.is-overflow) .marquee-segment,
-.track-title__inner:not(.is-overflow) .marquee-segment {
-  padding-right: 0;
 }
