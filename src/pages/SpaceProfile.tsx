@@ -19,8 +19,9 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { t } from "@/lib/i18n";
 import {
   ArrowLeft, Heart, MessageCircle, UserPlus, UserCheck, Clock, X,
-  Settings, Camera, Pencil, Check, Loader2, EyeOff, Eye,
-  Cake, MapPin, GraduationCap, Briefcase, HeartHandshake, User2, Sparkles
+  Camera, Pencil, Check, Loader2, EyeOff, Eye,
+  Cake, MapPin, GraduationCap, Briefcase, HeartHandshake, User2, Sparkles,
+  Mail, Phone
 } from "lucide-react";
 
 interface ProfilePost {
@@ -52,6 +53,7 @@ interface ProfileInfo {
   education: string | null;
   bio: string | null;
   hometown: string | null;
+  phone: string | null;
 }
 
 // Gender and relationship options will use i18n keys
@@ -90,8 +92,7 @@ const SpaceProfile = () => {
   const [posts, setPosts] = useState<ProfilePost[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Settings (own profile)
-  const [showSettings, setShowSettings] = useState(false);
+  // Own profile editing
   const [editingName, setEditingName] = useState(false);
   const [newName, setNewName] = useState("");
   const [savingName, setSavingName] = useState(false);
@@ -131,6 +132,17 @@ const SpaceProfile = () => {
       .eq("user_id", profileId)
       .neq("role", "external" as any);
 
+    // Fetch phone from members table by email
+    let phone: string | null = null;
+    if (profileData?.email) {
+      const { data: memberData } = await supabase
+        .from("members")
+        .select("phone")
+        .eq("email", profileData.email)
+        .maybeSingle();
+      phone = memberData?.phone || null;
+    }
+
     const profile: ProfileInfo = {
       id: profileId,
       full_name: profileData?.full_name || null,
@@ -145,6 +157,7 @@ const SpaceProfile = () => {
       education: (profileData as any)?.education || null,
       bio: (profileData as any)?.bio || null,
       hometown: (profileData as any)?.hometown || null,
+      phone,
     };
     setProfileUser(profile);
 
@@ -319,6 +332,21 @@ const SpaceProfile = () => {
   const getGenderLabel = (v: string | null) => { const k = GENDER_KEYS.find(o => o.value === v); return k ? T(k.key) : v; };
   const getRelationshipLabel = (v: string | null) => { const k = RELATIONSHIP_KEYS.find(o => o.value === v); return k ? T(k.key) : v; };
 
+  const maskEmail = (email: string) => {
+    if (!email) return "";
+    const [local, domain] = email.split("@");
+    if (!local) return email;
+    if (local.length <= 2) return `${local[0]}*@${domain || ""}`;
+    const stars = "*".repeat(Math.max(3, local.length - 2));
+    return `${local[0]}${stars}${local[local.length - 1]}@${domain || ""}`;
+  };
+  const maskPhone = (phone: string) => {
+    if (!phone) return "";
+    if (phone.length <= 4) return "*".repeat(phone.length);
+    const stars = "*".repeat(phone.length - 4);
+    return `${phone.slice(0, 2)}${stars}${phone.slice(-2)}`;
+  };
+
   if (loading) {
     return (
       <div className={`min-h-screen flex items-center justify-center ${isDark ? "bg-gray-950 text-gray-100" : "space-light bg-gray-50 text-gray-900"}`}>
@@ -368,7 +396,7 @@ const SpaceProfile = () => {
               size={96}
               isDark={isDark}
             />
-            {isOwnProfile && showSettings && (
+            {isOwnProfile && (
               <div className="absolute -bottom-1 right-0 flex gap-1 z-30">
                 <label className={`h-7 w-7 rounded-full flex items-center justify-center cursor-pointer transition-colors ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
                   {uploadingAvatar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
@@ -385,13 +413,42 @@ const SpaceProfile = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-              {profileUser.full_name || profileUser.email.split("@")[0]}
-            </h2>
-            {profileUser.is_member && (
-              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>
-                MiraiJC
-              </span>
+            {isOwnProfile && editingName ? (
+              <div className="flex gap-2 items-center">
+                <Input
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
+                  placeholder={T("profile.namePlaceholder")}
+                  disabled={savingName}
+                />
+                <Button size="sm" className={`h-8 px-2 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`} onClick={handleSaveName} disabled={savingName || !newName.trim()}>
+                  {savingName ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                </Button>
+                <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => setEditingName(false)} disabled={savingName}>
+                  <X className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            ) : (
+              <>
+                <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                  {profileUser.full_name || profileUser.email.split("@")[0]}
+                </h2>
+                {profileUser.is_member && (
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>
+                    MiraiJC
+                  </span>
+                )}
+                {isOwnProfile && (
+                  <Button
+                    size="sm" variant="ghost"
+                    className={`h-7 w-7 p-0 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+                    onClick={() => { setNewName(profileUser.full_name || ""); setEditingName(true); }}
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+              </>
             )}
           </div>
 
@@ -401,7 +458,9 @@ const SpaceProfile = () => {
             </p>
           )}
 
-          <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>{profileUser.email}</p>
+          <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+            {isOwnProfile ? profileUser.email : maskEmail(profileUser.email)}
+          </p>
 
           {/* Friendship actions */}
           {user && profileUser.id !== user.id && (
@@ -547,7 +606,7 @@ const SpaceProfile = () => {
               </div>
             </div>
           ) : (
-            <div className={`space-y-2 ${!hasAnyInfo && !isOwnProfile ? "hidden" : ""}`}>
+            <div className="space-y-2">
               {!hasAnyInfo && isOwnProfile && (
                  <p className={`text-sm py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                    {T("profile.noInfo")}
@@ -571,61 +630,23 @@ const SpaceProfile = () => {
               {profileUser.workplace && (
                 <InfoRow icon={<Briefcase className="h-4 w-4" />} label={T("profile.worksAt")} value={profileUser.workplace} isDark={isDark} />
               )}
+              <InfoRow
+                icon={<Mail className="h-4 w-4" />}
+                label="Email"
+                value={isOwnProfile ? profileUser.email : maskEmail(profileUser.email)}
+                isDark={isDark}
+              />
+              {profileUser.phone && (
+                <InfoRow
+                  icon={<Phone className="h-4 w-4" />}
+                  label={lang === "en" ? "Phone" : lang === "ja" ? "電話" : "Số điện thoại"}
+                  value={isOwnProfile ? profileUser.phone : maskPhone(profileUser.phone)}
+                  isDark={isDark}
+                />
+              )}
             </div>
           )}
         </div>
-
-        {/* Own profile settings */}
-        {isOwnProfile && (
-          <div className={`border-t pt-4 mb-4 ${isDark ? "border-gray-800" : "border-pink-100"}`}>
-            <Button
-              variant="ghost" size="sm"
-              onClick={() => {
-                setShowSettings(!showSettings);
-                if (!showSettings) { setNewName(profileUser.full_name || ""); setEditingName(false); }
-              }}
-              className={`w-full justify-start gap-2 ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-900 hover:bg-pink-50"}`}
-            >
-              <Settings className="h-4 w-4" />
-              {T("profile.accountSettings")}
-            </Button>
-            {showSettings && (
-              <div className={`mt-3 space-y-4 rounded-lg p-3 ${isDark ? "bg-gray-900/50" : "bg-pink-50/50"}`}>
-                <div className="space-y-2">
-                  <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-black"}`}>{T("profile.displayName")}</Label>
-                  {editingName ? (
-                    <div className="flex gap-2">
-                      <Input value={newName} onChange={(e) => setNewName(e.target.value)}
-                        className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
-                        placeholder={T("profile.namePlaceholder")} disabled={savingName} />
-                      <Button size="sm" className={`h-8 px-2 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`} onClick={handleSaveName} disabled={savingName || !newName.trim()}>
-                        {savingName ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                      </Button>
-                      <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => setEditingName(false)} disabled={savingName}>
-                        <X className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-between">
-                      <span className={`text-sm ${isDark ? "text-gray-200" : "text-gray-800"}`}>
-                        {profileUser.full_name || T("profile.noName")}
-                      </span>
-                      <Button size="sm" variant="ghost" className={`h-7 px-2 ${isDark ? "text-pink-400 hover:bg-gray-700" : "text-pink-500 hover:bg-pink-100"}`} onClick={() => { setNewName(profileUser.full_name || ""); setEditingName(true); }}>
-                        <Pencil className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-2">
-                   <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.avatar")}</Label>
-                   <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                     {T("profile.avatarHint")}
-                   </p>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Posts */}
         <div className={`border-t pt-4 ${isDark ? "border-gray-800" : "border-pink-100"}`}>
