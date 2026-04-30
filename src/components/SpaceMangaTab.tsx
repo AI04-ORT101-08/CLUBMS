@@ -6,10 +6,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { t } from "@/lib/i18n";
 import {
-import { FancySpinner } from "@/components/FancySpinner";
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface MangaData {
   id: string;
   title: string;
