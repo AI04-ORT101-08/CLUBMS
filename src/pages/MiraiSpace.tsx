@@ -1291,21 +1291,46 @@ const MiraiSpace = () => {
         const repProfileMap = new Map((repProfilesRes.data || []).map((p) => [p.id, p]));
         const repMemberSet = new Set((repRolesRes.data || []).map((r: any) => r.user_id));
 
+        // Fetch likes/comments for each repost (keyed by repost_id)
+        const repostIds = (repostsData as any[]).map((r: any) => r.id);
+        const [repLikesRes, repCommentsRes, repUserLikesRes] = await Promise.all([
+          supabase.from("space_likes").select("repost_id").in("repost_id", repostIds),
+          supabase.from("space_comments").select("repost_id").in("repost_id", repostIds),
+          user
+            ? supabase
+                .from("space_likes")
+                .select("repost_id")
+                .in("repost_id", repostIds)
+                .eq("user_id", user.id)
+            : Promise.resolve({ data: [] as any[] }),
+        ]);
+        const repLikesMap = new Map<string, number>();
+        ((repLikesRes as any).data || []).forEach((l: any) =>
+          repLikesMap.set(l.repost_id, (repLikesMap.get(l.repost_id) || 0) + 1),
+        );
+        const repCommentsMap = new Map<string, number>();
+        ((repCommentsRes as any).data || []).forEach((c: any) =>
+          repCommentsMap.set(c.repost_id, (repCommentsMap.get(c.repost_id) || 0) + 1),
+        );
+        const repUserLikedSet = new Set(
+          (((repUserLikesRes as any).data) || []).map((l: any) => l.repost_id),
+        );
+
         repostItems = (repostsData as any[])
           .map((repost: any) => {
             const originalPost = originalMap.get(repost.original_post_id);
             if (!originalPost) return null;
             return {
-              id: `repost-${repost.id}`,
+              id: repost.id,
               user_id: repost.user_id,
               content: null,
               image_url: null,
               media_urls: null,
               created_at: repost.created_at,
               profiles: repProfileMap.get(repost.user_id) || null,
-              likes_count: originalPost.likes_count,
-              comments_count: originalPost.comments_count,
-              is_liked: originalPost.is_liked,
+              likes_count: repLikesMap.get(repost.id) || 0,
+              comments_count: repCommentsMap.get(repost.id) || 0,
+              is_liked: repUserLikedSet.has(repost.id),
               is_member: repMemberSet.has(repost.user_id),
               is_moderator: modUserIds.has(repost.user_id) || superadminIds.has(repost.user_id),
               tagged_users: [],
@@ -1313,6 +1338,7 @@ const MiraiSpace = () => {
               repost_caption: repost.caption,
               repost_user_id: repost.user_id,
               reposts_count: 0,
+              is_repost: true,
             } as Post;
           })
           .filter(Boolean) as Post[];
