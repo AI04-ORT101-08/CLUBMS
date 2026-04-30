@@ -902,55 +902,31 @@ const MiraiSpace = () => {
       return;
     }
 
-    // Show the friend list immediately so the popover stops showing only the spinner.
-    const initial: ChatFriend[] = profiles.map((p) => ({
-      ...p,
-      last_message: undefined,
-      last_message_at: undefined,
-      unread_count: 0,
-    }));
-    setMsgFriends(initial);
-    setMsgFriendsLoading(false);
+    const enriched: ChatFriend[] = await Promise.all(
+      profiles.map(async (p) => {
+        const { data: lastMsg } = await supabase
+          .from("space_messages")
+          .select("content, created_at")
+          .or(`and(sender_id.eq.${user.id},receiver_id.eq.${p.id}),and(sender_id.eq.${p.id},receiver_id.eq.${user.id})`)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
 
-    // Then enrich with last message + unread counts using 2 batched queries.
-    const [{ data: recentMsgs }, { data: unreadMsgs }] = await Promise.all([
-      supabase
-        .from("space_messages")
-        .select("sender_id, receiver_id, content, created_at")
-        .or(
-          `and(sender_id.eq.${user.id},receiver_id.in.(${friendIds.join(",")})),and(receiver_id.eq.${user.id},sender_id.in.(${friendIds.join(",")}))`,
-        )
-        .order("created_at", { ascending: false })
-        .limit(500),
-      supabase
-        .from("space_messages")
-        .select("sender_id")
-        .eq("receiver_id", user.id)
-        .eq("is_read", false)
-        .in("sender_id", friendIds),
-    ]);
+        const { count: unread } = await supabase
+          .from("space_messages")
+          .select("id", { count: "exact", head: true })
+          .eq("sender_id", p.id)
+          .eq("receiver_id", user.id)
+          .eq("is_read", false);
 
-    const lastByFriend = new Map<string, { content: string; created_at: string }>();
-    for (const m of recentMsgs || []) {
-      const friendId = m.sender_id === user.id ? m.receiver_id : m.sender_id;
-      if (!lastByFriend.has(friendId)) {
-        lastByFriend.set(friendId, { content: m.content, created_at: m.created_at });
-      }
-    }
-    const unreadByFriend = new Map<string, number>();
-    for (const m of unreadMsgs || []) {
-      unreadByFriend.set(m.sender_id, (unreadByFriend.get(m.sender_id) || 0) + 1);
-    }
-
-    const enriched: ChatFriend[] = profiles.map((p) => {
-      const last = lastByFriend.get(p.id);
-      return {
-        ...p,
-        last_message: last?.content,
-        last_message_at: last?.created_at,
-        unread_count: unreadByFriend.get(p.id) || 0,
-      };
-    });
+        return {
+          ...p,
+          last_message: lastMsg?.content,
+          last_message_at: lastMsg?.created_at,
+          unread_count: unread || 0,
+        };
+      }),
+    );
 
     enriched.sort((a, b) => {
       if (!a.last_message_at && !b.last_message_at) return 0;
@@ -960,6 +936,7 @@ const MiraiSpace = () => {
     });
 
     setMsgFriends(enriched);
+    setMsgFriendsLoading(false);
   }, [user]);
 
   const openChatFromDropdown = (friend: ChatFriend) => {
