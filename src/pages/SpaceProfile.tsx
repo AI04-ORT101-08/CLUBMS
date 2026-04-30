@@ -133,6 +133,17 @@ const SpaceProfile = () => {
       .eq("user_id", profileId)
       .neq("role", "external" as any);
 
+    // Fetch phone from members table by email
+    let phone: string | null = null;
+    if (profileData?.email) {
+      const { data: memberData } = await supabase
+        .from("members")
+        .select("phone")
+        .eq("email", profileData.email)
+        .maybeSingle();
+      phone = memberData?.phone || null;
+    }
+
     const profile: ProfileInfo = {
       id: profileId,
       full_name: profileData?.full_name || null,
@@ -147,6 +158,7 @@ const SpaceProfile = () => {
       education: (profileData as any)?.education || null,
       bio: (profileData as any)?.bio || null,
       hometown: (profileData as any)?.hometown || null,
+      phone,
     };
     setProfileUser(profile);
 
