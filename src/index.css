@@ -477,19 +477,38 @@ html:not(.dark) .dropdown-light-mode button:hover {
   color: #111827 !important;
   background-color: transparent !important;
 }
-/* Marquee animation for long text in music player */
-@keyframes marquee-scroll {
-  0%, 20% {
+/* Seamless marquee animation for long text in music player */
+@keyframes marquee-seamless {
+  0% {
     transform: translateX(0);
   }
-  80%, 100% {
-    transform: translateX(var(--marquee-distance, -100px));
+  100% {
+    transform: translateX(-50%);
   }
 }
 
 .track-title-text.is-overflow,
 .track-title__inner.is-overflow {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  animation: marquee-seamless var(--marquee-duration, 12s) linear infinite;
+}
+
+.track-title-text.is-overflow .marquee-segment,
+.track-title__inner.is-overflow .marquee-segment {
   display: inline-block;
-  animation: marquee-scroll 8s ease-in-out infinite;
-  padding-right: 2rem;
+  padding-right: 2.5rem;
+  flex-shrink: 0;
+}
+
+/* When not overflowing, hide the duplicate copy */
+.track-title-text:not(.is-overflow) .marquee-segment + .marquee-segment,
+.track-title__inner:not(.is-overflow) .marquee-segment + .marquee-segment {
+  display: none;
+}
+
+.track-title-text:not(.is-overflow) .marquee-segment,
+.track-title__inner:not(.is-overflow) .marquee-segment {
+  padding-right: 0;
 }
