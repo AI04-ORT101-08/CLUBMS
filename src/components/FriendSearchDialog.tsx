@@ -35,6 +35,8 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<SearchResult[]>([]);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
 
   const searchUsers = useCallback(async (searchQuery: string) => {
     if (!searchQuery.trim()) {
@@ -107,6 +109,126 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
     return () => clearTimeout(timer);
   }, [query, searchUsers]);
 
+  // Load friend suggestions: friends-of-friends, fallback to recent members
+  const loadSuggestions = useCallback(async () => {
+    setSuggestionsLoading(true);
+    try {
+      // 1. Get current user's friends
+      const { data: myFriendships } = await supabase
+        .from("friendships")
+        .select("requester_id, addressee_id, status")
+        .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`);
+
+      const myFriendIds = new Set<string>();
+      const excludeIds = new Set<string>([userId]);
+      const existingFriendshipMap = new Map<string, { id: string; status: string; requester_id: string }>();
+
+      (myFriendships || []).forEach((f: any) => {
+        const otherId = f.requester_id === userId ? f.addressee_id : f.requester_id;
+        if (f.status === "accepted") {
+          myFriendIds.add(otherId);
+          excludeIds.add(otherId);
+        }
+      });
+
+      // 2. Get friends-of-friends
+      let candidateIds: string[] = [];
+      if (myFriendIds.size > 0) {
+        const friendIdsArr = Array.from(myFriendIds);
+        const { data: fof } = await supabase
+          .from("friendships")
+          .select("requester_id, addressee_id")
+          .eq("status", "accepted")
+          .or(`requester_id.in.(${friendIdsArr.join(",")}),addressee_id.in.(${friendIdsArr.join(",")})`);
+
+        const counts = new Map<string, number>();
+        (fof || []).forEach((f: any) => {
+          [f.requester_id, f.addressee_id].forEach((id) => {
+            if (!excludeIds.has(id) && !myFriendIds.has(id)) {
+              counts.set(id, (counts.get(id) || 0) + 1);
+            }
+          });
+        });
+        candidateIds = Array.from(counts.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 10)
+          .map(([id]) => id);
+      }
+
+      // 3. Fallback / fill: recent profiles
+      if (candidateIds.length < 10) {
+        const { data: recent } = await supabase
+          .from("profiles")
+          .select("id")
+          .neq("id", userId)
+          .order("created_at", { ascending: false })
+          .limit(30);
+        (recent || []).forEach((p: any) => {
+          if (!excludeIds.has(p.id) && !candidateIds.includes(p.id) && candidateIds.length < 10) {
+            candidateIds.push(p.id);
+          }
+        });
+      }
+
+      if (candidateIds.length === 0) {
+        setSuggestions([]);
+        setSuggestionsLoading(false);
+        return;
+      }
+
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("id, full_name, avatar_url, email")
+        .in("id", candidateIds);
+
+      // Friendship status for these candidates (could be pending)
+      const { data: existing } = await supabase
+        .from("friendships")
+        .select("id, requester_id, addressee_id, status")
+        .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`);
+
+      (existing || []).forEach((f: any) => {
+        const otherId = f.requester_id === userId ? f.addressee_id : f.requester_id;
+        existingFriendshipMap.set(otherId, f);
+      });
+
+      const { data: rolesRes } = await supabase
+        .from("user_roles")
+        .select("user_id, role")
+        .in("user_id", candidateIds)
+        .neq("role", "external" as any);
+      const memberSet = new Set((rolesRes || []).map((r: any) => r.user_id));
+
+      const enriched: SearchResult[] = (profiles || [])
+        .map((p) => {
+          const f = existingFriendshipMap.get(p.id);
+          let friendship_status: SearchResult["friendship_status"] = "none";
+          if (f) {
+            if (f.status === "accepted") friendship_status = "accepted";
+            else if (f.status === "pending")
+              friendship_status = f.requester_id === userId ? "pending_sent" : "pending_received";
+          }
+          return {
+            ...p,
+            is_member: memberSet.has(p.id),
+            friendship_status,
+            friendship_id: f?.id,
+          };
+        })
+        .filter((p) => p.friendship_status !== "accepted")
+        .sort((a, b) => candidateIds.indexOf(a.id) - candidateIds.indexOf(b.id));
+
+      setSuggestions(enriched);
+    } catch {
+      setSuggestions([]);
+    }
+    setSuggestionsLoading(false);
+  }, [userId]);
+
+  useEffect(() => {
+    if (open) loadSuggestions();
+  }, [open, loadSuggestions]);
+
   useEffect(() => {
     if (!open) {
       setQuery("");
@@ -143,6 +265,9 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
       setResults(prev => prev.map(r =>
         r.id === addresseeId ? { ...r, friendship_status: "pending_sent" as const } : r
       ));
+      setSuggestions(prev => prev.map(r =>
+        r.id === addresseeId ? { ...r, friendship_status: "pending_sent" as const } : r
+      ));
       toast({ title: T("friendSearch.requestSent") });
     } catch (err: any) {
       toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
@@ -177,6 +302,7 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
       setResults(prev => prev.map(r =>
         r.id === requesterId ? { ...r, friendship_status: "accepted" as const } : r
       ));
+      setSuggestions(prev => prev.filter(r => r.id !== requesterId));
       toast({ title: T("friendSearch.requestAccepted") });
     } catch (err: any) {
       toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
@@ -190,6 +316,9 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
       const { error } = await supabase.from("friendships").delete().eq("id", friendshipId);
       if (error) throw error;
       setResults(prev => prev.map(r =>
+        r.id === targetId ? { ...r, friendship_status: "none" as const, friendship_id: undefined } : r
+      ));
+      setSuggestions(prev => prev.map(r =>
         r.id === targetId ? { ...r, friendship_status: "none" as const, friendship_id: undefined } : r
       ));
       toast({ title: T("friendSearch.unfriended") });
@@ -254,43 +383,65 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
           />
         </div>
         <div className="flex-1 overflow-y-auto space-y-1 mt-2">
-          {loading ? (
-            <div className="flex justify-center py-8">
-              <FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
-            </div>
-          ) : results.length === 0 && query.trim() ? (
-             <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-               {T("friendSearch.noResults")}
-            </p>
-          ) : (
-            results.map((r) => (
-              <div key={r.id} className={`flex items-center gap-3 p-2.5 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-pink-50/50"}`}>
-                <Avatar className="h-9 w-9 shrink-0">
-                  <AvatarImage src={r.avatar_url || ""} />
-                  <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                    {(r.full_name || r.email || "?")[0]?.toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1 min-w-0">
-                  <p className={`text-sm font-medium truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-                    {r.full_name || r.email.split("@")[0]}
-                    {r.is_member && (
-                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>
-                        MiraiJC
-                      </span>
-                    )}
-                  </p>
-                  <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-500"}`}>{r.email}</p>
+          {(() => {
+            const showSuggestions = !query.trim();
+            const list = showSuggestions ? suggestions : results;
+            const isLoading = showSuggestions ? suggestionsLoading : loading;
+
+            if (isLoading) {
+              return (
+                <div className="flex justify-center py-8">
+                  <FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
                 </div>
-                {renderActionButton(r)}
-              </div>
-            ))
-          )}
-          {!query.trim() && results.length === 0 && (
-             <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-               {T("friendSearch.hint")}
-            </p>
-          )}
+              );
+            }
+
+            if (list.length === 0) {
+              return (
+                <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  {showSuggestions
+                    ? (lang === "en"
+                        ? "No suggestions yet — try searching by name or email."
+                        : lang === "ja"
+                          ? "おすすめはまだありません — 名前またはメールで検索してください。"
+                          : "Chưa có gợi ý — hãy thử tìm theo tên hoặc email.")
+                    : T("friendSearch.noResults")}
+                </p>
+              );
+            }
+
+            return (
+              <>
+                {showSuggestions && (
+                  <p className={`text-[11px] font-semibold uppercase tracking-wide px-1 pb-1 ${isDark ? "text-gray-500" : "text-gray-500"}`}>
+                    {lang === "en" ? "Suggested for you" : lang === "ja" ? "おすすめの友達" : "Gợi ý cho bạn"}
+                  </p>
+                )}
+                {list.map((r) => (
+                  <div key={r.id} className={`flex items-center gap-3 p-2.5 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-pink-50/50"}`}>
+                    <Avatar className="h-9 w-9 shrink-0">
+                      <AvatarImage src={r.avatar_url || ""} />
+                      <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                        {(r.full_name || r.email || "?")[0]?.toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-sm font-medium truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                        {r.full_name || r.email.split("@")[0]}
+                        {r.is_member && (
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>
+                            MiraiJC
+                          </span>
+                        )}
+                      </p>
+                      <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-500"}`}>{r.email}</p>
+                    </div>
+                    {renderActionButton(r)}
+                  </div>
+                ))}
+              </>
+            );
+          })()}
         </div>
       </DialogContent>
     </Dialog>
