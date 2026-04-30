@@ -1885,15 +1885,16 @@ const MiraiSpace = () => {
   };
 
   const fetchComments = async (postId: string) => {
-    const { data } = await supabase
-      .from("space_comments")
+    const target = posts.find((p) => p.id === postId);
+    const idCol = target?.is_repost ? "repost_id" : "post_id";
+    const { data } = await (supabase.from("space_comments") as any)
       .select("*")
-      .eq("post_id", postId)
+      .eq(idCol, postId)
       .order("created_at", { ascending: true });
 
     if (data) {
       const enriched: Comment[] = await Promise.all(
-        data.map(async (c) => {
+        (data as any[]).map(async (c: any) => {
           const [profileRes, likesRes, userLikeRes, roleRes] = await Promise.all([
             supabase.from("profiles").select("full_name, avatar_url").eq("id", c.user_id).single(),
             supabase.from("space_comment_likes").select("id", { count: "exact", head: true }).eq("comment_id", c.id),
