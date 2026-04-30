@@ -607,7 +607,7 @@ const SpaceProfile = () => {
               </div>
             </div>
           ) : (
-            <div className={`space-y-2 ${!hasAnyInfo && !isOwnProfile ? "hidden" : ""}`}>
+            <div className="space-y-2">
               {!hasAnyInfo && isOwnProfile && (
                  <p className={`text-sm py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                    {T("profile.noInfo")}
