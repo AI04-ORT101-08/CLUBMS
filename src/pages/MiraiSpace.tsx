@@ -948,17 +948,40 @@ const MiraiSpace = () => {
       return;
     }
 
-    const base: ChatFriend[] = profiles.map((p) => ({ ...p }));
-    const firstPage = await enrichFriendsSlice(base, 0, 10);
-    // Sort: enriched portion first by last_message_at desc, then the rest
-    const enrichedPart = firstPage.slice(0, 10).sort((a, b) => {
+    // 1 query: lấy timestamp tin nhắn cuối cùng của user với mỗi bạn
+    const { data: msgs } = await supabase
+      .from("space_messages")
+      .select("sender_id, receiver_id, created_at")
+      .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+      .order("created_at", { ascending: false });
+
+    const lastAtByFriend = new Map<string, string>();
+    if (msgs) {
+      for (const m of msgs) {
+        const otherId = m.sender_id === user.id ? m.receiver_id : m.sender_id;
+        if (!lastAtByFriend.has(otherId)) {
+          lastAtByFriend.set(otherId, m.created_at);
+        }
+      }
+    }
+
+    // Gắn last_message_at để sort, content + unread sẽ enrich sau
+    const base: ChatFriend[] = profiles.map((p) => ({
+      ...p,
+      last_message_at: lastAtByFriend.get(p.id),
+    }));
+
+    // Sort toàn bộ: có tin nhắn → mới nhất lên đầu; không có → cuối
+    base.sort((a, b) => {
       if (!a.last_message_at && !b.last_message_at) return 0;
       if (!a.last_message_at) return 1;
       if (!b.last_message_at) return -1;
       return new Date(b.last_message_at).getTime() - new Date(a.last_message_at).getTime();
     });
-    const rest = firstPage.slice(10);
-    setMsgFriends([...enrichedPart, ...rest]);
+
+    // Enrich 10 người đầu (lấy content + unread)
+    const firstPage = await enrichFriendsSlice(base, 0, Math.min(10, base.length));
+    setMsgFriends(firstPage);
     setMsgFriendsEnrichedCount(Math.min(10, firstPage.length));
     setMsgFriendsLoading(false);
   }, [user, enrichFriendsSlice]);
