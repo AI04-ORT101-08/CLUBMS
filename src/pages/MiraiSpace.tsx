@@ -2326,7 +2326,7 @@ const MiraiSpace = () => {
                 </PopoverContent>
               </Popover>
               {/* Desktop: Notification + User menu */}
-              <Popover>
+              <Popover open={notifPopoverOpen} onOpenChange={setNotifPopoverOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant="ghost"
@@ -2381,6 +2381,7 @@ const MiraiSpace = () => {
                               if (notif.type === "comment") toggleComments(notif.reference_id);
                             }
                             if (notif.type === "friend_request" && notif.actor_id) {
+                              setNotifPopoverOpen(false);
                               handleShowProfilePopup(notif.actor_id);
                             }
                           }}
