@@ -265,6 +265,9 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
       setResults(prev => prev.map(r =>
         r.id === addresseeId ? { ...r, friendship_status: "pending_sent" as const } : r
       ));
+      setSuggestions(prev => prev.map(r =>
+        r.id === addresseeId ? { ...r, friendship_status: "pending_sent" as const } : r
+      ));
       toast({ title: T("friendSearch.requestSent") });
     } catch (err: any) {
       toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
@@ -299,6 +302,7 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
       setResults(prev => prev.map(r =>
         r.id === requesterId ? { ...r, friendship_status: "accepted" as const } : r
       ));
+      setSuggestions(prev => prev.filter(r => r.id !== requesterId));
       toast({ title: T("friendSearch.requestAccepted") });
     } catch (err: any) {
       toast({ title: T("misc.error"), description: err.message, variant: "destructive" });
@@ -312,6 +316,9 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
       const { error } = await supabase.from("friendships").delete().eq("id", friendshipId);
       if (error) throw error;
       setResults(prev => prev.map(r =>
+        r.id === targetId ? { ...r, friendship_status: "none" as const, friendship_id: undefined } : r
+      ));
+      setSuggestions(prev => prev.map(r =>
         r.id === targetId ? { ...r, friendship_status: "none" as const, friendship_id: undefined } : r
       ));
       toast({ title: T("friendSearch.unfriended") });
