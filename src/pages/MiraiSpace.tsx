@@ -1951,12 +1951,16 @@ const MiraiSpace = () => {
     if (!content) return;
 
     setCommentLoading((prev) => ({ ...prev, [postId]: true }));
-    const { error } = await supabase.from("space_comments").insert({
-      post_id: postId,
+    const target = posts.find((p) => p.id === postId);
+    const isRepost = !!target?.is_repost;
+    const insertPayload: any = {
       user_id: user.id,
       content,
       parent_id: replyingTo?.commentId || null,
-    });
+    };
+    if (isRepost) insertPayload.repost_id = postId;
+    else insertPayload.post_id = postId;
+    const { error } = await (supabase.from("space_comments") as any).insert(insertPayload);
 
     if (!error) {
       setCommentInputs((prev) => ({ ...prev, [postId]: "" }));
@@ -1964,18 +1968,19 @@ const MiraiSpace = () => {
       await fetchComments(postId);
       setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, comments_count: p.comments_count + 1 } : p)));
       // Send notification to post owner
-      const post = posts.find((p) => p.id === postId);
-      if (post && post.user_id !== user.id) {
+      if (target && target.user_id !== user.id) {
         const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
         const truncated =
           content.split(/\s+/).length > 8 ? content.split(/\s+/).slice(0, 8).join(" ") + "..." : content;
         await supabase.from("space_notifications").insert({
-          user_id: post.user_id,
+          user_id: target.user_id,
           actor_id: user.id,
           reference_id: postId,
           type: "comment",
           title: "Bình luận mới",
-          content: `${senderName} đã bình luận bài viết của bạn: "${truncated}"`,
+          content: isRepost
+            ? `${senderName} đã bình luận bài chia sẻ của bạn: "${truncated}"`
+            : `${senderName} đã bình luận bài viết của bạn: "${truncated}"`,
         });
       }
     }
