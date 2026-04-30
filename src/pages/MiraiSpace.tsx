@@ -1677,21 +1677,28 @@ const MiraiSpace = () => {
       return;
     }
 
+    const target = posts.find((p) => p.id === postId);
+    const isRepost = !!target?.is_repost;
+    const idCol = isRepost ? "repost_id" : "post_id";
+
     if (isLiked) {
-      await supabase.from("space_likes").delete().eq("post_id", postId).eq("user_id", user.id);
+      await supabase.from("space_likes").delete().eq(idCol as any, postId).eq("user_id", user.id);
     } else {
-      await supabase.from("space_likes").insert({ post_id: postId, user_id: user.id });
-      // Send notification to post owner
-      const post = posts.find((p) => p.id === postId);
-      if (post && post.user_id !== user.id) {
+      await supabase
+        .from("space_likes")
+        .insert({ [idCol]: postId, user_id: user.id } as any);
+      // Send notification to post/repost owner
+      if (target && target.user_id !== user.id) {
         const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
         await supabase.from("space_notifications").insert({
-          user_id: post.user_id,
+          user_id: target.user_id,
           actor_id: user.id,
           reference_id: postId,
           type: "like",
           title: "Lượt thích mới",
-          content: `${senderName} đã thích bài viết của bạn`,
+          content: isRepost
+            ? `${senderName} đã thích bài chia sẻ của bạn`
+            : `${senderName} đã thích bài viết của bạn`,
         });
       }
     }
