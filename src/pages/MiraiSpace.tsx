@@ -204,7 +204,9 @@ const MiraiSpace = () => {
   const [newName, setNewName] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
-  const [postLikers, setPostLikers] = useState<Record<string, string[]>>({});
+  type LikerInfo = { id: string; full_name: string; avatar_url: string | null };
+  const [postLikers, setPostLikers] = useState<Record<string, LikerInfo[]>>({});
+  const [likersDialogPostId, setLikersDialogPostId] = useState<string | null>(null);
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [suggestedFriends, setSuggestedFriends] = useState<
     { id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]
@@ -319,19 +321,23 @@ const MiraiSpace = () => {
         return;
       }
       const userIds = data.map((d) => d.user_id);
-      const { data: profiles } = await supabase.from("profiles").select("id, full_name").in("id", userIds);
-      const names = userIds.map((uid) => {
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("id, full_name, avatar_url")
+        .in("id", userIds);
+      const list: LikerInfo[] = userIds.map((uid) => {
         const p = profiles?.find((pr) => pr.id === uid);
-        return p?.full_name || "Người dùng";
+        return { id: uid, full_name: p?.full_name || "Người dùng", avatar_url: p?.avatar_url ?? null };
       });
-      setPostLikers((prev) => ({ ...prev, [postId]: names }));
+      setPostLikers((prev) => ({ ...prev, [postId]: list }));
     },
     [postLikers],
   );
 
   const getLikersText = (postId: string): string | null => {
-    const names = postLikers[postId];
-    if (!names || names.length === 0) return null;
+    const list = postLikers[postId];
+    if (!list || list.length === 0) return null;
+    const names = list.map((l) => l.full_name);
     if (names.length <= 2) return names.join(" và ");
     return `${names[0]}, ${names[1]} và ${names.length - 2} người khác`;
   };
