@@ -482,7 +482,8 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                     </div>
                     <div className="min-w-0 overflow-hidden track-title">
                       <span className={`track-title__inner text-sm font-medium whitespace-nowrap ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-                        {track.title}
+                        <span className="marquee-segment">{track.title}</span>
+                        <span className="marquee-segment" aria-hidden="true">{track.title}</span>
                       </span>
                       <p className={`text-xs truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{track.artist} • {track.duration}</p>
                     </div>
@@ -566,7 +567,8 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                           <p className={`track-title-text text-sm font-medium whitespace-nowrap ${
                             isActive ? "text-pink-400" : (isDark ? "text-gray-100" : "text-gray-900")
                           }`}>
-                            {track.title}
+                            <span className="marquee-segment">{track.title}</span>
+                            <span className="marquee-segment" aria-hidden="true">{track.title}</span>
                           </p>
                         </div>
                         <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{track.artist}</p>
@@ -647,7 +649,8 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                     <div className="min-w-0 flex-1 lg:flex-none lg:w-[300px]">
                       <div className="track-title">
                         <span className={`track-title__inner text-[11px] md:text-xs lg:text-sm font-semibold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-                          {currentTrack.title}
+                          <span className="marquee-segment">{currentTrack.title}</span>
+                          <span className="marquee-segment" aria-hidden="true">{currentTrack.title}</span>
                         </span>
                       </div>
                       <p className={`text-[9px] md:text-[10px] lg:text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>
