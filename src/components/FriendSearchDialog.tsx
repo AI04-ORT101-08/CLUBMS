@@ -383,43 +383,65 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
           />
         </div>
         <div className="flex-1 overflow-y-auto space-y-1 mt-2">
-          {loading ? (
-            <div className="flex justify-center py-8">
-              <FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
-            </div>
-          ) : results.length === 0 && query.trim() ? (
-             <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-               {T("friendSearch.noResults")}
-            </p>
-          ) : (
-            results.map((r) => (
-              <div key={r.id} className={`flex items-center gap-3 p-2.5 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-pink-50/50"}`}>
-                <Avatar className="h-9 w-9 shrink-0">
-                  <AvatarImage src={r.avatar_url || ""} />
-                  <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
-                    {(r.full_name || r.email || "?")[0]?.toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1 min-w-0">
-                  <p className={`text-sm font-medium truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-                    {r.full_name || r.email.split("@")[0]}
-                    {r.is_member && (
-                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>
-                        MiraiJC
-                      </span>
-                    )}
-                  </p>
-                  <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-500"}`}>{r.email}</p>
+          {(() => {
+            const showSuggestions = !query.trim();
+            const list = showSuggestions ? suggestions : results;
+            const isLoading = showSuggestions ? suggestionsLoading : loading;
+
+            if (isLoading) {
+              return (
+                <div className="flex justify-center py-8">
+                  <FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
                 </div>
-                {renderActionButton(r)}
-              </div>
-            ))
-          )}
-          {!query.trim() && results.length === 0 && (
-             <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-               {T("friendSearch.hint")}
-            </p>
-          )}
+              );
+            }
+
+            if (list.length === 0) {
+              return (
+                <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  {showSuggestions
+                    ? (lang === "en"
+                        ? "No suggestions yet — try searching by name or email."
+                        : lang === "ja"
+                          ? "おすすめはまだありません — 名前またはメールで検索してください。"
+                          : "Chưa có gợi ý — hãy thử tìm theo tên hoặc email.")
+                    : T("friendSearch.noResults")}
+                </p>
+              );
+            }
+
+            return (
+              <>
+                {showSuggestions && (
+                  <p className={`text-[11px] font-semibold uppercase tracking-wide px-1 pb-1 ${isDark ? "text-gray-500" : "text-gray-500"}`}>
+                    {lang === "en" ? "Suggested for you" : lang === "ja" ? "おすすめの友達" : "Gợi ý cho bạn"}
+                  </p>
+                )}
+                {list.map((r) => (
+                  <div key={r.id} className={`flex items-center gap-3 p-2.5 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-pink-50/50"}`}>
+                    <Avatar className="h-9 w-9 shrink-0">
+                      <AvatarImage src={r.avatar_url || ""} />
+                      <AvatarFallback className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}>
+                        {(r.full_name || r.email || "?")[0]?.toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-sm font-medium truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                        {r.full_name || r.email.split("@")[0]}
+                        {r.is_member && (
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>
+                            MiraiJC
+                          </span>
+                        )}
+                      </p>
+                      <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-500"}`}>{r.email}</p>
+                    </div>
+                    {renderActionButton(r)}
+                  </div>
+                ))}
+              </>
+            );
+          })()}
         </div>
       </DialogContent>
     </Dialog>
