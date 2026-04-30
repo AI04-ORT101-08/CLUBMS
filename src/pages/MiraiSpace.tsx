@@ -3813,7 +3813,19 @@ const MiraiSpace = () => {
                                       side="top"
                                       className={`text-xs max-w-[200px] ${isDark ? "bg-gray-800 text-gray-200 border-gray-700" : ""}`}
                                     >
-                                      {getLikersText(post.id) || "Đang tải..."}
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          fetchPostLikers(post.id);
+                                          setLikersDialogPostId(post.id);
+                                        }}
+                                        className="text-left hover:underline"
+                                      >
+                                        {getLikersText(post.id) || "Đang tải..."}
+                                        <span className={`block text-[10px] mt-0.5 ${isDark ? "text-pink-400" : "text-pink-500"}`}>
+                                          Xem tất cả
+                                        </span>
+                                      </button>
                                     </TooltipContent>
                                   )}
                                 </Tooltip>
