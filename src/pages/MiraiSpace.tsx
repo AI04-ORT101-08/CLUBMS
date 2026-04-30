@@ -2243,7 +2243,10 @@ const MiraiSpace = () => {
                 open={msgDropdownOpen}
                 onOpenChange={(open) => {
                   setMsgDropdownOpen(open);
-                  if (open) fetchMsgFriends();
+                  if (open) {
+                    setMsgVisibleCount(5);
+                    fetchMsgFriends();
+                  }
                 }}
               >
                 <PopoverTrigger asChild>
@@ -2269,7 +2272,15 @@ const MiraiSpace = () => {
                   >
                     {T("msg.title")}
                   </div>
-                  <div className="flex-1 overflow-y-auto">
+                  <div
+                    className="flex-1 overflow-y-auto"
+                    onScroll={(e) => {
+                      const el = e.currentTarget;
+                      if (el.scrollHeight - el.scrollTop - el.clientHeight < 40) {
+                        setMsgVisibleCount((c) => Math.min(c + 5, msgFriends.length));
+                      }
+                    }}
+                  >
                     {msgFriendsLoading ? (
                       <div className="flex justify-center py-8">
                         <Loader2 className={`h-5 w-5 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
@@ -2280,7 +2291,7 @@ const MiraiSpace = () => {
                         <p className="text-sm">{T("msg.noFriends")}</p>
                       </div>
                     ) : (
-                      msgFriends.map((friend) => (
+                      msgFriends.slice(0, msgVisibleCount).map((friend) => (
                         <button
                           key={friend.id}
                           onClick={() => openChatFromDropdown(friend)}
