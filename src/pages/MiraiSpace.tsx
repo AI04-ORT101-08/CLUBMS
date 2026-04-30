@@ -3873,7 +3873,7 @@ const MiraiSpace = () => {
                                 variant="ghost"
                                 size="sm"
                                 className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}
-                                onClick={() => toggleComments(post.repost_of ? post.repost_of.id : post.id)}
+                                onClick={() => toggleComments(post.id)}
                               >
                                 <MessageCircle className="h-4 w-4" />
                                 <span className="text-xs">{post.comments_count || ""}</span>
