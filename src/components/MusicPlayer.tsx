@@ -153,9 +153,13 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
           if (!textEl) return;
           const firstSegment = textEl.querySelector(".marquee-segment") as HTMLElement | null;
           if (!firstSegment) return;
+          // Chỉ chạy marquee cho track đang active (player bar luôn là active track,
+          // còn trong playlist dialog chỉ row có .track-active mới được phép chạy)
+          const isActiveRow = container.closest(".track-active") !== null
+            || !container.closest("[data-playlist-row]");
           const cw = container.getBoundingClientRect().width;
           const segWidth = firstSegment.getBoundingClientRect().width;
-          const shouldOverflow = segWidth > cw + 2;
+          const shouldOverflow = isActiveRow && segWidth > cw + 2;
           const isCurrentlyOverflow = textEl.classList.contains("is-overflow");
           if (shouldOverflow && !isCurrentlyOverflow) {
             const speed = 40; // px/sec
