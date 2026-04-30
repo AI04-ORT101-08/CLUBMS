@@ -186,6 +186,7 @@ const MiraiSpace = () => {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showProfile, setShowProfile] = useState(false);
+  const [notifPopoverOpen, setNotifPopoverOpen] = useState(false);
   const [profilePosts, setProfilePosts] = useState<Post[]>([]);
   const [viewProfileUser, setViewProfileUser] = useState<{
     id: string;
