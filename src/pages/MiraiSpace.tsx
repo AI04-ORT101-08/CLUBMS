@@ -204,7 +204,9 @@ const MiraiSpace = () => {
   const [newName, setNewName] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
-  const [postLikers, setPostLikers] = useState<Record<string, string[]>>({});
+  type LikerInfo = { id: string; full_name: string; avatar_url: string | null };
+  const [postLikers, setPostLikers] = useState<Record<string, LikerInfo[]>>({});
+  const [likersDialogPostId, setLikersDialogPostId] = useState<string | null>(null);
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [suggestedFriends, setSuggestedFriends] = useState<
     { id: string; full_name: string | null; avatar_url: string | null; mutualNames: string[]; sending?: boolean }[]
@@ -319,19 +321,23 @@ const MiraiSpace = () => {
         return;
       }
       const userIds = data.map((d) => d.user_id);
-      const { data: profiles } = await supabase.from("profiles").select("id, full_name").in("id", userIds);
-      const names = userIds.map((uid) => {
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("id, full_name, avatar_url")
+        .in("id", userIds);
+      const list: LikerInfo[] = userIds.map((uid) => {
         const p = profiles?.find((pr) => pr.id === uid);
-        return p?.full_name || "Người dùng";
+        return { id: uid, full_name: p?.full_name || "Người dùng", avatar_url: p?.avatar_url ?? null };
       });
-      setPostLikers((prev) => ({ ...prev, [postId]: names }));
+      setPostLikers((prev) => ({ ...prev, [postId]: list }));
     },
     [postLikers],
   );
 
   const getLikersText = (postId: string): string | null => {
-    const names = postLikers[postId];
-    if (!names || names.length === 0) return null;
+    const list = postLikers[postId];
+    if (!list || list.length === 0) return null;
+    const names = list.map((l) => l.full_name);
     if (names.length <= 2) return names.join(" và ");
     return `${names[0]}, ${names[1]} và ${names.length - 2} người khác`;
   };
@@ -3807,7 +3813,19 @@ const MiraiSpace = () => {
                                       side="top"
                                       className={`text-xs max-w-[200px] ${isDark ? "bg-gray-800 text-gray-200 border-gray-700" : ""}`}
                                     >
-                                      {getLikersText(post.id) || "Đang tải..."}
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          fetchPostLikers(post.id);
+                                          setLikersDialogPostId(post.id);
+                                        }}
+                                        className="text-left hover:underline"
+                                      >
+                                        {getLikersText(post.id) || "Đang tải..."}
+                                        <span className={`block text-[10px] mt-0.5 ${isDark ? "text-pink-400" : "text-pink-500"}`}>
+                                          Xem tất cả
+                                        </span>
+                                      </button>
                                     </TooltipContent>
                                   )}
                                 </Tooltip>
@@ -4632,6 +4650,59 @@ const MiraiSpace = () => {
       {user && (
         <SuggestTagDialog open={showSuggestTag} onOpenChange={setShowSuggestTag} isDark={isDark} userId={user.id} />
       )}
+      <Dialog open={!!likersDialogPostId} onOpenChange={(o) => !o && setLikersDialogPostId(null)}>
+        <DialogContent className={isDark ? "bg-gray-900 border-gray-800 text-gray-100" : ""}>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Heart className="h-4 w-4 fill-pink-500 text-pink-500" />
+              Người đã thích bài viết
+            </DialogTitle>
+          </DialogHeader>
+          <div className="max-h-[60vh] overflow-y-auto -mx-2">
+            {(() => {
+              const list = likersDialogPostId ? postLikers[likersDialogPostId] : undefined;
+              if (!list) {
+                return (
+                  <div className="flex justify-center py-6">
+                    <Loader2 className={`h-5 w-5 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                  </div>
+                );
+              }
+              if (list.length === 0) {
+                return (
+                  <p className={`text-sm text-center py-6 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                    Chưa có ai thích bài này
+                  </p>
+                );
+              }
+              return (
+                <ul className="flex flex-col">
+                  {list.map((u) => (
+                    <li key={u.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLikersDialogPostId(null);
+                          navigate(`/space/profile/${u.id}`);
+                        }}
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800" : "hover:bg-gray-100"}`}
+                      >
+                        <Avatar className="h-9 w-9">
+                          <AvatarImage src={u.avatar_url || ""} />
+                          <AvatarFallback className={isDark ? "bg-gray-800 text-gray-300" : "bg-gray-200 text-gray-600"}>
+                            {u.full_name.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="text-sm font-medium truncate">{u.full_name}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              );
+            })()}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
