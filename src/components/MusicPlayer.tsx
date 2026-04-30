@@ -153,11 +153,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
           const firstSegment = textEl.querySelector(".marquee-segment") as HTMLElement | null;
           if (!firstSegment) return;
           const cw = container.getBoundingClientRect().width;
-          // Temporarily measure first segment's natural width
-          const prevDisplay = firstSegment.style.display;
-          firstSegment.style.display = "inline-block";
           const segWidth = firstSegment.getBoundingClientRect().width;
-          firstSegment.style.display = prevDisplay;
           const shouldOverflow = segWidth > cw + 2;
           const isCurrentlyOverflow = textEl.classList.contains("is-overflow");
           if (shouldOverflow && !isCurrentlyOverflow) {
