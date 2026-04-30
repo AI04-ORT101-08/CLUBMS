@@ -11,7 +11,6 @@ import { Check, X, Clock, UserPlus } from "lucide-react";
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
 import {
-import { FancySpinner } from "@/components/FancySpinner";
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -22,6 +21,7 @@ import { FancySpinner } from "@/components/FancySpinner";
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+import { FancySpinner } from "@/components/FancySpinner";
 type RegistrationRequest = {
   id: string;
   full_name: string;

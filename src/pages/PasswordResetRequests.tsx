@@ -8,7 +8,6 @@ import Navigation from '@/components/Navigation';
 import { Check, X, Clock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
-import { FancySpinner } from "@/components/FancySpinner";
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -19,6 +18,7 @@ import { FancySpinner } from "@/components/FancySpinner";
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface PasswordResetRequest {
   id: string;
   user_email: string;
