@@ -183,7 +183,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       timers.forEach(clearTimeout);
       window.removeEventListener("resize", detectOverflow);
     };
-  }, [playlist, searchResults, searchOpen, playlistOpen, currentIndex, currentIndex >= 0 ? playlist[currentIndex]?.title : null]);
+  }, [playlist, searchResults, searchOpen, playlistOpen, currentIndex]);
 
   const currentTrack = currentIndex >= 0 && currentIndex < playlist.length ? playlist[currentIndex] : null;
 
