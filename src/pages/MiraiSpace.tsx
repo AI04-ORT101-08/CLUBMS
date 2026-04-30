@@ -312,16 +312,17 @@ const MiraiSpace = () => {
   const fetchPostLikers = useCallback(
     async (postId: string) => {
       if (postLikers[postId]) return;
-      const { data } = await supabase
-        .from("space_likes")
+      const target = posts.find((p) => p.id === postId);
+      const idCol = target?.is_repost ? "repost_id" : "post_id";
+      const { data } = await (supabase.from("space_likes") as any)
         .select("user_id")
-        .eq("post_id", postId)
+        .eq(idCol, postId)
         .order("created_at", { ascending: false });
       if (!data || data.length === 0) {
         setPostLikers((prev) => ({ ...prev, [postId]: [] }));
         return;
       }
-      const userIds = data.map((d) => d.user_id);
+      const userIds = (data as any[]).map((d: any) => d.user_id);
       const { data: profiles } = await supabase
         .from("profiles")
         .select("id, full_name, avatar_url")
@@ -332,7 +333,7 @@ const MiraiSpace = () => {
       });
       setPostLikers((prev) => ({ ...prev, [postId]: list }));
     },
-    [postLikers],
+    [postLikers, posts],
   );
 
   const getLikersText = (postId: string): string | null => {
