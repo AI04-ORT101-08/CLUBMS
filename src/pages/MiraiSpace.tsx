@@ -135,7 +135,9 @@ const MiraiSpace = () => {
   const [msgDropdownOpen, setMsgDropdownOpen] = useState(false);
   const [msgFriends, setMsgFriends] = useState<ChatFriend[]>([]);
   const [msgFriendsLoading, setMsgFriendsLoading] = useState(false);
-  const [msgVisibleCount, setMsgVisibleCount] = useState(5);
+  const [msgFriendsEnrichedCount, setMsgFriendsEnrichedCount] = useState(0);
+  const [msgFriendsEnriching, setMsgFriendsEnriching] = useState(false);
+  const [msgVisibleCount, setMsgVisibleCount] = useState(10);
   const [isClubMember, setIsClubMember] = useState(false);
   const [isCurrentUserMod, setIsCurrentUserMod] = useState(false);
   const [modUserIds, setModUserIds] = useState<Set<string>>(new Set());
