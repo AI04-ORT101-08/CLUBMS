@@ -120,6 +120,7 @@ interface Post {
   repost_caption?: string | null;
   repost_user_id?: string | null;
   reposts_count?: number;
+  is_repost?: boolean;
 }
 
 interface Comment {
@@ -311,16 +312,17 @@ const MiraiSpace = () => {
   const fetchPostLikers = useCallback(
     async (postId: string) => {
       if (postLikers[postId]) return;
-      const { data } = await supabase
-        .from("space_likes")
+      const target = posts.find((p) => p.id === postId);
+      const idCol = target?.is_repost ? "repost_id" : "post_id";
+      const { data } = await (supabase.from("space_likes") as any)
         .select("user_id")
-        .eq("post_id", postId)
+        .eq(idCol, postId)
         .order("created_at", { ascending: false });
       if (!data || data.length === 0) {
         setPostLikers((prev) => ({ ...prev, [postId]: [] }));
         return;
       }
-      const userIds = data.map((d) => d.user_id);
+      const userIds = (data as any[]).map((d: any) => d.user_id);
       const { data: profiles } = await supabase
         .from("profiles")
         .select("id, full_name, avatar_url")
@@ -331,7 +333,7 @@ const MiraiSpace = () => {
       });
       setPostLikers((prev) => ({ ...prev, [postId]: list }));
     },
-    [postLikers],
+    [postLikers, posts],
   );
 
   const getLikersText = (postId: string): string | null => {
@@ -1290,21 +1292,46 @@ const MiraiSpace = () => {
         const repProfileMap = new Map((repProfilesRes.data || []).map((p) => [p.id, p]));
         const repMemberSet = new Set((repRolesRes.data || []).map((r: any) => r.user_id));
 
+        // Fetch likes/comments for each repost (keyed by repost_id)
+        const repostIds = (repostsData as any[]).map((r: any) => r.id);
+        const [repLikesRes, repCommentsRes, repUserLikesRes] = await Promise.all([
+          supabase.from("space_likes").select("repost_id").in("repost_id", repostIds),
+          supabase.from("space_comments").select("repost_id").in("repost_id", repostIds),
+          user
+            ? supabase
+                .from("space_likes")
+                .select("repost_id")
+                .in("repost_id", repostIds)
+                .eq("user_id", user.id)
+            : Promise.resolve({ data: [] as any[] }),
+        ]);
+        const repLikesMap = new Map<string, number>();
+        ((repLikesRes as any).data || []).forEach((l: any) =>
+          repLikesMap.set(l.repost_id, (repLikesMap.get(l.repost_id) || 0) + 1),
+        );
+        const repCommentsMap = new Map<string, number>();
+        ((repCommentsRes as any).data || []).forEach((c: any) =>
+          repCommentsMap.set(c.repost_id, (repCommentsMap.get(c.repost_id) || 0) + 1),
+        );
+        const repUserLikedSet = new Set(
+          (((repUserLikesRes as any).data) || []).map((l: any) => l.repost_id),
+        );
+
         repostItems = (repostsData as any[])
           .map((repost: any) => {
             const originalPost = originalMap.get(repost.original_post_id);
             if (!originalPost) return null;
             return {
-              id: `repost-${repost.id}`,
+              id: repost.id,
               user_id: repost.user_id,
               content: null,
               image_url: null,
               media_urls: null,
               created_at: repost.created_at,
               profiles: repProfileMap.get(repost.user_id) || null,
-              likes_count: originalPost.likes_count,
-              comments_count: originalPost.comments_count,
-              is_liked: originalPost.is_liked,
+              likes_count: repLikesMap.get(repost.id) || 0,
+              comments_count: repCommentsMap.get(repost.id) || 0,
+              is_liked: repUserLikedSet.has(repost.id),
               is_member: repMemberSet.has(repost.user_id),
               is_moderator: modUserIds.has(repost.user_id) || superadminIds.has(repost.user_id),
               tagged_users: [],
@@ -1312,6 +1339,7 @@ const MiraiSpace = () => {
               repost_caption: repost.caption,
               repost_user_id: repost.user_id,
               reposts_count: 0,
+              is_repost: true,
             } as Post;
           })
           .filter(Boolean) as Post[];
@@ -1650,21 +1678,26 @@ const MiraiSpace = () => {
       return;
     }
 
+    const target = posts.find((p) => p.id === postId);
+    const isRepost = !!target?.is_repost;
+    const idCol = isRepost ? "repost_id" : "post_id";
+
     if (isLiked) {
-      await supabase.from("space_likes").delete().eq("post_id", postId).eq("user_id", user.id);
+      await (supabase.from("space_likes") as any).delete().eq(idCol, postId).eq("user_id", user.id);
     } else {
-      await supabase.from("space_likes").insert({ post_id: postId, user_id: user.id });
-      // Send notification to post owner
-      const post = posts.find((p) => p.id === postId);
-      if (post && post.user_id !== user.id) {
+      await (supabase.from("space_likes") as any).insert({ [idCol]: postId, user_id: user.id });
+      // Send notification to post/repost owner
+      if (target && target.user_id !== user.id) {
         const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
         await supabase.from("space_notifications").insert({
-          user_id: post.user_id,
+          user_id: target.user_id,
           actor_id: user.id,
           reference_id: postId,
           type: "like",
           title: "Lượt thích mới",
-          content: `${senderName} đã thích bài viết của bạn`,
+          content: isRepost
+            ? `${senderName} đã thích bài chia sẻ của bạn`
+            : `${senderName} đã thích bài viết của bạn`,
         });
       }
     }
@@ -1852,15 +1885,16 @@ const MiraiSpace = () => {
   };
 
   const fetchComments = async (postId: string) => {
-    const { data } = await supabase
-      .from("space_comments")
+    const target = posts.find((p) => p.id === postId);
+    const idCol = target?.is_repost ? "repost_id" : "post_id";
+    const { data } = await (supabase.from("space_comments") as any)
       .select("*")
-      .eq("post_id", postId)
+      .eq(idCol, postId)
       .order("created_at", { ascending: true });
 
     if (data) {
       const enriched: Comment[] = await Promise.all(
-        data.map(async (c) => {
+        (data as any[]).map(async (c: any) => {
           const [profileRes, likesRes, userLikeRes, roleRes] = await Promise.all([
             supabase.from("profiles").select("full_name, avatar_url").eq("id", c.user_id).single(),
             supabase.from("space_comment_likes").select("id", { count: "exact", head: true }).eq("comment_id", c.id),
@@ -1917,12 +1951,16 @@ const MiraiSpace = () => {
     if (!content) return;
 
     setCommentLoading((prev) => ({ ...prev, [postId]: true }));
-    const { error } = await supabase.from("space_comments").insert({
-      post_id: postId,
+    const target = posts.find((p) => p.id === postId);
+    const isRepost = !!target?.is_repost;
+    const insertPayload: any = {
       user_id: user.id,
       content,
       parent_id: replyingTo?.commentId || null,
-    });
+    };
+    if (isRepost) insertPayload.repost_id = postId;
+    else insertPayload.post_id = postId;
+    const { error } = await (supabase.from("space_comments") as any).insert(insertPayload);
 
     if (!error) {
       setCommentInputs((prev) => ({ ...prev, [postId]: "" }));
@@ -1930,18 +1968,19 @@ const MiraiSpace = () => {
       await fetchComments(postId);
       setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, comments_count: p.comments_count + 1 } : p)));
       // Send notification to post owner
-      const post = posts.find((p) => p.id === postId);
-      if (post && post.user_id !== user.id) {
+      if (target && target.user_id !== user.id) {
         const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
         const truncated =
           content.split(/\s+/).length > 8 ? content.split(/\s+/).slice(0, 8).join(" ") + "..." : content;
         await supabase.from("space_notifications").insert({
-          user_id: post.user_id,
+          user_id: target.user_id,
           actor_id: user.id,
           reference_id: postId,
           type: "comment",
           title: "Bình luận mới",
-          content: `${senderName} đã bình luận bài viết của bạn: "${truncated}"`,
+          content: isRepost
+            ? `${senderName} đã bình luận bài chia sẻ của bạn: "${truncated}"`
+            : `${senderName} đã bình luận bài viết của bạn: "${truncated}"`,
         });
       }
     }
@@ -3834,7 +3873,7 @@ const MiraiSpace = () => {
                                 variant="ghost"
                                 size="sm"
                                 className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}
-                                onClick={() => toggleComments(post.repost_of ? post.repost_of.id : post.id)}
+                                onClick={() => toggleComments(post.id)}
                               >
                                 <MessageCircle className="h-4 w-4" />
                                 <span className="text-xs">{post.comments_count || ""}</span>

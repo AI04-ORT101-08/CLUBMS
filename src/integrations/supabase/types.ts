@@ -1460,7 +1460,8 @@ export type Database = {
           is_deleted: boolean
           is_edited: boolean
           parent_id: string | null
-          post_id: string
+          post_id: string | null
+          repost_id: string | null
           user_id: string
         }
         Insert: {
@@ -1470,7 +1471,8 @@ export type Database = {
           is_deleted?: boolean
           is_edited?: boolean
           parent_id?: string | null
-          post_id: string
+          post_id?: string | null
+          repost_id?: string | null
           user_id: string
         }
         Update: {
@@ -1480,7 +1482,8 @@ export type Database = {
           is_deleted?: boolean
           is_edited?: boolean
           parent_id?: string | null
-          post_id?: string
+          post_id?: string | null
+          repost_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -1498,25 +1501,35 @@ export type Database = {
             referencedRelation: "space_posts"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "space_comments_repost_id_fkey"
+            columns: ["repost_id"]
+            isOneToOne: false
+            referencedRelation: "space_reposts"
+            referencedColumns: ["id"]
+          },
         ]
       }
       space_likes: {
         Row: {
           created_at: string
           id: string
-          post_id: string
+          post_id: string | null
+          repost_id: string | null
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
-          post_id: string
+          post_id?: string | null
+          repost_id?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
-          post_id?: string
+          post_id?: string | null
+          repost_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -1525,6 +1538,13 @@ export type Database = {
             columns: ["post_id"]
             isOneToOne: false
             referencedRelation: "space_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_likes_repost_id_fkey"
+            columns: ["repost_id"]
+            isOneToOne: false
+            referencedRelation: "space_reposts"
             referencedColumns: ["id"]
           },
         ]
