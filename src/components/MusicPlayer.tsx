@@ -153,9 +153,13 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
           if (!textEl) return;
           const firstSegment = textEl.querySelector(".marquee-segment") as HTMLElement | null;
           if (!firstSegment) return;
+          // Chỉ chạy marquee cho track đang active (player bar luôn là active track,
+          // còn trong playlist dialog chỉ row có .track-active mới được phép chạy)
+          const isActiveRow = container.closest(".track-active") !== null
+            || !container.closest("[data-playlist-row]");
           const cw = container.getBoundingClientRect().width;
           const segWidth = firstSegment.getBoundingClientRect().width;
-          const shouldOverflow = segWidth > cw + 2;
+          const shouldOverflow = isActiveRow && segWidth > cw + 2;
           const isCurrentlyOverflow = textEl.classList.contains("is-overflow");
           if (shouldOverflow && !isCurrentlyOverflow) {
             const speed = 40; // px/sec
@@ -549,7 +553,10 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                   return (
                     <div
                       key={`${track.videoId}-${i}`}
+                      data-playlist-row
                       className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 p-1.5 rounded-lg cursor-pointer transition-colors group overflow-visible ${
+                        isActive ? "track-active " : ""
+                      }${
                         isActive
                           ? (isDark ? "bg-pink-500/15 ring-1 ring-pink-500/30" : "bg-pink-50 ring-1 ring-pink-200")
                           : (isDark ? "hover:bg-gray-800/70" : "hover:bg-gray-50")
