@@ -414,13 +414,42 @@ const SpaceProfile = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
-              {profileUser.full_name || profileUser.email.split("@")[0]}
-            </h2>
-            {profileUser.is_member && (
-              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>
-                MiraiJC
-              </span>
+            {isOwnProfile && editingName ? (
+              <div className="flex gap-2 items-center">
+                <Input
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
+                  placeholder={T("profile.namePlaceholder")}
+                  disabled={savingName}
+                />
+                <Button size="sm" className={`h-8 px-2 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`} onClick={handleSaveName} disabled={savingName || !newName.trim()}>
+                  {savingName ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                </Button>
+                <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => setEditingName(false)} disabled={savingName}>
+                  <X className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            ) : (
+              <>
+                <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                  {profileUser.full_name || profileUser.email.split("@")[0]}
+                </h2>
+                {profileUser.is_member && (
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}>
+                    MiraiJC
+                  </span>
+                )}
+                {isOwnProfile && (
+                  <Button
+                    size="sm" variant="ghost"
+                    className={`h-7 w-7 p-0 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+                    onClick={() => { setNewName(profileUser.full_name || ""); setEditingName(true); }}
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+              </>
             )}
           </div>
 
@@ -430,7 +459,9 @@ const SpaceProfile = () => {
             </p>
           )}
 
-          <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>{profileUser.email}</p>
+          <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+            {isOwnProfile ? profileUser.email : maskEmail(profileUser.email)}
+          </p>
 
           {/* Friendship actions */}
           {user && profileUser.id !== user.id && (
