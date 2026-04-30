@@ -2271,7 +2271,11 @@ const MiraiSpace = () => {
                     onScroll={(e) => {
                       const el = e.currentTarget;
                       if (el.scrollHeight - el.scrollTop - el.clientHeight < 40) {
-                        setMsgVisibleCount((c) => Math.min(c + 5, msgFriends.length));
+                        if (msgFriendsEnrichedCount < msgFriends.length) {
+                          loadMoreMsgFriends();
+                        } else {
+                          setMsgVisibleCount((c) => Math.min(c + 10, msgFriends.length));
+                        }
                       }
                     }}
                   >
@@ -2328,7 +2332,10 @@ const MiraiSpace = () => {
                         </button>
                       ))
                     )}
-                    {!msgFriendsLoading && msgVisibleCount < msgFriends.length && (
+                    {!msgFriendsLoading &&
+                      (msgFriendsEnriching ||
+                        msgFriendsEnrichedCount < msgFriends.length ||
+                        msgVisibleCount < msgFriends.length) && (
                       <div className="flex justify-center py-2">
                         <FancySpinner className={`h-4 w-4 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
                       </div>
