@@ -150,19 +150,21 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
         document.querySelectorAll(containerSel).forEach((container: any) => {
           const textEl = container.querySelector(textSel) as HTMLElement | null;
           if (!textEl) return;
-          textEl.classList.remove("is-overflow");
-          textEl.style.removeProperty("--marquee-duration");
-          void textEl.offsetWidth;
           const cw = container.clientWidth;
           // Measure only the first segment (the visible original text)
           const firstSegment = textEl.querySelector(".marquee-segment") as HTMLElement | null;
           const segWidth = firstSegment ? firstSegment.scrollWidth : textEl.scrollWidth;
-          if (segWidth > cw + 2) {
-            textEl.classList.add("is-overflow");
+          const shouldOverflow = segWidth > cw + 2;
+          const isCurrentlyOverflow = textEl.classList.contains("is-overflow");
+          if (shouldOverflow && !isCurrentlyOverflow) {
             // Constant speed: ~40px per second for slow, even scrolling
             const speed = 40;
             const duration = Math.max(8, segWidth / speed);
             textEl.style.setProperty("--marquee-duration", `${duration}s`);
+            textEl.classList.add("is-overflow");
+          } else if (!shouldOverflow && isCurrentlyOverflow) {
+            textEl.classList.remove("is-overflow");
+            textEl.style.removeProperty("--marquee-duration");
           }
         });
       });
