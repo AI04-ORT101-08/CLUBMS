@@ -1682,11 +1682,9 @@ const MiraiSpace = () => {
     const idCol = isRepost ? "repost_id" : "post_id";
 
     if (isLiked) {
-      await supabase.from("space_likes").delete().eq(idCol as any, postId).eq("user_id", user.id);
+      await (supabase.from("space_likes") as any).delete().eq(idCol, postId).eq("user_id", user.id);
     } else {
-      await supabase
-        .from("space_likes")
-        .insert({ [idCol]: postId, user_id: user.id } as any);
+      await (supabase.from("space_likes") as any).insert({ [idCol]: postId, user_id: user.id });
       // Send notification to post/repost owner
       if (target && target.user_id !== user.id) {
         const senderName = userProfile?.full_name || user.email?.split("@")[0] || "Ai đó";
