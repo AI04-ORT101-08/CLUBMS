@@ -20,7 +20,8 @@ import { t } from "@/lib/i18n";
 import {
   ArrowLeft, Heart, MessageCircle, UserPlus, UserCheck, Clock, X,
   Settings, Camera, Pencil, Check, Loader2, EyeOff, Eye,
-  Cake, MapPin, GraduationCap, Briefcase, HeartHandshake, User2, Sparkles
+  Cake, MapPin, GraduationCap, Briefcase, HeartHandshake, User2, Sparkles,
+  Mail, Phone
 } from "lucide-react";
 
 interface ProfilePost {
@@ -52,6 +53,7 @@ interface ProfileInfo {
   education: string | null;
   bio: string | null;
   hometown: string | null;
+  phone: string | null;
 }
 
 // Gender and relationship options will use i18n keys
