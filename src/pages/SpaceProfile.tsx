@@ -397,7 +397,7 @@ const SpaceProfile = () => {
               size={96}
               isDark={isDark}
             />
-            {isOwnProfile && showSettings && (
+            {isOwnProfile && (
               <div className="absolute -bottom-1 right-0 flex gap-1 z-30">
                 <label className={`h-7 w-7 rounded-full flex items-center justify-center cursor-pointer transition-colors ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
                   {uploadingAvatar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
