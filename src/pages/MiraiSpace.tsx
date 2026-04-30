@@ -135,7 +135,9 @@ const MiraiSpace = () => {
   const [msgDropdownOpen, setMsgDropdownOpen] = useState(false);
   const [msgFriends, setMsgFriends] = useState<ChatFriend[]>([]);
   const [msgFriendsLoading, setMsgFriendsLoading] = useState(false);
-  const [msgVisibleCount, setMsgVisibleCount] = useState(5);
+  const [msgFriendsEnrichedCount, setMsgFriendsEnrichedCount] = useState(0);
+  const [msgFriendsEnriching, setMsgFriendsEnriching] = useState(false);
+  const [msgVisibleCount, setMsgVisibleCount] = useState(10);
   const [isClubMember, setIsClubMember] = useState(false);
   const [isCurrentUserMod, setIsCurrentUserMod] = useState(false);
   const [modUserIds, setModUserIds] = useState<Set<string>>(new Set());
@@ -873,10 +875,52 @@ const MiraiSpace = () => {
     };
   }, [user]);
 
-  // Fetch friends for message dropdown
+  // Enrich a slice of friends with last message + unread count
+  const enrichFriendsSlice = useCallback(
+    async (friends: ChatFriend[], from: number, to: number): Promise<ChatFriend[]> => {
+      if (!user) return friends;
+      const slice = friends.slice(from, to);
+      const enrichedSlice = await Promise.all(
+        slice.map(async (p) => {
+          const { data: lastMsg } = await supabase
+            .from("space_messages")
+            .select("content, created_at")
+            .or(`and(sender_id.eq.${user.id},receiver_id.eq.${p.id}),and(sender_id.eq.${p.id},receiver_id.eq.${user.id})`)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          const { count: unread } = await supabase
+            .from("space_messages")
+            .select("id", { count: "exact", head: true })
+            .eq("sender_id", p.id)
+            .eq("receiver_id", user.id)
+            .eq("is_read", false);
+
+          return {
+            ...p,
+            last_message: lastMsg?.content,
+            last_message_at: lastMsg?.created_at,
+            unread_count: unread || 0,
+          };
+        }),
+      );
+      const next = [...friends];
+      for (let i = 0; i < enrichedSlice.length; i++) {
+        next[from + i] = enrichedSlice[i];
+      }
+      return next;
+    },
+    [user],
+  );
+
+  // Fetch friends for message dropdown (loads list, enriches first 10)
   const fetchMsgFriends = useCallback(async () => {
     if (!user) return;
     setMsgFriendsLoading(true);
+    setMsgFriendsEnrichedCount(0);
+    setMsgVisibleCount(10);
+
     const { data: friendships } = await supabase
       .from("friendships")
       .select("id, requester_id, addressee_id")
@@ -889,55 +933,49 @@ const MiraiSpace = () => {
       return;
     }
 
-    const friendIds = friendships.map((f) => (f.requester_id === user.id ? f.addressee_id : f.requester_id));
+    const friendIds = friendships.map((f) =>
+      f.requester_id === user.id ? f.addressee_id : f.requester_id,
+    );
 
     const { data: profiles } = await supabase
       .from("profiles")
       .select("id, full_name, avatar_url, email")
       .in("id", friendIds);
 
-    if (!profiles) {
+    if (!profiles || profiles.length === 0) {
       setMsgFriends([]);
       setMsgFriendsLoading(false);
       return;
     }
 
-    const enriched: ChatFriend[] = await Promise.all(
-      profiles.map(async (p) => {
-        const { data: lastMsg } = await supabase
-          .from("space_messages")
-          .select("content, created_at")
-          .or(`and(sender_id.eq.${user.id},receiver_id.eq.${p.id}),and(sender_id.eq.${p.id},receiver_id.eq.${user.id})`)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        const { count: unread } = await supabase
-          .from("space_messages")
-          .select("id", { count: "exact", head: true })
-          .eq("sender_id", p.id)
-          .eq("receiver_id", user.id)
-          .eq("is_read", false);
-
-        return {
-          ...p,
-          last_message: lastMsg?.content,
-          last_message_at: lastMsg?.created_at,
-          unread_count: unread || 0,
-        };
-      }),
-    );
-
-    enriched.sort((a, b) => {
+    const base: ChatFriend[] = profiles.map((p) => ({ ...p }));
+    const firstPage = await enrichFriendsSlice(base, 0, 10);
+    // Sort: enriched portion first by last_message_at desc, then the rest
+    const enrichedPart = firstPage.slice(0, 10).sort((a, b) => {
       if (!a.last_message_at && !b.last_message_at) return 0;
       if (!a.last_message_at) return 1;
       if (!b.last_message_at) return -1;
       return new Date(b.last_message_at).getTime() - new Date(a.last_message_at).getTime();
     });
-
-    setMsgFriends(enriched);
+    const rest = firstPage.slice(10);
+    setMsgFriends([...enrichedPart, ...rest]);
+    setMsgFriendsEnrichedCount(Math.min(10, firstPage.length));
     setMsgFriendsLoading(false);
-  }, [user]);
+  }, [user, enrichFriendsSlice]);
+
+  // Load next page of enriched friends
+  const loadMoreMsgFriends = useCallback(async () => {
+    if (msgFriendsEnriching) return;
+    if (msgFriendsEnrichedCount >= msgFriends.length) return;
+    setMsgFriendsEnriching(true);
+    const from = msgFriendsEnrichedCount;
+    const to = Math.min(from + 10, msgFriends.length);
+    const updated = await enrichFriendsSlice(msgFriends, from, to);
+    setMsgFriends(updated);
+    setMsgFriendsEnrichedCount(to);
+    setMsgVisibleCount((c) => Math.min(Math.max(c, to), updated.length));
+    setMsgFriendsEnriching(false);
+  }, [msgFriends, msgFriendsEnrichedCount, msgFriendsEnriching, enrichFriendsSlice]);
 
   const openChatFromDropdown = (friend: ChatFriend) => {
     setMsgDropdownOpen(false);
@@ -2233,7 +2271,11 @@ const MiraiSpace = () => {
                     onScroll={(e) => {
                       const el = e.currentTarget;
                       if (el.scrollHeight - el.scrollTop - el.clientHeight < 40) {
-                        setMsgVisibleCount((c) => Math.min(c + 5, msgFriends.length));
+                        if (msgFriendsEnrichedCount < msgFriends.length) {
+                          loadMoreMsgFriends();
+                        } else {
+                          setMsgVisibleCount((c) => Math.min(c + 10, msgFriends.length));
+                        }
                       }
                     }}
                   >
@@ -2290,7 +2332,10 @@ const MiraiSpace = () => {
                         </button>
                       ))
                     )}
-                    {!msgFriendsLoading && msgVisibleCount < msgFriends.length && (
+                    {!msgFriendsLoading &&
+                      (msgFriendsEnriching ||
+                        msgFriendsEnrichedCount < msgFriends.length ||
+                        msgVisibleCount < msgFriends.length) && (
                       <div className="flex justify-center py-2">
                         <FancySpinner className={`h-4 w-4 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
                       </div>
