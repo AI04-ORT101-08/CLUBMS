@@ -120,6 +120,7 @@ interface Post {
   repost_caption?: string | null;
   repost_user_id?: string | null;
   reposts_count?: number;
+  is_repost?: boolean;
 }
 
 interface Comment {
