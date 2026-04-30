@@ -2334,6 +2334,11 @@ const MiraiSpace = () => {
                         </button>
                       ))
                     )}
+                    {!msgFriendsLoading && msgVisibleCount < msgFriends.length && (
+                      <div className="flex justify-center py-2">
+                        <Loader2 className={`h-4 w-4 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                      </div>
+                    )}
                   </div>
                 </PopoverContent>
               </Popover>
