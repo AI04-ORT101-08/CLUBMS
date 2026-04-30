@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-import { FancySpinner } from "@/components/FancySpinner";
 interface FancySpinnerProps {
   className?: string;
   /** Pixel size of the spinner (width = height). Default 24 to match Loader2 h-6 w-6. */
