@@ -2379,6 +2379,9 @@ const MiraiSpace = () => {
                               }
                               if (notif.type === "comment") toggleComments(notif.reference_id);
                             }
+                            if (notif.type === "friend_request" && notif.actor_id) {
+                              handleShowProfilePopup(notif.actor_id);
+                            }
                           }}
                           className={`px-4 py-3 border-b cursor-pointer transition-colors ${isDark ? `border-gray-800 ${notif.is_read ? "bg-gray-900" : "bg-gray-800/50"} hover:bg-gray-800` : `border-gray-100 ${notif.is_read ? "bg-white" : "bg-blue-50/50"} hover:bg-gray-50`}`}
                         >
@@ -2392,19 +2395,6 @@ const MiraiSpace = () => {
                             <p className={`text-[10px] ${isDark ? "text-gray-600" : "text-gray-400"}`}>
                                {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: dateLocale })}
                             </p>
-                            {notif.type === "friend_request" && notif.actor_id && (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className={`h-6 text-[11px] px-2 ${isDark ? "text-pink-400 hover:bg-gray-700" : "text-pink-500 hover:bg-pink-100"}`}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleShowProfilePopup(notif.actor_id);
-                                }}
-                              >
-                                Xem
-                              </Button>
-                            )}
                           </div>
                         </div>
                       ))
@@ -2921,6 +2911,9 @@ const MiraiSpace = () => {
                       }
                       if (notif.type === "comment") toggleComments(notif.reference_id);
                     }, 100);
+                  }
+                  if (notif.type === "friend_request" && notif.actor_id) {
+                    handleShowProfilePopup(notif.actor_id);
                   }
                 }}
                 className={`flex items-start gap-3 px-3 py-3 rounded-xl cursor-pointer transition-colors ${
