@@ -6,11 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Send, Upload, Download, CheckCircle2, XCircle, FileSpreadsheet } from "lucide-react";
+import { Send, Upload, Download, CheckCircle2, XCircle, FileSpreadsheet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import * as XLSX from "xlsx";
 import TicketTiersManager from "./TicketTiersManager";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface ManualTicketSenderProps {
   eventId: string;
   eventTitle: string;
@@ -257,7 +258,7 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
           </div>
         </div>
         <Button onClick={sendSingleTicket} disabled={sending} className="w-full md:w-auto">
-          {sending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
+          {sending ? <FancySpinner className="h-4 w-4 mr-2" /> : <Send className="h-4 w-4 mr-2" />}
           Gửi vé
         </Button>
       </div>
@@ -359,7 +360,7 @@ const ManualTicketSender = ({ eventId, eventTitle }: ManualTicketSenderProps) =>
                           <Badge variant="outline" className="text-[10px]">Chờ gửi</Badge>
                         )}
                         {entry.status === "sending" && (
-                          <Loader2 className="h-4 w-4 animate-spin mx-auto text-primary" />
+                          <FancySpinner className="h-4 w-4 mx-auto text-primary" />
                         )}
                         {entry.status === "success" && (
                           <span className="flex items-center justify-center gap-1 text-green-600 text-xs">

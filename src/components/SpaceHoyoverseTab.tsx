@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Loader2, Gift, Calendar, Newspaper, Copy, Check, ExternalLink, ChevronDown, Sparkles, Clock, Zap, Users, Search, Star, Swords, Shield } from "lucide-react";
+import { Gift, Calendar, Newspaper, Copy, Check, ExternalLink, ChevronDown, Sparkles, Clock, Zap, Users, Search, Star, Swords, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -11,6 +11,7 @@ import honkaiImg from "@/assets/honkai-impact-3rd.png";
 import themisImg from "@/assets/tears-of-themis.png";
 import hoyoLogo from "@/assets/hoyoverse-logo.png";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const API_BASE = "https://api.ennead.cc/mihoyo";
 
 interface Game {
@@ -428,7 +429,7 @@ const fetchCharacters = useCallback(async (gameSlug: string) => {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16 gap-3">
           <div className={`h-10 w-10 rounded-full flex items-center justify-center ${isDark ? "bg-purple-500/10" : "bg-purple-50"}`}>
-            <Loader2 className={`h-5 w-5 animate-spin ${isDark ? "text-purple-400" : "text-purple-500"}`} />
+            <FancySpinner className={`h-5 w-5 ${isDark ? "text-purple-400" : "text-purple-500"}`} />
           </div>
           <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Đang tải...</p>
         </div>

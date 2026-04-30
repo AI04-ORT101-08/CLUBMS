@@ -10,10 +10,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Plus, Loader2, Stamp, Trash2, ChevronRight } from "lucide-react";
+import { Plus, Stamp, Trash2, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import Navigation from "@/components/Navigation";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface Campaign {
   id: string;
   name: string;
@@ -108,7 +109,7 @@ export default function StampAdmin() {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin" /></div>
+          <div className="flex justify-center py-12"><FancySpinner className="h-6 w-6" /></div>
         ) : campaigns.length === 0 ? (
           <Card className="bg-white/5 p-12 text-center">
             <Stamp className="mx-auto mb-3 h-12 w-12 text-muted-foreground" />
@@ -170,7 +171,7 @@ export default function StampAdmin() {
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setCreateOpen(false)}>Hủy</Button>
               <Button onClick={create} disabled={saving}>
-                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Tạo
+                {saving && <FancySpinner className="mr-2 h-4 w-4" />} Tạo
               </Button>
             </div>
           </div>

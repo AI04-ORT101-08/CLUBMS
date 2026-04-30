@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
-import { Loader2, Users, Search, Star, Zap, Trophy, Heart, Sparkles, ChevronDown } from "lucide-react";
+import { Users, Search, Star, Zap, Trophy, Heart, Sparkles, ChevronDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import umaLogo from "@/assets/uma-musume-logo.png";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const UMA_API = "https://www.tracenacademy.com/api";
 
 interface UmaCharacter {
@@ -204,7 +205,7 @@ const SpaceUmaMusumeTab = ({ isDark }: SpaceUmaMusumeTabProps) => {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16 gap-3">
           <div className={`h-10 w-10 rounded-full flex items-center justify-center ${isDark ? "bg-orange-500/10" : "bg-orange-50"}`}>
-            <Loader2 className={`h-5 w-5 animate-spin ${isDark ? "text-orange-400" : "text-orange-500"}`} />
+            <FancySpinner className={`h-5 w-5 ${isDark ? "text-orange-400" : "text-orange-500"}`} />
           </div>
           <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Đang tải...</p>
         </div>

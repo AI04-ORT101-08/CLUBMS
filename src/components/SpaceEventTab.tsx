@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, CheckCircle2, Pencil, Heart, Repeat2, Gift, Calendar } from "lucide-react";
+import { CheckCircle2, Pencil, Heart, Repeat2, Gift, Calendar } from "lucide-react";
 import { motion } from "framer-motion";
 import { formatDistanceToNow, format } from "date-fns";
 import { vi } from "date-fns/locale";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface SpaceEventTabProps {
   isDark: boolean;
   userId: string;
@@ -138,7 +139,7 @@ const SpaceEventTab = ({ isDark, userId }: SpaceEventTabProps) => {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+        <FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
       </div>
     );
   }

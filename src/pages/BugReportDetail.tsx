@@ -2,7 +2,7 @@ import { useState } from "react";
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Bug, ArrowLeft, User, Mail, Clock, FileText, MessageSquare, Image, Settings2, Send, Loader2, Reply } from "lucide-react";
+import { Bug, ArrowLeft, User, Mail, Clock, FileText, MessageSquare, Image, Settings2, Send, Reply } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useNavigate, useParams } from "react-router-dom";
@@ -10,6 +10,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const STATUS_OPTIONS = [
   { value: 'pending', label: 'Chờ xử lý', variant: 'destructive' as const },
   { value: 'in_progress', label: 'Đang xử lý', variant: 'default' as const },
@@ -282,7 +283,7 @@ const BugReportDetail = () => {
                         disabled={replyMutation.isPending || !replyContent.trim()}
                       >
                         {replyMutation.isPending ? (
-                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                          <FancySpinner className="h-4 w-4 mr-2" />
                         ) : (
                           <Send className="h-4 w-4 mr-2" />
                         )}

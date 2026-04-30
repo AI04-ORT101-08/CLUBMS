@@ -7,11 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, MapPin, Users, ArrowLeft, ArrowRight, Loader2, Ticket, ShoppingCart, Copy, Clock, AlertTriangle, CheckCircle2, QrCode } from "lucide-react";
+import { Calendar, MapPin, Users, ArrowLeft, ArrowRight, Ticket, ShoppingCart, Copy, Clock, AlertTriangle, CheckCircle2, QrCode } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 import { useBackgroundPayment } from "@/contexts/BackgroundPaymentContext";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
 const PAYMENT_TIMEOUT_SECONDS = 5 * 60;
 
@@ -235,7 +236,7 @@ const SpaceCheckout = ({ isDark, registrationId, userName, userEmail, quantity, 
         disabled={isVerifying || isExpired}
         className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
       >
-        {isExpired ? "Hết thời gian" : isVerifying ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Đang xác nhận...</> : "Xác nhận thanh toán"}
+        {isExpired ? "Hết thời gian" : isVerifying ? <><FancySpinner className="h-4 w-4 mr-2" />Đang xác nhận...</> : "Xác nhận thanh toán"}
       </Button>
       {isExpired && (
         <Button onClick={onBack} variant="outline" className={`w-full ${isDark ? "border-gray-700 text-gray-300" : ""}`}>
@@ -476,7 +477,7 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
           </div>
           <Button onClick={() => createRegistration.mutate()} disabled={createRegistration.isPending || !isFormValid}
             className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
-            {createRegistration.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ArrowRight className="h-4 w-4 mr-2" />}
+            {createRegistration.isPending ? <FancySpinner className="h-4 w-4 mr-2" /> : <ArrowRight className="h-4 w-4 mr-2" />}
             Tiếp tục thanh toán
           </Button>
         </div>
@@ -492,7 +493,7 @@ const SpaceBuyTickets = ({ isDark }: SpaceBuyTicketsProps) => {
       </h2>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} /></div>
+        <div className="flex justify-center py-12"><FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} /></div>
       ) : !events || events.length === 0 ? (
         <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
           <Ticket className="h-12 w-12 mx-auto mb-3 opacity-30" />

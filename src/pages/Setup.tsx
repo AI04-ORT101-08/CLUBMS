@@ -5,9 +5,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import miraiLogo from '@/assets/mirai-logo.jpg';
 
+import { FancySpinner } from "@/components/FancySpinner";
 const Setup = () => {
   const [setupKey, setSetupKey] = useState('');
   const [loading, setLoading] = useState(false);
@@ -86,7 +87,7 @@ const Setup = () => {
             >
               {loading ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <FancySpinner className="mr-2 h-4 w-4" />
                   Đang tạo tài khoản...
                 </>
               ) : (

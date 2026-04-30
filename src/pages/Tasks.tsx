@@ -12,11 +12,12 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 
 
+import { FancySpinner } from "@/components/FancySpinner";
 type DepartmentType = Database['public']['Enums']['department_type'];
 
 interface Task {
@@ -434,7 +435,7 @@ const Tasks = () => {
                     className="w-full"
                   >
                     {createTaskMutation.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <FancySpinner className="h-4 w-4" />
                     ) : (
                       'Tạo Task'
                     )}
@@ -515,7 +516,7 @@ const Tasks = () => {
 
         {isLoading ? (
           <div className="flex justify-center items-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <FancySpinner className="h-8 w-8 text-primary" />
           </div>
         ) : !userDepartment && !isDepartmentLeader && !isAdmin && !isSuperAdmin ? (
           <Card>

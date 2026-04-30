@@ -11,9 +11,10 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Plus, Trash2, FileSpreadsheet, ExternalLink, Copy, RefreshCw, Save, ArrowLeft, Loader2, ShoppingCart } from "lucide-react";
+import { Plus, Trash2, FileSpreadsheet, ExternalLink, Copy, RefreshCw, Save, ArrowLeft, ShoppingCart } from "lucide-react";
 import ShoppingModeSetup from "./ShoppingModeSetup";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface ShoppingModeConfig {
   enabled: boolean;
   columns: {
@@ -485,7 +486,7 @@ const GoogleSheetsManagement = () => {
 
           {isLoadingData ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <FancySpinner className="h-8 w-8 text-primary" />
               <span className="ml-2">Đang tải dữ liệu...</span>
             </div>
           ) : sheetData.length > 0 ? (
@@ -679,7 +680,7 @@ const GoogleSheetsManagement = () => {
                 >
                   {isCheckingAccess ? (
                     <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      <FancySpinner className="h-4 w-4 mr-2" />
                       Đang kiểm tra...
                     </>
                   ) : (
@@ -694,7 +695,7 @@ const GoogleSheetsManagement = () => {
       <CardContent>
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <FancySpinner className="h-8 w-8 text-primary" />
           </div>
         ) : sheets && sheets.length > 0 ? (
           <div className="space-y-3">

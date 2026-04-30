@@ -10,10 +10,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Check, X, Eye, GraduationCap, Search, Loader2, Save } from "lucide-react";
+import { Check, X, Eye, GraduationCap, Search, Save } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
 
 interface FptStudentManagementProps {
@@ -242,7 +243,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
             className="w-40 h-9 text-sm"
           />
           <Button size="sm" onClick={handleSaveQuota} disabled={savingQuota} className="h-9">
-            {savingQuota ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5 mr-1" />}
+            {savingQuota ? <FancySpinner className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5 mr-1" />}
             Lưu
           </Button>
         </div>
@@ -315,7 +316,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                       {r.status === "pending" && (
                         <div className="flex gap-1">
                           <Button size="sm" variant="ghost" className="text-green-400 hover:text-green-300" onClick={() => approveMutation.mutate(r.id)} disabled={approveMutation.isPending}>
-                            {approveMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                            {approveMutation.isPending ? <FancySpinner className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
                           </Button>
                           <Button size="sm" variant="ghost" className="text-red-400 hover:text-red-300" onClick={() => setRejectingId(r.id)}>
                             <X className="h-3.5 w-3.5" />
@@ -390,7 +391,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
           </DialogHeader>
           <Textarea value={rejectReason} onChange={e => setRejectReason(e.target.value)} placeholder="VD: Ảnh không rõ MSSV..." rows={3} />
           <Button variant="destructive" disabled={!rejectReason.trim() || rejectMutation.isPending} onClick={() => rejectingId && rejectMutation.mutate({ regId: rejectingId, reason: rejectReason })}>
-            {rejectMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+            {rejectMutation.isPending ? <FancySpinner className="h-4 w-4 mr-2" /> : null}
             Xác nhận từ chối
           </Button>
         </DialogContent>

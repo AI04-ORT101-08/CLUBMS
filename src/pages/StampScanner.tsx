@@ -3,11 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { Html5Qrcode } from "html5-qrcode";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Loader2, Keyboard } from "lucide-react";
+import { ArrowLeft, Keyboard } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import StampClaimDialog from "@/components/stamps/StampClaimDialog";
 
+import { FancySpinner } from "@/components/FancySpinner";
 export default function StampScanner() {
   const navigate = useNavigate();
   const scannerRef = useRef<Html5Qrcode | null>(null);
@@ -134,7 +135,7 @@ export default function StampScanner() {
           <div id="stamp-qr-reader-mount" ref={scannerMountRef} className="absolute inset-0" />
           {starting ? (
             <div className="absolute inset-0 z-10 flex items-center justify-center text-white">
-              <Loader2 className="h-6 w-6 animate-spin" />
+              <FancySpinner className="h-6 w-6" />
             </div>
           ) : null}
 

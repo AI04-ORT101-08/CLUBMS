@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, Timer, Zap, Trophy } from "lucide-react";
+import { Timer, Zap, Trophy } from "lucide-react";
 
+import { FancySpinner } from "@/components/FancySpinner";
 type PodiumItem = {
   position: 1 | 2 | 3;
   driverName: string;
@@ -214,7 +215,7 @@ const F1RaceResults = ({ isDark }: { isDark: boolean }) => {
   if (loading) {
     return (
       <div className="rounded-2xl border border-border bg-background/30 p-6 flex items-center justify-center gap-2">
-        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+        <FancySpinner className="h-4 w-4 text-muted-foreground" />
         <span className="text-xs text-muted-foreground">Đang tải kết quả...</span>
       </div>
     );

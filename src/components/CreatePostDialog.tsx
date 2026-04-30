@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ImageIcon, Video, X, Loader2, Film, UserPlus, Check, Hash, Plus } from "lucide-react";
+import { ImageIcon, Video, X, Film, UserPlus, Check, Hash, Plus } from "lucide-react";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import { useToast } from "@/hooks/use-toast";
 import { type PostTag } from "@/lib/postTags";
@@ -18,6 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import SuggestTagDialog from "@/components/SuggestTagDialog";
 import LinkPreviewCard from "@/components/LinkPreviewCard";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface TaggableFriend {
   id: string;
   full_name: string | null;
@@ -364,7 +365,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
               />
               <ScrollArea className="max-h-[150px]">
                 {friendsLoading ? (
-                  <div className="flex justify-center py-3"><Loader2 className="h-4 w-4 animate-spin" /></div>
+                  <div className="flex justify-center py-3"><FancySpinner className="h-4 w-4" /></div>
                 ) : filteredFriends.length === 0 ? (
                   <p className={`text-xs text-center py-3 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                     {friends.length === 0 ? T("createPost.noFriends") : T("createPost.notFound")}
@@ -434,7 +435,7 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
             disabled={posting || (!content.trim() && mediaFiles.length === 0) || selectedTags.length === 0}
             className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white disabled:bg-gray-800 disabled:text-gray-600" : "bg-pink-500 hover:bg-pink-600 text-white disabled:bg-gray-200 disabled:text-gray-400"}`}
           >
-            {posting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            {posting ? <FancySpinner className="h-4 w-4 mr-2" /> : null}
             Đăng
           </Button>
         </div>

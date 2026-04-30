@@ -5,9 +5,10 @@ import Navigation from '@/components/Navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Phone, User } from 'lucide-react';
+import { Phone, User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface DepartmentMember {
   id: string;
   name: string;
@@ -124,7 +125,7 @@ export default function MyDepartment() {
         <Navigation />
         <main className="container mx-auto px-4 py-8">
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <FancySpinner className="h-8 w-8 text-primary" />
           </div>
         </main>
       </div>

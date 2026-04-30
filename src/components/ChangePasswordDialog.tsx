@@ -5,8 +5,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, KeyRound } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface ChangePasswordDialogProps {
   inDrawer?: boolean;
   inDropdown?: boolean;
@@ -166,7 +167,7 @@ export const ChangePasswordDialog = ({ inDrawer = false, inDropdown = false }: C
               Hủy
             </Button>
             <Button type="submit" disabled={loading}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {loading && <FancySpinner className="mr-2 h-4 w-4" />}
               Đổi mật khẩu
             </Button>
           </div>

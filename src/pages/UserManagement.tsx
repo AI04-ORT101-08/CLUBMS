@@ -12,9 +12,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
+import { FancySpinner } from "@/components/FancySpinner";
 type UserRole = 'superadmin' | 'admin' | 'department_leader' | 'user';
 
 interface UserWithRole {
@@ -104,7 +105,7 @@ const UserManagement = () => {
           <CardContent>
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                <FancySpinner className="h-8 w-8 text-primary" />
               </div>
             ) : users?.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">

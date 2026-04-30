@@ -1,9 +1,10 @@
 import { ReactNode, useState, useEffect } from "react";
-import { Loader2 } from "lucide-react";
+
 import { useMaintenanceMode } from "@/hooks/useMaintenanceMode";
 import { useAuth } from "@/contexts/AuthContext";
 import MaintenancePage from "./MaintenancePage";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface MaintenanceWrapperProps {
   children: ReactNode;
 }
@@ -24,7 +25,7 @@ const MaintenanceWrapper = ({ children }: MaintenanceWrapperProps) => {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <FancySpinner className="h-8 w-8 text-primary" />
       </div>
     );
   }

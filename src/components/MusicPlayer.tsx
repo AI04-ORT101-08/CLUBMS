@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Music, Search, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Repeat, Repeat1, X, Plus, Trash2, Loader2, ListMusic, Info } from "lucide-react";
+import { Music, Search, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Repeat, Repeat1, X, Plus, Trash2, ListMusic, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { t } from "@/lib/i18n";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface Track {
   videoId: string;
   title: string;
@@ -458,7 +459,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
               className={isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "border-gray-300 text-gray-700 hover:bg-gray-50 bg-white"}
             />
             <Button onClick={searchYouTube} disabled={searching} size="icon" className={isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"}>
-              {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+              {searching ? <FancySpinner className="h-4 w-4" /> : <Search className="h-4 w-4" />}
             </Button>
           </div>
           <ScrollArea className="flex-1 max-h-[50vh]">

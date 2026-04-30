@@ -1,11 +1,9 @@
 import { f1Fetch } from "@/lib/openf1RateLimiter";
 import { useState, useEffect, useCallback, useMemo } from "react";
-import {
-  Loader2, Activity, Gauge, Timer, Fuel, AlertTriangle, Flag,
-  ChevronDown, User, Users, Radio, Disc, TrendingUp, Zap, Search
-} from "lucide-react";
+import { Activity, Gauge, Timer, Fuel, AlertTriangle, Flag, ChevronDown, User, Users, Radio, Disc, TrendingUp, Zap, Search } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const API = "https://api.openf1.org/v1";
 
 // ── Types ──
@@ -279,7 +277,7 @@ const F1TelemetryTab = ({ isDark }: { isDark: boolean }) => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 gap-2">
-        <Loader2 className="h-5 w-5 animate-spin text-[#e8102d]" />
+        <FancySpinner className="h-5 w-5 text-[#e8102d]" />
         <span className={`text-xs ${isDark ? "text-white/30" : "text-gray-400"}`}>Đang tải...</span>
       </div>
     );
@@ -394,7 +392,7 @@ const F1TelemetryTab = ({ isDark }: { isDark: boolean }) => {
       {/* ══ Data Loading ══ */}
       {dataLoading && (
         <div className="flex items-center justify-center py-8 gap-2">
-          <Loader2 className="h-4 w-4 animate-spin text-[#e8102d]" />
+          <FancySpinner className="h-4 w-4 text-[#e8102d]" />
           <span className={`text-xs ${isDark ? "text-white/30" : "text-gray-400"}`}>Đang tải dữ liệu telemetry...</span>
         </div>
       )}

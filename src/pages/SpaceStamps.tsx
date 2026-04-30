@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, QrCode, Loader2, Stamp as StampIcon, Sparkles, Gift } from "lucide-react";
+import { ArrowLeft, QrCode, Stamp as StampIcon, Sparkles, Gift } from "lucide-react";
 import StampCard from "@/components/stamps/StampCard";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";

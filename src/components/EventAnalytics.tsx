@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Download, DollarSign, Users, Ticket, TrendingUp, Search, ArrowUpDown, Trash2 } from "lucide-react";
-import { FileSpreadsheet, Loader2 } from "lucide-react";
+import { FileSpreadsheet } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -23,6 +23,7 @@ import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 import ExcelJS from "exceljs";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
 
 interface EventAnalyticsProps {
@@ -868,7 +869,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
               Huỷ
             </Button>
             <Button onClick={setupNewSync} disabled={isSyncing || !selectedSheetId || !syncTabPrefix.trim()}>
-              {isSyncing ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Đang tạo...</> : "Tạo & đồng bộ"}
+              {isSyncing ? <><FancySpinner className="h-4 w-4 mr-2" /> Đang tạo...</> : "Tạo & đồng bộ"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -891,7 +892,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
             >
               <div className="text-left">
                 <div className="font-semibold flex items-center gap-2">
-                  {isSyncing && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {isSyncing && <FancySpinner className="h-4 w-4" />}
                   Cập nhật dữ liệu
                 </div>
                 <div className="text-xs opacity-80 mt-0.5 font-normal">

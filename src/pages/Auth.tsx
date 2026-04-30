@@ -8,11 +8,12 @@ import { ArrowLeft } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import miraiLogo from '@/assets/mirai-logo.jpg';
-import { Loader2 } from 'lucide-react';
+
 import { ForgotPasswordDialog } from '@/components/ForgotPasswordDialog';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { t } from '@/lib/i18n';
 
+import { FancySpinner } from "@/components/FancySpinner";
 const Auth = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -90,7 +91,7 @@ const Auth = () => {
             </div>
 
             <Button type="submit" className="w-full bg-gradient-to-r from-primary to-primary-light hover:opacity-90 text-white shadow-[var(--shadow-glow)]" disabled={loading}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {loading && <FancySpinner className="mr-2 h-4 w-4" />}
               {T('auth.login')}
             </Button>
 

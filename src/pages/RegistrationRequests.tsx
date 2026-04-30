@@ -7,10 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Check, X, Clock, UserPlus, Loader2 } from "lucide-react";
+import { Check, X, Clock, UserPlus } from "lucide-react";
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
 import {
+import { FancySpinner } from "@/components/FancySpinner";
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -129,7 +130,7 @@ const RegistrationRequests = () => {
           <CardContent>
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                <FancySpinner className="h-8 w-8 text-primary" />
               </div>
             ) : pendingRequests.length === 0 ? (
               <p className="text-muted-foreground text-center py-8">Không có yêu cầu nào đang chờ duyệt</p>
@@ -269,7 +270,7 @@ const RegistrationRequests = () => {
                 disabled={handleRequestMutation.isPending}
               >
                 {handleRequestMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  <FancySpinner className="h-4 w-4 mr-2" />
                 ) : null}
                 {actionType === "approve" ? "Phê duyệt" : "Từ chối"}
               </AlertDialogAction>

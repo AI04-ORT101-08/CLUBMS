@@ -4,10 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Loader2, TagIcon } from "lucide-react";
+import { TagIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface SuggestTagDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -84,7 +85,7 @@ const SuggestTagDialog = ({ open, onOpenChange, isDark, userId }: SuggestTagDial
             disabled={submitting || !tagName.trim() || !reason.trim()}
             className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
           >
-            {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
+            {submitting ? <FancySpinner className="h-3.5 w-3.5 mr-1" /> : null}
             Gửi đề xuất
           </Button>
         </DialogFooter>

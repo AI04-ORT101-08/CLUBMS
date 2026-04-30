@@ -5,9 +5,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import Navigation from '@/components/Navigation';
-import { Loader2, Check, X, Clock } from 'lucide-react';
+import { Check, X, Clock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
+import { FancySpinner } from "@/components/FancySpinner";
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -108,7 +109,7 @@ const PasswordResetRequests = () => {
 
           {isLoading ? (
             <div className="flex justify-center items-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <FancySpinner className="h-8 w-8 text-primary" />
             </div>
           ) : (
             <div className="space-y-6">

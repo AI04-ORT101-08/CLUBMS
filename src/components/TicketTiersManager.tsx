@@ -6,8 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Trash2, Upload, Tag, Image as ImageIcon, Palette } from "lucide-react";
+import { Plus, Trash2, Upload, Tag, Image as ImageIcon, Palette } from "lucide-react";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface TicketTiersManagerProps {
   eventId: string;
 }
@@ -182,7 +183,7 @@ const TicketTiersManager = ({ eventId }: TicketTiersManagerProps) => {
           </div>
         </div>
         <Button onClick={handleCreate} disabled={creating} size="sm">
-          {creating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
+          {creating ? <FancySpinner className="h-4 w-4 mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
           Tạo hạng vé
         </Button>
       </div>
@@ -191,7 +192,7 @@ const TicketTiersManager = ({ eventId }: TicketTiersManagerProps) => {
         <h3 className="font-semibold text-sm">Danh sách hạng vé ({tiers.length})</h3>
         {isLoading ? (
           <div className="flex justify-center py-6">
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            <FancySpinner className="h-5 w-5 text-muted-foreground" />
           </div>
         ) : tiers.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">

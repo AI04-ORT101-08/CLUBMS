@@ -10,8 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Sun, Moon, Heart, Trophy, Loader2, Copy, Clock, AlertTriangle, CheckCircle2, QrCode, LogIn, Coffee, Sparkles } from "lucide-react";
+import { ArrowLeft, Sun, Moon, Heart, Trophy, Copy, Clock, AlertTriangle, CheckCircle2, QrCode, LogIn, Coffee, Sparkles } from "lucide-react";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const PAYMENT_TIMEOUT_SECONDS = 5 * 60;
 const MIN_AMOUNT = 10000;
 const PRESETS = [20000, 50000, 100000, 200000];
@@ -155,7 +156,7 @@ const DonatePage = () => {
                     disabled={!isValidAmount || creating}
                     className={`w-full h-12 rounded-xl text-base font-bold ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white shadow-lg ${isValidAmount ? (isDark ? "shadow-pink-600/20" : "shadow-pink-500/20") : ""}`}
                   >
-                    {creating ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Heart className="h-5 w-5 mr-2" />}
+                    {creating ? <FancySpinner className="h-5 w-5 mr-2" /> : <Heart className="h-5 w-5 mr-2" />}
                     {isValidAmount ? `Donate ${amountNum.toLocaleString("vi-VN")} VNĐ` : T("donate.chooseAmount")}
                   </Button>
                 </div>
@@ -352,7 +353,7 @@ const DonateCheckout = ({ isDark, donationId, amount, onBack }: { isDark: boolea
         disabled={isVerifying || isExpired}
         className={`w-full h-11 rounded-xl ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
       >
-        {isExpired ? T("donate.expiredTime") : isVerifying ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />{T("donate.verifying")}</> : T("donate.verifyPayment")}
+        {isExpired ? T("donate.expiredTime") : isVerifying ? <><FancySpinner className="h-4 w-4 mr-2" />{T("donate.verifying")}</> : T("donate.verifyPayment")}
       </Button>
       {isExpired && (
         <Button onClick={onBack} variant="outline" className={`w-full h-11 rounded-xl ${isDark ? "border-gray-700 text-gray-300" : ""}`}>
@@ -403,7 +404,7 @@ const DonateLeaderboard = ({ isDark }: { isDark: boolean }) => {
   if (isLoading) {
     return (
       <div className={`rounded-2xl p-12 flex justify-center ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}>
-        <Loader2 className={`h-8 w-8 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+        <FancySpinner className={`h-8 w-8 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
       </div>
     );
   }

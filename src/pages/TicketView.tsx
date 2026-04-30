@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
-import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Loader2, Lock, Globe, Monitor, Smartphone, Search, User, Mail, Hash, Eye } from "lucide-react";
+import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Lock, Globe, Monitor, Smartphone, Search, User, Mail, Hash, Eye } from "lucide-react";
 import { format } from "date-fns";
 import QRCode from "qrcode";
 import { useDeviceInfo } from "@/hooks/useDeviceInfo";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const HEARTBEAT_INTERVAL = 8_000;
 
 const TicketView = () => {
@@ -157,7 +158,7 @@ const TicketView = () => {
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950">
         <div className="text-center space-y-4">
-          <Loader2 className="w-10 h-10 animate-spin mx-auto text-pink-400" />
+          <FancySpinner className="w-10 h-10 mx-auto text-pink-400" />
           <p className="text-gray-400 text-sm">Đang tải vé...</p>
         </div>
       </div>

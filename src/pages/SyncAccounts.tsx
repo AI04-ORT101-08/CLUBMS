@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UserPlus } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 
+import { FancySpinner } from "@/components/FancySpinner";
 export default function SyncAccounts() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
@@ -71,7 +72,7 @@ export default function SyncAccounts() {
               className="w-full"
               size="lg"
             >
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {loading && <FancySpinner className="mr-2 h-4 w-4" />}
               Bắt đầu đồng bộ
             </Button>
 
