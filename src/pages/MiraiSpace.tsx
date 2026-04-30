@@ -4650,6 +4650,59 @@ const MiraiSpace = () => {
       {user && (
         <SuggestTagDialog open={showSuggestTag} onOpenChange={setShowSuggestTag} isDark={isDark} userId={user.id} />
       )}
+      <Dialog open={!!likersDialogPostId} onOpenChange={(o) => !o && setLikersDialogPostId(null)}>
+        <DialogContent className={isDark ? "bg-gray-900 border-gray-800 text-gray-100" : ""}>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Heart className="h-4 w-4 fill-pink-500 text-pink-500" />
+              Người đã thích bài viết
+            </DialogTitle>
+          </DialogHeader>
+          <div className="max-h-[60vh] overflow-y-auto -mx-2">
+            {(() => {
+              const list = likersDialogPostId ? postLikers[likersDialogPostId] : undefined;
+              if (!list) {
+                return (
+                  <div className="flex justify-center py-6">
+                    <Loader2 className={`h-5 w-5 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                  </div>
+                );
+              }
+              if (list.length === 0) {
+                return (
+                  <p className={`text-sm text-center py-6 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                    Chưa có ai thích bài này
+                  </p>
+                );
+              }
+              return (
+                <ul className="flex flex-col">
+                  {list.map((u) => (
+                    <li key={u.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLikersDialogPostId(null);
+                          navigate(`/space/profile/${u.id}`);
+                        }}
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800" : "hover:bg-gray-100"}`}
+                      >
+                        <Avatar className="h-9 w-9">
+                          <AvatarImage src={u.avatar_url || ""} />
+                          <AvatarFallback className={isDark ? "bg-gray-800 text-gray-300" : "bg-gray-200 text-gray-600"}>
+                            {u.full_name.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="text-sm font-medium truncate">{u.full_name}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              );
+            })()}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
