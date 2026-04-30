@@ -92,8 +92,7 @@ const SpaceProfile = () => {
   const [posts, setPosts] = useState<ProfilePost[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Settings (own profile)
-  const [showSettings, setShowSettings] = useState(false);
+  // Own profile editing
   const [editingName, setEditingName] = useState(false);
   const [newName, setNewName] = useState("");
   const [savingName, setSavingName] = useState(false);
