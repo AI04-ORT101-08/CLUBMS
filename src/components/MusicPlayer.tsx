@@ -553,7 +553,10 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                   return (
                     <div
                       key={`${track.videoId}-${i}`}
+                      data-playlist-row
                       className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 p-1.5 rounded-lg cursor-pointer transition-colors group overflow-visible ${
+                        isActive ? "track-active " : ""
+                      }${
                         isActive
                           ? (isDark ? "bg-pink-500/15 ring-1 ring-pink-500/30" : "bg-pink-50 ring-1 ring-pink-200")
                           : (isDark ? "hover:bg-gray-800/70" : "hover:bg-gray-50")
