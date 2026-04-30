@@ -19,7 +19,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { t } from "@/lib/i18n";
 import {
   ArrowLeft, Heart, MessageCircle, UserPlus, UserCheck, Clock, X,
-  Settings, Camera, Pencil, Check, Loader2, EyeOff, Eye,
+  Camera, Pencil, Check, Loader2, EyeOff, Eye,
   Cake, MapPin, GraduationCap, Briefcase, HeartHandshake, User2, Sparkles,
   Mail, Phone
 } from "lucide-react";
