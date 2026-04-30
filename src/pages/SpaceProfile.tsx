@@ -631,61 +631,23 @@ const SpaceProfile = () => {
               {profileUser.workplace && (
                 <InfoRow icon={<Briefcase className="h-4 w-4" />} label={T("profile.worksAt")} value={profileUser.workplace} isDark={isDark} />
               )}
+              <InfoRow
+                icon={<Mail className="h-4 w-4" />}
+                label="Email"
+                value={isOwnProfile ? profileUser.email : maskEmail(profileUser.email)}
+                isDark={isDark}
+              />
+              {profileUser.phone && (
+                <InfoRow
+                  icon={<Phone className="h-4 w-4" />}
+                  label={lang === "en" ? "Phone" : lang === "ja" ? "電話" : "Số điện thoại"}
+                  value={isOwnProfile ? profileUser.phone : maskPhone(profileUser.phone)}
+                  isDark={isDark}
+                />
+              )}
             </div>
           )}
         </div>
-
-        {/* Own profile settings */}
-        {isOwnProfile && (
-          <div className={`border-t pt-4 mb-4 ${isDark ? "border-gray-800" : "border-pink-100"}`}>
-            <Button
-              variant="ghost" size="sm"
-              onClick={() => {
-                setShowSettings(!showSettings);
-                if (!showSettings) { setNewName(profileUser.full_name || ""); setEditingName(false); }
-              }}
-              className={`w-full justify-start gap-2 ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-900 hover:bg-pink-50"}`}
-            >
-              <Settings className="h-4 w-4" />
-              {T("profile.accountSettings")}
-            </Button>
-            {showSettings && (
-              <div className={`mt-3 space-y-4 rounded-lg p-3 ${isDark ? "bg-gray-900/50" : "bg-pink-50/50"}`}>
-                <div className="space-y-2">
-                  <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-black"}`}>{T("profile.displayName")}</Label>
-                  {editingName ? (
-                    <div className="flex gap-2">
-                      <Input value={newName} onChange={(e) => setNewName(e.target.value)}
-                        className={`h-8 text-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-200 text-gray-900"}`}
-                        placeholder={T("profile.namePlaceholder")} disabled={savingName} />
-                      <Button size="sm" className={`h-8 px-2 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`} onClick={handleSaveName} disabled={savingName || !newName.trim()}>
-                        {savingName ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                      </Button>
-                      <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => setEditingName(false)} disabled={savingName}>
-                        <X className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-between">
-                      <span className={`text-sm ${isDark ? "text-gray-200" : "text-gray-800"}`}>
-                        {profileUser.full_name || T("profile.noName")}
-                      </span>
-                      <Button size="sm" variant="ghost" className={`h-7 px-2 ${isDark ? "text-pink-400 hover:bg-gray-700" : "text-pink-500 hover:bg-pink-100"}`} onClick={() => { setNewName(profileUser.full_name || ""); setEditingName(true); }}>
-                        <Pencil className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-2">
-                   <Label className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>{T("profile.avatar")}</Label>
-                   <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                     {T("profile.avatarHint")}
-                   </p>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Posts */}
         <div className={`border-t pt-4 ${isDark ? "border-gray-800" : "border-pink-100"}`}>
