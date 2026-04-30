@@ -333,6 +333,21 @@ const SpaceProfile = () => {
   const getGenderLabel = (v: string | null) => { const k = GENDER_KEYS.find(o => o.value === v); return k ? T(k.key) : v; };
   const getRelationshipLabel = (v: string | null) => { const k = RELATIONSHIP_KEYS.find(o => o.value === v); return k ? T(k.key) : v; };
 
+  const maskEmail = (email: string) => {
+    if (!email) return "";
+    const [local, domain] = email.split("@");
+    if (!local) return email;
+    if (local.length <= 2) return `${local[0]}*@${domain || ""}`;
+    const stars = "*".repeat(Math.max(3, local.length - 2));
+    return `${local[0]}${stars}${local[local.length - 1]}@${domain || ""}`;
+  };
+  const maskPhone = (phone: string) => {
+    if (!phone) return "";
+    if (phone.length <= 4) return "*".repeat(phone.length);
+    const stars = "*".repeat(phone.length - 4);
+    return `${phone.slice(0, 2)}${stars}${phone.slice(-2)}`;
+  };
+
   if (loading) {
     return (
       <div className={`min-h-screen flex items-center justify-center ${isDark ? "bg-gray-950 text-gray-100" : "space-light bg-gray-50 text-gray-900"}`}>
