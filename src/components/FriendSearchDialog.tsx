@@ -35,6 +35,8 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<SearchResult[]>([]);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
 
   const searchUsers = useCallback(async (searchQuery: string) => {
     if (!searchQuery.trim()) {
@@ -106,6 +108,126 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
     const timer = setTimeout(() => searchUsers(query), 300);
     return () => clearTimeout(timer);
   }, [query, searchUsers]);
+
+  // Load friend suggestions: friends-of-friends, fallback to recent members
+  const loadSuggestions = useCallback(async () => {
+    setSuggestionsLoading(true);
+    try {
+      // 1. Get current user's friends
+      const { data: myFriendships } = await supabase
+        .from("friendships")
+        .select("requester_id, addressee_id, status")
+        .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`);
+
+      const myFriendIds = new Set<string>();
+      const excludeIds = new Set<string>([userId]);
+      const existingFriendshipMap = new Map<string, { id: string; status: string; requester_id: string }>();
+
+      (myFriendships || []).forEach((f: any) => {
+        const otherId = f.requester_id === userId ? f.addressee_id : f.requester_id;
+        if (f.status === "accepted") {
+          myFriendIds.add(otherId);
+          excludeIds.add(otherId);
+        }
+      });
+
+      // 2. Get friends-of-friends
+      let candidateIds: string[] = [];
+      if (myFriendIds.size > 0) {
+        const friendIdsArr = Array.from(myFriendIds);
+        const { data: fof } = await supabase
+          .from("friendships")
+          .select("requester_id, addressee_id")
+          .eq("status", "accepted")
+          .or(`requester_id.in.(${friendIdsArr.join(",")}),addressee_id.in.(${friendIdsArr.join(",")})`);
+
+        const counts = new Map<string, number>();
+        (fof || []).forEach((f: any) => {
+          [f.requester_id, f.addressee_id].forEach((id) => {
+            if (!excludeIds.has(id) && !myFriendIds.has(id)) {
+              counts.set(id, (counts.get(id) || 0) + 1);
+            }
+          });
+        });
+        candidateIds = Array.from(counts.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 10)
+          .map(([id]) => id);
+      }
+
+      // 3. Fallback / fill: recent profiles
+      if (candidateIds.length < 10) {
+        const { data: recent } = await supabase
+          .from("profiles")
+          .select("id")
+          .neq("id", userId)
+          .order("created_at", { ascending: false })
+          .limit(30);
+        (recent || []).forEach((p: any) => {
+          if (!excludeIds.has(p.id) && !candidateIds.includes(p.id) && candidateIds.length < 10) {
+            candidateIds.push(p.id);
+          }
+        });
+      }
+
+      if (candidateIds.length === 0) {
+        setSuggestions([]);
+        setSuggestionsLoading(false);
+        return;
+      }
+
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("id, full_name, avatar_url, email")
+        .in("id", candidateIds);
+
+      // Friendship status for these candidates (could be pending)
+      const { data: existing } = await supabase
+        .from("friendships")
+        .select("id, requester_id, addressee_id, status")
+        .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`);
+
+      (existing || []).forEach((f: any) => {
+        const otherId = f.requester_id === userId ? f.addressee_id : f.requester_id;
+        existingFriendshipMap.set(otherId, f);
+      });
+
+      const { data: rolesRes } = await supabase
+        .from("user_roles")
+        .select("user_id, role")
+        .in("user_id", candidateIds)
+        .neq("role", "external" as any);
+      const memberSet = new Set((rolesRes || []).map((r: any) => r.user_id));
+
+      const enriched: SearchResult[] = (profiles || [])
+        .map((p) => {
+          const f = existingFriendshipMap.get(p.id);
+          let friendship_status: SearchResult["friendship_status"] = "none";
+          if (f) {
+            if (f.status === "accepted") friendship_status = "accepted";
+            else if (f.status === "pending")
+              friendship_status = f.requester_id === userId ? "pending_sent" : "pending_received";
+          }
+          return {
+            ...p,
+            is_member: memberSet.has(p.id),
+            friendship_status,
+            friendship_id: f?.id,
+          };
+        })
+        .filter((p) => p.friendship_status !== "accepted")
+        .sort((a, b) => candidateIds.indexOf(a.id) - candidateIds.indexOf(b.id));
+
+      setSuggestions(enriched);
+    } catch {
+      setSuggestions([]);
+    }
+    setSuggestionsLoading(false);
+  }, [userId]);
+
+  useEffect(() => {
+    if (open) loadSuggestions();
+  }, [open, loadSuggestions]);
 
   useEffect(() => {
     if (!open) {
