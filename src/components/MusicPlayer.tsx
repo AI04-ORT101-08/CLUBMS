@@ -168,12 +168,14 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
       });
     };
 
-    const t1 = setTimeout(detectOverflow, 150);
-    const t2 = setTimeout(detectOverflow, 400);
+    const timers = [50, 200, 500, 1000].map((d) => setTimeout(detectOverflow, d));
     window.addEventListener("resize", detectOverflow);
+    // Re-detect when fonts finish loading (Asian glyphs may shift width)
+    if ((document as any).fonts?.ready) {
+      (document as any).fonts.ready.then(detectOverflow).catch(() => {});
+    }
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
+      timers.forEach(clearTimeout);
       window.removeEventListener("resize", detectOverflow);
     };
   }, [playlist, searchResults, searchOpen, playlistOpen, currentIndex]);
