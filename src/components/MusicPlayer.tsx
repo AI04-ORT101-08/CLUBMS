@@ -578,7 +578,17 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
                         <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{track.artist}</p>
                       </div>
                       <div className="relative z-10 flex items-center gap-0.5 shrink-0 pl-1">
-                        {!isActive && (
+                        {isActive ? (
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={(e) => { e.stopPropagation(); togglePlay(); }}
+                            className={`h-7 w-7 ${isDark ? "text-pink-400 hover:text-pink-300 hover:bg-gray-700" : "text-pink-500 hover:text-pink-600 hover:bg-pink-100"}`}
+                            title={isPlaying ? T("music.pause") : T("music.play")}
+                          >
+                            {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                          </Button>
+                        ) : (
                           <Button 
                             size="icon" 
                             variant="ghost" 
