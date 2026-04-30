@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState, useCallback } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Mail, Loader2, Ticket, Heart, Sparkles } from "lucide-react";
+import { Mail, Ticket, Heart, Sparkles } from "lucide-react";
 import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import miraiLogo from "@/assets/mirai-logo.jpg";
 import bgDesktop from "@/assets/bg-desktop.jpg";

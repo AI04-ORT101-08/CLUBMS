@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { generateStampToken } from "@/lib/stampQR";
 import { toast } from "sonner";
-import { Loader2, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 
+import { FancySpinner } from "@/components/FancySpinner";
 export interface StampFormStamp {
   id?: string;
   name: string;
@@ -146,7 +147,7 @@ export default function StampForm({ open, onOpenChange, campaignId, initial, onS
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
             >
-              {uploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+              {uploading ? <FancySpinner className="mr-2 h-4 w-4" /> : <Upload className="mr-2 h-4 w-4" />}
               {uploading ? "Đang tải..." : "Tải ảnh"}
             </Button>
           </div>
@@ -160,7 +161,7 @@ export default function StampForm({ open, onOpenChange, campaignId, initial, onS
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>Hủy</Button>
             <Button onClick={save} disabled={saving}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {saving && <FancySpinner className="mr-2 h-4 w-4" />}
               Lưu
             </Button>
           </div>

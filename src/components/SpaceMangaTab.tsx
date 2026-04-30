@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Loader2, BookOpen, Star, RefreshCw, ImageIcon, Upload, AlertTriangle } from "lucide-react";
+import { Search, BookOpen, Star, RefreshCw, ImageIcon, Upload, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { t } from "@/lib/i18n";
 import {
+import { FancySpinner } from "@/components/FancySpinner";
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 
@@ -362,7 +363,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
           </div>
           {dailyLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className={`h-8 w-8 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+              <FancySpinner className={`h-8 w-8 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
             </div>
           ) : dailyManga ? (
             <MangaCard manga={dailyManga} full />
@@ -390,7 +391,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
               disabled={searchLoading || !searchQuery.trim()}
               className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
             >
-              {searchLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+              {searchLoading ? <FancySpinner className="h-4 w-4" /> : <Search className="h-4 w-4" />}
             </Button>
           </div>
 
@@ -488,7 +489,7 @@ const SpaceMangaTab = ({ isDark }: Props) => {
                 disabled={sauceLoading || (!sauceUrl.trim() && !sauceFile) || (usageStats?.remaining_24h === 0)}
                 className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
               >
-                {sauceLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                {sauceLoading ? <FancySpinner className="h-4 w-4" /> : <Search className="h-4 w-4" />}
               </Button>
             </div>
           </div>

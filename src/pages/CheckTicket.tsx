@@ -4,12 +4,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Loader2, Lock, Search, ArrowLeft, Mail, Phone, Hash, Globe, Monitor, Smartphone, GraduationCap, Eye } from "lucide-react";
+import { Ticket, Calendar, MapPin, QrCode, ShieldAlert, Lock, Search, ArrowLeft, Mail, Phone, Hash, Globe, Monitor, Smartphone, GraduationCap, Eye } from "lucide-react";
 import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import QRCode from "qrcode";
 import { useDeviceInfo } from "@/hooks/useDeviceInfo";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const HEARTBEAT_INTERVAL = 8_000;
 
 type SearchMode = "code" | "email" | "phone";
@@ -388,7 +389,7 @@ const CheckTicket = () => {
                     type={searchMode === "email" ? "email" : searchMode === "phone" ? "tel" : "text"}
                   />
                   <Button onClick={handleSearch} disabled={loading || !searchInput.trim()}>
-                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                    {loading ? <FancySpinner className="h-4 w-4" /> : <Search className="h-4 w-4" />}
                   </Button>
                 </div>
               </div>
@@ -506,7 +507,7 @@ const CheckTicket = () => {
 
           {loading && (
             <div className="flex justify-center">
-              <Loader2 className="h-6 w-6 animate-spin text-primary" />
+              <FancySpinner className="h-6 w-6 text-primary" />
             </div>
           )}
 

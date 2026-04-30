@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
-import { Bot, ExternalLink, Link2, CheckCircle, ArrowLeft, Copy, Check, Code2, Globe, Key, Send, Construction, User, Server, Users, Unlink, RefreshCw, Loader2 } from "lucide-react";
+import { Bot, ExternalLink, Link2, CheckCircle, ArrowLeft, Copy, Check, Code2, Globe, Key, Send, Construction, User, Server, Users, Unlink, RefreshCw } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const API_BASE = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID || "<PROJECT_ID>"}.supabase.co/functions/v1/discord-bot-api`;
 const ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "<ANON_KEY>";
 
@@ -308,7 +309,7 @@ client.once('ready', () => {
 
               {loadingAccount ? (
                 <div className="flex items-center gap-2 py-4">
-                  <Loader2 className={`h-4 w-4 animate-spin ${subText}`} />
+                  <FancySpinner className={`h-4 w-4 ${subText}`} />
                   <span className={`text-sm ${subText}`}>Đang tải...</span>
                 </div>
               ) : myDiscord ? (
@@ -367,7 +368,7 @@ client.once('ready', () => {
 
               {loadingServers ? (
                 <div className="flex items-center gap-2 py-4">
-                  <Loader2 className={`h-4 w-4 animate-spin ${subText}`} />
+                  <FancySpinner className={`h-4 w-4 ${subText}`} />
                   <span className={`text-sm ${subText}`}>Đang tải...</span>
                 </div>
               ) : servers.length > 0 ? (

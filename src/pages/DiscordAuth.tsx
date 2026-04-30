@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Bot, CheckCircle, AlertCircle, Eye, EyeOff, Loader2, Clock } from "lucide-react";
+import { Bot, CheckCircle, AlertCircle, Eye, EyeOff, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const DiscordAuth = () => {
   const [searchParams] = useSearchParams();
   const state = searchParams.get("state");
@@ -124,7 +125,7 @@ const DiscordAuth = () => {
       <div className={`fixed inset-0 flex items-center justify-center p-4 ${pageBg}`}>
         <div className={`w-full max-w-sm rounded-2xl border p-8 backdrop-blur-sm shadow-lg ${cardBg}`}>
           <div className="flex flex-col items-center gap-4">
-            <Loader2 className={`w-8 h-8 animate-spin ${isDark ? "text-gray-400" : "text-gray-500"}`} />
+            <FancySpinner className={`w-8 h-8 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
             <p className={`text-sm ${subtextClass}`}>Đang kiểm tra liên kết...</p>
           </div>
         </div>
@@ -257,7 +258,7 @@ const DiscordAuth = () => {
             disabled={loading}
             className={`w-full bg-[#5865F2] hover:bg-[#4752C4] text-white`}
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Đăng nhập & Liên kết"}
+            {loading ? <FancySpinner className="h-4 w-4" /> : "Đăng nhập & Liên kết"}
           </Button>
         </form>
       </div>

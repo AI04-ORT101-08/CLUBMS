@@ -5,10 +5,11 @@ import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Loader2, Eye, EyeOff, Mail, KeyRound, UserPlus } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Mail, KeyRound, UserPlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
+import { FancySpinner } from "@/components/FancySpinner";
 type AuthMode = "login" | "signup" | "signup-otp" | "signup-confirm" | "forgot" | "forgot-otp" | "forgot-confirm" | "reset-password";
 
 const SpaceAuth = () => {
@@ -275,7 +276,7 @@ const SpaceAuth = () => {
         </InputOTP>
       </div>
       <Button onClick={onComplete} disabled={loading || otpCode.length !== 6} className={btnClass}>
-        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Xác nhận"}
+        {loading ? <FancySpinner className="h-4 w-4" /> : "Xác nhận"}
       </Button>
       <button type="button" onClick={() => { setMode("login"); resetForm(); }} className={`text-sm ${linkClass} w-full text-center`}>
         Quay lại đăng nhập
@@ -305,7 +306,7 @@ const SpaceAuth = () => {
               </div>
             </div>
             <Button type="submit" disabled={loading} className={btnClass}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Đăng nhập"}
+              {loading ? <FancySpinner className="h-4 w-4" /> : "Đăng nhập"}
             </Button>
             <div className={`flex items-center gap-3 ${subtextClass}`}>
               <div className={`flex-1 h-px ${isDark ? "bg-gray-700" : "bg-pink-200"}`} />
@@ -356,7 +357,7 @@ const SpaceAuth = () => {
               <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required placeholder="Nhập lại mật khẩu" className={inputClass} />
             </div>
             <Button type="submit" disabled={loading} className={btnClass}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Đăng ký"}
+              {loading ? <FancySpinner className="h-4 w-4" /> : "Đăng ký"}
             </Button>
             <div className={`flex items-center gap-3 ${subtextClass}`}>
               <div className={`flex-1 h-px ${isDark ? "bg-gray-700" : "bg-pink-200"}`} />
@@ -407,7 +408,7 @@ const SpaceAuth = () => {
               <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="email@example.com" className={inputClass} />
             </div>
             <Button type="submit" disabled={loading} className={btnClass}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Gửi liên kết"}
+              {loading ? <FancySpinner className="h-4 w-4" /> : "Gửi liên kết"}
             </Button>
             <button type="button" onClick={() => { setMode("login"); resetForm(); }} className={`text-sm ${linkClass} w-full text-center`}>
               Quay lại đăng nhập
@@ -454,7 +455,7 @@ const SpaceAuth = () => {
               </div>
             </div>
             <Button type="submit" disabled={loading} className={btnClass}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Đặt lại mật khẩu"}
+              {loading ? <FancySpinner className="h-4 w-4" /> : "Đặt lại mật khẩu"}
             </Button>
           </form>
         );

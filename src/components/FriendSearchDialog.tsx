@@ -4,11 +4,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, UserPlus, Check, Clock, UserMinus, Loader2 } from "lucide-react";
+import { Search, UserPlus, Check, Clock, UserMinus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { t } from "@/lib/i18n";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface FriendSearchDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -202,7 +203,7 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
     const isLoading = actionLoading === result.id;
 
     if (isLoading) {
-      return <Loader2 className="h-4 w-4 animate-spin text-pink-500" />;
+      return <FancySpinner className="h-4 w-4 text-pink-500" />;
     }
 
     switch (result.friendship_status) {
@@ -255,7 +256,7 @@ const FriendSearchDialog = ({ open, onOpenChange, userId, isDark }: FriendSearch
         <div className="flex-1 overflow-y-auto space-y-1 mt-2">
           {loading ? (
             <div className="flex justify-center py-8">
-              <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+              <FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
             </div>
           ) : results.length === 0 && query.trim() ? (
              <p className={`text-sm text-center py-8 ${isDark ? "text-gray-500" : "text-gray-400"}`}>

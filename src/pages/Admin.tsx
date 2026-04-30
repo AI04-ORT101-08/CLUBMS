@@ -1,6 +1,6 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle, Bug, Sparkles, X, Search, Loader2, ArrowUpRight, Clock, PanelLeft, ChevronDown } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle, Bug, Sparkles, X, Search, ArrowUpRight, Clock, PanelLeft, ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,6 +16,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import { SidebarProvider } from "@/components/ui/sidebar";
 import AdminSidebar from "@/components/AdminSidebar";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const Admin = () => {
   const navigate = useNavigate();
   const { user, isAdmin, isSuperAdmin } = useAuth();
@@ -764,7 +765,7 @@ const Admin = () => {
                     <p className="text-xs text-muted-foreground truncate">{mod.profile?.email}</p>
                   </div>
                   <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={removingModId === mod.id} onClick={() => removeModerator(mod.id)}>
-                    {removingModId === mod.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
+                    {removingModId === mod.id ? <FancySpinner className="h-4 w-4" /> : <X className="h-4 w-4" />}
                   </Button>
                 </div>
               ))}
@@ -789,7 +790,7 @@ const Admin = () => {
                       <p className="text-xs text-muted-foreground truncate">{m.email}</p>
                     </div>
                     <Button size="sm" variant="outline" disabled={addingModId === m.id} onClick={() => addModerator(m.id)}>
-                      {addingModId === m.id ? <Loader2 className="h-3 w-3 animate-spin" /> : "Thêm"}
+                      {addingModId === m.id ? <FancySpinner className="h-3 w-3" /> : "Thêm"}
                     </Button>
                   </div>
                 ))}

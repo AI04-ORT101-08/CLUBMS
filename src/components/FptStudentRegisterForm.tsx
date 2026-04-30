@@ -4,13 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Upload, CheckCircle2, Loader2, GraduationCap } from "lucide-react";
+import { ArrowLeft, Upload, CheckCircle2, GraduationCap } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useIsMobile } from "@/hooks/use-mobile";
 import bgDesktop from "@/assets/bg-desktop.jpg";
 import bgMobile from "@/assets/bg-mobile.jpg";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const NAME_REGEX = /^[a-zA-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠàáâãèéêìíòóôõùúăđĩũơƯĂẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼỀỀỂẾưăạảấầẩẫậắằẳẵặẹẻẽềềểếỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪễệỉịọỏốồổỗộớờởỡợụủứừỬỮỰỲỴÝỶỸửữựỳỵýỷỹ\s]+$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MSSV_REGEX = /^[A-Za-z]{2}\d{6}$/;
@@ -253,7 +254,7 @@ const FptStudentRegisterForm = () => {
                     : "bg-white/10 text-white/50"
                 }`}
               >
-                {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Đang gửi...</> : "Xác nhận đăng ký"}
+                {submitting ? <><FancySpinner className="h-4 w-4 mr-2" /> Đang gửi...</> : "Xác nhận đăng ký"}
               </Button>
             </form>
           </div>

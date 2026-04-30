@@ -5,9 +5,10 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, CheckCircle2, Clock } from "lucide-react";
+import { CheckCircle2, Clock } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface Row {
   user_id: string;
   full_name: string | null;
@@ -130,7 +131,7 @@ export default function StampLeaderboard({ campaignId, totalStamps }: Props) {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin" /></div>
+        <div className="flex justify-center py-12"><FancySpinner className="h-6 w-6" /></div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-white/10 bg-white/5 py-12 text-center text-sm text-muted-foreground">
           Chưa có người chơi nào.

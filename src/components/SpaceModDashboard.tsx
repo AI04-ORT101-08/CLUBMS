@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, Loader2, RefreshCw, Shield, ChevronRight, MessageSquare, Gavel, ShieldAlert, Ban, Bot, EyeOff, Search, TagIcon, Check, X, MessageCircleWarning, PenOff, ToggleLeft, ToggleRight, Calendar } from "lucide-react";
+import { Flag, Users, FileText, Trash2, Eye, AlertTriangle, RefreshCw, Shield, ChevronRight, MessageSquare, Gavel, ShieldAlert, Ban, Bot, EyeOff, Search, TagIcon, Check, X, MessageCircleWarning, PenOff, ToggleLeft, ToggleRight, Calendar } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
@@ -20,6 +20,7 @@ import { DEFAULT_TAGS } from "@/lib/postTags";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
 import { Progress } from "@/components/ui/progress";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface SpaceModDashboardProps {
   isDark: boolean;
   userId: string;
@@ -749,7 +750,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-3">
-        <Loader2 className="h-7 w-7 animate-spin text-pink-400" />
+        <FancySpinner className="h-7 w-7 text-pink-400" />
         <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Đang tải dữ liệu...</p>
       </div>
     );
@@ -1027,7 +1028,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                                 disabled={deletingTag === tag.value}
                                 className={`p-0.5 rounded-full ${isDark ? "bg-red-500/30 text-red-300 hover:bg-red-500/50" : "bg-red-200 text-red-600 hover:bg-red-300"}`}
                               >
-                                {deletingTag === tag.value ? <Loader2 className="h-2.5 w-2.5 animate-spin" /> : <Check className="h-2.5 w-2.5" />}
+                                {deletingTag === tag.value ? <FancySpinner className="h-2.5 w-2.5" /> : <Check className="h-2.5 w-2.5" />}
                               </button>
                               <button
                                 onClick={() => setConfirmDeleteTag(null)}
@@ -1066,7 +1067,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                     <div className="flex gap-2">
                       <Button size="sm" className={`text-xs h-7 rounded-lg ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
                         onClick={handleCreateTag} disabled={creatingTag || !newTagName.trim()}>
-                        {creatingTag ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Check className="h-3 w-3 mr-1" />} Tạo
+                        {creatingTag ? <FancySpinner className="h-3 w-3 mr-1" /> : <Check className="h-3 w-3 mr-1" />} Tạo
                       </Button>
                       <Button size="sm" variant="ghost" className="text-xs h-7" onClick={() => { setShowCreateTag(false); setNewTagName(""); }}>Hủy</Button>
                     </div>
@@ -1089,7 +1090,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 )}
               </h4>
               {tagSuggestionsLoading ? (
-                <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-500" /></div>
+                <div className="flex justify-center py-12"><FancySpinner className="h-6 w-6 text-pink-500" /></div>
               ) : tagSuggestions.length === 0 ? (
                 <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
                   <TagIcon className="h-8 w-8 mx-auto mb-2" />
@@ -1201,7 +1202,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
               </div>
 
               {postsLoading ? (
-                <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-400" /></div>
+                <div className="flex justify-center py-12"><FancySpinner className="h-6 w-6 text-pink-400" /></div>
               ) : (
                 <div className="space-y-2.5">
                   {allPosts
@@ -1288,7 +1289,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                         <Button size="sm" variant="ghost" onClick={() => handleModDeletePost(post)}
                           disabled={postActionLoading === post.id}
                           className={`h-7 px-2 rounded-lg text-[11px] gap-1 ${isDark ? "text-gray-500 hover:text-red-400" : "text-gray-400 hover:text-red-500"}`}>
-                          {postActionLoading === post.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                          {postActionLoading === post.id ? <FancySpinner className="h-3 w-3" /> : <Trash2 className="h-3.5 w-3.5" />}
                           Xoá
                         </Button>
                       </div>
@@ -1320,7 +1321,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 <div className="space-y-3">
                   <h3 className={`text-sm font-bold ${isDark ? "text-gray-100" : "text-gray-800"}`}>📋 Log đăng ký sớm</h3>
                   {eventLogLoading ? (
-                    <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-pink-500" /></div>
+                    <div className="flex justify-center py-8"><FancySpinner className="h-5 w-5 text-pink-500" /></div>
                   ) : eventLogData.length === 0 ? (
                     <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có tài khoản nào đăng ký trong sự kiện</p>
                   ) : (
@@ -1364,7 +1365,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 <div className="space-y-3">
                   <h3 className={`text-sm font-bold ${isDark ? "text-gray-100" : "text-gray-800"}`}>📊 Tiến độ người dùng</h3>
                   {event2Loading ? (
-                    <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-pink-500" /></div>
+                    <div className="flex justify-center py-8"><FancySpinner className="h-5 w-5 text-pink-500" /></div>
                   ) : event2Users.length === 0 ? (
                     <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có người dùng tham gia</p>
                   ) : (
@@ -1397,7 +1398,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                                   disabled={disqualifyingUser === u.id}
                                   className={`h-6 px-2 text-[10px] rounded-lg ${isDark ? "text-red-400 hover:bg-red-500/10" : "text-red-500 hover:bg-red-50"}`}
                                 >
-                                  {disqualifyingUser === u.id ? <Loader2 className="h-3 w-3 animate-spin" /> : "Vô hiệu"}
+                                  {disqualifyingUser === u.id ? <FancySpinner className="h-3 w-3" /> : "Vô hiệu"}
                                 </Button>
                               )}
                               {u.isDisqualified && (
@@ -1441,7 +1442,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
               {!eventManageId && (
                 <>
                   {eventsLoading ? (
-                    <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-pink-500" /></div>
+                    <div className="flex justify-center py-12"><FancySpinner className="h-6 w-6 text-pink-500" /></div>
                   ) : spaceEvents.length === 0 ? (
                     <div className={`text-center py-16 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
                       <Calendar className="h-8 w-8 mx-auto mb-2" />
@@ -1489,7 +1490,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                                 : isDark ? "bg-gray-700 text-gray-400 hover:bg-gray-600" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
                             }`}
                           >
-                            {togglingEvent === event.id ? <Loader2 className="h-5 w-5 animate-spin" /> : event.is_active ? <ToggleRight className="h-5 w-5" /> : <ToggleLeft className="h-5 w-5" />}
+                            {togglingEvent === event.id ? <FancySpinner className="h-5 w-5" /> : event.is_active ? <ToggleRight className="h-5 w-5" /> : <ToggleLeft className="h-5 w-5" />}
                           </button>
                         </div>
                       </motion.div>
@@ -1519,7 +1520,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
               className={`min-h-[80px] rounded-xl text-sm ${isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"}`} />
             <Button onClick={handleWarnPostAuthor} disabled={!warnMessage.trim() || postActionLoading === warnPostDialog?.id}
               className="w-full text-xs rounded-xl">
-              {postActionLoading === warnPostDialog?.id ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
+              {postActionLoading === warnPostDialog?.id ? <FancySpinner className="h-3.5 w-3.5 mr-1" /> : null}
               Gửi cảnh báo
             </Button>
           </div>
@@ -1901,7 +1902,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 }}
                 disabled={userActionLoading || !userActionReason.trim()}
                 className="w-full text-xs rounded-xl">
-                {userActionLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
+                {userActionLoading ? <FancySpinner className="h-3.5 w-3.5 mr-1" /> : null}
                 {userActionType === "warn" ? "Gửi cảnh báo" : userActionType === "post_ban" ? "Xác nhận cấm đăng bài" : "Xác nhận cấm tài khoản"}
               </Button>
             </div>

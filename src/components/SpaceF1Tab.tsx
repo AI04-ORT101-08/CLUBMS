@@ -1,6 +1,6 @@
 import { f1Fetch } from "@/lib/openf1RateLimiter";
 import { useState, useEffect, useCallback } from "react";
-import { Loader2, Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Timer, Flag, TrendingUp, Hash, Star, X, ExternalLink, Award, Wrench, Building2, User, Activity } from "lucide-react";
+import { Trophy, Users, Calendar, ChevronDown, Zap, MapPin, Clock, Timer, Flag, TrendingUp, Hash, Star, X, ExternalLink, Award, Wrench, Building2, User, Activity } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { t } from "@/lib/i18n";
@@ -9,6 +9,7 @@ import f1Logo from "@/assets/f1-logo.png";
 import F1RaceResults from "@/components/f1/F1RaceResults";
 import F1TelemetryTab from "@/components/f1/F1TelemetryTab";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const API = "https://api.openf1.org/v1";
 
 const TEAM_COLORS: Record<string, string> = {
@@ -295,7 +296,7 @@ const SpaceF1Tab = ({ isDark }: SpaceF1TabProps) => {
         <div className="flex flex-col items-center justify-center py-20 gap-4">
           <div className="relative">
             <div className="h-14 w-14 rounded-2xl bg-[#e8102d]/10 flex items-center justify-center">
-              <Loader2 className="h-6 w-6 animate-spin text-[#e8102d]" />
+              <FancySpinner className="h-6 w-6 text-[#e8102d]" />
             </div>
             <div className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-[#e8102d] animate-pulse" />
           </div>
@@ -903,7 +904,7 @@ const MeetingCard = ({ meeting: m, isDark, isUpcoming, isNext }: {
           className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[10px] font-bold transition-all ${
             isDark ? "bg-white/[0.03] hover:bg-white/[0.06] text-white/30 hover:text-white/50" : "bg-gray-50/80 hover:bg-gray-100 text-gray-400 hover:text-gray-600"
           }`}>
-          {loadingSessions ? <Loader2 className="h-3 w-3 animate-spin" /> : (
+          {loadingSessions ? <FancySpinner className="h-3 w-3" /> : (
             <>
               <Timer className="h-3 w-3" />
               {expanded ? t("f1.hideSchedule", useLanguage().language) : t("f1.showSchedule", useLanguage().language)}

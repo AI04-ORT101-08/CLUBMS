@@ -8,8 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Loader2, Sparkles, Trophy, Clock, Target, ArrowLeft, Crown, Medal, Award, ChevronRight, CheckCircle2, XCircle, Gift } from "lucide-react";
+import { Sparkles, Trophy, Clock, Target, ArrowLeft, Crown, Medal, Award, ChevronRight, CheckCircle2, XCircle, Gift } from "lucide-react";
 
+import { FancySpinner } from "@/components/FancySpinner";
 type Quiz = {
   id: string;
   slug: string;
@@ -253,7 +254,7 @@ const SpaceQuiz = () => {
   if (authLoading || (stage === "list" && loading)) {
     return (
       <div className={`min-h-screen flex items-center justify-center ${isDark ? "bg-black" : "bg-gray-50"}`}>
-        <Loader2 className="h-10 w-10 animate-spin text-pink-500" />
+        <FancySpinner className="h-10 w-10 text-pink-500" />
       </div>
     );
   }
@@ -311,7 +312,7 @@ const SpaceQuiz = () => {
                                   className={`h-7 px-2 text-xs ${txtMuted}`}
                                 >
                                   {fullLbLoading[q.id]
-                                    ? <Loader2 className="h-3 w-3 animate-spin" />
+                                    ? <FancySpinner className="h-3 w-3" />
                                     : expandedLb[q.id] ? "Thu gọn" : "Hiển thị toàn bộ"}
                                 </Button>
                               )}
@@ -372,7 +373,7 @@ const SpaceQuiz = () => {
                     <p>⚠️ Khi đã bắt đầu, không thể tạm dừng.</p>
                   </div>
                   <Button size="lg" className="w-full bg-gradient-to-r from-pink-500 to-fuchsia-600 hover:from-pink-600 hover:to-fuchsia-700 text-white" onClick={beginAttempt} disabled={loading}>
-                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <>Bắt đầu thử thách <Sparkles className="ml-2 h-4 w-4" /></>}
+                    {loading ? <FancySpinner className="h-5 w-5" /> : <>Bắt đầu thử thách <Sparkles className="ml-2 h-4 w-4" /></>}
                   </Button>
                 </CardContent>
               </Card>
@@ -386,7 +387,7 @@ const SpaceQuiz = () => {
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {introLbLoading ? (
-                    <div className="flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-fuchsia-400" /></div>
+                    <div className="flex justify-center py-6"><FancySpinner className="h-6 w-6 text-fuchsia-400" /></div>
                   ) : introLeaderboard.length === 0 ? (
                     <div className={`text-center py-6 text-sm ${txtMuted}`}>Chưa có ai hoàn thành quiz này. Hãy là người đầu tiên!</div>
                   ) : (
@@ -443,7 +444,7 @@ const SpaceQuiz = () => {
                     );
                   })}
                   <Button onClick={handleNext} disabled={!answers[currentQ.id] || submitting} size="lg" className="w-full mt-4 bg-gradient-to-r from-pink-500 to-fuchsia-600 hover:from-pink-600 hover:to-fuchsia-700 text-white">
-                    {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : currentIdx === questions.length - 1 ? "Nộp bài" : "Câu tiếp theo"}
+                    {submitting ? <FancySpinner className="h-5 w-5" /> : currentIdx === questions.length - 1 ? "Nộp bài" : "Câu tiếp theo"}
                   </Button>
                 </CardContent>
               </Card>

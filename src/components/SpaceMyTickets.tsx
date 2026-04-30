@@ -3,11 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Badge } from "@/components/ui/badge";
-import { Ticket, Calendar, MapPin, Loader2, ArrowLeft, ChevronRight, QrCode, User, Mail, Hash, GraduationCap, Globe, Monitor, Smartphone, Search } from "lucide-react";
+import { Ticket, Calendar, MapPin, ArrowLeft, ChevronRight, QrCode, User, Mail, Hash, GraduationCap, Globe, Monitor, Smartphone, Search } from "lucide-react";
 import { format } from "date-fns";
 import QRCode from "qrcode";
 import { useDeviceInfo } from "@/hooks/useDeviceInfo";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface SpaceMyTicketsProps {
   isDark: boolean;
 }
@@ -233,7 +234,7 @@ const SpaceMyTickets = ({ isDark }: SpaceMyTicketsProps) => {
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+          <FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
         </div>
       ) : !tickets || tickets.length === 0 ? (
         <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>

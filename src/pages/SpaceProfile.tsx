@@ -17,13 +17,9 @@ import { formatDistanceToNow, format } from "date-fns";
 import { vi, enUS, ja } from "date-fns/locale";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { t } from "@/lib/i18n";
-import {
-  ArrowLeft, Heart, MessageCircle, UserPlus, UserCheck, Clock, X,
-  Camera, Pencil, Check, Loader2, EyeOff, Eye,
-  Cake, MapPin, GraduationCap, Briefcase, HeartHandshake, User2, Sparkles,
-  Mail, Phone
-} from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, UserPlus, UserCheck, Clock, X, Camera, Pencil, Check, EyeOff, Eye, Cake, MapPin, GraduationCap, Briefcase, HeartHandshake, User2, Sparkles, Mail, Phone } from "lucide-react";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface ProfilePost {
   id: string;
   content: string | null;
@@ -350,7 +346,7 @@ const SpaceProfile = () => {
   if (loading) {
     return (
       <div className={`min-h-screen flex items-center justify-center ${isDark ? "bg-gray-950 text-gray-100" : "space-light bg-gray-50 text-gray-900"}`}>
-        <Loader2 className="h-8 w-8 animate-spin text-pink-500" />
+        <FancySpinner className="h-8 w-8 text-pink-500" />
       </div>
     );
   }
@@ -399,7 +395,7 @@ const SpaceProfile = () => {
             {isOwnProfile && (
               <div className="absolute -bottom-1 right-0 flex gap-1 z-30">
                 <label className={`h-7 w-7 rounded-full flex items-center justify-center cursor-pointer transition-colors ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
-                  {uploadingAvatar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
+                  {uploadingAvatar ? <FancySpinner className="h-3.5 w-3.5" /> : <Camera className="h-3.5 w-3.5" />}
                   <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={uploadingAvatar} />
                 </label>
                 <button
@@ -423,7 +419,7 @@ const SpaceProfile = () => {
                   disabled={savingName}
                 />
                 <Button size="sm" className={`h-8 px-2 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`} onClick={handleSaveName} disabled={savingName || !newName.trim()}>
-                  {savingName ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                  {savingName ? <FancySpinner className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
                 </Button>
                 <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => setEditingName(false)} disabled={savingName}>
                   <X className="h-3.5 w-3.5" />
@@ -597,7 +593,7 @@ const SpaceProfile = () => {
               <div className="flex gap-2 pt-1">
                 <Button size="sm" onClick={handleSaveInfo} disabled={savingInfo}
                   className={`${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}>
-                  {savingInfo ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : <Check className="h-3.5 w-3.5 mr-1" />}
+                  {savingInfo ? <FancySpinner className="h-3.5 w-3.5 mr-1" /> : <Check className="h-3.5 w-3.5 mr-1" />}
                    {T("misc.save")}
                  </Button>
                  <Button size="sm" variant="ghost" onClick={() => setEditingInfo(false)} disabled={savingInfo}>

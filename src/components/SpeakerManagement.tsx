@@ -9,11 +9,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Plus, Volume2, Trash2, Send, Eye, EyeOff, X, Loader2, AlertTriangle } from "lucide-react";
+import { Plus, Volume2, Trash2, Send, Eye, EyeOff, X, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useBackgroundPayment } from "@/contexts/BackgroundPaymentContext";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const SpeakerManagement = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -406,7 +407,7 @@ const SpeakerManagement = () => {
                           disabled={cancellingPaymentId === pendingPayment.id}
                         >
                           {cancellingPaymentId === pendingPayment.id ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <FancySpinner className="h-4 w-4" />
                           ) : (
                             <>
                               <X className="h-4 w-4 mr-1" />
@@ -460,7 +461,7 @@ const SpeakerManagement = () => {
                             disabled={cancellingPaymentId === pendingPayment.id}
                           >
                             {cancellingPaymentId === pendingPayment.id ? (
-                              <Loader2 className="h-3 w-3 animate-spin" />
+                              <FancySpinner className="h-3 w-3" />
                             ) : (
                               <>
                                 <X className="h-3 w-3 mr-1" />
@@ -561,7 +562,7 @@ const SpeakerManagement = () => {
               >
                 {cancellingPaymentId ? (
                   <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    <FancySpinner className="h-4 w-4 mr-2" />
                     Đang hủy...
                   </>
                 ) : (

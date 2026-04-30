@@ -13,8 +13,9 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, Pencil, Trash2, Loader2, Sparkles, Trophy, BarChart3, Eye, Copy, Upload, Download, FileJson, Library, BookOpen, Power, PowerOff, Gift, Crown, Medal, Award } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, Sparkles, Trophy, BarChart3, Eye, Copy, Upload, Download, FileJson, Library, BookOpen, Power, PowerOff, Gift, Crown, Medal, Award } from "lucide-react";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const sb = supabase as any;
 
 type Quiz = any;
@@ -563,7 +564,7 @@ const QuizAdmin = () => {
         </div>
 
         {loading ? (
-          <div className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></div>
+          <div className="text-center py-12"><FancySpinner className="h-8 w-8 mx-auto text-primary" /></div>
         ) : (
           <Tabs defaultValue="manage" className="space-y-4">
             <TabsList>
@@ -1137,17 +1138,17 @@ const QuizAdmin = () => {
                         </div>
                         <div className="flex gap-2">
                           <Button size="sm" variant="outline" onClick={() => loadLeaderboard(selected.id)} disabled={loadingLb}>
-                            {loadingLb ? <Loader2 className="h-4 w-4 animate-spin" /> : "Tải lại"}
+                            {loadingLb ? <FancySpinner className="h-4 w-4" /> : "Tải lại"}
                           </Button>
                           <Button size="sm" onClick={grantRewards} disabled={granting || leaderboard.length === 0} className="bg-gradient-to-r from-pink-500 to-fuchsia-600 hover:from-pink-600 hover:to-fuchsia-700">
-                            {granting ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Gift className="h-4 w-4 mr-1" />}
+                            {granting ? <FancySpinner className="h-4 w-4 mr-1" /> : <Gift className="h-4 w-4 mr-1" />}
                             Phát thưởng ngay
                           </Button>
                         </div>
                       </CardHeader>
                       <CardContent>
                         {loadingLb ? (
-                          <div className="text-center py-8 text-white/60"><Loader2 className="h-5 w-5 animate-spin inline mr-2" />Đang tải...</div>
+                          <div className="text-center py-8 text-white/60"><FancySpinner className="h-5 w-5 inline mr-2" />Đang tải...</div>
                         ) : leaderboard.length === 0 ? (
                           <div className="text-center py-8 text-white/60">Chưa có lượt thi nào.</div>
                         ) : (

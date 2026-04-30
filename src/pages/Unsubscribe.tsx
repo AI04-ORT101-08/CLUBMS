@@ -3,8 +3,9 @@ import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, CheckCircle2, XCircle, MailX } from "lucide-react";
+import { CheckCircle2, XCircle, MailX } from "lucide-react";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const Unsubscribe = () => {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
@@ -72,7 +73,7 @@ const Unsubscribe = () => {
         <CardContent className="text-center space-y-4">
           {status === "loading" && (
             <div className="flex items-center justify-center gap-2 text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin" />
+              <FancySpinner className="h-5 w-5" />
               <span>Đang xác thực...</span>
             </div>
           )}
@@ -83,7 +84,7 @@ const Unsubscribe = () => {
                 Bạn có chắc chắn muốn hủy nhận email từ MiraiJC?
               </p>
               <Button onClick={handleUnsubscribe} disabled={processing} variant="destructive">
-                {processing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                {processing ? <FancySpinner className="h-4 w-4 mr-2" /> : null}
                 Xác nhận hủy đăng ký
               </Button>
             </>

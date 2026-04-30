@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { ArrowLeft, Plus, Loader2, Stamp as StampIcon, QrCode, Pencil, Trash2, EyeOff, Upload } from "lucide-react";
+import { ArrowLeft, Plus, Stamp as StampIcon, QrCode, Pencil, Trash2, EyeOff, Upload } from "lucide-react";
 import { toast } from "sonner";
 import Navigation from "@/components/Navigation";
 import StampForm, { type StampFormStamp } from "@/components/stamps/admin/StampForm";
@@ -17,6 +17,7 @@ import StampQRDialog from "@/components/stamps/admin/StampQRDialog";
 import StampLeaderboard from "@/components/stamps/admin/StampLeaderboard";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface Campaign {
   id: string;
   name: string;
@@ -106,7 +107,7 @@ export default function StampCampaignDetail() {
   };
 
   if (loading) {
-    return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+    return <div className="flex min-h-screen items-center justify-center"><FancySpinner className="h-6 w-6" /></div>;
   }
   if (!campaign) {
     return <div className="flex min-h-screen items-center justify-center text-muted-foreground">Không tìm thấy chiến dịch</div>;
@@ -247,7 +248,7 @@ export default function StampCampaignDetail() {
               </div>
               <div className="flex justify-end">
                 <Button onClick={saveSettings} disabled={savingSettings}>
-                  {savingSettings && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Lưu
+                  {savingSettings && <FancySpinner className="mr-2 h-4 w-4" />} Lưu
                 </Button>
               </div>
             </Card>

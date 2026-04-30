@@ -12,10 +12,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Keyboard, QrCode, CheckCircle, XCircle, Loader2, Camera, RotateCcw, ImageIcon, GraduationCap } from "lucide-react";
+import { Keyboard, QrCode, CheckCircle, XCircle, Camera, RotateCcw, ImageIcon, GraduationCap } from "lucide-react";
 import { Html5Qrcode } from "html5-qrcode";
 import { Badge } from "@/components/ui/badge";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface CheckInDialogProps {
   eventId: string;
   eventTitle: string;
@@ -439,7 +440,7 @@ export default function CheckInDialog({
               />
               {!isCameraReady && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                  <Loader2 className="h-8 w-8 animate-spin text-white" />
+                  <FancySpinner className="h-8 w-8 text-white" />
                 </div>
               )}
             </div>
@@ -479,7 +480,7 @@ export default function CheckInDialog({
               >
                 {checkInMutation.isPending || uploading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <FancySpinner className="mr-2 h-4 w-4" />
                     Đang xử lý...
                   </>
                 ) : (
@@ -559,7 +560,7 @@ export default function CheckInDialog({
                 />
                 <Button type="submit" className="w-full" disabled={fetchTicketMutation.isPending}>
                   {fetchTicketMutation.isPending ? (
-                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Đang tìm...</>
+                    <><FancySpinner className="mr-2 h-4 w-4" />Đang tìm...</>
                   ) : (
                     <><CheckCircle className="mr-2 h-4 w-4" />Tìm kiếm vé</>
                   )}

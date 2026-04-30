@@ -10,8 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { ShoppingCart, Users, Building2, X, Save, Loader2 } from "lucide-react";
+import { ShoppingCart, Users, Building2, X, Save } from "lucide-react";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface ShoppingModeConfig {
   enabled: boolean;
   columns: {
@@ -355,7 +356,7 @@ const ShoppingModeSetup = ({
           <Button onClick={handleSave} disabled={isSaving}>
             {isSaving ? (
               <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                <FancySpinner className="h-4 w-4 mr-2" />
                 Đang lưu...
               </>
             ) : (

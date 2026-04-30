@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { ShoppingCart, Plus, Trash2, Loader2, Send, Package } from "lucide-react";
+import { ShoppingCart, Plus, Trash2, Send, Package } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface ShoppingModeConfig {
   enabled: boolean;
   columns: {
@@ -163,7 +164,7 @@ const ShoppingForm = ({ sheet, memberName }: ShoppingFormProps) => {
     return (
       <Card>
         <CardContent className="py-16 flex items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <FancySpinner className="h-8 w-8 text-primary" />
         </CardContent>
       </Card>
     );
@@ -285,7 +286,7 @@ const ShoppingForm = ({ sheet, memberName }: ShoppingFormProps) => {
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <FancySpinner className="h-4 w-4" />
               Đang gửi...
             </>
           ) : (

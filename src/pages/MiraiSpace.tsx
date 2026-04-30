@@ -6,52 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import {
-  ArrowLeft,
-  Heart,
-  MessageCircle,
-  Send,
-  Image as ImageIcon,
-  X,
-  Loader2,
-  Trash2,
-  Sun,
-  Moon,
-  LogIn,
-  Reply,
-  Search,
-  MessageSquare,
-  Bell,
-  User,
-  LogOut,
-  UserPlus,
-  UserCheck,
-  Clock,
-  Home,
-  ArrowRightLeft,
-  Settings,
-  Camera,
-  Pencil,
-  Check,
-  Video,
-  Film,
-  Flag,
-  BarChart3,
-  MoreHorizontal,
-  Repeat2,
-  Share2,
-  Link2,
-  Copy,
-  Ticket,
-  ShoppingCart,
-  EyeOff,
-  Eye,
-  Calendar,
-  Music,
-  BookOpen,
-  Bot,
-  Stamp,
-} from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart, EyeOff, Eye, Calendar, Music, BookOpen, Bot, Stamp } from "lucide-react";
 import { Languages, Gamepad2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import hoyoverseLogo from "@/assets/hoyoverse-logo.png";
@@ -93,6 +48,7 @@ import { getTagByValue } from "@/lib/postTags";
 import { usePostTags } from "@/hooks/usePostTags";
 import { t } from "@/lib/i18n";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface Post {
   id: string;
   user_id: string;
@@ -2283,7 +2239,7 @@ const MiraiSpace = () => {
                   >
                     {msgFriendsLoading ? (
                       <div className="flex justify-center py-8">
-                        <Loader2 className={`h-5 w-5 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                        <FancySpinner className={`h-5 w-5 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
                       </div>
                     ) : msgFriends.length === 0 ? (
                       <div className={`text-center py-8 px-4 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
@@ -2336,7 +2292,7 @@ const MiraiSpace = () => {
                     )}
                     {!msgFriendsLoading && msgVisibleCount < msgFriends.length && (
                       <div className="flex justify-center py-2">
-                        <Loader2 className={`h-4 w-4 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                        <FancySpinner className={`h-4 w-4 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
                       </div>
                     )}
                   </div>
@@ -2731,7 +2687,7 @@ const MiraiSpace = () => {
           <div key={friendsSubTab} className="animate-[slideUp_0.3s_ease-out]">
             {friendsLoading ? (
               <div className="flex justify-center py-12">
-                <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                <FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
               </div>
             ) : friendsSubTab === "list" ? (
               friendsList.length === 0 ? (
@@ -2811,7 +2767,7 @@ const MiraiSpace = () => {
                         className={`h-8 w-8 p-0 ${isDark ? "text-gray-500 hover:text-red-400" : "text-gray-400 hover:text-red-500"}`}
                       >
                         {friendActionLoading === friend.friendship_id ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <FancySpinner className="h-3.5 w-3.5" />
                         ) : (
                           <X className="h-4 w-4" />
                         )}
@@ -2867,7 +2823,7 @@ const MiraiSpace = () => {
                       className={`h-8 text-xs ${isDark ? "bg-pink-600 hover:bg-pink-700 text-white" : "bg-pink-500 hover:bg-pink-600 text-white"}`}
                     >
                       {friendActionLoading === req.requester_id ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <FancySpinner className="h-3.5 w-3.5" />
                       ) : (
                         <>
                           <Check className="h-3.5 w-3.5 mr-1" /> {T("friends.accept")}
@@ -3439,7 +3395,7 @@ const MiraiSpace = () => {
                     {/* Posts */}
                     {loading ? (
                       <div className="flex justify-center py-12">
-                        <Loader2 className={`h-8 w-8 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                        <FancySpinner className={`h-8 w-8 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
                       </div>
                     ) : posts.length === 0 ? (
                       <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
@@ -3919,7 +3875,7 @@ const MiraiSpace = () => {
                     {/* Infinite scroll trigger */}
                     <div ref={loadMoreRef} className="py-4 flex justify-center">
                       {loadingMore && (
-                        <Loader2 className={`h-6 w-6 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                        <FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
                       )}
                       {!hasMore && posts.length > 0 && (
                         <p className={`text-xs ${isDark ? "text-gray-600" : "text-gray-400"}`}>
@@ -4061,7 +4017,7 @@ const MiraiSpace = () => {
                                 className={`h-6 w-6 p-0 ${isDark ? "text-green-400 hover:bg-gray-800" : "text-green-500 hover:bg-green-50"}`}
                               >
                                 {friendActionLoading === req.requester_id ? (
-                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                  <FancySpinner className="h-3 w-3" />
                                 ) : (
                                   <Check className="h-3.5 w-3.5" />
                                 )}
@@ -4188,7 +4144,7 @@ const MiraiSpace = () => {
                               disabled={sf.sending}
                             >
                               {sf.sending ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                <FancySpinner className="h-3.5 w-3.5" />
                               ) : (
                                 <UserPlus className="h-3.5 w-3.5" />
                               )}
@@ -4497,7 +4453,7 @@ const MiraiSpace = () => {
               disabled={!reportReason || submittingReport}
               className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
             >
-              {submittingReport ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Flag className="h-4 w-4 mr-2" />}
+              {submittingReport ? <FancySpinner className="h-4 w-4 mr-2" /> : <Flag className="h-4 w-4 mr-2" />}
               Gửi báo cáo
             </Button>
           </div>
@@ -4616,7 +4572,7 @@ const MiraiSpace = () => {
               className={`w-full ${isDark ? "bg-green-600 hover:bg-green-700" : "bg-green-500 hover:bg-green-600"} text-white`}
             >
               {submittingRepost ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                <FancySpinner className="h-4 w-4 mr-2" />
               ) : (
                 <Repeat2 className="h-4 w-4 mr-2" />
               )}
@@ -4692,7 +4648,7 @@ const MiraiSpace = () => {
               disabled={savingEdit || editTags.length === 0}
               className={`w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
             >
-              {savingEdit ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
+              {savingEdit ? <FancySpinner className="h-4 w-4 mr-2" /> : <Check className="h-4 w-4 mr-2" />}
               Lưu thay đổi
             </Button>
           </div>
@@ -4715,7 +4671,7 @@ const MiraiSpace = () => {
               if (!list) {
                 return (
                   <div className="flex justify-center py-6">
-                    <Loader2 className={`h-5 w-5 animate-spin ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                    <FancySpinner className={`h-5 w-5 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
                   </div>
                 );
               }

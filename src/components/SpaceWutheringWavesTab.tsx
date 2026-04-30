@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
-import { Loader2, Search, Star, Swords, Shield, ChevronLeft, ChevronDown, ChevronUp } from "lucide-react";
+import { Search, Star, Swords, Shield, ChevronLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { t } from "@/lib/i18n";
 import wuwaLogo from "@/assets/wuthering-waves-logo.png";
 
+import { FancySpinner } from "@/components/FancySpinner";
 const IMG_BASE = "https://wuwa-api.projektcode.com";
 
 type TabType = "characters" | "weapons";
@@ -416,7 +417,7 @@ const SpaceWutheringWavesTab = ({ isDark }: { isDark: boolean }) => {
       {/* Loading */}
       {loading && (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-indigo-500" />
+          <FancySpinner className="h-6 w-6 text-indigo-500" />
         </div>
       )}
 

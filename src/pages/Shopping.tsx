@@ -5,9 +5,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, FileSpreadsheet, Loader2, ArrowLeft } from "lucide-react";
+import { ShoppingCart, FileSpreadsheet, ArrowLeft } from "lucide-react";
 import ShoppingForm from "@/components/ShoppingForm";
 
+import { FancySpinner } from "@/components/FancySpinner";
 interface ShoppingModeConfig {
   enabled: boolean;
   columns: {
@@ -91,7 +92,7 @@ const Shopping = () => {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <FancySpinner className="h-8 w-8 text-primary" />
           </div>
         ) : assignedSheets && assignedSheets.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
