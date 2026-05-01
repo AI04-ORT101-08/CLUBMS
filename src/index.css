@@ -519,7 +519,8 @@ html:not(.dark) .dropdown-light-mode button:hover {
 .track-title-text.is-overflow .marquee-segment,
 .track-title__inner.is-overflow .marquee-segment {
   display: inline-block !important;
-  padding-right: 2.5rem;
+  padding-right: 0 !important;
+  margin-right: 3rem !important;
   flex-shrink: 0;
 }
 
