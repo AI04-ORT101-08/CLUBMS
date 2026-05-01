@@ -163,7 +163,7 @@ const MusicPlayer = ({ userId, isDark, visible, onToggle }: MusicPlayerProps) =>
           const isCurrentlyOverflow = textEl.classList.contains("is-overflow");
           if (shouldOverflow && !isCurrentlyOverflow) {
             const speed = 40; // px/sec
-            const duration = Math.max(8, (segWidth + 40) / speed);
+            const duration = Math.max(8, (segWidth + 48) / speed);
             textEl.style.setProperty("--marquee-duration", `${duration}s`);
             textEl.classList.add("is-overflow");
           } else if (!shouldOverflow && isCurrentlyOverflow) {
