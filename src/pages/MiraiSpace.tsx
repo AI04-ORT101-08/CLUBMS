@@ -1737,10 +1737,16 @@ const MiraiSpace = () => {
   };
 
   const handleDeletePost = async (postId: string) => {
-    const { error } = await supabase.from("space_posts").delete().eq("id", postId);
+    const target = posts.find((p) => p.id === postId);
+    const isRepost = !!(target as any)?.is_repost;
+    const { error } = isRepost
+      ? await (supabase.from("space_reposts" as any) as any).delete().eq("id", postId)
+      : await supabase.from("space_posts").delete().eq("id", postId);
     if (error) {
       toast({ title: "Lỗi khi xóa bài", variant: "destructive" });
+      return;
     }
+    setPosts((prev) => prev.filter((p) => p.id !== postId));
   };
 
   const LANG_LABELS: Record<string, string> = { vi: "Tiếng Việt", en: "English", ja: "日本語" };
