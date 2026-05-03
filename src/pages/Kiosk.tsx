@@ -72,6 +72,65 @@ const Kiosk = () => {
 
   const inactivityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Generate a stable device ID for this kiosk browser
+  const getDeviceId = useCallback(() => {
+    let id = localStorage.getItem("kiosk_device_id");
+    if (!id) {
+      id = "KIOSK-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+      localStorage.setItem("kiosk_device_id", id);
+    }
+    return id;
+  }, []);
+
+  // Register/heartbeat kiosk session
+  const upsertKioskSession = useCallback(async (evtId: string) => {
+    const deviceId = getDeviceId();
+    let ip = "";
+    try {
+      const res = await fetch("https://api.ipify.org?format=json");
+      const j = await res.json();
+      ip = j.ip || "";
+    } catch {}
+    await supabase.from("kiosk_sessions" as any).upsert(
+      {
+        event_id: evtId,
+        device_id: deviceId,
+        ip_address: ip,
+        device_info: navigator.userAgent.substring(0, 200),
+        last_heartbeat: new Date().toISOString(),
+        is_active: true,
+      } as any,
+      { onConflict: "event_id,device_id" }
+    );
+  }, [getDeviceId]);
+
+  // Deactivate kiosk session
+  const deactivateKioskSession = useCallback(async (evtId: string) => {
+    const deviceId = getDeviceId();
+    await (supabase.from("kiosk_sessions" as any) as any)
+      .update({ is_active: false, last_heartbeat: new Date().toISOString() })
+      .eq("event_id", evtId)
+      .eq("device_id", deviceId);
+  }, [getDeviceId]);
+
+  // Resume heartbeat on mount if already authenticated, cleanup on unmount
+  useEffect(() => {
+    const stored = sessionStorage.getItem("authenticatedKiosk");
+    if (stored) {
+      try {
+        const k = JSON.parse(stored);
+        if (k?.id) {
+          upsertKioskSession(k.id);
+          heartbeatRef.current = setInterval(() => upsertKioskSession(k.id), 30000);
+        }
+      } catch {}
+    }
+    return () => {
+      if (heartbeatRef.current) clearInterval(heartbeatRef.current);
+    };
+  }, [upsertKioskSession]);
 
   // Fetch SePay settings
   const { data: sepaySettings } = useQuery({
@@ -306,6 +365,9 @@ const Kiosk = () => {
       if (data?.success) {
         setAuthenticatedKiosk(data.kiosk);
         sessionStorage.setItem("authenticatedKiosk", JSON.stringify(data.kiosk));
+        upsertKioskSession(targetId);
+        if (heartbeatRef.current) clearInterval(heartbeatRef.current);
+        heartbeatRef.current = setInterval(() => upsertKioskSession(targetId), 30000);
         toast.success(`Chào mừng đến ${data.kiosk.name}!`);
       } else {
         toast.error(data?.error || "Mật khẩu không đúng");
@@ -337,6 +399,8 @@ const Kiosk = () => {
       });
       if (error) throw error;
       if (data?.success) {
+        if (authenticatedKiosk?.id) deactivateKioskSession(authenticatedKiosk.id);
+        if (heartbeatRef.current) { clearInterval(heartbeatRef.current); heartbeatRef.current = null; }
         sessionStorage.removeItem("authenticatedKiosk");
         setAuthenticatedKiosk(null);
         setPassword("");
@@ -391,6 +455,7 @@ const Kiosk = () => {
         payment_method: paymentMethod === "sepay" ? "kiosk_sepay" : "kiosk_cash",
         payment_status: "pending",
         transaction_code: code,
+        kiosk_device_id: getDeviceId(),
       })
       .select()
       .single();
