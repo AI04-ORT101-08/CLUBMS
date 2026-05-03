@@ -297,6 +297,7 @@ export type Database = {
           created_at: string
           event_id: string
           id: string
+          kiosk_device_id: string | null
           payment_method: string | null
           payment_status: string
           quantity: number
@@ -311,6 +312,7 @@ export type Database = {
           created_at?: string
           event_id: string
           id?: string
+          kiosk_device_id?: string | null
           payment_method?: string | null
           payment_status?: string
           quantity?: number
@@ -325,6 +327,7 @@ export type Database = {
           created_at?: string
           event_id?: string
           id?: string
+          kiosk_device_id?: string | null
           payment_method?: string | null
           payment_status?: string
           quantity?: number
@@ -667,6 +670,50 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kiosk_sessions: {
+        Row: {
+          created_at: string
+          device_id: string
+          device_info: string | null
+          event_id: string
+          id: string
+          ip_address: string | null
+          is_active: boolean
+          last_heartbeat: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          device_id: string
+          device_info?: string | null
+          event_id: string
+          id?: string
+          ip_address?: string | null
+          is_active?: boolean
+          last_heartbeat?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          device_info?: string | null
+          event_id?: string
+          id?: string
+          ip_address?: string | null
+          is_active?: boolean
+          last_heartbeat?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kiosk_sessions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
             referencedColumns: ["id"]
           },
         ]
