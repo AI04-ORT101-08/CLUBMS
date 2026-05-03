@@ -1,7 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   Users, UserCog, UserPlus, Calendar, FileSpreadsheet,
-  Monitor, Volume2, Settings, Bug, Sparkles, Radio, LayoutDashboard, Home, PanelLeftClose, PanelRightClose, Bot, Gamepad2, Stamp
+  Monitor, Volume2, Settings, Bug, Sparkles, Radio, LayoutDashboard, Home, PanelLeftClose, PanelRightClose, Bot, Gamepad2, Stamp, Mail
 } from "lucide-react";
 import {
   Sidebar,
@@ -51,6 +51,7 @@ const AdminSidebar = ({
     { label: 'Discord', icon: Bot, path: '/discord', color: 'text-indigo-400' },
     { label: 'Quiz', icon: Gamepad2, path: '/admin/quiz', color: 'text-fuchsia-400' },
     { label: 'Stamp Collect', icon: Stamp, path: '/admin/stamps', color: 'text-orange-400' },
+    { label: 'Email nội bộ', icon: Mail, path: '/admin/club-email', color: 'text-rose-400' },
   ];
 
   const systemItems = [
