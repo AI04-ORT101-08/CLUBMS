@@ -1,0 +1,368 @@
+import { useState, useEffect, useMemo } from "react";
+import Navigation from "@/components/Navigation";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import AdminSidebar from "@/components/AdminSidebar";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { Mail, Send, Search, Users, Filter, Eye, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
+import { FancySpinner } from "@/components/FancySpinner";
+import { useAuth } from "@/contexts/AuthContext";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+
+const DEPARTMENTS = ["content", "design", "media", "nhân sự", "tài chính"];
+const KHOA_OPTIONS = ["K17", "K18", "K19", "K20", "K21"];
+
+interface Member {
+  id: string;
+  name: string;
+  email: string | null;
+  department: string;
+  khoa: string | null;
+  mssv: string;
+}
+
+const ClubEmail = () => {
+  const { user } = useAuth();
+  const [members, setMembers] = useState<Member[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+
+  // Filters
+  const [searchName, setSearchName] = useState("");
+  const [filterDept, setFilterDept] = useState<string>("all");
+  const [filterKhoa, setFilterKhoa] = useState<string>("all");
+
+  // Selection
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  // Email content
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+
+  // Preview
+  const [showPreview, setShowPreview] = useState(false);
+  const [showFilters, setShowFilters] = useState(true);
+
+  // Result
+  const [sendResult, setSendResult] = useState<{ sent: number; failed: number } | null>(null);
+
+  useEffect(() => {
+    loadMembers();
+  }, []);
+
+  const loadMembers = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("members")
+      .select("id, name, email, department, khoa, mssv")
+      .order("name");
+    if (error) {
+      toast.error("Lỗi tải danh sách thành viên");
+      console.error(error);
+    }
+    setMembers((data as Member[]) || []);
+    setLoading(false);
+  };
+
+  const filtered = useMemo(() => {
+    return members.filter((m) => {
+      if (!m.email) return false;
+      if (searchName && !m.name.toLowerCase().includes(searchName.toLowerCase())) return false;
+      if (filterDept !== "all" && m.department !== filterDept) return false;
+      if (filterKhoa !== "all" && m.khoa !== filterKhoa) return false;
+      return true;
+    });
+  }, [members, searchName, filterDept, filterKhoa]);
+
+  const toggleAll = () => {
+    if (selectedIds.size === filtered.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(filtered.map((m) => m.id)));
+    }
+  };
+
+  const toggleOne = (id: string) => {
+    const next = new Set(selectedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelectedIds(next);
+  };
+
+  const selectedMembers = useMemo(
+    () => filtered.filter((m) => selectedIds.has(m.id)),
+    [filtered, selectedIds]
+  );
+
+  const buildHtml = (plainBody: string) => {
+    const lines = plainBody.split("\n").map((l) => `<p style="margin:0 0 8px;font-size:14px;color:#333;">${l || "&nbsp;"}</p>`).join("");
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
+      <div style="background:linear-gradient(135deg,#ec4899,#f43f5e);padding:24px;border-radius:12px 12px 0 0;">
+        <h1 style="color:#fff;margin:0;font-size:20px;">Mirai Japanese Club</h1>
+      </div>
+      <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px;">
+        ${lines}
+      </div>
+      <p style="text-align:center;font-size:11px;color:#999;margin-top:16px;">Email nội bộ từ CLB Mirai JC</p>
+    </body></html>`;
+  };
+
+  const handleSend = async () => {
+    if (!subject.trim()) return toast.error("Vui lòng nhập tiêu đề email");
+    if (!body.trim()) return toast.error("Vui lòng nhập nội dung email");
+    if (selectedMembers.length === 0) return toast.error("Vui lòng chọn ít nhất 1 người nhận");
+
+    setSending(true);
+    setSendResult(null);
+    try {
+      const emails = selectedMembers.map((m) => m.email!);
+      const { data, error } = await supabase.functions.invoke("send-club-email", {
+        body: {
+          subject: subject.trim(),
+          htmlBody: buildHtml(body),
+          recipientEmails: emails,
+        },
+      });
+      if (error) throw error;
+      setSendResult({ sent: data?.sent || 0, failed: data?.failed || 0 });
+      if (data?.sent > 0) {
+        toast.success(`Đã gửi thành công ${data.sent} email!`);
+      }
+      if (data?.failed > 0) {
+        toast.error(`${data.failed} email gửi thất bại`);
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Lỗi gửi email");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <SidebarProvider defaultOpen={false}>
+      <div className="min-h-screen w-full flex">
+        <div className="flex-1">
+          <Navigation />
+          <div className="pt-20 pb-20 px-4 max-w-5xl mx-auto space-y-4">
+            <div className="flex items-center gap-3">
+              <Mail className="h-6 w-6 text-pink-400" />
+              <h1 className="text-2xl font-bold">Email nội bộ CLB</h1>
+            </div>
+
+            {/* Filters */}
+            <Card>
+              <CardHeader className="pb-3 cursor-pointer" onClick={() => setShowFilters(!showFilters)}>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Filter className="h-4 w-4" /> Lọc thành viên
+                    <Badge variant="secondary" className="ml-2">
+                      {filtered.length} người có email
+                    </Badge>
+                  </CardTitle>
+                  {showFilters ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                </div>
+              </CardHeader>
+              {showFilters && (
+                <CardContent className="space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="space-y-1">
+                      <Label className="text-xs">Tìm theo tên</Label>
+                      <div className="relative">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input
+                          placeholder="Nhập tên..."
+                          value={searchName}
+                          onChange={(e) => setSearchName(e.target.value)}
+                          className="pl-9"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Ban</Label>
+                      <Select value={filterDept} onValueChange={setFilterDept}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Tất cả ban</SelectItem>
+                          {DEPARTMENTS.map((d) => (
+                            <SelectItem key={d} value={d} className="capitalize">{d}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Khoá</Label>
+                      <Select value={filterKhoa} onValueChange={setFilterKhoa}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Tất cả khoá</SelectItem>
+                          {KHOA_OPTIONS.map((k) => (
+                            <SelectItem key={k} value={k}>{k}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  {/* Member list */}
+                  <div className="flex items-center justify-between pt-2">
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        checked={filtered.length > 0 && selectedIds.size === filtered.length}
+                        onCheckedChange={toggleAll}
+                      />
+                      <span className="text-sm text-muted-foreground">
+                        Chọn tất cả ({selectedIds.size}/{filtered.length})
+                      </span>
+                    </div>
+                  </div>
+
+                  {loading ? (
+                    <div className="text-center py-6"><FancySpinner className="h-5 w-5 inline mr-2" />Đang tải...</div>
+                  ) : (
+                    <ScrollArea className="max-h-64">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="w-10"></TableHead>
+                            <TableHead className="text-xs">Tên</TableHead>
+                            <TableHead className="text-xs">Ban</TableHead>
+                            <TableHead className="text-xs">Khoá</TableHead>
+                            <TableHead className="text-xs">Email</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {filtered.map((m) => (
+                            <TableRow key={m.id} className="cursor-pointer" onClick={() => toggleOne(m.id)}>
+                              <TableCell>
+                                <Checkbox checked={selectedIds.has(m.id)} onCheckedChange={() => toggleOne(m.id)} />
+                              </TableCell>
+                              <TableCell className="text-sm font-medium">{m.name}</TableCell>
+                              <TableCell>
+                                <Badge variant="outline" className="text-xs capitalize">{m.department}</Badge>
+                              </TableCell>
+                              <TableCell className="text-xs text-muted-foreground">{m.khoa || "-"}</TableCell>
+                              <TableCell className="text-xs text-muted-foreground">{m.email}</TableCell>
+                            </TableRow>
+                          ))}
+                          {filtered.length === 0 && (
+                            <TableRow>
+                              <TableCell colSpan={5} className="text-center text-muted-foreground py-6">
+                                Không tìm thấy thành viên nào phù hợp.
+                              </TableCell>
+                            </TableRow>
+                          )}
+                        </TableBody>
+                      </Table>
+                    </ScrollArea>
+                  )}
+                </CardContent>
+              )}
+            </Card>
+
+            {/* Compose */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Send className="h-4 w-4" /> Soạn email
+                </CardTitle>
+                <CardDescription>
+                  Email sẽ được gửi từ tài khoản SMTP đã cấu hình. Đã chọn {selectedMembers.length} người nhận.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="space-y-1">
+                  <Label>Tiêu đề</Label>
+                  <Input
+                    placeholder="VD: Thông báo sinh hoạt CLB tuần này"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label>Nội dung</Label>
+                  <Textarea
+                    placeholder="Nhập nội dung email..."
+                    value={body}
+                    onChange={(e) => setBody(e.target.value)}
+                    rows={10}
+                    className="resize-y"
+                  />
+                </div>
+
+                <div className="flex gap-2 pt-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowPreview(true)}
+                    disabled={!body.trim()}
+                  >
+                    <Eye className="h-4 w-4 mr-2" /> Xem trước
+                  </Button>
+                  <Button
+                    onClick={handleSend}
+                    disabled={sending || selectedMembers.length === 0 || !subject.trim() || !body.trim()}
+                    className="bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700"
+                  >
+                    {sending ? (
+                      <><FancySpinner className="h-4 w-4 mr-2" /> Đang gửi...</>
+                    ) : (
+                      <><Send className="h-4 w-4 mr-2" /> Gửi email ({selectedMembers.length} người)</>
+                    )}
+                  </Button>
+                </div>
+
+                {sendResult && (
+                  <div className="rounded-lg border border-white/10 p-4 mt-3">
+                    <div className="flex items-center gap-2 text-green-400">
+                      <CheckCircle2 className="h-5 w-5" />
+                      <span className="font-medium">Kết quả gửi email</span>
+                    </div>
+                    <div className="mt-2 text-sm space-y-1">
+                      <p>✅ Gửi thành công: <strong>{sendResult.sent}</strong></p>
+                      {sendResult.failed > 0 && (
+                        <p className="text-red-400">❌ Thất bại: <strong>{sendResult.failed}</strong></p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+        <AdminSidebar />
+      </div>
+
+      {/* Preview Dialog */}
+      <Dialog open={showPreview} onOpenChange={setShowPreview}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Xem trước email</DialogTitle>
+            <DialogDescription>Tiêu đề: {subject || "(chưa nhập)"}</DialogDescription>
+          </DialogHeader>
+          <div
+            className="bg-white rounded-lg p-4"
+            dangerouslySetInnerHTML={{ __html: buildHtml(body) }}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowPreview(false)}>Đóng</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </SidebarProvider>
+  );
+};
+
+export default ClubEmail;

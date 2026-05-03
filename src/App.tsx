@@ -59,6 +59,7 @@ import SpaceStamps from "./pages/SpaceStamps";
 import StampScanner from "./pages/StampScanner";
 import StampAdmin from "./pages/StampAdmin";
 import StampCampaignDetail from "./pages/StampCampaignDetail";
+import ClubEmail from "./pages/ClubEmail";
 import Footer from "./components/Footer";
 import BugReportBubble from "./components/BugReportBubble";
 import PageTransition from "./components/PageTransition";
@@ -115,6 +116,7 @@ const AnimatedRoutes = () => {
         <Route path="/admin/quiz" element={<ProtectedRoute requireAdmin><P><QuizAdmin /></P></ProtectedRoute>} />
         <Route path="/admin/stamps" element={<ProtectedRoute requireAdmin><P><StampAdmin /></P></ProtectedRoute>} />
         <Route path="/admin/stamps/:campaignId" element={<ProtectedRoute requireAdmin><P><StampCampaignDetail /></P></ProtectedRoute>} />
+        <Route path="/admin/club-email" element={<ProtectedRoute requireAdmin><P><ClubEmail /></P></ProtectedRoute>} />
         <Route path="/bug-reports" element={<ProtectedRoute requireAdmin><P><BugReports /></P></ProtectedRoute>} />
         <Route path="/bug-reports/:id" element={<ProtectedRoute requireAdmin><P><BugReportDetail /></P></ProtectedRoute>} />
         <Route path="/speaker-admin" element={<ProtectedRoute requireAdmin><P><SpeakerAdmin /></P></ProtectedRoute>} />
