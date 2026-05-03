@@ -86,6 +86,7 @@ const QuizAdmin = () => {
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [loadingLb, setLoadingLb] = useState(false);
   const [granting, setGranting] = useState(false);
+  const [topN, setTopN] = useState<string>("");
 
   useEffect(() => { loadQuizzes(); }, []);
   useEffect(() => { if (selected) loadDetails(selected.id); }, [selected]);
@@ -159,7 +160,9 @@ const QuizAdmin = () => {
     if (!selected) return;
     if (!confirm("Phát thưởng dựa trên bảng xếp hạng hiện tại? Mỗi người chỉ nhận mỗi loại quà tối đa 1 lần.")) return;
     setGranting(true);
-    const { data, error } = await sb.rpc("grant_quiz_rewards_by_leaderboard", { p_quiz_id: selected.id });
+    const params: any = { p_quiz_id: selected.id };
+    if (topN && parseInt(topN) > 0) params.p_top_n = parseInt(topN);
+    const { data, error } = await sb.rpc("grant_quiz_rewards_by_leaderboard", params);
     setGranting(false);
     if (error) return toast.error("Lỗi phát thưởng: " + error.message);
     toast.success(`Đã phát ${data?.granted || 0} phần thưởng (bỏ qua ${data?.skipped || 0} đã nhận trước đó)`);
@@ -1137,6 +1140,17 @@ const QuizAdmin = () => {
                           <p className="text-xs text-white/60 mt-1">Phát thưởng dựa trên thứ hạng và điểm tối thiểu của từng phần thưởng. Mỗi user nhận tối đa 1 lần mỗi loại quà.</p>
                         </div>
                         <div className="flex gap-2">
+                          <div className="flex items-center gap-1">
+                            <span className="text-xs text-white/60 whitespace-nowrap">Top</span>
+                            <input
+                              type="number"
+                              min="1"
+                              placeholder="Tất cả"
+                              value={topN}
+                              onChange={(e) => setTopN(e.target.value)}
+                              className="w-20 h-9 rounded-md border border-white/20 bg-white/10 backdrop-blur-sm px-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-1 focus:ring-pink-500"
+                            />
+                          </div>
                           <Button size="sm" variant="outline" onClick={() => loadLeaderboard(selected.id)} disabled={loadingLb}>
                             {loadingLb ? <FancySpinner className="h-4 w-4" /> : "Tải lại"}
                           </Button>
