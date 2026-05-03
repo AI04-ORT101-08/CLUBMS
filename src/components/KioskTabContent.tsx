@@ -6,8 +6,12 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Copy, ExternalLink, Monitor, Save, QrCode, Banknote, Upload, ImageIcon, Palette, Trash2 } from "lucide-react";
+import { Copy, ExternalLink, Monitor, Save, QrCode, Banknote, Upload, ImageIcon, Palette, Trash2, Wifi, WifiOff, Smartphone } from "lucide-react";
 import KioskCashApproval from "./KioskCashApproval";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import FancySpinner from "./FancySpinner";
 
 interface Props {
   event: any;
@@ -272,8 +276,160 @@ const KioskTabContent = ({ event, onSaved }: Props) => {
       {event.kiosk_enabled && event.kiosk_allow_cash !== false && (
         <KioskCashApproval eventId={event.id} />
       )}
+
+      {event.kiosk_enabled && (
+        <KioskActiveDevices eventId={event.id} />
+      )}
     </div>
   );
 };
 
 export default KioskTabContent;
+
+/* ── Active Kiosk Devices Monitor ─────────────────────── */
+
+function KioskActiveDevices({ eventId }: { eventId: string }) {
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [transactions, setTransactions] = useState<Record<string, any[]>>({});
+  const [loading, setLoading] = useState(true);
+  const [expandedDevice, setExpandedDevice] = useState<string[]>([]);
+
+  const loadSessions = async () => {
+    const { data } = await supabase
+      .from("kiosk_sessions" as any)
+      .select("*")
+      .eq("event_id", eventId)
+      .order("last_heartbeat", { ascending: false });
+    setSessions((data as any[]) || []);
+    setLoading(false);
+  };
+
+  const loadTransactions = async (deviceId: string) => {
+    if (transactions[deviceId]) return; // already loaded
+    const { data } = await supabase
+      .from("event_registrations")
+      .select("id, user_name, user_email, quantity, total_amount, payment_status, payment_method, transaction_code, created_at")
+      .eq("event_id", eventId)
+      .eq("kiosk_device_id", deviceId)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    setTransactions((prev) => ({ ...prev, [deviceId]: data || [] }));
+  };
+
+  useEffect(() => {
+    loadSessions();
+    const ch = supabase
+      .channel(`kiosk-sessions-${eventId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "kiosk_sessions", filter: `event_id=eq.${eventId}` }, () => {
+        loadSessions();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [eventId]);
+
+  const isOnline = (lastHb: string) => {
+    const diff = Date.now() - new Date(lastHb).getTime();
+    return diff < 60000; // within 60s = online
+  };
+
+  const handleExpand = (val: string[]) => {
+    setExpandedDevice(val);
+    val.forEach((deviceId) => loadTransactions(deviceId));
+  };
+
+  const formatTime = (ts: string) => {
+    const d = new Date(ts);
+    return d.toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <Smartphone className="h-5 w-5" /> Thiết bị Kiosk đang hoạt động
+        </CardTitle>
+        <CardDescription>Hiển thị các thiết bị Kiosk đã kết nối và giao dịch tương ứng.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {loading ? (
+          <div className="text-center py-6 text-muted-foreground"><FancySpinner className="h-5 w-5 inline mr-2" />Đang tải...</div>
+        ) : sessions.length === 0 ? (
+          <div className="text-center py-6 text-muted-foreground">Chưa có thiết bị Kiosk nào kết nối.</div>
+        ) : (
+          <Accordion type="multiple" value={expandedDevice} onValueChange={handleExpand} className="space-y-2">
+            {sessions.map((s: any) => {
+              const online = s.is_active && isOnline(s.last_heartbeat);
+              return (
+                <AccordionItem key={s.device_id} value={s.device_id} className="border border-white/10 rounded-lg overflow-hidden">
+                  <AccordionTrigger className="px-4 py-3 hover:no-underline">
+                    <div className="flex items-center gap-3 flex-1 text-left">
+                      {online ? (
+                        <Wifi className="h-4 w-4 text-green-400 shrink-0" />
+                      ) : (
+                        <WifiOff className="h-4 w-4 text-red-400 shrink-0" />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono text-sm font-semibold">{s.device_id}</span>
+                          <Badge variant={online ? "default" : "secondary"} className={online ? "bg-green-500/20 text-green-400 border-green-500/30" : ""}>
+                            {online ? "Online" : "Offline"}
+                          </Badge>
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-0.5">
+                          IP: {s.ip_address || "N/A"} • Heartbeat: {formatTime(s.last_heartbeat)}
+                        </div>
+                      </div>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="px-4 pb-4">
+                    <p className="text-xs text-muted-foreground mb-2 truncate" title={s.device_info}>
+                      {s.device_info || "Không có thông tin thiết bị"}
+                    </p>
+                    {!transactions[s.device_id] ? (
+                      <div className="text-center py-3 text-muted-foreground text-sm"><FancySpinner className="h-4 w-4 inline mr-1" />Đang tải giao dịch...</div>
+                    ) : transactions[s.device_id].length === 0 ? (
+                      <div className="text-center py-3 text-muted-foreground text-sm">Chưa có giao dịch nào từ thiết bị này.</div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead className="text-xs">Mã GD</TableHead>
+                              <TableHead className="text-xs">Tên</TableHead>
+                              <TableHead className="text-xs">Email</TableHead>
+                              <TableHead className="text-xs">SL</TableHead>
+                              <TableHead className="text-xs">Tổng</TableHead>
+                              <TableHead className="text-xs">TT</TableHead>
+                              <TableHead className="text-xs">Thời gian</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {transactions[s.device_id].map((tx: any) => (
+                              <TableRow key={tx.id}>
+                                <TableCell className="font-mono text-xs">{tx.transaction_code}</TableCell>
+                                <TableCell className="text-xs">{tx.user_name}</TableCell>
+                                <TableCell className="text-xs">{tx.user_email}</TableCell>
+                                <TableCell className="text-xs">{tx.quantity}</TableCell>
+                                <TableCell className="text-xs">{Number(tx.total_amount).toLocaleString("vi-VN")}đ</TableCell>
+                                <TableCell>
+                                  <Badge variant={tx.payment_status === "completed" ? "default" : "secondary"} className={`text-xs ${tx.payment_status === "completed" ? "bg-green-500/20 text-green-400" : tx.payment_status === "pending" ? "bg-yellow-500/20 text-yellow-400" : ""}`}>
+                                    {tx.payment_status === "completed" ? "Thành công" : tx.payment_status === "pending" ? "Chờ" : tx.payment_status}
+                                  </Badge>
+                                </TableCell>
+                                <TableCell className="text-xs whitespace-nowrap">{formatTime(tx.created_at)}</TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    )}
+                  </AccordionContent>
+                </AccordionItem>
+              );
+            })}
+          </Accordion>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
