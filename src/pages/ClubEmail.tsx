@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Navigation from "@/components/Navigation";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import AdminSidebar from "@/components/AdminSidebar";
@@ -15,6 +16,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Mail, Send, Search, Users, Filter, Eye, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
+import { Wallet } from "lucide-react";
 import { FancySpinner } from "@/components/FancySpinner";
 import { useAuth } from "@/contexts/AuthContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -31,6 +33,11 @@ interface Member {
   mssv: string;
 }
 
+interface FundOption {
+  id: string;
+  name: string;
+}
+
 const ClubEmail = () => {
   const { user } = useAuth();
   const [members, setMembers] = useState<Member[]>([]);
@@ -41,6 +48,8 @@ const ClubEmail = () => {
   const [searchName, setSearchName] = useState("");
   const [filterDept, setFilterDept] = useState<string>("all");
   const [filterKhoa, setFilterKhoa] = useState<string>("all");
+  const [filterFundIds, setFilterFundIds] = useState<string[]>([]);
+  const [filterFundStatus, setFilterFundStatus] = useState<string>("all"); // "all" | "paid" | "unpaid"
 
   // Selection
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -74,15 +83,79 @@ const ClubEmail = () => {
     setLoading(false);
   };
 
+  // Fetch funds
+  const { data: funds = [] } = useQuery({
+    queryKey: ["club-funds-list"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("club_funds")
+        .select("id, name")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as FundOption[];
+    },
+  });
+
+  // Fetch fund payments + profiles for mapping
+  const { data: fundPayments = [] } = useQuery({
+    queryKey: ["fund-payments-all", filterFundIds],
+    queryFn: async () => {
+      if (filterFundIds.length === 0) return [];
+      const { data, error } = await supabase
+        .from("fund_payments")
+        .select("fund_id, user_id, status")
+        .in("fund_id", filterFundIds)
+        .eq("status", "completed");
+      if (error) throw error;
+      return data;
+    },
+    enabled: filterFundIds.length > 0,
+  });
+
+  const { data: profiles = [] } = useQuery({
+    queryKey: ["profiles-email-map"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, email");
+      if (error) throw error;
+      return data;
+    },
+    enabled: filterFundIds.length > 0,
+  });
+
+  // Build email->userId map and paid sets per fund
+  const fundFilterData = useMemo(() => {
+    if (filterFundIds.length === 0 || filterFundStatus === "all") return null;
+    const emailToUserId = new Map(profiles.map((p) => [p.email, p.id]));
+    // For each selected fund, get the set of user_ids who paid
+    const paidPerFund = new Map<string, Set<string>>();
+    for (const fid of filterFundIds) {
+      paidPerFund.set(fid, new Set(
+        fundPayments.filter((p) => p.fund_id === fid).map((p) => p.user_id)
+      ));
+    }
+    return { emailToUserId, paidPerFund };
+  }, [filterFundIds, filterFundStatus, fundPayments, profiles]);
+
   const filtered = useMemo(() => {
     return members.filter((m) => {
       if (!m.email) return false;
       if (searchName && !m.name.toLowerCase().includes(searchName.toLowerCase())) return false;
       if (filterDept !== "all" && m.department !== filterDept) return false;
       if (filterKhoa !== "all" && m.khoa !== filterKhoa) return false;
+      if (fundFilterData && filterFundIds.length > 0 && filterFundStatus !== "all") {
+        const userId = fundFilterData.emailToUserId.get(m.email);
+        for (const fid of filterFundIds) {
+          const paidSet = fundFilterData.paidPerFund.get(fid)!;
+          const hasPaid = userId ? paidSet.has(userId) : false;
+          if (filterFundStatus === "paid" && !hasPaid) return false;
+          if (filterFundStatus === "unpaid" && hasPaid) return false;
+        }
+      }
       return true;
     });
-  }, [members, searchName, filterDept, filterKhoa]);
+  }, [members, searchName, filterDept, filterKhoa, fundFilterData, filterFundIds, filterFundStatus]);
 
   const toggleAll = () => {
     if (selectedIds.size === filtered.length) {
@@ -174,7 +247,7 @@ const ClubEmail = () => {
               </CardHeader>
               {showFilters && (
                 <CardContent className="space-y-3">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
                     <div className="space-y-1">
                       <Label className="text-xs">Tìm theo tên</Label>
                       <div className="relative">
@@ -212,6 +285,56 @@ const ClubEmail = () => {
                           {KHOA_OPTIONS.map((k) => (
                             <SelectItem key={k} value={k}>{k}</SelectItem>
                           ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  {/* Fund payment filter */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label className="text-xs flex items-center gap-1">
+                        <Wallet className="h-3 w-3" /> Lọc theo quỹ
+                      </Label>
+                      <div className="flex flex-wrap gap-1.5 p-2 rounded-lg border border-input bg-white/5 min-h-[40px]">
+                        {funds.map((f) => {
+                          const isSelected = filterFundIds.includes(f.id);
+                          return (
+                            <Badge
+                              key={f.id}
+                              variant={isSelected ? "default" : "outline"}
+                              className={`cursor-pointer text-xs transition-colors ${isSelected ? "bg-pink-500/80 hover:bg-pink-500" : "hover:bg-white/10"}`}
+                              onClick={() => {
+                                setFilterFundIds((prev) =>
+                                  prev.includes(f.id)
+                                    ? prev.filter((x) => x !== f.id)
+                                    : [...prev, f.id]
+                                );
+                              }}
+                            >
+                              {f.name}
+                            </Badge>
+                          );
+                        })}
+                        {funds.length === 0 && (
+                          <span className="text-xs text-muted-foreground">Chưa có quỹ nào</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Trạng thái nộp quỹ</Label>
+                      <Select
+                        value={filterFundStatus}
+                        onValueChange={setFilterFundStatus}
+                        disabled={filterFundIds.length === 0}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Tất cả</SelectItem>
+                          <SelectItem value="paid">Đã nộp (tất cả quỹ đã chọn)</SelectItem>
+                          <SelectItem value="unpaid">Chưa nộp (ít nhất 1 quỹ đã chọn)</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
