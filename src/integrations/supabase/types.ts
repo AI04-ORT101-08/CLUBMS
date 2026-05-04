@@ -952,7 +952,9 @@ export type Database = {
         Row: {
           content: string
           created_at: string
+          device_id: string | null
           id: string
+          ip_address: string | null
           item_id: string
           parent_id: string | null
           updated_at: string
@@ -961,7 +963,9 @@ export type Database = {
         Insert: {
           content: string
           created_at?: string
+          device_id?: string | null
           id?: string
+          ip_address?: string | null
           item_id: string
           parent_id?: string | null
           updated_at?: string
@@ -970,7 +974,9 @@ export type Database = {
         Update: {
           content?: string
           created_at?: string
+          device_id?: string | null
           id?: string
+          ip_address?: string | null
           item_id?: string
           parent_id?: string | null
           updated_at?: string
