@@ -831,6 +831,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
             { key: "users" as const, label: "Người dùng", icon: Users, count: 0 },
             { key: "events" as const, label: "Event", icon: Calendar, count: 0 },
             { key: "fraud" as const, label: "Fraud Log", icon: ShieldAlert, count: 0 },
+            { key: "polaroid" as const, label: "Polaroid", icon: Camera, count: 0 },
           ]).map(tab => (
             <button key={tab.key} onClick={() => setActiveSection(tab.key)}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium transition-all duration-200 ${
