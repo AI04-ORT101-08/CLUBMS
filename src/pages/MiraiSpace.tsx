@@ -1741,6 +1741,41 @@ const MiraiSpace = () => {
   const handleDeletePost = async (postId: string) => {
     const target = posts.find((p) => p.id === postId);
     const isRepost = !!(target as any)?.is_repost;
+
+    if (!isRepost) {
+      // Clean up storage images for polaroid posts and regular posts
+      try {
+        // Get polaroid items images
+        const { data: polaroidItems } = await supabase
+          .from("polaroid_items")
+          .select("image_url")
+          .eq("post_id", postId);
+
+        // Get regular post media
+        const postMedia = (target as any)?.media_urls || [];
+
+        const allUrls = [
+          ...(polaroidItems || []).map((i: any) => i.image_url),
+          ...postMedia,
+        ];
+
+        // Extract storage paths and delete from bucket
+        const storagePaths = allUrls
+          .filter((url: string) => url && url.includes("space-images"))
+          .map((url: string) => {
+            const match = url.match(/space-images\/(.+)$/);
+            return match ? match[1] : null;
+          })
+          .filter(Boolean) as string[];
+
+        if (storagePaths.length > 0) {
+          await supabase.storage.from("space-images").remove(storagePaths);
+        }
+      } catch (e) {
+        console.warn("Failed to clean up storage images:", e);
+      }
+    }
+
     const { error } = isRepost
       ? await (supabase.from("space_reposts" as any) as any).delete().eq("id", postId)
       : await supabase.from("space_posts").delete().eq("id", postId);
