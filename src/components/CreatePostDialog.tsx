@@ -369,17 +369,27 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
 
           {/* Media previews */}
           {mediaPreviews.length > 0 && (
-            <div className="grid grid-cols-3 gap-2">
+            <div className={`grid ${isPolaroidMode ? "grid-cols-2" : "grid-cols-3"} gap-2`}>
               {mediaPreviews.map((preview, idx) => (
-                <div key={idx} className="relative rounded-lg overflow-hidden aspect-square">
+                <div key={idx} className={`relative rounded-lg overflow-hidden ${isPolaroidMode ? "" : "aspect-square"}`}>
                   {preview.type === 'video' ? (
                     <video src={preview.url} className="w-full h-full object-cover" muted />
                   ) : (
-                    <img src={preview.url} alt="Preview" className="w-full h-full object-cover" />
+                    <img src={preview.url} alt="Preview" className={`w-full object-cover ${isPolaroidMode ? "aspect-[3/4] rounded-lg" : "h-full"}`} />
                   )}
                   <Button variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={() => removeMedia(idx)}>
                     <X className="h-3 w-3" />
                   </Button>
+                  {isPolaroidMode && preview.type === 'image' && (
+                    <div className="mt-1">
+                      <Input
+                        placeholder={`Caption ảnh ${idx + 1}...`}
+                        value={polaroidCaptions[idx] || ""}
+                        onChange={(e) => setPolaroidCaptions(prev => ({ ...prev, [idx]: e.target.value }))}
+                        className={`h-7 text-[11px] ${isDark ? "bg-gray-800 border-gray-700 text-gray-200" : "bg-gray-50 border-gray-200 text-gray-700"}`}
+                      />
+                    </div>
+                  )}
                   {preview.type === 'video' && (
                     <div className="absolute bottom-1 left-1"><Film className="h-4 w-4 text-white drop-shadow" /></div>
                   )}
