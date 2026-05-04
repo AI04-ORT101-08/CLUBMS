@@ -42,12 +42,15 @@ interface CreatePostDialogProps {
 const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onPostCreated }: CreatePostDialogProps) => {
   const { toast } = useToast();
   const { language: lang } = useLanguage();
+  const { isSuperAdmin } = useAuth();
   const T = (key: string) => t(key, lang);
   const [content, setContent] = useState("");
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
   const [mediaPreviews, setMediaPreviews] = useState<{ url: string; type: 'image' | 'video' }[]>([]);
   const [posting, setPosting] = useState(false);
   const [compressionProgress, setCompressionProgress] = useState<number | null>(null);
+  const [isPolaroidMode, setIsPolaroidMode] = useState(false);
+  const [polaroidCaptions, setPolaroidCaptions] = useState<Record<number, string>>({});
 
   // Tagging
   const [showTagPicker, setShowTagPicker] = useState(false);
@@ -98,6 +101,8 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
       setShowTagPicker(false);
       setTagSearch("");
       setCompressionProgress(null);
+      setIsPolaroidMode(false);
+      setPolaroidCaptions({});
     }
   }, [open, fetchFriends]);
 
