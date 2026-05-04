@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { ChevronLeft, ChevronRight, X, Heart, Repeat2, Share2, MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Heart, Repeat2, Share2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useDeviceInfo } from "@/hooks/useDeviceInfo";
 
@@ -28,6 +29,7 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
   const deviceInfo = useDeviceInfo();
   const [items, setItems] = useState<PolaroidItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const fetchItems = useCallback(async () => {
     const { data: rawItems } = await supabase
@@ -123,53 +125,181 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
 
   if (loading || items.length === 0) return null;
 
-  return (
-    <div className="space-y-3">
-      {items.map((item) => (
-        <div key={item.id} className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-800/50" : "bg-gray-50"}`}>
-          <img
-            src={item.image_url}
-            alt={item.caption || "Polaroid"}
-            className="w-full object-contain max-h-[500px]"
-            loading="lazy"
-          />
-          {item.caption && (
-            <p className={`px-3 py-1.5 text-sm ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-              {item.caption}
-            </p>
-          )}
-          <div className={`flex items-center gap-1 px-3 py-1 border-t ${isDark ? "border-gray-700" : "border-gray-200"}`}>
-            <Button
-              variant="ghost"
-              size="sm"
-              className={`gap-1 ${item.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
-              onClick={() => handleItemLike(item.id, item.is_liked)}
-            >
-              <Heart className={`h-3.5 w-3.5 ${item.is_liked ? "fill-pink-500" : ""}`} />
-              <span className="text-[11px]">{item.likes_count || ""}</span>
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className={`gap-1 ${item.is_reposted ? "text-green-500" : isDark ? "text-gray-500 hover:text-green-400" : "text-gray-400 hover:text-green-600"}`}
-              onClick={() => handleItemRepost(item.id, item.is_reposted)}
-            >
-              <Repeat2 className={`h-3.5 w-3.5`} />
-              <span className="text-[11px]">{item.reposts_count || ""}</span>
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className={`gap-1 ${isDark ? "text-gray-500 hover:text-blue-400" : "text-gray-400 hover:text-blue-600"}`}
-              onClick={() => handleItemShare(item)}
-            >
-              <Share2 className="h-3.5 w-3.5" />
-              <span className="text-[11px]">{item.shares_count || ""}</span>
-            </Button>
+  const urls = items.map(i => i.image_url);
+  const count = urls.length;
+  const maxVisible = 5;
+  const remaining = count - maxVisible;
+  const cellClass = "overflow-hidden cursor-pointer rounded-sm";
+  const mediaClass = "w-full h-full object-cover transition-transform hover:scale-[1.02]";
+
+  const openDetail = (i: number) => setSelectedIndex(i);
+  const closeDetail = () => setSelectedIndex(null);
+  const goPrev = () => setSelectedIndex(prev => (prev !== null && prev > 0 ? prev - 1 : items.length - 1));
+  const goNext = () => setSelectedIndex(prev => (prev !== null && prev < items.length - 1 ? prev + 1 : 0));
+
+  const selectedItem = selectedIndex !== null ? items[selectedIndex] : null;
+
+  const renderGrid = () => {
+    if (count === 1) {
+      return (
+        <div className={cellClass}>
+          <img src={urls[0]} alt="" className="w-full max-h-[500px] object-cover cursor-pointer" loading="lazy" onClick={() => openDetail(0)} />
+        </div>
+      );
+    }
+    if (count === 2) {
+      return (
+        <div className="grid grid-cols-2 gap-[2px]">
+          {urls.map((url, i) => (
+            <div key={i} className={`${cellClass} aspect-[4/5]`}>
+              <img src={url} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(i)} />
+            </div>
+          ))}
+        </div>
+      );
+    }
+    if (count === 3) {
+      return (
+        <div className="grid grid-cols-2 gap-[2px]" style={{ gridTemplateRows: "1fr 1fr" }}>
+          <div className={`${cellClass} row-span-2`}>
+            <img src={urls[0]} alt="" className={`${mediaClass} h-full`} loading="lazy" onClick={() => openDetail(0)} />
+          </div>
+          <div className={cellClass}>
+            <img src={urls[1]} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(1)} />
+          </div>
+          <div className={cellClass}>
+            <img src={urls[2]} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(2)} />
           </div>
         </div>
-      ))}
-    </div>
+      );
+    }
+    if (count === 4) {
+      return (
+        <div className="grid grid-cols-2 gap-[2px]">
+          <div className={`${cellClass} col-span-2 aspect-video`}>
+            <img src={urls[0]} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(0)} />
+          </div>
+          {urls.slice(1, 4).map((url, i) => (
+            <div key={i + 1} className={`${cellClass} aspect-square`}>
+              <img src={url} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(i + 1)} />
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return (
+      <div className="grid grid-cols-2 gap-[2px]">
+        <div className={`${cellClass} aspect-[4/3]`}>
+          <img src={urls[0]} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(0)} />
+        </div>
+        <div className={`${cellClass} aspect-[4/3]`}>
+          <img src={urls[1]} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(1)} />
+        </div>
+        <div className="col-span-2 grid grid-cols-3 gap-[2px]">
+          {urls.slice(2, 5).map((url, i) => {
+            const isLast = i === 2 && remaining > 0;
+            return (
+              <div key={i + 2} className={`${cellClass} aspect-square relative`} onClick={() => openDetail(i + 2)}>
+                <img src={url} alt="" className={mediaClass} loading="lazy" />
+                {isLast && (
+                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center cursor-pointer">
+                    <span className="text-white text-2xl font-bold">+{remaining}</span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      <div className="rounded-lg overflow-hidden">
+        {renderGrid()}
+      </div>
+
+      {/* Detail Dialog */}
+      <Dialog open={selectedIndex !== null} onOpenChange={() => closeDetail()}>
+        <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 border-0 bg-black/95 overflow-hidden [&>button]:hidden">
+          <div className="relative flex flex-col items-center justify-center w-full h-[90vh]">
+            {/* Close */}
+            <button
+              onClick={closeDetail}
+              className="absolute top-3 right-3 z-50 h-9 w-9 rounded-full bg-black/60 hover:bg-black/80 flex items-center justify-center text-white transition-colors"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            {/* Nav arrows */}
+            {items.length > 1 && (
+              <>
+                <button
+                  onClick={(e) => { e.stopPropagation(); goPrev(); }}
+                  className="absolute left-2 top-1/2 -translate-y-1/2 z-50 h-10 w-10 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center text-white transition-colors"
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); goNext(); }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 z-50 h-10 w-10 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center text-white transition-colors"
+                >
+                  <ChevronRight className="h-6 w-6" />
+                </button>
+              </>
+            )}
+
+            {/* Image */}
+            {selectedItem && (
+              <img src={selectedItem.image_url} alt="" className="max-w-full max-h-[70vh] object-contain" />
+            )}
+
+            {/* Caption + Interactions */}
+            {selectedItem && (
+              <div className="w-full max-w-lg px-4 py-3 space-y-2">
+                {selectedItem.caption && (
+                  <p className="text-white text-sm text-center">{selectedItem.caption}</p>
+                )}
+                <div className="flex items-center justify-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className={`gap-1 ${selectedItem.is_liked ? "text-pink-500" : "text-gray-400 hover:text-pink-400"}`}
+                    onClick={() => handleItemLike(selectedItem.id, selectedItem.is_liked)}
+                  >
+                    <Heart className={`h-4 w-4 ${selectedItem.is_liked ? "fill-pink-500" : ""}`} />
+                    <span className="text-xs">{selectedItem.likes_count || ""}</span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className={`gap-1 ${selectedItem.is_reposted ? "text-green-500" : "text-gray-400 hover:text-green-400"}`}
+                    onClick={() => handleItemRepost(selectedItem.id, selectedItem.is_reposted)}
+                  >
+                    <Repeat2 className="h-4 w-4" />
+                    <span className="text-xs">{selectedItem.reposts_count || ""}</span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="gap-1 text-gray-400 hover:text-blue-400"
+                    onClick={() => handleItemShare(selectedItem)}
+                  >
+                    <Share2 className="h-4 w-4" />
+                    <span className="text-xs">{selectedItem.shares_count || ""}</span>
+                  </Button>
+                </div>
+                {/* Counter */}
+                <div className="text-center text-white/60 text-xs">
+                  {(selectedIndex ?? 0) + 1} / {items.length}
+                </div>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 
