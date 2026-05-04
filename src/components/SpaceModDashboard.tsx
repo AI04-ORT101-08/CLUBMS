@@ -65,7 +65,9 @@ interface SpaceUser {
 const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const { toast } = useToast();
   const { tags: POST_TAGS } = usePostTags();
-  const [activeSection, setActiveSection] = useState<"reports" | "users" | "posts" | "tags" | "events">("reports");
+  const [activeSection, setActiveSection] = useState<"reports" | "users" | "posts" | "tags" | "events" | "fraud">("reports");
+  const [fraudLogs, setFraudLogs] = useState<any[]>([]);
+  const [fraudLoading, setFraudLoading] = useState(false);
   const [reports, setReports] = useState<Report[]>([]);
   const [users, setUsers] = useState<SpaceUser[]>([]);
   const [stats, setStats] = useState({ totalPosts: 0, totalUsers: 0, totalReports: 0, pendingReports: 0 });
@@ -813,6 +815,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
             { key: "tags" as const, label: "Tag", icon: TagIcon, count: pendingTagCount },
             { key: "users" as const, label: "Người dùng", icon: Users, count: 0 },
             { key: "events" as const, label: "Event", icon: Calendar, count: 0 },
+            { key: "fraud" as const, label: "Fraud Log", icon: ShieldAlert, count: 0 },
           ]).map(tab => (
             <button key={tab.key} onClick={() => setActiveSection(tab.key)}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium transition-all duration-200 ${
