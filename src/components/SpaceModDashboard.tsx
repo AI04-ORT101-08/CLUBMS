@@ -533,10 +533,11 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     const { data: items } = await supabase.from("polaroid_items").select("*").eq("post_id", postId).order("display_order");
     if (items && items.length > 0) {
       const itemIds = items.map(i => i.id);
-      const [iLikes, iReposts, iShares] = await Promise.all([
+      const [iLikes, iReposts, iShares, iComments] = await Promise.all([
         supabase.from("polaroid_item_likes").select("item_id").in("item_id", itemIds),
         supabase.from("polaroid_item_reposts").select("item_id").in("item_id", itemIds),
         supabase.from("polaroid_item_shares").select("item_id").in("item_id", itemIds),
+        supabase.from("polaroid_item_comments").select("item_id").in("item_id", itemIds),
       ]);
       const count = (arr: any[] | null, id: string) => (arr || []).filter((r: any) => r.item_id === id).length;
       setPolaroidItemStats(items.map(item => ({
@@ -544,6 +545,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
         likes_count: count(iLikes.data, item.id),
         reposts_count: count(iReposts.data, item.id),
         shares_count: count(iShares.data, item.id),
+        comments_count: count(iComments.data, item.id),
       })));
     } else {
       setPolaroidItemStats([]);
@@ -1686,6 +1688,9 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                               </span>
                               <span className={`flex items-center gap-1 text-[11px] ${isDark ? "text-blue-400" : "text-blue-500"}`}>
                                 <Share2 className="h-3 w-3" /> {item.shares_count}
+                              </span>
+                              <span className={`flex items-center gap-1 text-[11px] ${isDark ? "text-purple-400" : "text-purple-500"}`}>
+                                <MessageCircle className="h-3 w-3" /> {item.comments_count}
                               </span>
                             </div>
                           </div>
