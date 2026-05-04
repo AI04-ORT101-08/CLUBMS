@@ -497,7 +497,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   useEffect(() => { fetchTagSuggestions(); }, [fetchTagSuggestions]); // initial count
   useEffect(() => { if (activeSection === "events") fetchEvents(); }, [activeSection, fetchEvents]);
   useEffect(() => {
-    if (activeSection === "fraud") {
+    if (activeSection === "polaroid") {
       setFraudLoading(true);
       supabase.from("polaroid_fraud_logs").select("*").order("created_at", { ascending: false }).limit(100)
         .then(({ data }) => { setFraudLogs(data || []); setFraudLoading(false); });
@@ -830,7 +830,6 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
             { key: "tags" as const, label: "Tag", icon: TagIcon, count: pendingTagCount },
             { key: "users" as const, label: "Người dùng", icon: Users, count: 0 },
             { key: "events" as const, label: "Event", icon: Calendar, count: 0 },
-            { key: "fraud" as const, label: "Fraud Log", icon: ShieldAlert, count: 0 },
             { key: "polaroid" as const, label: "Polaroid", icon: Camera, count: 0 },
           ]).map(tab => (
             <button key={tab.key} onClick={() => setActiveSection(tab.key)}
@@ -1523,35 +1522,154 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
 
         {/* ── Fraud Log Section ──── */}
         <AnimatePresence mode="wait">
-          {activeSection === "fraud" && (
-            <motion.div key="fraud" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-3">
-              <h3 className={`text-sm font-bold ${isDark ? "text-gray-100" : "text-gray-800"}`}>🛡️ Polaroid Fraud Detection Logs</h3>
-              {fraudLoading ? (
+          {activeSection === "polaroid" && !polaroidAnalysisPost && (
+            <motion.div key="polaroid-list" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-3">
+              <h3 className={`text-sm font-bold ${isDark ? "text-gray-100" : "text-gray-800"}`}>📸 Bài viết Polaroid</h3>
+              {polaroidPostsLoading ? (
                 <div className="flex justify-center py-8"><FancySpinner className="h-5 w-5 text-pink-500" /></div>
-              ) : fraudLogs.length === 0 ? (
-                <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có log spam nào được ghi nhận</p>
+              ) : polaroidPosts.length === 0 ? (
+                <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có bài viết Polaroid nào</p>
               ) : (
                 <div className="space-y-2">
-                  {fraudLogs.map((log: any) => (
-                    <div key={log.id} className={`rounded-xl p-3 space-y-1.5 ${isDark ? "bg-red-900/10 border border-red-800/30" : "bg-red-50 border border-red-200"}`}>
-                      <div className="flex items-center justify-between">
-                        <span className={`text-xs font-bold uppercase ${isDark ? "text-red-400" : "text-red-600"}`}>{log.log_type}</span>
-                        <span className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                          {new Date(log.created_at).toLocaleString("vi-VN")}
-                        </span>
+                  {polaroidPosts.map((post: any) => (
+                    <button
+                      key={post.id}
+                      onClick={() => {
+                        setPolaroidAnalysisPost(post);
+                        setPolaroidAnalysisTab("stats");
+                        loadPolaroidAnalysis(post.id);
+                      }}
+                      className={`w-full text-left rounded-xl p-3 transition-all ${isDark ? "bg-white/[0.04] border border-white/[0.06] hover:bg-white/[0.08]" : "bg-gray-50 border border-gray-200 hover:bg-gray-100"}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-9 w-9 shrink-0">
+                          <AvatarImage src={post.profile?.avatar_url || ""} />
+                          <AvatarFallback className={`text-xs ${isDark ? "bg-amber-900/50 text-amber-300" : "bg-amber-100 text-amber-600"}`}>
+                            {(post.profile?.full_name || "?")[0]?.toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <p className={`text-xs font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                            {post.profile?.full_name || "Người dùng"}
+                          </p>
+                          <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                            {new Date(post.created_at).toLocaleString("vi-VN")} · {post.item_count} ảnh
+                          </p>
+                          {post.content && (
+                            <p className={`text-[11px] mt-0.5 truncate ${isDark ? "text-gray-400" : "text-gray-500"}`}>{post.content}</p>
+                          )}
+                        </div>
+                        <ChevronRight className={`h-4 w-4 shrink-0 ${isDark ? "text-gray-600" : "text-gray-300"}`} />
                       </div>
-                      <div className={`text-xs space-y-0.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                        <p><span className="font-medium">IP:</span> {log.ip_address || "N/A"}</p>
-                        <p><span className="font-medium">Device:</span> {log.device_id || "N/A"}</p>
-                        <p><span className="font-medium">Trigger:</span> {log.details?.trigger || "N/A"}</p>
-                        <p><span className="font-medium">Số tài khoản:</span> {log.user_ids?.length || 0}</p>
-                        {log.user_ids && log.user_ids.length > 0 && (
-                          <p className="break-all"><span className="font-medium">User IDs:</span> {log.user_ids.join(", ")}</p>
-                        )}
-                      </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
+              )}
+            </motion.div>
+          )}
+          {activeSection === "polaroid" && polaroidAnalysisPost && (
+            <motion.div key="polaroid-analysis" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-3">
+              <button onClick={() => setPolaroidAnalysisPost(null)} className={`flex items-center gap-1.5 text-xs font-medium ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}>
+                <ArrowLeft className="h-3.5 w-3.5" /> Quay lại danh sách
+              </button>
+              <h3 className={`text-sm font-bold ${isDark ? "text-gray-100" : "text-gray-800"}`}>
+                📊 Phân tích: {polaroidAnalysisPost.content?.slice(0, 40) || "Bài Polaroid"}
+              </h3>
+              {/* Stats / Log tab toggle */}
+              <div className={`flex rounded-lg p-0.5 ${isDark ? "bg-white/[0.04]" : "bg-gray-100"}`}>
+                <button onClick={() => setPolaroidAnalysisTab("stats")} className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${polaroidAnalysisTab === "stats" ? (isDark ? "bg-white/10 text-white" : "bg-white text-gray-900 shadow-sm") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
+                  Thống kê
+                </button>
+                <button onClick={() => { setPolaroidAnalysisTab("log"); loadFraudLogs(polaroidAnalysisPost.id); }} className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${polaroidAnalysisTab === "log" ? (isDark ? "bg-white/10 text-white" : "bg-white text-gray-900 shadow-sm") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
+                  Fraud Log
+                </button>
+              </div>
+
+              {polaroidAnalysisTab === "stats" && (
+                analysisLoading ? (
+                  <div className="flex justify-center py-8"><FancySpinner className="h-5 w-5 text-pink-500" /></div>
+                ) : (
+                  <div className="space-y-3">
+                    {/* Post-level stats */}
+                    {polaroidPostStats && (
+                      <div className={`rounded-xl p-3 ${isDark ? "bg-white/[0.04] border border-white/[0.06]" : "bg-gray-50 border border-gray-200"}`}>
+                        <p className={`text-[11px] font-bold uppercase tracking-wider mb-2 ${isDark ? "text-gray-400" : "text-gray-500"}`}>Tổng bài viết</p>
+                        <div className="grid grid-cols-3 gap-2">
+                          <div className="text-center">
+                            <Heart className={`h-4 w-4 mx-auto mb-0.5 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                            <p className={`text-lg font-bold ${isDark ? "text-white" : "text-gray-900"}`}>{polaroidPostStats.likes}</p>
+                            <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Likes</p>
+                          </div>
+                          <div className="text-center">
+                            <MessageCircle className={`h-4 w-4 mx-auto mb-0.5 ${isDark ? "text-blue-400" : "text-blue-500"}`} />
+                            <p className={`text-lg font-bold ${isDark ? "text-white" : "text-gray-900"}`}>{polaroidPostStats.comments}</p>
+                            <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Comments</p>
+                          </div>
+                          <div className="text-center">
+                            <Share2 className={`h-4 w-4 mx-auto mb-0.5 ${isDark ? "text-green-400" : "text-green-500"}`} />
+                            <p className={`text-lg font-bold ${isDark ? "text-white" : "text-gray-900"}`}>{polaroidPostStats.reposts}</p>
+                            <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>Reposts</p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {/* Per-image stats */}
+                    <p className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-gray-400" : "text-gray-500"}`}>Từng ảnh</p>
+                    {polaroidItemStats.map((item: any, idx: number) => (
+                      <div key={item.id} className={`rounded-xl overflow-hidden ${isDark ? "bg-white/[0.04] border border-white/[0.06]" : "bg-gray-50 border border-gray-200"}`}>
+                        <div className="flex gap-3 p-2.5">
+                          <img src={item.image_url} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className={`text-xs font-medium truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                              Ảnh {idx + 1}{item.caption ? `: ${item.caption}` : ""}
+                            </p>
+                            <div className="flex items-center gap-3 mt-1.5">
+                              <span className={`flex items-center gap-1 text-[11px] ${isDark ? "text-pink-400" : "text-pink-500"}`}>
+                                <Heart className="h-3 w-3" /> {item.likes_count}
+                              </span>
+                              <span className={`flex items-center gap-1 text-[11px] ${isDark ? "text-green-400" : "text-green-500"}`}>
+                                <Repeat2 className="h-3 w-3" /> {item.reposts_count}
+                              </span>
+                              <span className={`flex items-center gap-1 text-[11px] ${isDark ? "text-blue-400" : "text-blue-500"}`}>
+                                <Share2 className="h-3 w-3" /> {item.shares_count}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                    {polaroidItemStats.length === 0 && (
+                      <p className={`text-center py-4 text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Không có dữ liệu</p>
+                    )}
+                  </div>
+                )
+              )}
+
+              {polaroidAnalysisTab === "log" && (
+                fraudLoading ? (
+                  <div className="flex justify-center py-8"><FancySpinner className="h-5 w-5 text-pink-500" /></div>
+                ) : fraudLogs.length === 0 ? (
+                  <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có log spam nào cho bài viết này</p>
+                ) : (
+                  <div className="space-y-2">
+                    {fraudLogs.map((log: any) => (
+                      <div key={log.id} className={`rounded-xl p-3 space-y-1.5 ${isDark ? "bg-red-900/10 border border-red-800/30" : "bg-red-50 border border-red-200"}`}>
+                        <div className="flex items-center justify-between">
+                          <span className={`text-xs font-bold uppercase ${isDark ? "text-red-400" : "text-red-600"}`}>{log.log_type}</span>
+                          <span className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                            {new Date(log.created_at).toLocaleString("vi-VN")}
+                          </span>
+                        </div>
+                        <div className={`text-xs space-y-0.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                          <p><span className="font-medium">IP:</span> {log.ip_address || "N/A"}</p>
+                          <p><span className="font-medium">Device:</span> {log.device_id || "N/A"}</p>
+                          <p><span className="font-medium">Trigger:</span> {log.details?.trigger || "N/A"}</p>
+                          <p><span className="font-medium">Số tài khoản:</span> {log.user_ids?.length || 0}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )
               )}
             </motion.div>
           )}
