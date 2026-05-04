@@ -58,6 +58,7 @@ interface Post {
   tags?: string[] | null;
   is_ai_content?: boolean;
   is_sensitive?: boolean;
+  is_polaroid?: boolean;
   created_at: string;
   profiles?: {
     full_name: string | null;
