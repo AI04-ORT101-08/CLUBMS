@@ -28,6 +28,7 @@ import FriendSearchDialog from "@/components/FriendSearchDialog";
 import CreatePostDialog from "@/components/CreatePostDialog";
 import SpaceChatDialog, { ChatFriend } from "@/components/SpaceChatDialog";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
+import PolaroidPostDisplay from "@/components/PolaroidPostDisplay";
 import LinkPreviewCard from "@/components/LinkPreviewCard";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import SuggestTagDialog from "@/components/SuggestTagDialog";
