@@ -1,10 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ChevronLeft, ChevronRight, X, Heart, Repeat2, Share2, MessageCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, Heart, Repeat2, Share2, MessageCircle, Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useDeviceInfo } from "@/hooks/useDeviceInfo";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { formatDistanceToNow } from "date-fns";
+import { vi } from "date-fns/locale";
 
 interface PolaroidItem {
   id: string;
@@ -16,6 +21,17 @@ interface PolaroidItem {
   shares_count: number;
   is_liked: boolean;
   is_reposted: boolean;
+  comments_count: number;
+}
+
+interface PolaroidComment {
+  id: string;
+  item_id: string;
+  user_id: string;
+  content: string;
+  parent_id: string | null;
+  created_at: string;
+  profile?: { full_name: string | null; avatar_url: string | null };
 }
 
 interface PolaroidPostDisplayProps {
@@ -30,6 +46,11 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
   const [items, setItems] = useState<PolaroidItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [comments, setComments] = useState<PolaroidComment[]>([]);
+  const [commentsLoading, setCommentsLoading] = useState(false);
+  const [commentText, setCommentText] = useState("");
+  const [submittingComment, setSubmittingComment] = useState(false);
+  const [showComments, setShowComments] = useState(false);
 
   const fetchItems = useCallback(async () => {
     const { data: rawItems } = await supabase
@@ -42,10 +63,11 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
 
     const itemIds = rawItems.map(i => i.id);
 
-    const [likesRes, repostsRes, sharesRes, userLikesRes, userRepostsRes] = await Promise.all([
+    const [likesRes, repostsRes, sharesRes, commentsRes, userLikesRes, userRepostsRes] = await Promise.all([
       supabase.from("polaroid_item_likes").select("item_id").in("item_id", itemIds),
       supabase.from("polaroid_item_reposts").select("item_id").in("item_id", itemIds),
       supabase.from("polaroid_item_shares").select("item_id").in("item_id", itemIds),
+      supabase.from("polaroid_item_comments").select("item_id").in("item_id", itemIds),
       userId ? supabase.from("polaroid_item_likes").select("item_id").in("item_id", itemIds).eq("user_id", userId) : Promise.resolve({ data: [] }),
       userId ? supabase.from("polaroid_item_reposts").select("item_id").in("item_id", itemIds).eq("user_id", userId) : Promise.resolve({ data: [] }),
     ]);
@@ -58,6 +80,7 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
     const likesCounts = countBy(likesRes.data, "item_id");
     const repostsCounts = countBy(repostsRes.data, "item_id");
     const sharesCounts = countBy(sharesRes.data, "item_id");
+    const commentsCounts = countBy(commentsRes.data, "item_id");
     const userLikedSet = new Set((userLikesRes.data || []).map((r: any) => r.item_id));
     const userRepostedSet = new Set((userRepostsRes.data || []).map((r: any) => r.item_id));
 
@@ -66,6 +89,7 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
       likes_count: likesCounts[item.id] || 0,
       reposts_count: repostsCounts[item.id] || 0,
       shares_count: sharesCounts[item.id] || 0,
+      comments_count: commentsCounts[item.id] || 0,
       is_liked: userLikedSet.has(item.id),
       is_reposted: userRepostedSet.has(item.id),
     })));
@@ -123,6 +147,62 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
     }
   };
 
+  const fetchComments = useCallback(async (itemId: string) => {
+    setCommentsLoading(true);
+    const { data } = await supabase
+      .from("polaroid_item_comments")
+      .select("*")
+      .eq("item_id", itemId)
+      .order("created_at", { ascending: true });
+    
+    if (data && data.length > 0) {
+      const userIds = [...new Set(data.map(c => c.user_id))];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("id, full_name, avatar_url")
+        .in("id", userIds);
+      const profileMap = new Map((profiles || []).map(p => [p.id, p]));
+      setComments(data.map(c => ({
+        ...c,
+        profile: profileMap.get(c.user_id) || { full_name: null, avatar_url: null },
+      })));
+    } else {
+      setComments([]);
+    }
+    setCommentsLoading(false);
+  }, []);
+
+  const handleSubmitComment = async () => {
+    if (!userId || !commentText.trim() || selectedIndex === null) return;
+    const item = items[selectedIndex];
+    setSubmittingComment(true);
+    await supabase.from("polaroid_item_comments").insert({
+      item_id: item.id,
+      user_id: userId,
+      content: commentText.trim(),
+    } as any);
+    setCommentText("");
+    setSubmittingComment(false);
+    setItems(prev => prev.map(i => i.id === item.id ? { ...i, comments_count: i.comments_count + 1 } : i));
+    fetchComments(item.id);
+  };
+
+  // Load comments when selecting an image or toggling comments
+  useEffect(() => {
+    if (selectedIndex !== null && showComments) {
+      fetchComments(items[selectedIndex].id);
+    }
+  }, [selectedIndex, showComments, fetchComments, items]);
+
+  // Reset comments when closing dialog
+  useEffect(() => {
+    if (selectedIndex === null) {
+      setShowComments(false);
+      setComments([]);
+      setCommentText("");
+    }
+  }, [selectedIndex]);
+
   if (loading || items.length === 0) return null;
 
   const urls = items.map(i => i.image_url);
@@ -133,9 +213,9 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
   const mediaClass = "w-full h-full object-cover transition-transform hover:scale-[1.02]";
 
   const openDetail = (i: number) => setSelectedIndex(i);
-  const closeDetail = () => setSelectedIndex(null);
-  const goPrev = () => setSelectedIndex(prev => (prev !== null && prev > 0 ? prev - 1 : items.length - 1));
-  const goNext = () => setSelectedIndex(prev => (prev !== null && prev < items.length - 1 ? prev + 1 : 0));
+  const closeDetail = () => { setSelectedIndex(null); setShowComments(false); };
+  const goPrev = () => { setSelectedIndex(prev => (prev !== null && prev > 0 ? prev - 1 : items.length - 1)); setShowComments(false); };
+  const goNext = () => { setSelectedIndex(prev => (prev !== null && prev < items.length - 1 ? prev + 1 : 0)); setShowComments(false); };
 
   const selectedItem = selectedIndex !== null ? items[selectedIndex] : null;
 
@@ -223,7 +303,7 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
       {/* Detail Dialog */}
       <Dialog open={selectedIndex !== null} onOpenChange={() => closeDetail()}>
         <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 border-0 bg-black/95 overflow-hidden [&>button]:hidden">
-          <div className="relative flex flex-col items-center justify-center w-full h-[90vh]">
+          <div className="relative flex flex-col items-center w-full h-[90vh]">
             {/* Close */}
             <button
               onClick={closeDetail}
@@ -252,12 +332,12 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
 
             {/* Image */}
             {selectedItem && (
-              <img src={selectedItem.image_url} alt="" className="max-w-full max-h-[70vh] object-contain" />
+              <img src={selectedItem.image_url} alt="" className={`max-w-full object-contain ${showComments ? "max-h-[40vh]" : "max-h-[65vh]"} mt-auto transition-all`} />
             )}
 
             {/* Caption + Interactions */}
             {selectedItem && (
-              <div className="w-full max-w-lg px-4 py-3 space-y-2">
+              <div className="w-full max-w-lg px-4 py-2 space-y-1.5">
                 {selectedItem.caption && (
                   <p className="text-white text-sm text-center">{selectedItem.caption}</p>
                 )}
@@ -289,11 +369,74 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
                     <Share2 className="h-4 w-4" />
                     <span className="text-xs">{selectedItem.shares_count || ""}</span>
                   </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className={`gap-1 ${showComments ? "text-blue-400" : "text-gray-400 hover:text-blue-400"}`}
+                    onClick={() => setShowComments(!showComments)}
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span className="text-xs">{selectedItem.comments_count || ""}</span>
+                  </Button>
                 </div>
-                {/* Counter */}
-                <div className="text-center text-white/60 text-xs">
+                <div className="text-center text-white/60 text-[10px]">
                   {(selectedIndex ?? 0) + 1} / {items.length}
                 </div>
+              </div>
+            )}
+
+            {/* Comments Section */}
+            {showComments && selectedItem && (
+              <div className="w-full max-w-lg px-4 pb-3 flex flex-col gap-2 mt-auto" style={{ maxHeight: "30vh" }}>
+                <ScrollArea className="flex-1 min-h-0" style={{ maxHeight: "22vh" }}>
+                  {commentsLoading ? (
+                    <p className="text-center text-gray-500 text-xs py-3">Đang tải...</p>
+                  ) : comments.length === 0 ? (
+                    <p className="text-center text-gray-500 text-xs py-3">Chưa có bình luận</p>
+                  ) : (
+                    <div className="space-y-2 pr-2">
+                      {comments.map(c => (
+                        <div key={c.id} className="flex gap-2">
+                          <Avatar className="h-6 w-6 shrink-0 mt-0.5">
+                            <AvatarImage src={c.profile?.avatar_url || ""} />
+                            <AvatarFallback className="text-[10px] bg-gray-700 text-white">
+                              {(c.profile?.full_name || "?")[0]}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <div className="bg-white/10 rounded-xl px-2.5 py-1.5">
+                              <p className="text-[11px] font-semibold text-white/90">{c.profile?.full_name || "Ẩn danh"}</p>
+                              <p className="text-xs text-white/80 break-words">{c.content}</p>
+                            </div>
+                            <p className="text-[10px] text-gray-500 mt-0.5 ml-1">
+                              {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: vi })}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </ScrollArea>
+                {userId && (
+                  <div className="flex gap-2 items-center">
+                    <Input
+                      value={commentText}
+                      onChange={e => setCommentText(e.target.value)}
+                      placeholder="Viết bình luận..."
+                      className="flex-1 h-8 text-xs bg-white/10 border-white/10 text-white placeholder:text-gray-500"
+                      onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSubmitComment(); } }}
+                    />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 w-8 p-0 text-blue-400 hover:text-blue-300"
+                      onClick={handleSubmitComment}
+                      disabled={submittingComment || !commentText.trim()}
+                    >
+                      <Send className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </div>
