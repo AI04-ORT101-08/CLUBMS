@@ -270,6 +270,23 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+          {/* Polaroid toggle - superadmin only */}
+          {isSuperAdmin && (
+            <div className={`flex items-center justify-between rounded-lg px-3 py-2 ${isDark ? "bg-amber-900/20 border border-amber-800/40" : "bg-amber-50 border border-amber-200"}`}>
+              <div className="flex items-center gap-2">
+                <Camera className={`h-4 w-4 ${isDark ? "text-amber-400" : "text-amber-600"}`} />
+                <Label className={`text-xs font-medium cursor-pointer ${isDark ? "text-amber-300" : "text-amber-700"}`}>
+                  Chế độ Giám sát / Polaroid
+                </Label>
+              </div>
+              <Switch
+                checked={isPolaroidMode}
+                onCheckedChange={setIsPolaroidMode}
+                className="data-[state=checked]:bg-amber-500"
+              />
+            </div>
+          )}
+
           {/* User info */}
           <div className="flex items-center gap-2.5">
             <Avatar className="h-10 w-10">
