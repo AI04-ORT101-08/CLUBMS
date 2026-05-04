@@ -498,9 +498,21 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   useEffect(() => { if (activeSection === "events") fetchEvents(); }, [activeSection, fetchEvents]);
   useEffect(() => {
     if (activeSection === "polaroid") {
-      setFraudLoading(true);
-      supabase.from("polaroid_fraud_logs").select("*").order("created_at", { ascending: false }).limit(100)
-        .then(({ data }) => { setFraudLogs(data || []); setFraudLoading(false); });
+      setPolaroidPostsLoading(true);
+      setPolaroidAnalysisPost(null);
+      supabase.from("space_posts").select("*").eq("is_polaroid", true).order("created_at", { ascending: false }).limit(50)
+        .then(async ({ data: posts }) => {
+          if (!posts || posts.length === 0) { setPolaroidPosts([]); setPolaroidPostsLoading(false); return; }
+          const userIds = [...new Set(posts.map((p: any) => p.user_id))];
+          const { data: profiles } = await supabase.from("profiles").select("id, full_name, avatar_url").in("id", userIds);
+          const profileMap = new Map((profiles || []).map(p => [p.id, p]));
+          const postIds = posts.map((p: any) => p.id);
+          const { data: items } = await supabase.from("polaroid_items").select("post_id").in("post_id", postIds);
+          const itemCountMap: Record<string, number> = {};
+          (items || []).forEach((i: any) => { itemCountMap[i.post_id] = (itemCountMap[i.post_id] || 0) + 1; });
+          setPolaroidPosts(posts.map((p: any) => ({ ...p, profile: profileMap.get(p.user_id), item_count: itemCountMap[p.id] || 0 })));
+          setPolaroidPostsLoading(false);
+        });
     }
   }, [activeSection]);
 
