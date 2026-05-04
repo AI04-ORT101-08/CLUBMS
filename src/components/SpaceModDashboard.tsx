@@ -69,6 +69,13 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [activeSection, setActiveSection] = useState<"reports" | "users" | "posts" | "tags" | "events" | "fraud">("reports");
   const [fraudLogs, setFraudLogs] = useState<any[]>([]);
   const [fraudLoading, setFraudLoading] = useState(false);
+  const [polaroidPosts, setPolaroidPosts] = useState<any[]>([]);
+  const [polaroidPostsLoading, setPolaroidPostsLoading] = useState(false);
+  const [polaroidAnalysisPost, setPolaroidAnalysisPost] = useState<any | null>(null);
+  const [polaroidAnalysisTab, setPolaroidAnalysisTab] = useState<"stats" | "log">("stats");
+  const [polaroidItemStats, setPolaroidItemStats] = useState<any[]>([]);
+  const [polaroidPostStats, setPolaroidPostStats] = useState<any>(null);
+  const [analysisLoading, setAnalysisLoading] = useState(false);
   const [reports, setReports] = useState<Report[]>([]);
   const [users, setUsers] = useState<SpaceUser[]>([]);
   const [stats, setStats] = useState({ totalPosts: 0, totalUsers: 0, totalReports: 0, pendingReports: 0 });
