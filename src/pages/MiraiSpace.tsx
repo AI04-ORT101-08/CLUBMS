@@ -3840,16 +3840,24 @@ const MiraiSpace = () => {
                                   </div>
                                 ) : (
                                   <div className="relative">
-                                    <FacebookMediaGrid
-                                      urls={
-                                        post.media_urls && post.media_urls.length > 0
-                                          ? post.media_urls
-                                          : post.image_url
-                                            ? [post.image_url]
-                                            : []
-                                      }
-                                      isDark={isDark}
-                                    />
+                                    {post.is_polaroid ? (
+                                      <PolaroidPostDisplay
+                                        postId={post.id}
+                                        userId={user?.id || null}
+                                        isDark={isDark}
+                                      />
+                                    ) : (
+                                      <FacebookMediaGrid
+                                        urls={
+                                          post.media_urls && post.media_urls.length > 0
+                                            ? post.media_urls
+                                            : post.image_url
+                                              ? [post.image_url]
+                                              : []
+                                        }
+                                        isDark={isDark}
+                                      />
+                                    )}
                                     {post.is_sensitive && revealedSensitive.has(post.id) && (
                                       <button
                                         onClick={() =>
