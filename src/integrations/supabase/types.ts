@@ -948,6 +948,51 @@ export type Database = {
           },
         ]
       }
+      polaroid_item_comments: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          item_id: string
+          parent_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          item_id: string
+          parent_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          item_id?: string
+          parent_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "polaroid_item_comments_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "polaroid_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "polaroid_item_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "polaroid_item_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       polaroid_item_likes: {
         Row: {
           created_at: string
