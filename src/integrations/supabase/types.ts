@@ -897,6 +897,197 @@ export type Database = {
           },
         ]
       }
+      polaroid_fraud_logs: {
+        Row: {
+          created_at: string
+          details: Json | null
+          device_id: string | null
+          id: string
+          ip_address: string | null
+          item_id: string | null
+          log_type: string
+          post_id: string | null
+          user_ids: string[]
+        }
+        Insert: {
+          created_at?: string
+          details?: Json | null
+          device_id?: string | null
+          id?: string
+          ip_address?: string | null
+          item_id?: string | null
+          log_type: string
+          post_id?: string | null
+          user_ids?: string[]
+        }
+        Update: {
+          created_at?: string
+          details?: Json | null
+          device_id?: string | null
+          id?: string
+          ip_address?: string | null
+          item_id?: string | null
+          log_type?: string
+          post_id?: string | null
+          user_ids?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "polaroid_fraud_logs_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "polaroid_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "polaroid_fraud_logs_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "space_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      polaroid_item_likes: {
+        Row: {
+          created_at: string
+          device_id: string | null
+          id: string
+          ip_address: string | null
+          item_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          device_id?: string | null
+          id?: string
+          ip_address?: string | null
+          item_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string | null
+          id?: string
+          ip_address?: string | null
+          item_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "polaroid_item_likes_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "polaroid_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      polaroid_item_reposts: {
+        Row: {
+          created_at: string
+          device_id: string | null
+          id: string
+          ip_address: string | null
+          item_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          device_id?: string | null
+          id?: string
+          ip_address?: string | null
+          item_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string | null
+          id?: string
+          ip_address?: string | null
+          item_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "polaroid_item_reposts_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "polaroid_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      polaroid_item_shares: {
+        Row: {
+          created_at: string
+          device_id: string | null
+          id: string
+          ip_address: string | null
+          item_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          device_id?: string | null
+          id?: string
+          ip_address?: string | null
+          item_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string | null
+          id?: string
+          ip_address?: string | null
+          item_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "polaroid_item_shares_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "polaroid_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      polaroid_items: {
+        Row: {
+          caption: string | null
+          created_at: string
+          display_order: number
+          id: string
+          image_url: string
+          post_id: string
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_url: string
+          post_id: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_url?: string
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "polaroid_items_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "space_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_frame: string | null
@@ -1807,6 +1998,7 @@ export type Database = {
           id: string
           image_url: string | null
           is_ai_content: boolean
+          is_polaroid: boolean
           is_sensitive: boolean
           media_urls: string[] | null
           tags: string[] | null
@@ -1819,6 +2011,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_ai_content?: boolean
+          is_polaroid?: boolean
           is_sensitive?: boolean
           media_urls?: string[] | null
           tags?: string[] | null
@@ -1831,6 +2024,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_ai_content?: boolean
+          is_polaroid?: boolean
           is_sensitive?: boolean
           media_urls?: string[] | null
           tags?: string[] | null
