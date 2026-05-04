@@ -180,6 +180,8 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
       item_id: item.id,
       user_id: userId,
       content: commentText.trim(),
+      ip_address: deviceInfo.ip !== "..." ? deviceInfo.ip : null,
+      device_id: `${deviceInfo.browser}_${deviceInfo.deviceType}`,
     } as any);
     setCommentText("");
     setSubmittingComment(false);
