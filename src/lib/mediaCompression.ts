@@ -200,18 +200,6 @@ export async function compressImageForPolaroid(file: File): Promise<File> {
       const ctx = canvas.getContext('2d')!;
       ctx.drawImage(img, 0, 0, width, height);
 
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) { reject(new Error('Compression failed')); return; }
-          resolve(new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' }));
-        },
-        'image/jpeg',
-        blob => {
-          // If still too big, try lower quality
-        }
-      );
-
-      // Use fixed quality approach with fallback
       (async () => {
         let quality = POLAROID_QUALITY;
         let blob: Blob | null = null;
