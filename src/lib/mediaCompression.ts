@@ -2,6 +2,11 @@ const MAX_TARGET_SIZE = 18 * 1024 * 1024; // 18MB
 const SMALL_FILE_THRESHOLD = 25 * 1024 * 1024; // 25MB
 const MAX_COMPRESSION_PERCENT = 40;
 
+// Polaroid mode: aggressive compression to save storage
+const POLAROID_MAX_DIM = 1200;
+const POLAROID_QUALITY = 0.7;
+const POLAROID_TARGET_SIZE = 500 * 1024; // 500KB
+
 export interface CompressionResult {
   file: File;
   compressed: boolean;
@@ -39,7 +44,7 @@ export async function compressImage(file: File, targetSize: number): Promise<Fil
       let { width, height } = img;
 
       // Scale down if very large
-      const maxDim = 2048;
+      const maxDim = targetSize <= POLAROID_TARGET_SIZE ? POLAROID_MAX_DIM : 2048;
       if (width > maxDim || height > maxDim) {
         const ratio = Math.min(maxDim / width, maxDim / height);
         width = Math.round(width * ratio);
@@ -172,6 +177,43 @@ export async function compressVideo(file: File, targetSize: number, onProgress?:
 
     video.onerror = () => reject(new Error('Không thể đọc file video'));
     video.src = URL.createObjectURL(file);
+  });
+}
+
+export async function compressImageForPolaroid(file: File): Promise<File> {
+  if (!file.type.startsWith('image/')) return file;
+  
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      let { width, height } = img;
+
+      if (width > POLAROID_MAX_DIM || height > POLAROID_MAX_DIM) {
+        const ratio = Math.min(POLAROID_MAX_DIM / width, POLAROID_MAX_DIM / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(img, 0, 0, width, height);
+
+      (async () => {
+        let quality = POLAROID_QUALITY;
+        let blob: Blob | null = null;
+        for (let i = 0; i < 5; i++) {
+          blob = await new Promise<Blob>(r => canvas.toBlob(b => r(b!), 'image/jpeg', quality));
+          if (blob.size <= POLAROID_TARGET_SIZE) break;
+          quality -= 0.1;
+        }
+        if (!blob) blob = await new Promise<Blob>(r => canvas.toBlob(b => r(b!), 'image/jpeg', 0.3));
+        resolve(new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' }));
+      })();
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
   });
 }
 

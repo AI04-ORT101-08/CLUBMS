@@ -11,7 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ImageIcon, Video, X, Film, UserPlus, Check, Hash, Plus } from "lucide-react";
 import { Camera } from "lucide-react";
-import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
+import { processMediaFile, getMediaType, compressImageForPolaroid } from "@/lib/mediaCompression";
 import { useToast } from "@/hooks/use-toast";
 import { type PostTag } from "@/lib/postTags";
 import { usePostTags } from "@/hooks/usePostTags";
@@ -186,12 +186,20 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
       for (let i = 0; i < mediaFiles.length; i++) {
         const file = mediaFiles[i];
         setCompressionProgress(null);
-        const result = await processMediaFile(file, (p) => {
-          setCompressionProgress(Math.round(p * 100));
-        });
-        const ext = result.file.name.split(".").pop() || 'bin';
+        let fileToUpload: File;
+        if (isPolaroidMode && file.type.startsWith('image/')) {
+          setCompressionProgress(50);
+          fileToUpload = await compressImageForPolaroid(file);
+          setCompressionProgress(100);
+        } else {
+          const result = await processMediaFile(file, (p) => {
+            setCompressionProgress(Math.round(p * 100));
+          });
+          fileToUpload = result.file;
+        }
+        const ext = fileToUpload.name.split(".").pop() || 'bin';
         const path = `${userId}/${Date.now()}_${i}.${ext}`;
-        const { error: uploadError } = await supabase.storage.from("space-images").upload(path, result.file);
+        const { error: uploadError } = await supabase.storage.from("space-images").upload(path, fileToUpload);
         if (uploadError) throw uploadError;
         const { data: urlData } = supabase.storage.from("space-images").getPublicUrl(path);
         uploadedUrls.push(urlData.publicUrl);
