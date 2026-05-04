@@ -186,12 +186,20 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
       for (let i = 0; i < mediaFiles.length; i++) {
         const file = mediaFiles[i];
         setCompressionProgress(null);
-        const result = await processMediaFile(file, (p) => {
-          setCompressionProgress(Math.round(p * 100));
-        });
-        const ext = result.file.name.split(".").pop() || 'bin';
+        let fileToUpload: File;
+        if (isPolaroidMode && file.type.startsWith('image/')) {
+          setCompressionProgress(50);
+          fileToUpload = await compressImageForPolaroid(file);
+          setCompressionProgress(100);
+        } else {
+          const result = await processMediaFile(file, (p) => {
+            setCompressionProgress(Math.round(p * 100));
+          });
+          fileToUpload = result.file;
+        }
+        const ext = fileToUpload.name.split(".").pop() || 'bin';
         const path = `${userId}/${Date.now()}_${i}.${ext}`;
-        const { error: uploadError } = await supabase.storage.from("space-images").upload(path, result.file);
+        const { error: uploadError } = await supabase.storage.from("space-images").upload(path, fileToUpload);
         if (uploadError) throw uploadError;
         const { data: urlData } = supabase.storage.from("space-images").getPublicUrl(path);
         uploadedUrls.push(urlData.publicUrl);
