@@ -72,7 +72,9 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [polaroidPosts, setPolaroidPosts] = useState<any[]>([]);
   const [polaroidPostsLoading, setPolaroidPostsLoading] = useState(false);
   const [polaroidAnalysisPost, setPolaroidAnalysisPost] = useState<any | null>(null);
-  const [polaroidAnalysisTab, setPolaroidAnalysisTab] = useState<"stats" | "log">("stats");
+  const [polaroidAnalysisTab, setPolaroidAnalysisTab] = useState<"stats" | "activities" | "log">("stats");
+  const [activityLogs, setActivityLogs] = useState<any[]>([]);
+  const [activityLoading, setActivityLoading] = useState(false);
   const [polaroidItemStats, setPolaroidItemStats] = useState<any[]>([]);
   const [polaroidPostStats, setPolaroidPostStats] = useState<any>(null);
   const [analysisLoading, setAnalysisLoading] = useState(false);
@@ -558,6 +560,43 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     const { data } = await supabase.from("polaroid_fraud_logs").select("*").eq("post_id", postId).order("created_at", { ascending: false });
     setFraudLogs(data || []);
     setFraudLoading(false);
+  };
+
+  const loadActivityLogs = async (postId: string) => {
+    setActivityLoading(true);
+    // Fetch all polaroid items for this post
+    const { data: items } = await supabase.from("polaroid_items").select("id, caption, display_order").eq("post_id", postId).order("display_order");
+    if (!items || items.length === 0) { setActivityLogs([]); setActivityLoading(false); return; }
+    const itemIds = items.map(i => i.id);
+    const itemMap = new Map(items.map(i => [i.id, i]));
+
+    // Fetch all interactions in parallel
+    const [likes, reposts, shares, comments] = await Promise.all([
+      supabase.from("polaroid_item_likes").select("id, item_id, user_id, created_at, ip_address, device_id").in("item_id", itemIds).order("created_at", { ascending: false }).limit(200),
+      supabase.from("polaroid_item_reposts").select("id, item_id, user_id, created_at, ip_address, device_id").in("item_id", itemIds).order("created_at", { ascending: false }).limit(200),
+      supabase.from("polaroid_item_shares").select("id, item_id, user_id, created_at, ip_address, device_id").in("item_id", itemIds).order("created_at", { ascending: false }).limit(200),
+      supabase.from("polaroid_item_comments").select("id, item_id, user_id, created_at, content").in("item_id", itemIds).order("created_at", { ascending: false }).limit(200),
+    ]);
+
+    // Collect user IDs for profile lookup
+    const allEntries = [
+      ...(likes.data || []).map(e => ({ ...e, action: "like" as const })),
+      ...(reposts.data || []).map(e => ({ ...e, action: "repost" as const })),
+      ...(shares.data || []).map(e => ({ ...e, action: "share" as const })),
+      ...(comments.data || []).map(e => ({ ...e, action: "comment" as const })),
+    ];
+    const userIds = [...new Set(allEntries.map(e => e.user_id))];
+    const { data: profiles } = await supabase.from("profiles").select("id, full_name, avatar_url").in("id", userIds);
+    const profileMap = new Map((profiles || []).map(p => [p.id, p]));
+
+    const merged = allEntries.map(e => ({
+      ...e,
+      profile: profileMap.get(e.user_id),
+      item: itemMap.get(e.item_id),
+    })).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+    setActivityLogs(merged);
+    setActivityLoading(false);
   };
 
   const handleRefresh = async () => {
@@ -1636,6 +1675,9 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 <button onClick={() => setPolaroidAnalysisTab("stats")} className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${polaroidAnalysisTab === "stats" ? (isDark ? "bg-white/10 text-white" : "bg-white text-gray-900 shadow-sm") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
                   Thống kê
                 </button>
+                <button onClick={() => { setPolaroidAnalysisTab("activities"); loadActivityLogs(polaroidAnalysisPost.id); }} className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${polaroidAnalysisTab === "activities" ? (isDark ? "bg-white/10 text-white" : "bg-white text-gray-900 shadow-sm") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
+                  Activities
+                </button>
                 <button onClick={() => { setPolaroidAnalysisTab("log"); loadFraudLogs(polaroidAnalysisPost.id); }} className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${polaroidAnalysisTab === "log" ? (isDark ? "bg-white/10 text-white" : "bg-white text-gray-900 shadow-sm") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
                   Fraud Log
                 </button>
@@ -1700,6 +1742,44 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                     {polaroidItemStats.length === 0 && (
                       <p className={`text-center py-4 text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>Không có dữ liệu</p>
                     )}
+                  </div>
+                )
+              )}
+
+              {polaroidAnalysisTab === "activities" && (
+                activityLoading ? (
+                  <div className="flex justify-center py-8"><FancySpinner className="h-5 w-5 text-pink-500" /></div>
+                ) : activityLogs.length === 0 ? (
+                  <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có hoạt động nào</p>
+                ) : (
+                  <div className="space-y-1.5 max-h-[60vh] overflow-y-auto">
+                    {activityLogs.map((log: any, idx: number) => {
+                      const actionLabel = log.action === "like" ? "❤️ Like" : log.action === "repost" ? "🔄 Repost" : log.action === "share" ? "📤 Share" : "💬 Comment";
+                      const actionColor = log.action === "like" ? (isDark ? "text-pink-400" : "text-pink-500") : log.action === "repost" ? (isDark ? "text-green-400" : "text-green-500") : log.action === "share" ? (isDark ? "text-blue-400" : "text-blue-500") : (isDark ? "text-purple-400" : "text-purple-500");
+                      return (
+                        <div key={`${log.action}-${log.id}-${idx}`} className={`rounded-lg p-2.5 ${isDark ? "bg-white/[0.03] border border-white/[0.06]" : "bg-gray-50 border border-gray-100"}`}>
+                          <div className="flex items-center justify-between mb-1">
+                            <div className="flex items-center gap-2">
+                              <span className={`text-[11px] font-bold ${actionColor}`}>{actionLabel}</span>
+                              <span className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                Ảnh {(log.item?.display_order ?? 0) + 1}{log.item?.caption ? ` - ${log.item.caption.slice(0, 20)}` : ""}
+                              </span>
+                            </div>
+                            <span className={`text-[10px] ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                              {new Date(log.created_at).toLocaleString("vi-VN")}
+                            </span>
+                          </div>
+                          <div className={`flex items-center gap-1.5 text-[11px] ${isDark ? "text-gray-300" : "text-gray-600"}`}>
+                            <span className="font-medium">{log.profile?.full_name || "Unknown"}</span>
+                            {log.ip_address && <span className={`${isDark ? "text-gray-600" : "text-gray-400"}`}>• IP: {log.ip_address}</span>}
+                            {log.device_id && <span className={`${isDark ? "text-gray-600" : "text-gray-400"}`}>• {log.device_id}</span>}
+                          </div>
+                          {log.action === "comment" && log.content && (
+                            <p className={`mt-1 text-[11px] italic ${isDark ? "text-gray-400" : "text-gray-500"}`}>"{log.content.slice(0, 100)}"</p>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )
               )}
