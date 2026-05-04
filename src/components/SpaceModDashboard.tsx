@@ -504,6 +504,48 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     }
   }, [activeSection]);
 
+  const loadPolaroidAnalysis = async (postId: string) => {
+    setAnalysisLoading(true);
+    // Post-level stats
+    const [likesRes, commentsRes, repostsRes] = await Promise.all([
+      supabase.from("space_likes").select("id").eq("post_id", postId),
+      supabase.from("space_comments").select("id").eq("post_id", postId),
+      supabase.from("space_reposts" as any).select("id").eq("original_post_id", postId),
+    ]);
+    setPolaroidPostStats({
+      likes: likesRes.data?.length || 0,
+      comments: commentsRes.data?.length || 0,
+      reposts: repostsRes.data?.length || 0,
+    });
+    // Per-item stats
+    const { data: items } = await supabase.from("polaroid_items").select("*").eq("post_id", postId).order("display_order");
+    if (items && items.length > 0) {
+      const itemIds = items.map(i => i.id);
+      const [iLikes, iReposts, iShares] = await Promise.all([
+        supabase.from("polaroid_item_likes").select("item_id").in("item_id", itemIds),
+        supabase.from("polaroid_item_reposts").select("item_id").in("item_id", itemIds),
+        supabase.from("polaroid_item_shares").select("item_id").in("item_id", itemIds),
+      ]);
+      const count = (arr: any[] | null, id: string) => (arr || []).filter((r: any) => r.item_id === id).length;
+      setPolaroidItemStats(items.map(item => ({
+        ...item,
+        likes_count: count(iLikes.data, item.id),
+        reposts_count: count(iReposts.data, item.id),
+        shares_count: count(iShares.data, item.id),
+      })));
+    } else {
+      setPolaroidItemStats([]);
+    }
+    setAnalysisLoading(false);
+  };
+
+  const loadFraudLogs = async (postId: string) => {
+    setFraudLoading(true);
+    const { data } = await supabase.from("polaroid_fraud_logs").select("*").eq("post_id", postId).order("created_at", { ascending: false });
+    setFraudLogs(data || []);
+    setFraudLoading(false);
+  };
+
   const handleRefresh = async () => {
     setRefreshing(true);
     await Promise.all([fetchReports(), fetchStats(), fetchUsers(), activeSection === "posts" ? fetchAllPosts() : Promise.resolve(), activeSection === "tags" ? fetchTagSuggestions() : Promise.resolve(), activeSection === "events" ? fetchEvents() : Promise.resolve()]);
