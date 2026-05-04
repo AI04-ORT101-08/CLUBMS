@@ -11,7 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ImageIcon, Video, X, Film, UserPlus, Check, Hash, Plus } from "lucide-react";
 import { Camera } from "lucide-react";
-import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
+import { processMediaFile, getMediaType, compressImageForPolaroid } from "@/lib/mediaCompression";
 import { useToast } from "@/hooks/use-toast";
 import { type PostTag } from "@/lib/postTags";
 import { usePostTags } from "@/hooks/usePostTags";
