@@ -488,6 +488,13 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   useEffect(() => { if (activeSection === "tags") fetchTagSuggestions(); }, [activeSection, fetchTagSuggestions]);
   useEffect(() => { fetchTagSuggestions(); }, [fetchTagSuggestions]); // initial count
   useEffect(() => { if (activeSection === "events") fetchEvents(); }, [activeSection, fetchEvents]);
+  useEffect(() => {
+    if (activeSection === "fraud") {
+      setFraudLoading(true);
+      supabase.from("polaroid_fraud_logs").select("*").order("created_at", { ascending: false }).limit(100)
+        .then(({ data }) => { setFraudLogs(data || []); setFraudLoading(false); });
+    }
+  }, [activeSection]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
