@@ -65,7 +65,9 @@ interface SpaceUser {
 const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const { toast } = useToast();
   const { tags: POST_TAGS } = usePostTags();
-  const [activeSection, setActiveSection] = useState<"reports" | "users" | "posts" | "tags" | "events">("reports");
+  const [activeSection, setActiveSection] = useState<"reports" | "users" | "posts" | "tags" | "events" | "fraud">("reports");
+  const [fraudLogs, setFraudLogs] = useState<any[]>([]);
+  const [fraudLoading, setFraudLoading] = useState(false);
   const [reports, setReports] = useState<Report[]>([]);
   const [users, setUsers] = useState<SpaceUser[]>([]);
   const [stats, setStats] = useState({ totalPosts: 0, totalUsers: 0, totalReports: 0, pendingReports: 0 });
@@ -486,6 +488,13 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   useEffect(() => { if (activeSection === "tags") fetchTagSuggestions(); }, [activeSection, fetchTagSuggestions]);
   useEffect(() => { fetchTagSuggestions(); }, [fetchTagSuggestions]); // initial count
   useEffect(() => { if (activeSection === "events") fetchEvents(); }, [activeSection, fetchEvents]);
+  useEffect(() => {
+    if (activeSection === "fraud") {
+      setFraudLoading(true);
+      supabase.from("polaroid_fraud_logs").select("*").order("created_at", { ascending: false }).limit(100)
+        .then(({ data }) => { setFraudLogs(data || []); setFraudLoading(false); });
+    }
+  }, [activeSection]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -813,6 +822,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
             { key: "tags" as const, label: "Tag", icon: TagIcon, count: pendingTagCount },
             { key: "users" as const, label: "Người dùng", icon: Users, count: 0 },
             { key: "events" as const, label: "Event", icon: Calendar, count: 0 },
+            { key: "fraud" as const, label: "Fraud Log", icon: ShieldAlert, count: 0 },
           ]).map(tab => (
             <button key={tab.key} onClick={() => setActiveSection(tab.key)}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium transition-all duration-200 ${
@@ -1497,6 +1507,42 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                     ))
                   )}
                 </>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ── Fraud Log Section ──── */}
+        <AnimatePresence mode="wait">
+          {activeSection === "fraud" && (
+            <motion.div key="fraud" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }} className="space-y-3">
+              <h3 className={`text-sm font-bold ${isDark ? "text-gray-100" : "text-gray-800"}`}>🛡️ Polaroid Fraud Detection Logs</h3>
+              {fraudLoading ? (
+                <div className="flex justify-center py-8"><FancySpinner className="h-5 w-5 text-pink-500" /></div>
+              ) : fraudLogs.length === 0 ? (
+                <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>Chưa có log spam nào được ghi nhận</p>
+              ) : (
+                <div className="space-y-2">
+                  {fraudLogs.map((log: any) => (
+                    <div key={log.id} className={`rounded-xl p-3 space-y-1.5 ${isDark ? "bg-red-900/10 border border-red-800/30" : "bg-red-50 border border-red-200"}`}>
+                      <div className="flex items-center justify-between">
+                        <span className={`text-xs font-bold uppercase ${isDark ? "text-red-400" : "text-red-600"}`}>{log.log_type}</span>
+                        <span className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                          {new Date(log.created_at).toLocaleString("vi-VN")}
+                        </span>
+                      </div>
+                      <div className={`text-xs space-y-0.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                        <p><span className="font-medium">IP:</span> {log.ip_address || "N/A"}</p>
+                        <p><span className="font-medium">Device:</span> {log.device_id || "N/A"}</p>
+                        <p><span className="font-medium">Trigger:</span> {log.details?.trigger || "N/A"}</p>
+                        <p><span className="font-medium">Số tài khoản:</span> {log.user_ids?.length || 0}</p>
+                        {log.user_ids && log.user_ids.length > 0 && (
+                          <p className="break-all"><span className="font-medium">User IDs:</span> {log.user_ids.join(", ")}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               )}
             </motion.div>
           )}

@@ -10,10 +10,14 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ImageIcon, Video, X, Film, UserPlus, Check, Hash, Plus } from "lucide-react";
+import { Camera } from "lucide-react";
 import { processMediaFile, getMediaType } from "@/lib/mediaCompression";
 import { useToast } from "@/hooks/use-toast";
 import { type PostTag } from "@/lib/postTags";
 import { usePostTags } from "@/hooks/usePostTags";
+import { useAuth } from "@/contexts/AuthContext";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import SuggestTagDialog from "@/components/SuggestTagDialog";
 import LinkPreviewCard from "@/components/LinkPreviewCard";
@@ -38,12 +42,15 @@ interface CreatePostDialogProps {
 const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onPostCreated }: CreatePostDialogProps) => {
   const { toast } = useToast();
   const { language: lang } = useLanguage();
+  const { isSuperAdmin } = useAuth();
   const T = (key: string) => t(key, lang);
   const [content, setContent] = useState("");
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
   const [mediaPreviews, setMediaPreviews] = useState<{ url: string; type: 'image' | 'video' }[]>([]);
   const [posting, setPosting] = useState(false);
   const [compressionProgress, setCompressionProgress] = useState<number | null>(null);
+  const [isPolaroidMode, setIsPolaroidMode] = useState(false);
+  const [polaroidCaptions, setPolaroidCaptions] = useState<Record<number, string>>({});
 
   // Tagging
   const [showTagPicker, setShowTagPicker] = useState(false);
@@ -94,6 +101,8 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
       setShowTagPicker(false);
       setTagSearch("");
       setCompressionProgress(null);
+      setIsPolaroidMode(false);
+      setPolaroidCaptions({});
     }
   }, [open, fetchFriends]);
 
@@ -115,6 +124,15 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
     URL.revokeObjectURL(mediaPreviews[index].url);
     setMediaFiles(prev => prev.filter((_, i) => i !== index));
     setMediaPreviews(prev => prev.filter((_, i) => i !== index));
+    setPolaroidCaptions(prev => {
+      const next: Record<number, string> = {};
+      Object.entries(prev).forEach(([k, v]) => {
+        const ki = parseInt(k);
+        if (ki < index) next[ki] = v;
+        else if (ki > index) next[ki - 1] = v;
+      });
+      return next;
+    });
   };
 
   const toggleTag = (friend: TaggableFriend) => {
@@ -187,9 +205,21 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
         image_url: firstImageUrl,
         media_urls: uploadedUrls.length > 0 ? uploadedUrls : null,
         tags: selectedTags,
+        is_polaroid: isPolaroidMode,
       } as any).select("id").single();
 
       if (error) throw error;
+
+      // Insert polaroid items if in polaroid mode
+      if (isPolaroidMode && newPost && uploadedUrls.length > 0) {
+        const polaroidInserts = uploadedUrls.map((url, idx) => ({
+          post_id: newPost.id,
+          image_url: url,
+          caption: polaroidCaptions[idx]?.trim() || null,
+          display_order: idx,
+        }));
+        await supabase.from("polaroid_items").insert(polaroidInserts);
+      }
 
       // Insert tags
       if (newPost && taggedFriends.length > 0) {
@@ -240,6 +270,23 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+          {/* Polaroid toggle - superadmin only */}
+          {isSuperAdmin && (
+            <div className={`flex items-center justify-between rounded-lg px-3 py-2 ${isDark ? "bg-amber-900/20 border border-amber-800/40" : "bg-amber-50 border border-amber-200"}`}>
+              <div className="flex items-center gap-2">
+                <Camera className={`h-4 w-4 ${isDark ? "text-amber-400" : "text-amber-600"}`} />
+                <Label className={`text-xs font-medium cursor-pointer ${isDark ? "text-amber-300" : "text-amber-700"}`}>
+                  Chế độ Giám sát / Polaroid
+                </Label>
+              </div>
+              <Switch
+                checked={isPolaroidMode}
+                onCheckedChange={setIsPolaroidMode}
+                className="data-[state=checked]:bg-amber-500"
+              />
+            </div>
+          )}
+
           {/* User info */}
           <div className="flex items-center gap-2.5">
             <Avatar className="h-10 w-10">
@@ -322,17 +369,27 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
 
           {/* Media previews */}
           {mediaPreviews.length > 0 && (
-            <div className="grid grid-cols-3 gap-2">
+            <div className={`grid ${isPolaroidMode ? "grid-cols-2" : "grid-cols-3"} gap-2`}>
               {mediaPreviews.map((preview, idx) => (
-                <div key={idx} className="relative rounded-lg overflow-hidden aspect-square">
+                <div key={idx} className={`relative rounded-lg overflow-hidden ${isPolaroidMode ? "" : "aspect-square"}`}>
                   {preview.type === 'video' ? (
                     <video src={preview.url} className="w-full h-full object-cover" muted />
                   ) : (
-                    <img src={preview.url} alt="Preview" className="w-full h-full object-cover" />
+                    <img src={preview.url} alt="Preview" className={`w-full object-cover ${isPolaroidMode ? "aspect-[3/4] rounded-lg" : "h-full"}`} />
                   )}
                   <Button variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={() => removeMedia(idx)}>
                     <X className="h-3 w-3" />
                   </Button>
+                  {isPolaroidMode && preview.type === 'image' && (
+                    <div className="mt-1">
+                      <Input
+                        placeholder={`Caption ảnh ${idx + 1}...`}
+                        value={polaroidCaptions[idx] || ""}
+                        onChange={(e) => setPolaroidCaptions(prev => ({ ...prev, [idx]: e.target.value }))}
+                        className={`h-7 text-[11px] ${isDark ? "bg-gray-800 border-gray-700 text-gray-200" : "bg-gray-50 border-gray-200 text-gray-700"}`}
+                      />
+                    </div>
+                  )}
                   {preview.type === 'video' && (
                     <div className="absolute bottom-1 left-1"><Film className="h-4 w-4 text-white drop-shadow" /></div>
                   )}

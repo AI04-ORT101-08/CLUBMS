@@ -28,6 +28,7 @@ import FriendSearchDialog from "@/components/FriendSearchDialog";
 import CreatePostDialog from "@/components/CreatePostDialog";
 import SpaceChatDialog, { ChatFriend } from "@/components/SpaceChatDialog";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
+import PolaroidPostDisplay from "@/components/PolaroidPostDisplay";
 import LinkPreviewCard from "@/components/LinkPreviewCard";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import SuggestTagDialog from "@/components/SuggestTagDialog";
@@ -58,6 +59,7 @@ interface Post {
   tags?: string[] | null;
   is_ai_content?: boolean;
   is_sensitive?: boolean;
+  is_polaroid?: boolean;
   created_at: string;
   profiles?: {
     full_name: string | null;
@@ -3838,16 +3840,24 @@ const MiraiSpace = () => {
                                   </div>
                                 ) : (
                                   <div className="relative">
-                                    <FacebookMediaGrid
-                                      urls={
-                                        post.media_urls && post.media_urls.length > 0
-                                          ? post.media_urls
-                                          : post.image_url
-                                            ? [post.image_url]
-                                            : []
-                                      }
-                                      isDark={isDark}
-                                    />
+                                    {post.is_polaroid ? (
+                                      <PolaroidPostDisplay
+                                        postId={post.id}
+                                        userId={user?.id || null}
+                                        isDark={isDark}
+                                      />
+                                    ) : (
+                                      <FacebookMediaGrid
+                                        urls={
+                                          post.media_urls && post.media_urls.length > 0
+                                            ? post.media_urls
+                                            : post.image_url
+                                              ? [post.image_url]
+                                              : []
+                                        }
+                                        isDark={isDark}
+                                      />
+                                    )}
                                     {post.is_sensitive && revealedSensitive.has(post.id) && (
                                       <button
                                         onClick={() =>
