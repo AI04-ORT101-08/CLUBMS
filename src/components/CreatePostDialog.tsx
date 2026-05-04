@@ -124,6 +124,15 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
     URL.revokeObjectURL(mediaPreviews[index].url);
     setMediaFiles(prev => prev.filter((_, i) => i !== index));
     setMediaPreviews(prev => prev.filter((_, i) => i !== index));
+    setPolaroidCaptions(prev => {
+      const next: Record<number, string> = {};
+      Object.entries(prev).forEach(([k, v]) => {
+        const ki = parseInt(k);
+        if (ki < index) next[ki] = v;
+        else if (ki > index) next[ki - 1] = v;
+      });
+      return next;
+    });
   };
 
   const toggleTag = (friend: TaggableFriend) => {
