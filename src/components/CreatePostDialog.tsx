@@ -205,9 +205,21 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
         image_url: firstImageUrl,
         media_urls: uploadedUrls.length > 0 ? uploadedUrls : null,
         tags: selectedTags,
+        is_polaroid: isPolaroidMode,
       } as any).select("id").single();
 
       if (error) throw error;
+
+      // Insert polaroid items if in polaroid mode
+      if (isPolaroidMode && newPost && uploadedUrls.length > 0) {
+        const polaroidInserts = uploadedUrls.map((url, idx) => ({
+          post_id: newPost.id,
+          image_url: url,
+          caption: polaroidCaptions[idx]?.trim() || null,
+          display_order: idx,
+        }));
+        await supabase.from("polaroid_items").insert(polaroidInserts);
+      }
 
       // Insert tags
       if (newPost && taggedFriends.length > 0) {
