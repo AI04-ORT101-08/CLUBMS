@@ -3879,6 +3879,7 @@ const MiraiSpace = () => {
                                       <PolaroidPostDisplay
                                         postId={post.id}
                                         userId={user?.id || null}
+                                        postAuthorId={post.user_id}
                                         isDark={isDark}
                                       />
                                     ) : (
