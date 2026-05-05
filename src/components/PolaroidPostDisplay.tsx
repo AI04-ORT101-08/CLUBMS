@@ -435,7 +435,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
             {selectedItem && (
               <div className="md:w-[30%] md:min-w-[280px] md:max-w-[380px] w-full flex flex-col border-l border-white/10 bg-black/80 h-full">
                 {/* Caption */}
-                <div className="px-4 py-3 border-b border-white/10">
+                <div className="px-4 py-3 border-b border-white/10 max-h-[35vh] overflow-y-auto">
                   {/* Caption section with scroll for long text */}
                   {editingCaption ? (
                     <div className="space-y-2">
