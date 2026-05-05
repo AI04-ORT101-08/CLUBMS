@@ -12,10 +12,29 @@ serve(async (req) => {
   }
 
   try {
-    const { setupKey } = await req.json()
+    const { setupKey, email: adminEmail, password: adminPassword } = await req.json()
 
-    // Simple one-time setup key (you should change this!)
-    const SETUP_KEY = 'miraijc-setup-2024'
+    const SETUP_KEY = Deno.env.get('SUPERADMIN_SETUP_KEY')
+    if (!SETUP_KEY) {
+      return new Response(
+        JSON.stringify({ error: 'Setup key not configured on server' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    if (!adminEmail || !adminPassword) {
+      return new Response(
+        JSON.stringify({ error: 'Email and password are required' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    if (adminPassword.length < 12) {
+      return new Response(
+        JSON.stringify({ error: 'Password must be at least 12 characters' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
 
     if (setupKey !== SETUP_KEY) {
       return new Response(
@@ -45,8 +64,8 @@ serve(async (req) => {
 
     // Create superadmin user
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
-      email: 'superadmin@miraijc.com',
-      password: 'vinhduongdeptrai',
+      email: adminEmail,
+      password: adminPassword,
       email_confirm: true,
       user_metadata: {
         full_name: 'Super Admin'
@@ -71,7 +90,7 @@ serve(async (req) => {
       JSON.stringify({ 
         success: true, 
         message: 'Superadmin account created',
-        email: 'superadmin@miraijc.com'
+        email: adminEmail
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )

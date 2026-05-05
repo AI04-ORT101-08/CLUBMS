@@ -31,17 +31,20 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    // Check if user exists in profiles
-    const { data: profile, error: profileError } = await supabaseAdmin
+    const { data: profile } = await supabaseAdmin
       .from('profiles')
       .select('id, full_name, email')
       .eq('email', normalizedEmail)
       .maybeSingle();
 
-    if (profileError || !profile) {
+    // Always return same response regardless of email existence
+    if (!profile) {
       return new Response(
-        JSON.stringify({ error: 'Email không tồn tại trong hệ thống' }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ 
+          success: true,
+          message: 'Nếu email tồn tại, yêu cầu đã được gửi đến admin' 
+        }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -83,7 +86,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         success: true,
-        message: 'Yêu cầu đặt lại mật khẩu đã được gửi đến admin' 
+        message: 'Nếu email tồn tại, yêu cầu đã được gửi đến admin' 
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
