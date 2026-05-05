@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ChevronLeft, ChevronRight, X, Heart, Repeat2, Share2, MessageCircle, Send } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, Heart, Repeat2, Share2, MessageCircle, Send, Pencil, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useDeviceInfo } from "@/hooks/useDeviceInfo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
@@ -37,10 +38,11 @@ interface PolaroidComment {
 interface PolaroidPostDisplayProps {
   postId: string;
   userId: string | null;
+  postAuthorId?: string | null;
   isDark: boolean;
 }
 
-const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProps) => {
+const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidPostDisplayProps) => {
   const { toast } = useToast();
   const deviceInfo = useDeviceInfo();
   const [items, setItems] = useState<PolaroidItem[]>([]);
@@ -51,6 +53,23 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
   const [commentText, setCommentText] = useState("");
   const [submittingComment, setSubmittingComment] = useState(false);
   const [captionExpanded, setCaptionExpanded] = useState(false);
+  const [editingCaption, setEditingCaption] = useState(false);
+  const [editCaptionText, setEditCaptionText] = useState("");
+  const [savingCaption, setSavingCaption] = useState(false);
+
+  const isAuthor = userId && postAuthorId && userId === postAuthorId;
+
+  const handleSaveCaption = async () => {
+    if (selectedIndex === null) return;
+    const item = items[selectedIndex];
+    setSavingCaption(true);
+    const newCaption = editCaptionText.trim() || null;
+    await (supabase.from("polaroid_items") as any).update({ caption: newCaption }).eq("id", item.id);
+    setItems(prev => prev.map(i => i.id === item.id ? { ...i, caption: newCaption } : i));
+    setEditingCaption(false);
+    setSavingCaption(false);
+    toast({ title: "Đã cập nhật caption!" });
+  };
 
   const fetchItems = useCallback(async () => {
     const { data: rawItems } = await supabase
@@ -366,31 +385,65 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
             {selectedItem && (
               <div className="md:w-[30%] md:min-w-[280px] md:max-w-[380px] w-full flex flex-col border-l border-white/10 bg-black/80 h-full">
                 {/* Caption */}
-                {selectedItem.caption && (
-                  <div className="px-4 py-3 border-b border-white/10">
-                    <p className="text-white text-sm whitespace-pre-wrap">
-                      {captionExpanded || selectedItem.caption.length <= CAPTION_MAX_LENGTH
-                        ? selectedItem.caption
-                        : selectedItem.caption.slice(0, CAPTION_MAX_LENGTH) + "..."}
-                    </p>
-                    {selectedItem.caption.length > CAPTION_MAX_LENGTH && !captionExpanded && (
-                      <button
-                        className="text-blue-400 hover:text-blue-300 text-sm font-medium mt-1"
-                        onClick={() => setCaptionExpanded(true)}
-                      >
-                        Xem thêm
-                      </button>
-                    )}
-                    {captionExpanded && selectedItem.caption.length > CAPTION_MAX_LENGTH && (
-                      <button
-                        className="text-blue-400 hover:text-blue-300 text-sm font-medium mt-1"
-                        onClick={() => setCaptionExpanded(false)}
-                      >
-                        Thu gọn
-                      </button>
-                    )}
-                  </div>
-                )}
+                <div className="px-4 py-3 border-b border-white/10">
+                  {editingCaption ? (
+                    <div className="space-y-2">
+                      <Textarea
+                        value={editCaptionText}
+                        onChange={e => setEditCaptionText(e.target.value)}
+                        rows={3}
+                        className="text-sm bg-white/10 border-white/10 text-white placeholder:text-gray-500 resize-none"
+                        placeholder="Nhập caption..."
+                        autoFocus
+                      />
+                      <div className="flex gap-2 justify-end">
+                        <Button size="sm" variant="ghost" className="text-gray-400 h-7 text-xs" onClick={() => setEditingCaption(false)}>
+                          Huỷ
+                        </Button>
+                        <Button size="sm" className="h-7 text-xs gap-1" onClick={handleSaveCaption} disabled={savingCaption}>
+                          <Check className="h-3 w-3" /> Lưu
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      {selectedItem.caption ? (
+                        <div className="relative group">
+                          <p className="text-white text-sm whitespace-pre-wrap">
+                            {captionExpanded || selectedItem.caption.length <= CAPTION_MAX_LENGTH
+                              ? selectedItem.caption
+                              : selectedItem.caption.slice(0, CAPTION_MAX_LENGTH) + "..."}
+                          </p>
+                          {selectedItem.caption.length > CAPTION_MAX_LENGTH && !captionExpanded && (
+                            <button className="text-blue-400 hover:text-blue-300 text-sm font-medium mt-1" onClick={() => setCaptionExpanded(true)}>
+                              Xem thêm
+                            </button>
+                          )}
+                          {captionExpanded && selectedItem.caption.length > CAPTION_MAX_LENGTH && (
+                            <button className="text-blue-400 hover:text-blue-300 text-sm font-medium mt-1" onClick={() => setCaptionExpanded(false)}>
+                              Thu gọn
+                            </button>
+                          )}
+                          {isAuthor && (
+                            <button
+                              className="absolute top-0 right-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:text-white p-1"
+                              onClick={() => { setEditCaptionText(selectedItem.caption || ""); setEditingCaption(true); }}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      ) : isAuthor ? (
+                        <button
+                          className="text-gray-500 hover:text-gray-300 text-sm flex items-center gap-1"
+                          onClick={() => { setEditCaptionText(""); setEditingCaption(true); }}
+                        >
+                          <Pencil className="h-3.5 w-3.5" /> Thêm caption
+                        </button>
+                      ) : null}
+                    </>
+                  )}
+                </div>
 
                 {/* Action buttons */}
                 <div className="flex items-center gap-1 px-2 py-2 border-b border-white/10">
