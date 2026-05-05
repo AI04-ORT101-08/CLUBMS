@@ -398,7 +398,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
             {/* Close */}
             <button
               onClick={closeDetail}
-              className="absolute top-3 right-3 z-50 h-9 w-9 rounded-full bg-black/60 hover:bg-black/80 flex items-center justify-center text-white transition-colors"
+              className="absolute top-3 left-3 z-50 h-9 w-9 rounded-full bg-black/60 hover:bg-black/80 flex items-center justify-center text-white transition-colors"
             >
               <X className="h-5 w-5" />
             </button>
@@ -436,6 +436,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
               <div className="md:w-[30%] md:min-w-[280px] md:max-w-[380px] w-full flex flex-col border-l border-white/10 bg-black/80 h-full">
                 {/* Caption */}
                 <div className="px-4 py-3 border-b border-white/10">
+                  {/* Caption section with scroll for long text */}
                   {editingCaption ? (
                     <div className="space-y-2">
                       <Textarea
@@ -459,7 +460,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
                     <>
                       {selectedItem.caption ? (
                         <div className="relative group">
-                          <p className="text-white text-sm whitespace-pre-wrap">
+                          <p className="text-white text-sm whitespace-pre-wrap break-all" style={{ overflowWrap: 'anywhere' }}>
                             {captionExpanded || selectedItem.caption.length <= CAPTION_MAX_LENGTH
                               ? selectedItem.caption
                               : selectedItem.caption.slice(0, CAPTION_MAX_LENGTH) + "..."}
