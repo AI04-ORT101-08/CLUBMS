@@ -220,6 +220,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
       setComments([]);
       setCommentText("");
       setCaptionExpanded(false);
+      setEditingCaption(false);
     }
   }, [selectedIndex]);
 
@@ -234,8 +235,8 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
 
   const openDetail = (i: number) => setSelectedIndex(i);
   const closeDetail = () => setSelectedIndex(null);
-  const goPrev = () => { setSelectedIndex(prev => (prev !== null && prev > 0 ? prev - 1 : items.length - 1)); setCaptionExpanded(false); };
-  const goNext = () => { setSelectedIndex(prev => (prev !== null && prev < items.length - 1 ? prev + 1 : 0)); setCaptionExpanded(false); };
+  const goPrev = () => { setSelectedIndex(prev => (prev !== null && prev > 0 ? prev - 1 : items.length - 1)); setCaptionExpanded(false); setEditingCaption(false); };
+  const goNext = () => { setSelectedIndex(prev => (prev !== null && prev < items.length - 1 ? prev + 1 : 0)); setCaptionExpanded(false); setEditingCaption(false); };
 
   const selectedItem = selectedIndex !== null ? items[selectedIndex] : null;
 
