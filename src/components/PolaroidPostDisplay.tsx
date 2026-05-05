@@ -50,7 +50,6 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [submittingComment, setSubmittingComment] = useState(false);
-  const [showComments, setShowComments] = useState(false);
   const [captionExpanded, setCaptionExpanded] = useState(false);
 
   const fetchItems = useCallback(async () => {
@@ -215,9 +214,9 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
   const mediaClass = "w-full h-full object-cover transition-transform hover:scale-[1.02]";
 
   const openDetail = (i: number) => setSelectedIndex(i);
-  const closeDetail = () => { setSelectedIndex(null); setShowComments(false); };
-  const goPrev = () => { setSelectedIndex(prev => (prev !== null && prev > 0 ? prev - 1 : items.length - 1)); setShowComments(false); setCaptionExpanded(false); };
-  const goNext = () => { setSelectedIndex(prev => (prev !== null && prev < items.length - 1 ? prev + 1 : 0)); setShowComments(false); setCaptionExpanded(false); };
+  const closeDetail = () => setSelectedIndex(null);
+  const goPrev = () => { setSelectedIndex(prev => (prev !== null && prev > 0 ? prev - 1 : items.length - 1)); setCaptionExpanded(false); };
+  const goNext = () => { setSelectedIndex(prev => (prev !== null && prev < items.length - 1 ? prev + 1 : 0)); setCaptionExpanded(false); };
 
   const selectedItem = selectedIndex !== null ? items[selectedIndex] : null;
 
