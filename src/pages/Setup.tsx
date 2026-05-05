@@ -11,6 +11,8 @@ import miraiLogo from '@/assets/mirai-logo.jpg';
 import { FancySpinner } from "@/components/FancySpinner";
 const Setup = () => {
   const [setupKey, setSetupKey] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
@@ -20,7 +22,7 @@ const Setup = () => {
 
     try {
       const { data, error } = await supabase.functions.invoke('setup-superadmin', {
-        body: { setupKey }
+        body: { setupKey, email, password }
       });
 
       if (error) throw error;
@@ -75,9 +77,29 @@ const Setup = () => {
                 onChange={(e) => setSetupKey(e.target.value)}
                 required
               />
-              <p className="text-xs text-muted-foreground">
-                Default key: miraijc-setup-2024
-              </p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">Email Superadmin</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="Nhập email superadmin"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Mật khẩu</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="Tối thiểu 12 ký tự"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={12}
+              />
             </div>
 
             <Button
@@ -95,17 +117,9 @@ const Setup = () => {
               )}
             </Button>
 
-            <div className="bg-muted/50 p-4 rounded-lg border border-border space-y-2">
-              <h3 className="font-semibold text-sm">Thông tin tài khoản sẽ được tạo:</h3>
-              <ul className="text-xs text-muted-foreground space-y-1">
-                <li>• Email: superadmin@miraijc.com</li>
-                <li>• Password: vinhduongdeptrai</li>
-                <li>• Role: superadmin</li>
-              </ul>
-              <p className="text-xs text-amber-600 dark:text-amber-500 font-medium">
-                ⚠️ Chỉ chạy setup này MỘT LẦN duy nhất!
-              </p>
-            </div>
+            <p className="text-xs text-amber-600 dark:text-amber-500 font-medium">
+              ⚠️ Chỉ chạy setup này MỘT LẦN duy nhất!
+            </p>
           </form>
         </CardContent>
       </Card>
