@@ -203,6 +203,7 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
       setShowComments(false);
       setComments([]);
       setCommentText("");
+      setCaptionExpanded(false);
     }
   }, [selectedIndex]);
 
