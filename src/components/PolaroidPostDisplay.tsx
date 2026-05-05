@@ -260,7 +260,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
       <>
         {item.caption && (
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent px-3 py-2 pointer-events-none">
-            <p className="text-white text-xs font-semibold drop-shadow-lg line-clamp-2 whitespace-pre-wrap">{item.caption}</p>
+            <p className="text-white text-xs font-semibold drop-shadow-lg line-clamp-2 whitespace-pre-wrap break-all">{item.caption}</p>
           </div>
         )}
         {isAuthor && (
