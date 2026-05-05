@@ -236,17 +236,19 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
   const renderGrid = () => {
     if (count === 1) {
       return (
-        <div className={cellClass}>
-          <img src={urls[0]} alt="" className="w-full max-h-[500px] object-cover cursor-pointer" loading="lazy" onClick={() => openDetail(0)} />
+        <div className={`${cellClass} relative`} onClick={() => openDetail(0)}>
+          <img src={urls[0]} alt="" className="w-full max-h-[500px] object-cover cursor-pointer" loading="lazy" />
+          {renderCaptionOverlay(items[0])}
         </div>
       );
     }
     if (count === 2) {
       return (
         <div className="grid grid-cols-2 gap-[2px]">
-          {urls.map((url, i) => (
-            <div key={i} className={`${cellClass} aspect-[4/5]`}>
-              <img src={url} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(i)} />
+          {items.slice(0, 2).map((item, i) => (
+            <div key={i} className={`${cellClass} aspect-[4/5] relative`} onClick={() => openDetail(i)}>
+              <img src={item.image_url} alt="" className={mediaClass} loading="lazy" />
+              {renderCaptionOverlay(item)}
             </div>
           ))}
         </div>
@@ -255,14 +257,17 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
     if (count === 3) {
       return (
         <div className="grid grid-cols-2 gap-[2px]" style={{ gridTemplateRows: "1fr 1fr" }}>
-          <div className={`${cellClass} row-span-2`}>
-            <img src={urls[0]} alt="" className={`${mediaClass} h-full`} loading="lazy" onClick={() => openDetail(0)} />
+          <div className={`${cellClass} row-span-2 relative`} onClick={() => openDetail(0)}>
+            <img src={urls[0]} alt="" className={`${mediaClass} h-full`} loading="lazy" />
+            {renderCaptionOverlay(items[0])}
           </div>
-          <div className={cellClass}>
-            <img src={urls[1]} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(1)} />
+          <div className={`${cellClass} relative`} onClick={() => openDetail(1)}>
+            <img src={urls[1]} alt="" className={mediaClass} loading="lazy" />
+            {renderCaptionOverlay(items[1])}
           </div>
-          <div className={cellClass}>
-            <img src={urls[2]} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(2)} />
+          <div className={`${cellClass} relative`} onClick={() => openDetail(2)}>
+            <img src={urls[2]} alt="" className={mediaClass} loading="lazy" />
+            {renderCaptionOverlay(items[2])}
           </div>
         </div>
       );
@@ -270,12 +275,14 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
     if (count === 4) {
       return (
         <div className="grid grid-cols-2 gap-[2px]">
-          <div className={`${cellClass} col-span-2 aspect-video`}>
-            <img src={urls[0]} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(0)} />
+          <div className={`${cellClass} col-span-2 aspect-video relative`} onClick={() => openDetail(0)}>
+            <img src={urls[0]} alt="" className={mediaClass} loading="lazy" />
+            {renderCaptionOverlay(items[0])}
           </div>
-          {urls.slice(1, 4).map((url, i) => (
-            <div key={i + 1} className={`${cellClass} aspect-square`}>
-              <img src={url} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(i + 1)} />
+          {items.slice(1, 4).map((item, i) => (
+            <div key={i + 1} className={`${cellClass} aspect-square relative`} onClick={() => openDetail(i + 1)}>
+              <img src={item.image_url} alt="" className={mediaClass} loading="lazy" />
+              {renderCaptionOverlay(item)}
             </div>
           ))}
         </div>
@@ -283,18 +290,21 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
     }
     return (
       <div className="grid grid-cols-2 gap-[2px]">
-        <div className={`${cellClass} aspect-[4/3]`}>
-          <img src={urls[0]} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(0)} />
+        <div className={`${cellClass} aspect-[4/3] relative`} onClick={() => openDetail(0)}>
+          <img src={urls[0]} alt="" className={mediaClass} loading="lazy" />
+          {renderCaptionOverlay(items[0])}
         </div>
-        <div className={`${cellClass} aspect-[4/3]`}>
-          <img src={urls[1]} alt="" className={mediaClass} loading="lazy" onClick={() => openDetail(1)} />
+        <div className={`${cellClass} aspect-[4/3] relative`} onClick={() => openDetail(1)}>
+          <img src={urls[1]} alt="" className={mediaClass} loading="lazy" />
+          {renderCaptionOverlay(items[1])}
         </div>
         <div className="col-span-2 grid grid-cols-3 gap-[2px]">
-          {urls.slice(2, 5).map((url, i) => {
+          {items.slice(2, 5).map((item, i) => {
             const isLast = i === 2 && remaining > 0;
             return (
               <div key={i + 2} className={`${cellClass} aspect-square relative`} onClick={() => openDetail(i + 2)}>
-                <img src={url} alt="" className={mediaClass} loading="lazy" />
+                <img src={item.image_url} alt="" className={mediaClass} loading="lazy" />
+                {!isLast && renderCaptionOverlay(item)}
                 {isLast && (
                   <div className="absolute inset-0 bg-black/50 flex items-center justify-center cursor-pointer">
                     <span className="text-white text-2xl font-bold">+{remaining}</span>
