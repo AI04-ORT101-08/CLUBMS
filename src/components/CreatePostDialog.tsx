@@ -390,11 +390,12 @@ const CreatePostDialog = ({ open, onOpenChange, userId, userProfile, isDark, onP
                   </Button>
                   {isPolaroidMode && preview.type === 'image' && (
                     <div className="mt-1">
-                      <Input
+                      <Textarea
                         placeholder={`Caption ảnh ${idx + 1}...`}
                         value={polaroidCaptions[idx] || ""}
                         onChange={(e) => setPolaroidCaptions(prev => ({ ...prev, [idx]: e.target.value }))}
-                        className={`h-7 text-[11px] ${isDark ? "bg-gray-800 border-gray-700 text-gray-200" : "bg-gray-50 border-gray-200 text-gray-700"}`}
+                        rows={2}
+                        className={`text-[11px] resize-none ${isDark ? "bg-gray-800 border-gray-700 text-gray-200" : "bg-gray-50 border-gray-200 text-gray-700"}`}
                       />
                     </div>
                   )}

@@ -341,7 +341,7 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
             {selectedItem && (
               <div className="w-full max-w-lg px-4 py-2 space-y-1.5">
                 {selectedItem.caption && (
-                  <p className="text-white text-sm text-center">{selectedItem.caption}</p>
+                  <p className="text-white text-sm text-center whitespace-pre-wrap">{selectedItem.caption}</p>
                 )}
                 <div className="flex items-center justify-center gap-2">
                   <Button
