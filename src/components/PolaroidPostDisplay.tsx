@@ -59,6 +59,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
   const [gridEditingItemId, setGridEditingItemId] = useState<string | null>(null);
   const [gridEditText, setGridEditText] = useState("");
   const [gridSaving, setGridSaving] = useState(false);
+  const [mobileDetailExpanded, setMobileDetailExpanded] = useState(false);
 
   const isAuthor = userId && postAuthorId && userId === postAuthorId;
 
@@ -234,6 +235,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
       setCommentText("");
       setCaptionExpanded(false);
       setEditingCaption(false);
+      setMobileDetailExpanded(false);
     }
   }, [selectedIndex]);
 
@@ -248,8 +250,8 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
 
   const openDetail = (i: number) => setSelectedIndex(i);
   const closeDetail = () => setSelectedIndex(null);
-  const goPrev = () => { setSelectedIndex(prev => (prev !== null && prev > 0 ? prev - 1 : items.length - 1)); setCaptionExpanded(false); setEditingCaption(false); };
-  const goNext = () => { setSelectedIndex(prev => (prev !== null && prev < items.length - 1 ? prev + 1 : 0)); setCaptionExpanded(false); setEditingCaption(false); };
+  const goPrev = () => { setSelectedIndex(prev => (prev !== null && prev > 0 ? prev - 1 : items.length - 1)); setCaptionExpanded(false); setEditingCaption(false); setMobileDetailExpanded(false); };
+  const goNext = () => { setSelectedIndex(prev => (prev !== null && prev < items.length - 1 ? prev + 1 : 0)); setCaptionExpanded(false); setEditingCaption(false); setMobileDetailExpanded(false); };
 
   const selectedItem = selectedIndex !== null ? items[selectedIndex] : null;
 
@@ -393,7 +395,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
 
       {/* Detail Dialog */}
       <Dialog open={selectedIndex !== null} onOpenChange={() => closeDetail()}>
-        <DialogContent className="max-w-[95vw] md:max-w-[90vw] max-h-[95vh] p-0 border-0 bg-black/95 overflow-hidden [&>button]:hidden">
+        <DialogContent className="max-w-[95vw] md:max-w-[90vw] max-h-[95vh] p-0 border-0 bg-black/95 overflow-hidden [&>button]:hidden rounded-xl">
           <div className="relative flex flex-col md:flex-row w-full h-[90vh]">
             {/* Close */}
             <button
@@ -404,7 +406,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
             </button>
 
             {/* Left: Image area (70%) */}
-            <div className="relative flex-1 md:w-[70%] md:flex-none flex items-center justify-center bg-black min-h-0">
+            <div className={`relative md:w-[70%] md:flex-none flex items-center justify-center bg-black min-h-0 ${mobileDetailExpanded ? 'hidden md:flex' : 'flex-1'}`}>
               {/* Nav arrows */}
               {items.length > 1 && (
                 <>
@@ -426,14 +428,36 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
                 <img src={selectedItem.image_url} alt="" className="max-w-full max-h-full object-contain" />
               )}
               {/* Counter overlay */}
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 text-white/60 text-xs bg-black/50 px-2 py-0.5 rounded-full">
+              <div className={`absolute ${mobileDetailExpanded ? 'hidden md:block' : ''} bottom-3 left-1/2 -translate-x-1/2 text-white/60 text-xs bg-black/50 px-2 py-0.5 rounded-full`}>
                 {(selectedIndex ?? 0) + 1} / {items.length}
               </div>
+
+              {/* Mobile "Xem thêm" button */}
+              {!mobileDetailExpanded && selectedItem && (
+                <button
+                  onClick={() => setMobileDetailExpanded(true)}
+                  className="md:hidden absolute bottom-10 left-1/2 -translate-x-1/2 z-50 bg-white/20 backdrop-blur-md text-white text-xs font-medium px-4 py-2 rounded-full flex items-center gap-1.5 hover:bg-white/30 transition-colors"
+                >
+                  <Heart className="h-3.5 w-3.5 text-pink-400" />
+                  {selectedItem.likes_count || 0}
+                  <MessageCircle className="h-3.5 w-3.5 ml-1 text-blue-400" />
+                  {selectedItem.comments_count || 0}
+                  <span className="ml-1">• Xem thêm</span>
+                </button>
+              )}
             </div>
 
             {/* Right: Interactions panel (30%) */}
             {selectedItem && (
-              <div className="md:w-[30%] md:min-w-[280px] md:max-w-[380px] w-full flex flex-col border-l border-white/10 bg-black/80 h-full">
+              <div className={`md:w-[30%] md:min-w-[280px] md:max-w-[380px] w-full flex flex-col border-l border-white/10 bg-black/80 ${mobileDetailExpanded ? 'flex-1' : 'hidden md:flex'} h-full`}>
+                {/* Mobile back to image button */}
+                <button
+                  onClick={() => setMobileDetailExpanded(false)}
+                  className="md:hidden flex items-center gap-2 px-4 py-2.5 border-b border-white/10 text-white/70 hover:text-white text-sm"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  Quay lại ảnh
+                </button>
                 {/* Caption */}
                 <div className="px-4 py-3 border-b border-white/10 max-h-[35vh] overflow-y-auto">
                   {/* Caption section with scroll for long text */}
