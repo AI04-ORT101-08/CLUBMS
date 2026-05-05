@@ -190,17 +190,15 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
     fetchComments(item.id);
   };
 
-  // Load comments when selecting an image or toggling comments
+  // Load comments when selecting an image
   useEffect(() => {
-    if (selectedIndex !== null && showComments) {
+    if (selectedIndex !== null) {
       fetchComments(items[selectedIndex].id);
     }
-  }, [selectedIndex, showComments, fetchComments, items]);
+  }, [selectedIndex, fetchComments, items]);
 
-  // Reset comments when closing dialog
   useEffect(() => {
     if (selectedIndex === null) {
-      setShowComments(false);
       setComments([]);
       setCommentText("");
       setCaptionExpanded(false);
