@@ -363,7 +363,29 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
             {selectedItem && (
               <div className="w-full max-w-lg px-4 py-2 space-y-1.5">
                 {selectedItem.caption && (
-                  <p className="text-white text-sm text-center whitespace-pre-wrap">{selectedItem.caption}</p>
+                  <div className="text-center">
+                    <p className="text-white text-sm whitespace-pre-wrap inline">
+                      {captionExpanded || selectedItem.caption.length <= CAPTION_MAX_LENGTH
+                        ? selectedItem.caption
+                        : selectedItem.caption.slice(0, CAPTION_MAX_LENGTH) + "..."}
+                    </p>
+                    {selectedItem.caption.length > CAPTION_MAX_LENGTH && !captionExpanded && (
+                      <button
+                        className="text-blue-400 hover:text-blue-300 text-sm ml-1 font-medium"
+                        onClick={() => setCaptionExpanded(true)}
+                      >
+                        Xem thêm
+                      </button>
+                    )}
+                    {captionExpanded && selectedItem.caption.length > CAPTION_MAX_LENGTH && (
+                      <button
+                        className="text-blue-400 hover:text-blue-300 text-sm ml-1 font-medium"
+                        onClick={() => setCaptionExpanded(false)}
+                      >
+                        Thu gọn
+                      </button>
+                    )}
+                  </div>
                 )}
                 <div className="flex items-center justify-center gap-2">
                   <Button
