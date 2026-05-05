@@ -51,6 +51,7 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
   const [commentText, setCommentText] = useState("");
   const [submittingComment, setSubmittingComment] = useState(false);
   const [showComments, setShowComments] = useState(false);
+  const [captionExpanded, setCaptionExpanded] = useState(false);
 
   const fetchItems = useCallback(async () => {
     const { data: rawItems } = await supabase
