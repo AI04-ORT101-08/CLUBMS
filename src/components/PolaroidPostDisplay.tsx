@@ -56,6 +56,9 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
   const [editingCaption, setEditingCaption] = useState(false);
   const [editCaptionText, setEditCaptionText] = useState("");
   const [savingCaption, setSavingCaption] = useState(false);
+  const [gridEditingItemId, setGridEditingItemId] = useState<string | null>(null);
+  const [gridEditText, setGridEditText] = useState("");
+  const [gridSaving, setGridSaving] = useState(false);
 
   const isAuthor = userId && postAuthorId && userId === postAuthorId;
 
@@ -68,6 +71,16 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
     setItems(prev => prev.map(i => i.id === item.id ? { ...i, caption: newCaption } : i));
     setEditingCaption(false);
     setSavingCaption(false);
+    toast({ title: "Đã cập nhật caption!" });
+  };
+
+  const handleGridSaveCaption = async (itemId: string) => {
+    setGridSaving(true);
+    const newCaption = gridEditText.trim() || null;
+    await (supabase.from("polaroid_items") as any).update({ caption: newCaption }).eq("id", itemId);
+    setItems(prev => prev.map(i => i.id === itemId ? { ...i, caption: newCaption } : i));
+    setGridEditingItemId(null);
+    setGridSaving(false);
     toast({ title: "Đã cập nhật caption!" });
   };
 
@@ -243,18 +256,29 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
   const CAPTION_MAX_LENGTH = 100;
 
   const renderCaptionOverlay = (item: PolaroidItem) => {
-    if (!item.caption) return null;
     return (
-      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent px-3 py-2 pointer-events-none">
-        <p className="text-white text-xs font-semibold drop-shadow-lg line-clamp-2 whitespace-pre-wrap">{item.caption}</p>
-      </div>
+      <>
+        {item.caption && (
+          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent px-3 py-2 pointer-events-none">
+            <p className="text-white text-xs font-semibold drop-shadow-lg line-clamp-2 whitespace-pre-wrap">{item.caption}</p>
+          </div>
+        )}
+        {isAuthor && (
+          <button
+            className="absolute top-1.5 right-1.5 z-10 h-6 w-6 rounded-full bg-black/60 hover:bg-black/80 flex items-center justify-center text-white/70 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
+            onClick={(e) => { e.stopPropagation(); setGridEditText(item.caption || ""); setGridEditingItemId(item.id); }}
+          >
+            <Pencil className="h-3 w-3" />
+          </button>
+        )}
+      </>
     );
   };
 
   const renderGrid = () => {
     if (count === 1) {
       return (
-        <div className={`${cellClass} relative`} onClick={() => openDetail(0)}>
+        <div className={`${cellClass} relative group`} onClick={() => openDetail(0)}>
           <img src={urls[0]} alt="" className="w-full max-h-[500px] object-cover cursor-pointer" loading="lazy" />
           {renderCaptionOverlay(items[0])}
         </div>
@@ -264,7 +288,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
       return (
         <div className="grid grid-cols-2 gap-[2px]">
           {items.slice(0, 2).map((item, i) => (
-            <div key={i} className={`${cellClass} aspect-[4/5] relative`} onClick={() => openDetail(i)}>
+            <div key={i} className={`${cellClass} aspect-[4/5] relative group`} onClick={() => openDetail(i)}>
               <img src={item.image_url} alt="" className={mediaClass} loading="lazy" />
               {renderCaptionOverlay(item)}
             </div>
@@ -275,15 +299,15 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
     if (count === 3) {
       return (
         <div className="grid grid-cols-2 gap-[2px]" style={{ gridTemplateRows: "1fr 1fr" }}>
-          <div className={`${cellClass} row-span-2 relative`} onClick={() => openDetail(0)}>
+          <div className={`${cellClass} row-span-2 relative group`} onClick={() => openDetail(0)}>
             <img src={urls[0]} alt="" className={`${mediaClass} h-full`} loading="lazy" />
             {renderCaptionOverlay(items[0])}
           </div>
-          <div className={`${cellClass} relative`} onClick={() => openDetail(1)}>
+          <div className={`${cellClass} relative group`} onClick={() => openDetail(1)}>
             <img src={urls[1]} alt="" className={mediaClass} loading="lazy" />
             {renderCaptionOverlay(items[1])}
           </div>
-          <div className={`${cellClass} relative`} onClick={() => openDetail(2)}>
+          <div className={`${cellClass} relative group`} onClick={() => openDetail(2)}>
             <img src={urls[2]} alt="" className={mediaClass} loading="lazy" />
             {renderCaptionOverlay(items[2])}
           </div>
@@ -293,12 +317,12 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
     if (count === 4) {
       return (
         <div className="grid grid-cols-2 gap-[2px]">
-          <div className={`${cellClass} col-span-2 aspect-video relative`} onClick={() => openDetail(0)}>
+          <div className={`${cellClass} col-span-2 aspect-video relative group`} onClick={() => openDetail(0)}>
             <img src={urls[0]} alt="" className={mediaClass} loading="lazy" />
             {renderCaptionOverlay(items[0])}
           </div>
           {items.slice(1, 4).map((item, i) => (
-            <div key={i + 1} className={`${cellClass} aspect-square relative`} onClick={() => openDetail(i + 1)}>
+            <div key={i + 1} className={`${cellClass} aspect-square relative group`} onClick={() => openDetail(i + 1)}>
               <img src={item.image_url} alt="" className={mediaClass} loading="lazy" />
               {renderCaptionOverlay(item)}
             </div>
@@ -308,11 +332,11 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
     }
     return (
       <div className="grid grid-cols-2 gap-[2px]">
-        <div className={`${cellClass} aspect-[4/3] relative`} onClick={() => openDetail(0)}>
+        <div className={`${cellClass} aspect-[4/3] relative group`} onClick={() => openDetail(0)}>
           <img src={urls[0]} alt="" className={mediaClass} loading="lazy" />
           {renderCaptionOverlay(items[0])}
         </div>
-        <div className={`${cellClass} aspect-[4/3] relative`} onClick={() => openDetail(1)}>
+        <div className={`${cellClass} aspect-[4/3] relative group`} onClick={() => openDetail(1)}>
           <img src={urls[1]} alt="" className={mediaClass} loading="lazy" />
           {renderCaptionOverlay(items[1])}
         </div>
@@ -320,7 +344,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
           {items.slice(2, 5).map((item, i) => {
             const isLast = i === 2 && remaining > 0;
             return (
-              <div key={i + 2} className={`${cellClass} aspect-square relative`} onClick={() => openDetail(i + 2)}>
+              <div key={i + 2} className={`${cellClass} aspect-square relative group`} onClick={() => openDetail(i + 2)}>
                 <img src={item.image_url} alt="" className={mediaClass} loading="lazy" />
                 {!isLast && renderCaptionOverlay(item)}
                 {isLast && (
@@ -341,6 +365,31 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
       <div className="rounded-lg overflow-hidden">
         {renderGrid()}
       </div>
+
+      {/* Grid Caption Edit Dialog */}
+      <Dialog open={gridEditingItemId !== null} onOpenChange={() => setGridEditingItemId(null)}>
+        <DialogContent className="max-w-sm bg-gray-900 border-white/10 [&>button]:text-white">
+          <div className="space-y-3">
+            <p className="text-white text-sm font-medium">Chỉnh sửa caption</p>
+            <Textarea
+              value={gridEditText}
+              onChange={e => setGridEditText(e.target.value)}
+              rows={4}
+              className="text-sm bg-white/10 border-white/10 text-white placeholder:text-gray-500 resize-none"
+              placeholder="Nhập caption..."
+              autoFocus
+            />
+            <div className="flex gap-2 justify-end">
+              <Button size="sm" variant="ghost" className="text-gray-400" onClick={() => setGridEditingItemId(null)}>
+                Huỷ
+              </Button>
+              <Button size="sm" className="gap-1" onClick={() => gridEditingItemId && handleGridSaveCaption(gridEditingItemId)} disabled={gridSaving}>
+                <Check className="h-3 w-3" /> Lưu
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Detail Dialog */}
       <Dialog open={selectedIndex !== null} onOpenChange={() => closeDetail()}>
