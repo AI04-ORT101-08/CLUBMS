@@ -217,10 +217,21 @@ const PolaroidPostDisplay = ({ postId, userId, isDark }: PolaroidPostDisplayProp
 
   const openDetail = (i: number) => setSelectedIndex(i);
   const closeDetail = () => { setSelectedIndex(null); setShowComments(false); };
-  const goPrev = () => { setSelectedIndex(prev => (prev !== null && prev > 0 ? prev - 1 : items.length - 1)); setShowComments(false); };
-  const goNext = () => { setSelectedIndex(prev => (prev !== null && prev < items.length - 1 ? prev + 1 : 0)); setShowComments(false); };
+  const goPrev = () => { setSelectedIndex(prev => (prev !== null && prev > 0 ? prev - 1 : items.length - 1)); setShowComments(false); setCaptionExpanded(false); };
+  const goNext = () => { setSelectedIndex(prev => (prev !== null && prev < items.length - 1 ? prev + 1 : 0)); setShowComments(false); setCaptionExpanded(false); };
 
   const selectedItem = selectedIndex !== null ? items[selectedIndex] : null;
+
+  const CAPTION_MAX_LENGTH = 100;
+
+  const renderCaptionOverlay = (item: PolaroidItem) => {
+    if (!item.caption) return null;
+    return (
+      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent px-3 py-2 pointer-events-none">
+        <p className="text-white text-xs font-semibold drop-shadow-lg line-clamp-2 whitespace-pre-wrap">{item.caption}</p>
+      </div>
+    );
+  };
 
   const renderGrid = () => {
     if (count === 1) {
