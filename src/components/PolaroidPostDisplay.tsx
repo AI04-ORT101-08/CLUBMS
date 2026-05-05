@@ -523,7 +523,6 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
                     onClick={() => handleItemShare(selectedItem)}
                   >
                     <Share2 className="h-5 w-5" />
-                    <span className="text-xs">{selectedItem.shares_count || ""}</span>
                   </Button>
                   <Button
                     variant="ghost"
