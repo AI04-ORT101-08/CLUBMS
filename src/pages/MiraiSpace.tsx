@@ -3739,16 +3739,25 @@ const MiraiSpace = () => {
                                   </div>
                                 ) : (
                                   <div className="relative">
-                                    <FacebookMediaGrid
-                                      urls={
-                                        post.repost_of.media_urls && post.repost_of.media_urls.length > 0
-                                          ? post.repost_of.media_urls
-                                          : post.repost_of.image_url
-                                            ? [post.repost_of.image_url]
-                                            : []
-                                      }
-                                      isDark={isDark}
-                                    />
+                                    {post.repost_of.is_polaroid ? (
+                                      <PolaroidPostDisplay
+                                        postId={post.repost_of.id}
+                                        userId={user?.id || null}
+                                        postAuthorId={post.repost_of.user_id}
+                                        isDark={isDark}
+                                      />
+                                    ) : (
+                                      <FacebookMediaGrid
+                                        urls={
+                                          post.repost_of.media_urls && post.repost_of.media_urls.length > 0
+                                            ? post.repost_of.media_urls
+                                            : post.repost_of.image_url
+                                              ? [post.repost_of.image_url]
+                                              : []
+                                        }
+                                        isDark={isDark}
+                                      />
+                                    )}
                                     {post.repost_of.is_sensitive && revealedSensitive.has(post.repost_of.id) && (
                                       <button
                                         onClick={() =>
