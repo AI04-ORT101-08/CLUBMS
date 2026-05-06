@@ -134,13 +134,15 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
   const handleItemLike = async (itemId: string, isLiked: boolean) => {
     if (!userId) { toast({ title: "Vui lòng đăng nhập", variant: "destructive" }); return; }
     if (isLiked) {
-      await (supabase.from("polaroid_item_likes") as any).delete().eq("item_id", itemId).eq("user_id", userId);
+      const { error } = await (supabase.from("polaroid_item_likes") as any).delete().eq("item_id", itemId).eq("user_id", userId);
+      if (error) { console.error("Like delete error:", error); toast({ title: "Lỗi bỏ thích", variant: "destructive" }); return; }
     } else {
-      await (supabase.from("polaroid_item_likes") as any).insert({
+      const { error } = await (supabase.from("polaroid_item_likes") as any).insert({
         item_id: itemId, user_id: userId,
         ip_address: deviceInfo.ip !== "..." ? deviceInfo.ip : null,
         device_id: `${deviceInfo.browser}_${deviceInfo.deviceType}`,
       });
+      if (error) { console.error("Like insert error:", error); toast({ title: "Lỗi thích ảnh", variant: "destructive" }); return; }
     }
     setItems(prev => prev.map(i => i.id === itemId ? {
       ...i, is_liked: !isLiked, likes_count: i.likes_count + (isLiked ? -1 : 1),
@@ -150,13 +152,15 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
   const handleItemRepost = async (itemId: string, isReposted: boolean) => {
     if (!userId) { toast({ title: "Vui lòng đăng nhập", variant: "destructive" }); return; }
     if (isReposted) {
-      await (supabase.from("polaroid_item_reposts") as any).delete().eq("item_id", itemId).eq("user_id", userId);
+      const { error } = await (supabase.from("polaroid_item_reposts") as any).delete().eq("item_id", itemId).eq("user_id", userId);
+      if (error) { console.error("Repost delete error:", error); toast({ title: "Lỗi bỏ repost", variant: "destructive" }); return; }
     } else {
-      await (supabase.from("polaroid_item_reposts") as any).insert({
+      const { error } = await (supabase.from("polaroid_item_reposts") as any).insert({
         item_id: itemId, user_id: userId,
         ip_address: deviceInfo.ip !== "..." ? deviceInfo.ip : null,
         device_id: `${deviceInfo.browser}_${deviceInfo.deviceType}`,
       });
+      if (error) { console.error("Repost insert error:", error); toast({ title: "Lỗi repost", variant: "destructive" }); return; }
     }
     setItems(prev => prev.map(i => i.id === itemId ? {
       ...i, is_reposted: !isReposted, reposts_count: i.reposts_count + (isReposted ? -1 : 1),
@@ -165,12 +169,13 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
 
   const handleItemShare = async (item: PolaroidItem) => {
     if (!userId) { toast({ title: "Vui lòng đăng nhập", variant: "destructive" }); return; }
-    await supabase.from("polaroid_item_shares").insert({
+    const { error } = await supabase.from("polaroid_item_shares").insert({
       item_id: item.id, user_id: userId,
       ip_address: deviceInfo.ip !== "..." ? deviceInfo.ip : null,
       device_id: `${deviceInfo.browser}_${deviceInfo.deviceType}`,
     } as any);
-    setItems(prev => prev.map(i => i.id === item.id ? { ...i, shares_count: i.shares_count + 1 } : i));
+    if (error) { console.error("Share error:", error); }
+    else { setItems(prev => prev.map(i => i.id === item.id ? { ...i, shares_count: i.shares_count + 1 } : i)); }
     // Copy link
     try {
       await navigator.clipboard.writeText(item.image_url);
@@ -209,13 +214,14 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
     if (!userId || !commentText.trim() || selectedIndex === null) return;
     const item = items[selectedIndex];
     setSubmittingComment(true);
-    await supabase.from("polaroid_item_comments").insert({
+    const { error } = await supabase.from("polaroid_item_comments").insert({
       item_id: item.id,
       user_id: userId,
       content: commentText.trim(),
       ip_address: deviceInfo.ip !== "..." ? deviceInfo.ip : null,
       device_id: `${deviceInfo.browser}_${deviceInfo.deviceType}`,
     } as any);
+    if (error) { console.error("Comment error:", error); toast({ title: "Lỗi bình luận", variant: "destructive" }); setSubmittingComment(false); return; }
     setCommentText("");
     setSubmittingComment(false);
     setItems(prev => prev.map(i => i.id === item.id ? { ...i, comments_count: i.comments_count + 1 } : i));
