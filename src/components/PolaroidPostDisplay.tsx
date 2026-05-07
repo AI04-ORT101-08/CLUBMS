@@ -590,7 +590,13 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark, onRepostIte
                     variant="ghost"
                     size="sm"
                     className={`gap-1 ${selectedItem.is_reposted ? "text-green-500" : "text-gray-400 hover:text-green-400"}`}
-                    onClick={() => handleItemRepost(selectedItem.id, selectedItem.is_reposted)}
+                    onClick={() => {
+                      if (onRepostItem) {
+                        onRepostItem(selectedItem.id);
+                      } else {
+                        handleItemRepost(selectedItem.id, selectedItem.is_reposted);
+                      }
+                    }}
                   >
                     <Repeat2 className="h-5 w-5" />
                     <span className="text-xs">{selectedItem.reposts_count || ""}</span>
@@ -621,25 +627,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark, onRepostIte
                     <p className="text-center text-gray-500 text-xs py-6">Chưa có bình luận</p>
                   ) : (
                     <div className="space-y-3">
-                      {comments.map(c => (
-                        <div key={c.id} className="flex gap-2">
-                          <Avatar className="h-7 w-7 shrink-0 mt-0.5">
-                            <AvatarImage src={c.profile?.avatar_url || ""} />
-                            <AvatarFallback className="text-[10px] bg-gray-700 text-white">
-                              {(c.profile?.full_name || "?")[0]}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1 min-w-0">
-                            <div className="bg-white/10 rounded-xl px-2.5 py-1.5">
-                              <p className="text-[11px] font-semibold text-white/90">{c.profile?.full_name || "Ẩn danh"}</p>
-                              <p className="text-xs text-white/80 break-words">{c.content}</p>
-                            </div>
-                            <p className="text-[10px] text-gray-500 mt-0.5 ml-1">
-                              {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: vi })}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
+                      {renderNestedComments(comments.filter(c => !c.parent_id))}
                     </div>
                   )}
                 </ScrollArea>
@@ -647,10 +635,15 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark, onRepostIte
                 {/* Comment input - always visible */}
                 {userId && (
                   <div className="flex gap-2 items-center px-4 py-3 border-t border-white/10">
+                    {replyingTo && (
+                      <button onClick={() => setReplyingTo(null)} className="text-[10px] text-blue-400 hover:text-blue-300 shrink-0">
+                        ✕
+                      </button>
+                    )}
                     <Input
                       value={commentText}
                       onChange={e => setCommentText(e.target.value)}
-                      placeholder="Viết bình luận..."
+                      placeholder={replyingTo ? "Trả lời..." : "Viết bình luận..."}
                       className="flex-1 h-9 text-xs bg-white/10 border-white/10 text-white placeholder:text-gray-500"
                       onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSubmitComment(); } }}
                     />
