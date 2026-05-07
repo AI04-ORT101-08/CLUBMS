@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ChevronLeft, ChevronRight, X, Heart, Repeat2, Share2, MessageCircle, Send, Pencil, Check } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, Heart, Repeat2, Share2, MessageCircle, Send, Pencil, Check, Reply, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -11,6 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
+
+import { useNavigate } from "react-router-dom";
 
 interface PolaroidItem {
   id: string;
@@ -40,11 +42,15 @@ interface PolaroidPostDisplayProps {
   userId: string | null;
   postAuthorId?: string | null;
   isDark: boolean;
+  onRepostItem?: (itemId: string) => void;
+  singleItemId?: string;
+  originalPostId?: string;
 }
 
-const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidPostDisplayProps) => {
+const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark, onRepostItem, singleItemId, originalPostId }: PolaroidPostDisplayProps) => {
   const { toast } = useToast();
   const deviceInfo = useDeviceInfo();
+  const navigate = useNavigate();
   const [items, setItems] = useState<PolaroidItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -60,6 +66,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
   const [gridEditText, setGridEditText] = useState("");
   const [gridSaving, setGridSaving] = useState(false);
   const [mobileDetailExpanded, setMobileDetailExpanded] = useState(false);
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
 
   const isAuthor = userId && postAuthorId && userId === postAuthorId;
 
@@ -213,11 +220,13 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
       item_id: item.id,
       user_id: userId,
       content: commentText.trim(),
+      parent_id: replyingTo || null,
       ip_address: deviceInfo.ip !== "..." ? deviceInfo.ip : null,
       device_id: `${deviceInfo.browser}_${deviceInfo.deviceType}`,
     } as any);
     setCommentText("");
     setSubmittingComment(false);
+    setReplyingTo(null);
     setItems(prev => prev.map(i => i.id === item.id ? { ...i, comments_count: i.comments_count + 1 } : i));
     fetchComments(item.id);
   };
@@ -241,7 +250,53 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark }: PolaroidP
 
   if (loading || items.length === 0) return null;
 
-  const urls = items.map(i => i.image_url);
+  // If singleItemId is set, only show that one image (for polaroid item reposts)
+  const displayItems = singleItemId ? items.filter(i => i.id === singleItemId) : items;
+  
+  if (displayItems.length === 0) return null;
+
+  // Single item repost mode
+  if (singleItemId && displayItems.length === 1) {
+    const item = displayItems[0];
+    return (
+      <div className="rounded-lg overflow-hidden">
+        <div className="relative group cursor-pointer" onClick={() => { setItems(prev => prev); setSelectedIndex(items.findIndex(i => i.id === singleItemId)); }}>
+          <img src={item.image_url} alt="" className="w-full max-h-[500px] object-cover" loading="lazy" />
+          {item.caption && (
+            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent px-3 py-2 pointer-events-none">
+              <p className="text-white text-xs font-semibold drop-shadow-lg line-clamp-2 whitespace-pre-wrap break-all">{item.caption}</p>
+            </div>
+          )}
+        </div>
+        {/* Action bar */}
+        <div className="flex items-center gap-1 px-2 py-1.5">
+          <Button variant="ghost" size="sm" className={`gap-1 ${item.is_liked ? "text-pink-500" : "text-gray-400 hover:text-pink-400"}`} onClick={() => handleItemLike(item.id, item.is_liked)}>
+            <Heart className={`h-4 w-4 ${item.is_liked ? "fill-pink-500" : ""}`} />
+            <span className="text-xs">{item.likes_count || ""}</span>
+          </Button>
+          <Button variant="ghost" size="sm" className="gap-1 text-gray-400 hover:text-blue-400">
+            <MessageCircle className="h-4 w-4" />
+            <span className="text-xs">{item.comments_count || ""}</span>
+          </Button>
+          <Button variant="ghost" size="sm" className="gap-1 text-gray-400 hover:text-blue-400" onClick={() => handleItemShare(item)}>
+            <Share2 className="h-4 w-4" />
+          </Button>
+        </div>
+        {/* View original post link */}
+        {originalPostId && (
+          <button
+            onClick={() => navigate(`/space?post=${originalPostId}`)}
+            className="flex items-center gap-1.5 px-3 py-2 text-xs text-blue-400 hover:text-blue-300 w-full border-t border-white/10"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            Xem bài viết gốc
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  const urls = displayItems.map(i => i.image_url);
   const count = urls.length;
   const maxVisible = 5;
   const remaining = count - maxVisible;
