@@ -1,0 +1,1 @@
+ALTER TABLE public.space_reposts ADD COLUMN polaroid_item_id uuid REFERENCES public.polaroid_items(id) ON DELETE SET NULL DEFAULT NULL;
