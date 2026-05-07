@@ -2619,7 +2619,7 @@ const MiraiSpace = () => {
                 {/* Sliding indicator */}
                 {showIndicator && (
                   <div
-                    className={`absolute top-0 h-[3px] rounded-full transition-all duration-300 ease-in-out ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
+                    className={`absolute top-0 h-[3px] rounded-full ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
                     style={{
                       width: `${100 / tabCount}%`,
                       left: `${activeIndex * (100 / tabCount)}%`,
@@ -2795,7 +2795,7 @@ const MiraiSpace = () => {
           </div>
 
           {/* Content with slide-up animation */}
-          <div key={friendsSubTab} className="animate-[slideUp_0.3s_ease-out]">
+          <div key={friendsSubTab} >
             {friendsLoading ? (
               <div className="flex justify-center py-12">
                 <FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
