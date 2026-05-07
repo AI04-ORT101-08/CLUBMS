@@ -298,6 +298,49 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark, onRepostIte
 
   const urls = displayItems.map(i => i.image_url);
   const count = urls.length;
+
+  const renderNestedComments = (roots: PolaroidComment[], depth = 0) => {
+    return roots.map(c => {
+      const children = comments.filter(ch => ch.parent_id === c.id);
+      return (
+        <div key={c.id} style={{ marginLeft: depth > 0 ? Math.min(depth * 16, 48) : 0 }}>
+          <div className="flex gap-2">
+            <Avatar className="h-7 w-7 shrink-0 mt-0.5">
+              <AvatarImage src={c.profile?.avatar_url || ""} />
+              <AvatarFallback className="text-[10px] bg-gray-700 text-white">
+                {(c.profile?.full_name || "?")[0]}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1 min-w-0">
+              <div className="bg-white/10 rounded-xl px-2.5 py-1.5">
+                <p className="text-[11px] font-semibold text-white/90">{c.profile?.full_name || "Ẩn danh"}</p>
+                <p className="text-xs text-white/80 break-words">{c.content}</p>
+              </div>
+              <div className="flex items-center gap-2 mt-0.5 ml-1">
+                <p className="text-[10px] text-gray-500">
+                  {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: vi })}
+                </p>
+                {userId && (
+                  <button
+                    className="text-[10px] text-gray-500 hover:text-blue-400 flex items-center gap-0.5"
+                    onClick={() => { setReplyingTo(c.id); }}
+                  >
+                    <Reply className="h-3 w-3" /> Trả lời
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+          {children.length > 0 && (
+            <div className="mt-2 space-y-2">
+              {renderNestedComments(children, depth + 1)}
+            </div>
+          )}
+        </div>
+      );
+    });
+  };
+
   const maxVisible = 5;
   const remaining = count - maxVisible;
   const cellClass = "overflow-hidden cursor-pointer rounded-sm";
