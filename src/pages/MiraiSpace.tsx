@@ -3750,6 +3750,8 @@ const MiraiSpace = () => {
                                         userId={user?.id || null}
                                         postAuthorId={post.repost_of.user_id}
                                         isDark={isDark}
+                                        singleItemId={post.repost_polaroid_item_id || undefined}
+                                        originalPostId={post.repost_of.id}
                                       />
                                     ) : (
                                       <FacebookMediaGrid
@@ -3895,6 +3897,12 @@ const MiraiSpace = () => {
                                         userId={user?.id || null}
                                         postAuthorId={post.user_id}
                                         isDark={isDark}
+                                        onRepostItem={(itemId) => {
+                                          setRepostingPost(post);
+                                          setRepostCaption("");
+                                          setRepostPolaroidItemId(itemId);
+                                          setRepostDialogOpen(true);
+                                        }}
                                       />
                                     ) : (
                                       <FacebookMediaGrid
