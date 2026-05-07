@@ -79,6 +79,7 @@ interface Post {
   repost_user_id?: string | null;
   reposts_count?: number;
   is_repost?: boolean;
+  repost_polaroid_item_id?: string | null;
 }
 
 interface Comment {
@@ -212,6 +213,7 @@ const MiraiSpace = () => {
   const [repostingPost, setRepostingPost] = useState<Post | null>(null);
   const [repostCaption, setRepostCaption] = useState("");
   const [submittingRepost, setSubmittingRepost] = useState(false);
+  const [repostPolaroidItemId, setRepostPolaroidItemId] = useState<string | null>(null);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
   const [editContent, setEditContent] = useState("");
   const [editTags, setEditTags] = useState<string[]>([]);
@@ -1361,6 +1363,7 @@ const MiraiSpace = () => {
               repost_user_id: repost.user_id,
               reposts_count: 0,
               is_repost: true,
+              repost_polaroid_item_id: repost.polaroid_item_id || null,
             } as Post;
           })
           .filter(Boolean) as Post[];
@@ -1873,12 +1876,14 @@ const MiraiSpace = () => {
         user_id: user.id,
         original_post_id: originalPostId,
         caption: repostCaption.trim() || null,
+        polaroid_item_id: repostPolaroidItemId || null,
       });
       if (error) throw error;
       toast({ title: "Đã repost bài viết!" });
       setRepostDialogOpen(false);
       setRepostCaption("");
       setRepostingPost(null);
+      setRepostPolaroidItemId(null);
       // Send notification to original post author
       const originalPost = repostingPost.repost_of || repostingPost;
       if (originalPost.user_id !== user.id) {
@@ -4639,6 +4644,7 @@ const MiraiSpace = () => {
           setRepostDialogOpen(open);
           if (!open) {
             setRepostingPost(null);
+      setRepostPolaroidItemId(null);
             setRepostCaption("");
           }
         }}
