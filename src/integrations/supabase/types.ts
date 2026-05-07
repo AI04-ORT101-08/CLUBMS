@@ -2137,6 +2137,7 @@ export type Database = {
           created_at: string
           id: string
           original_post_id: string
+          polaroid_item_id: string | null
           user_id: string
         }
         Insert: {
@@ -2144,6 +2145,7 @@ export type Database = {
           created_at?: string
           id?: string
           original_post_id: string
+          polaroid_item_id?: string | null
           user_id: string
         }
         Update: {
@@ -2151,6 +2153,7 @@ export type Database = {
           created_at?: string
           id?: string
           original_post_id?: string
+          polaroid_item_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -2159,6 +2162,13 @@ export type Database = {
             columns: ["original_post_id"]
             isOneToOne: false
             referencedRelation: "space_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_reposts_polaroid_item_id_fkey"
+            columns: ["polaroid_item_id"]
+            isOneToOne: false
+            referencedRelation: "polaroid_items"
             referencedColumns: ["id"]
           },
         ]

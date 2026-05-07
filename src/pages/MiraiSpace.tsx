@@ -79,6 +79,7 @@ interface Post {
   repost_user_id?: string | null;
   reposts_count?: number;
   is_repost?: boolean;
+  repost_polaroid_item_id?: string | null;
 }
 
 interface Comment {
@@ -212,6 +213,7 @@ const MiraiSpace = () => {
   const [repostingPost, setRepostingPost] = useState<Post | null>(null);
   const [repostCaption, setRepostCaption] = useState("");
   const [submittingRepost, setSubmittingRepost] = useState(false);
+  const [repostPolaroidItemId, setRepostPolaroidItemId] = useState<string | null>(null);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
   const [editContent, setEditContent] = useState("");
   const [editTags, setEditTags] = useState<string[]>([]);
@@ -1361,6 +1363,7 @@ const MiraiSpace = () => {
               repost_user_id: repost.user_id,
               reposts_count: 0,
               is_repost: true,
+              repost_polaroid_item_id: repost.polaroid_item_id || null,
             } as Post;
           })
           .filter(Boolean) as Post[];
@@ -1873,12 +1876,14 @@ const MiraiSpace = () => {
         user_id: user.id,
         original_post_id: originalPostId,
         caption: repostCaption.trim() || null,
+        polaroid_item_id: repostPolaroidItemId || null,
       });
       if (error) throw error;
       toast({ title: "Đã repost bài viết!" });
       setRepostDialogOpen(false);
       setRepostCaption("");
       setRepostingPost(null);
+      setRepostPolaroidItemId(null);
       // Send notification to original post author
       const originalPost = repostingPost.repost_of || repostingPost;
       if (originalPost.user_id !== user.id) {
@@ -2619,7 +2624,7 @@ const MiraiSpace = () => {
                 {/* Sliding indicator */}
                 {showIndicator && (
                   <div
-                    className={`absolute top-0 h-[3px] rounded-full transition-all duration-300 ease-in-out ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
+                    className={`absolute top-0 h-[3px] rounded-full ${isDark ? "bg-pink-400" : "bg-pink-500"}`}
                     style={{
                       width: `${100 / tabCount}%`,
                       left: `${activeIndex * (100 / tabCount)}%`,
@@ -2795,7 +2800,7 @@ const MiraiSpace = () => {
           </div>
 
           {/* Content with slide-up animation */}
-          <div key={friendsSubTab} className="animate-[slideUp_0.3s_ease-out]">
+          <div key={friendsSubTab} >
             {friendsLoading ? (
               <div className="flex justify-center py-12">
                 <FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
@@ -3745,6 +3750,8 @@ const MiraiSpace = () => {
                                         userId={user?.id || null}
                                         postAuthorId={post.repost_of.user_id}
                                         isDark={isDark}
+                                        singleItemId={post.repost_polaroid_item_id || undefined}
+                                        originalPostId={post.repost_of.id}
                                       />
                                     ) : (
                                       <FacebookMediaGrid
@@ -3890,6 +3897,12 @@ const MiraiSpace = () => {
                                         userId={user?.id || null}
                                         postAuthorId={post.user_id}
                                         isDark={isDark}
+                                        onRepostItem={(itemId) => {
+                                          setRepostingPost(post);
+                                          setRepostCaption("");
+                                          setRepostPolaroidItemId(itemId);
+                                          setRepostDialogOpen(true);
+                                        }}
                                       />
                                     ) : (
                                       <FacebookMediaGrid
@@ -4639,6 +4652,7 @@ const MiraiSpace = () => {
           setRepostDialogOpen(open);
           if (!open) {
             setRepostingPost(null);
+      setRepostPolaroidItemId(null);
             setRepostCaption("");
           }
         }}
