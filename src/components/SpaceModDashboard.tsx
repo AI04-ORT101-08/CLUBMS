@@ -561,12 +561,20 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     // Fetch profile names for user_ids
     const logs = data || [];
     const allUserIds = [...new Set(logs.flatMap((l: any) => l.user_ids || []))];
+    // Fetch item info for item_id
+    const allItemIds = [...new Set(logs.map((l: any) => l.item_id).filter(Boolean))];
+    let itemMap: Record<string, { caption: string; display_order: number }> = {};
+    if (allItemIds.length > 0) {
+      const { data: items } = await supabase.from("polaroid_items").select("id, caption, display_order").in("id", allItemIds);
+      items?.forEach((it: any) => { itemMap[it.id] = { caption: it.caption || '', display_order: it.display_order ?? 0 }; });
+    }
+    // Fetch profile for item owners (user who posted)
     let profileMap: Record<string, { name: string; email: string }> = {};
     if (allUserIds.length > 0) {
       const { data: profiles } = await supabase.from("profiles").select("id, full_name, email").in("id", allUserIds);
       profiles?.forEach((p: any) => { profileMap[p.id] = { name: p.full_name || p.email || p.id, email: p.email || '' }; });
     }
-    setFraudLogs(logs.map((l: any) => ({ ...l, _profileMap: profileMap })));
+    setFraudLogs(logs.map((l: any) => ({ ...l, _profileMap: profileMap, _itemMap: itemMap })));
     setFraudLoading(false);
   };
 
@@ -1802,7 +1810,15 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                     {fraudLogs.map((log: any) => (
                       <div key={log.id} className={`rounded-xl p-3 space-y-1.5 ${isDark ? "bg-red-900/10 border border-red-800/30" : "bg-red-50 border border-red-200"}`}>
                         <div className="flex items-center justify-between">
-                          <span className={`text-xs font-bold uppercase ${isDark ? "text-red-400" : "text-red-600"}`}>{log.log_type}</span>
+                          <div className="flex flex-col">
+                            <span className={`text-xs font-bold uppercase ${isDark ? "text-red-400" : "text-red-600"}`}>{log.log_type}</span>
+                            {log.item_id && log._itemMap?.[log.item_id] && (
+                              <span className={`text-[10px] mt-0.5 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                                Ảnh {(log._itemMap[log.item_id].display_order ?? 0) + 1}
+                                {log._itemMap[log.item_id].caption ? ` - ${log._itemMap[log.item_id].caption}` : ""}
+                              </span>
+                            )}
+                          </div>
                           <span className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                             {new Date(log.created_at).toLocaleString("vi-VN")}
                           </span>
