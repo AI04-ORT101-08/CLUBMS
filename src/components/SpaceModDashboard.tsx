@@ -1812,6 +1812,16 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                           <p><span className="font-medium">Device:</span> {log.device_id || "N/A"}</p>
                           <p><span className="font-medium">Trigger:</span> {log.details?.trigger || "N/A"}</p>
                           <p><span className="font-medium">Số tài khoản:</span> {log.user_ids?.length || 0}</p>
+                          {log.user_ids?.length > 0 && (
+                            <div className="mt-1">
+                              <span className="font-medium">Tài khoản:</span>
+                              <ul className="ml-3 list-disc">
+                                {log.user_ids.map((uid: string) => (
+                                  <li key={uid} className="text-[11px]">{log._profileMap?.[uid] || uid}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
                         </div>
                       </div>
                     ))}
