@@ -561,10 +561,10 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
     // Fetch profile names for user_ids
     const logs = data || [];
     const allUserIds = [...new Set(logs.flatMap((l: any) => l.user_ids || []))];
-    let profileMap: Record<string, string> = {};
+    let profileMap: Record<string, { name: string; email: string }> = {};
     if (allUserIds.length > 0) {
       const { data: profiles } = await supabase.from("profiles").select("id, full_name, email").in("id", allUserIds);
-      profiles?.forEach((p: any) => { profileMap[p.id] = p.full_name || p.email || p.id; });
+      profiles?.forEach((p: any) => { profileMap[p.id] = { name: p.full_name || p.email || p.id, email: p.email || '' }; });
     }
     setFraudLogs(logs.map((l: any) => ({ ...l, _profileMap: profileMap })));
     setFraudLoading(false);
@@ -1817,7 +1817,12 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                               <span className="font-medium">Tài khoản:</span>
                               <ul className="ml-3 list-disc">
                                 {log.user_ids.map((uid: string) => (
-                                  <li key={uid} className="text-[11px]">{log._profileMap?.[uid] || uid}</li>
+                                  <li key={uid} className="text-[11px]">
+                                    {log._profileMap?.[uid]?.name || uid}
+                                    {log._profileMap?.[uid]?.email && (
+                                      <span className="ml-1 opacity-60">({log._profileMap[uid].email})</span>
+                                    )}
+                                  </li>
                                 ))}
                               </ul>
                             </div>
