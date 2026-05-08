@@ -558,7 +558,15 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const loadFraudLogs = async (postId: string) => {
     setFraudLoading(true);
     const { data } = await supabase.from("polaroid_fraud_logs").select("*").eq("post_id", postId).order("created_at", { ascending: false });
-    setFraudLogs(data || []);
+    // Fetch profile names for user_ids
+    const logs = data || [];
+    const allUserIds = [...new Set(logs.flatMap((l: any) => l.user_ids || []))];
+    let profileMap: Record<string, string> = {};
+    if (allUserIds.length > 0) {
+      const { data: profiles } = await supabase.from("profiles").select("id, full_name, email").in("id", allUserIds);
+      profiles?.forEach((p: any) => { profileMap[p.id] = p.full_name || p.email || p.id; });
+    }
+    setFraudLogs(logs.map((l: any) => ({ ...l, _profileMap: profileMap })));
     setFraudLoading(false);
   };
 
