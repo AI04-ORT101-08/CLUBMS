@@ -60,6 +60,8 @@ interface Post {
   is_ai_content?: boolean;
   is_sensitive?: boolean;
   is_polaroid?: boolean;
+  is_pinned?: boolean;
+  pinned_at?: string | null;
   created_at: string;
   profiles?: {
     full_name: string | null;
