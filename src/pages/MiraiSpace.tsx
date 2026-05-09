@@ -1620,6 +1620,52 @@ const MiraiSpace = () => {
     }
   }, [isPageVisible, fetchPosts]);
 
+  // Handle ?post=<id> deep-link: scroll to post (and load it if missing)
+  const sharedPostHandledRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (loading) return;
+    const params = new URLSearchParams(window.location.search);
+    const targetId = params.get("post");
+    if (!targetId) return;
+    if (sharedPostHandledRef.current === targetId) return;
+
+    const scrollToTarget = () => {
+      const el = document.getElementById(`post-${targetId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add("ring-2", "ring-pink-500");
+        setTimeout(() => el.classList.remove("ring-2", "ring-pink-500"), 2500);
+      }
+    };
+
+    const exists = posts.some((p) => p.id === targetId);
+    if (exists) {
+      sharedPostHandledRef.current = targetId;
+      setTimeout(scrollToTarget, 100);
+      return;
+    }
+
+    // Fetch and prepend the missing post
+    sharedPostHandledRef.current = targetId;
+    (async () => {
+      const { data } = await supabase
+        .from("space_posts")
+        .select("*")
+        .eq("id", targetId)
+        .maybeSingle();
+      if (!data) {
+        toast({ title: "Không tìm thấy bài viết", variant: "destructive" });
+        return;
+      }
+      const enriched = await enrichPostsBatch([data]);
+      setPosts((prev) => {
+        if (prev.some((p) => p.id === targetId)) return prev;
+        return [...enriched, ...prev];
+      });
+      setTimeout(scrollToTarget, 200);
+    })();
+  }, [loading, posts, enrichPostsBatch, toast]);
+
   // Infinite scroll observer
   useEffect(() => {
     if (!loadMoreRef.current) return;
