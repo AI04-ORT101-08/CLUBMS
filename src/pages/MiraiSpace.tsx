@@ -3627,8 +3627,14 @@ const MiraiSpace = () => {
                                     </span>
                                   )}
                                 </div>
-                                <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                                  {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: dateLocale })}
+                                <p className={`text-xs flex items-center gap-1.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                  {post.is_pinned && !post.repost_of && (
+                                    <span className={`inline-flex items-center gap-1 font-semibold ${isDark ? "text-yellow-400" : "text-yellow-600"}`}>
+                                      <Pin className="h-3 w-3 fill-current" />
+                                      Đã ghim
+                                    </span>
+                                  )}
+                                  <span>{formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: dateLocale })}</span>
                                 </p>
                               </div>
                               {user && (
