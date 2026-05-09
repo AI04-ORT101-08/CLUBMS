@@ -2049,9 +2049,11 @@ export type Database = {
           id: string
           image_url: string | null
           is_ai_content: boolean
+          is_pinned: boolean
           is_polaroid: boolean
           is_sensitive: boolean
           media_urls: string[] | null
+          pinned_at: string | null
           tags: string[] | null
           updated_at: string
           user_id: string
@@ -2062,9 +2064,11 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_ai_content?: boolean
+          is_pinned?: boolean
           is_polaroid?: boolean
           is_sensitive?: boolean
           media_urls?: string[] | null
+          pinned_at?: string | null
           tags?: string[] | null
           updated_at?: string
           user_id: string
@@ -2075,9 +2079,11 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_ai_content?: boolean
+          is_pinned?: boolean
           is_polaroid?: boolean
           is_sensitive?: boolean
           media_urls?: string[] | null
+          pinned_at?: string | null
           tags?: string[] | null
           updated_at?: string
           user_id?: string
