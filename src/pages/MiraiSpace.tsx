@@ -101,7 +101,7 @@ interface Comment {
 }
 
 const MiraiSpace = () => {
-  const { user, signOut } = useAuth();
+  const { user, signOut, isAdmin } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const isMobile = useIsMobile();
