@@ -1267,6 +1267,7 @@ const MiraiSpace = () => {
       const { data: postsData, error } = await supabase
         .from("space_posts")
         .select("*")
+        .eq("is_pinned", false)
         .order("created_at", { ascending: false })
         .range(from, to);
 
@@ -1285,6 +1286,17 @@ const MiraiSpace = () => {
         .range(from, to);
 
       const enrichedPosts = await enrichPostsBatch(postsData || []);
+
+      // On page 0, also fetch all pinned posts and prepend
+      let pinnedEnriched: Post[] = [];
+      if (page === 0) {
+        const { data: pinnedData } = await supabase
+          .from("space_posts")
+          .select("*")
+          .eq("is_pinned", true)
+          .order("pinned_at", { ascending: false });
+        pinnedEnriched = await enrichPostsBatch(pinnedData || []);
+      }
 
       // Build repost feed items (batch)
       let repostItems: Post[] = [];
@@ -1371,9 +1383,10 @@ const MiraiSpace = () => {
           .filter(Boolean) as Post[];
       }
 
-      const allNewPosts = [...enrichedPosts, ...repostItems].sort(
+      const merged = [...enrichedPosts, ...repostItems].sort(
         (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
       );
+      const allNewPosts = page === 0 ? [...pinnedEnriched, ...merged] : merged;
 
       const receivedCount = (postsData?.length || 0) + (repostsData?.length || 0);
       setHasMore(receivedCount >= POSTS_PER_PAGE);
