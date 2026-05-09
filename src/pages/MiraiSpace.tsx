@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart, EyeOff, Eye, Calendar, Music, BookOpen, Bot, Stamp } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Send, Image as ImageIcon, X, Trash2, Sun, Moon, LogIn, Reply, Search, MessageSquare, Bell, User, LogOut, UserPlus, UserCheck, Clock, Home, ArrowRightLeft, Settings, Camera, Pencil, Check, Video, Film, Flag, BarChart3, MoreHorizontal, Repeat2, Share2, Link2, Copy, Ticket, ShoppingCart, EyeOff, Eye, Calendar, Music, BookOpen, Bot, Stamp, Pin, PinOff } from "lucide-react";
 import { Languages, Gamepad2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import hoyoverseLogo from "@/assets/hoyoverse-logo.png";
@@ -60,6 +60,8 @@ interface Post {
   is_ai_content?: boolean;
   is_sensitive?: boolean;
   is_polaroid?: boolean;
+  is_pinned?: boolean;
+  pinned_at?: string | null;
   created_at: string;
   profiles?: {
     full_name: string | null;
@@ -99,7 +101,7 @@ interface Comment {
 }
 
 const MiraiSpace = () => {
-  const { user, signOut } = useAuth();
+  const { user, signOut, isAdmin } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const isMobile = useIsMobile();
@@ -1265,6 +1267,7 @@ const MiraiSpace = () => {
       const { data: postsData, error } = await supabase
         .from("space_posts")
         .select("*")
+        .eq("is_pinned", false)
         .order("created_at", { ascending: false })
         .range(from, to);
 
@@ -1283,6 +1286,17 @@ const MiraiSpace = () => {
         .range(from, to);
 
       const enrichedPosts = await enrichPostsBatch(postsData || []);
+
+      // On page 0, also fetch all pinned posts and prepend
+      let pinnedEnriched: Post[] = [];
+      if (page === 0) {
+        const { data: pinnedData } = await supabase
+          .from("space_posts")
+          .select("*")
+          .eq("is_pinned", true)
+          .order("pinned_at", { ascending: false });
+        pinnedEnriched = await enrichPostsBatch(pinnedData || []);
+      }
 
       // Build repost feed items (batch)
       let repostItems: Post[] = [];
@@ -1369,9 +1383,10 @@ const MiraiSpace = () => {
           .filter(Boolean) as Post[];
       }
 
-      const allNewPosts = [...enrichedPosts, ...repostItems].sort(
+      const merged = [...enrichedPosts, ...repostItems].sort(
         (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
       );
+      const allNewPosts = page === 0 ? [...pinnedEnriched, ...merged] : merged;
 
       const receivedCount = (postsData?.length || 0) + (repostsData?.length || 0);
       setHasMore(receivedCount >= POSTS_PER_PAGE);
@@ -1790,6 +1805,24 @@ const MiraiSpace = () => {
   };
 
   const LANG_LABELS: Record<string, string> = { vi: "Tiếng Việt", en: "English", ja: "日本語" };
+
+  const handleTogglePin = async (post: Post) => {
+    if (!isAdmin) return;
+    const willPin = !post.is_pinned;
+    const { error } = await supabase
+      .from("space_posts")
+      .update({
+        is_pinned: willPin,
+        pinned_at: willPin ? new Date().toISOString() : null,
+      } as any)
+      .eq("id", post.id);
+    if (error) {
+      toast({ title: "Lỗi khi ghim bài", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: willPin ? "Đã ghim bài viết" : "Đã bỏ ghim bài viết" });
+    fetchPosts(0, false);
+  };
 
   const handleTranslatePost = async (postId: string, content: string) => {
     if (showTranslation.has(postId)) {
@@ -3594,8 +3627,14 @@ const MiraiSpace = () => {
                                     </span>
                                   )}
                                 </div>
-                                <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
-                                  {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: dateLocale })}
+                                <p className={`text-xs flex items-center gap-1.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                  {post.is_pinned && !post.repost_of && (
+                                    <span className={`inline-flex items-center gap-1 font-semibold ${isDark ? "text-yellow-400" : "text-yellow-600"}`}>
+                                      <Pin className="h-3 w-3 fill-current" />
+                                      Đã ghim
+                                    </span>
+                                  )}
+                                  <span>{formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: dateLocale })}</span>
                                 </p>
                               </div>
                               {user && (
@@ -3640,6 +3679,24 @@ const MiraiSpace = () => {
                                       >
                                         <Trash2 className="h-3.5 w-3.5" />
                                         {T("post.deletePost")}
+                                      </DropdownMenuItem>
+                                    )}
+                                    {isAdmin && !post.repost_of && (
+                                      <DropdownMenuItem
+                                        onClick={() => handleTogglePin(post)}
+                                        className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}
+                                      >
+                                        {post.is_pinned ? (
+                                          <>
+                                            <PinOff className="h-3.5 w-3.5 text-yellow-500" />
+                                            Bỏ ghim bài viết
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Pin className="h-3.5 w-3.5 text-yellow-500" />
+                                            Ghim bài viết
+                                          </>
+                                        )}
                                       </DropdownMenuItem>
                                     )}
                                   </DropdownMenuContent>
