@@ -1806,6 +1806,24 @@ const MiraiSpace = () => {
 
   const LANG_LABELS: Record<string, string> = { vi: "Tiếng Việt", en: "English", ja: "日本語" };
 
+  const handleTogglePin = async (post: Post) => {
+    if (!isAdmin) return;
+    const willPin = !post.is_pinned;
+    const { error } = await supabase
+      .from("space_posts")
+      .update({
+        is_pinned: willPin,
+        pinned_at: willPin ? new Date().toISOString() : null,
+      } as any)
+      .eq("id", post.id);
+    if (error) {
+      toast({ title: "Lỗi khi ghim bài", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: willPin ? "Đã ghim bài viết" : "Đã bỏ ghim bài viết" });
+    fetchPosts(0, false);
+  };
+
   const handleTranslatePost = async (postId: string, content: string) => {
     if (showTranslation.has(postId)) {
       setShowTranslation(prev => { const n = new Set(prev); n.delete(postId); return n; });
