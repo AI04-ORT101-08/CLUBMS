@@ -3675,6 +3675,24 @@ const MiraiSpace = () => {
                                         {T("post.deletePost")}
                                       </DropdownMenuItem>
                                     )}
+                                    {isAdmin && !post.repost_of && (
+                                      <DropdownMenuItem
+                                        onClick={() => handleTogglePin(post)}
+                                        className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}
+                                      >
+                                        {post.is_pinned ? (
+                                          <>
+                                            <PinOff className="h-3.5 w-3.5 text-yellow-500" />
+                                            Bỏ ghim bài viết
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Pin className="h-3.5 w-3.5 text-yellow-500" />
+                                            Ghim bài viết
+                                          </>
+                                        )}
+                                      </DropdownMenuItem>
+                                    )}
                                   </DropdownMenuContent>
                                 </DropdownMenu>
                               )}
