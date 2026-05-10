@@ -219,7 +219,57 @@ const SpaceProfile = () => {
         } as ProfilePost;
       })
     );
-    setPosts(enriched);
+
+    // Reposts the user did
+    const { data: repostsData } = await supabase
+      .from("space_reposts")
+      .select("*")
+      .eq("user_id", profileId)
+      .order("created_at", { ascending: false });
+
+    let repostItems: ProfilePost[] = [];
+    if (repostsData && repostsData.length > 0) {
+      const originalIds = Array.from(new Set(repostsData.map((r: any) => r.original_post_id)));
+      const { data: originals } = await supabase
+        .from("space_posts")
+        .select("*")
+        .in("id", originalIds);
+      const originalMap = new Map<string, any>((originals || []).map((p: any) => [p.id, p]));
+      repostItems = repostsData
+        .map((repost: any) => {
+          const orig = originalMap.get(repost.original_post_id);
+          if (!orig) return null;
+          return {
+            id: repost.id,
+            user_id: repost.user_id,
+            content: null,
+            image_url: null,
+            media_urls: null,
+            created_at: repost.created_at,
+            likes_count: 0,
+            comments_count: 0,
+            is_liked: false,
+            is_member: (roleData && roleData.length > 0) || false,
+            is_moderator: modIds.has(repost.user_id) || saIds.has(repost.user_id),
+            repost_of: {
+              id: orig.id,
+              user_id: orig.user_id,
+              content: orig.content,
+              image_url: orig.image_url,
+              media_urls: orig.media_urls,
+              is_polaroid: orig.is_polaroid,
+              is_sensitive: orig.is_sensitive,
+            },
+            repost_polaroid_item_id: repost.polaroid_item_id || null,
+          } as ProfilePost;
+        })
+        .filter(Boolean) as ProfilePost[];
+    }
+
+    const merged = [...enriched, ...repostItems].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    );
+    setPosts(merged);
     setLoading(false);
   }, [profileId, user]);
 
