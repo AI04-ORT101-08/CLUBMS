@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import FacebookMediaGrid from "@/components/FacebookMediaGrid";
 import LinkPreviewCard from "@/components/LinkPreviewCard";
+import PolaroidPostDisplay from "@/components/PolaroidPostDisplay";
 import AvatarWithFrame from "@/components/AvatarWithFrame";
 import AvatarFrameSelector from "@/components/AvatarFrameSelector";
 import { formatDistanceToNow, format } from "date-fns";
@@ -22,17 +23,29 @@ import { ArrowLeft, Heart, MessageCircle, UserPlus, UserCheck, Clock, X, Camera,
 import { FancySpinner } from "@/components/FancySpinner";
 interface ProfilePost {
   id: string;
+  user_id?: string;
   content: string | null;
   image_url: string | null;
   media_urls: string[] | null;
   is_ai_content?: boolean;
   is_sensitive?: boolean;
+  is_polaroid?: boolean;
   created_at: string;
   likes_count: number;
   comments_count: number;
   is_liked: boolean;
   is_member: boolean;
   is_moderator: boolean;
+  repost_of?: {
+    id: string;
+    user_id: string;
+    content: string | null;
+    image_url: string | null;
+    media_urls: string[] | null;
+    is_polaroid?: boolean;
+    is_sensitive?: boolean;
+  } | null;
+  repost_polaroid_item_id?: string | null;
 }
 
 interface ProfileInfo {
