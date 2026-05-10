@@ -764,10 +764,39 @@ const SpaceProfile = () => {
                       </div>
                     ) : (
                       <div className="relative">
-                        <FacebookMediaGrid
-                          urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])}
-                          isDark={isDark}
-                        />
+                        {post.repost_of?.is_polaroid ? (
+                          <PolaroidPostDisplay
+                            postId={post.repost_of.id}
+                            userId={user?.id || null}
+                            postAuthorId={post.repost_of.user_id}
+                            isDark={isDark}
+                            singleItemId={post.repost_polaroid_item_id || undefined}
+                            originalPostId={post.repost_of.id}
+                          />
+                        ) : post.is_polaroid ? (
+                          <PolaroidPostDisplay
+                            postId={post.id}
+                            userId={user?.id || null}
+                            postAuthorId={post.user_id || profileId!}
+                            isDark={isDark}
+                          />
+                        ) : post.repost_of ? (
+                          <FacebookMediaGrid
+                            urls={
+                              post.repost_of.media_urls && post.repost_of.media_urls.length > 0
+                                ? post.repost_of.media_urls
+                                : post.repost_of.image_url
+                                  ? [post.repost_of.image_url]
+                                  : []
+                            }
+                            isDark={isDark}
+                          />
+                        ) : (
+                          <FacebookMediaGrid
+                            urls={post.media_urls && post.media_urls.length > 0 ? post.media_urls : (post.image_url ? [post.image_url] : [])}
+                            isDark={isDark}
+                          />
+                        )}
                         {post.is_sensitive && revealedSensitive.has(post.id) && (
                           <button
                             onClick={() => setRevealedSensitive(prev => { const n = new Set(prev); n.delete(post.id); return n; })}
