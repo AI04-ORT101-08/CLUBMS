@@ -167,6 +167,45 @@ const Admin = () => {
   const totalRevenue = completedPayments?.reduce((sum, payment) => sum + Number(payment.amount), 0) || 0;
   const averageTransaction = totalTransactions > 0 ? totalRevenue / totalTransactions : 0;
 
+  // Query for completed event registrations revenue (admin only)
+  const { data: eventRevenueData } = useQuery({
+    queryKey: ['event-revenue-stats'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('event_registrations')
+        .select('total_amount')
+        .eq('payment_status', 'completed');
+      if (error) {
+        console.error('Event revenue query error:', error);
+        return [];
+      }
+      return data || [];
+    },
+    enabled: isAdmin,
+  });
+
+  // Query for paid donations revenue (admin only)
+  const { data: donationRevenueData } = useQuery({
+    queryKey: ['donation-revenue-stats'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('donations')
+        .select('amount')
+        .eq('status', 'paid');
+      if (error) {
+        console.error('Donation revenue query error:', error);
+        return [];
+      }
+      return data || [];
+    },
+    enabled: isAdmin,
+  });
+
+  const eventRevenue = eventRevenueData?.reduce((sum, r: any) => sum + Number(r.total_amount || 0), 0) || 0;
+  const donationRevenue = donationRevenueData?.reduce((sum, r: any) => sum + Number(r.amount || 0), 0) || 0;
+  const fundRevenue = totalRevenue;
+  const grandTotalRevenue = fundRevenue + eventRevenue + donationRevenue;
+
   // Query for members count
   const { data: membersCount } = useQuery({
     queryKey: ['members-count'],
@@ -702,6 +741,35 @@ const Admin = () => {
                 </CardContent>
               </Card>
             </div>
+
+            {/* Grand Total Revenue */}
+            <Card className="border-white/10 bg-gradient-to-br from-emerald-500/10 via-primary/5 to-transparent">
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between gap-4 flex-wrap">
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider">Tổng doanh thu hiện tại</p>
+                    <p className="text-3xl font-bold text-foreground mt-1">
+                      {grandTotalRevenue.toLocaleString('vi-VN')} <span className="text-base font-normal text-muted-foreground">đ</span>
+                    </p>
+                    <p className="text-[11px] text-muted-foreground mt-1">Bao gồm quỹ CLB, sự kiện và donate</p>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 text-center">
+                    <div className="px-3 py-2 rounded-lg bg-white/5 border border-white/10">
+                      <p className="text-[10px] text-muted-foreground uppercase">Quỹ</p>
+                      <p className="text-sm font-semibold text-emerald-400">{fundRevenue.toLocaleString('vi-VN')}đ</p>
+                    </div>
+                    <div className="px-3 py-2 rounded-lg bg-white/5 border border-white/10">
+                      <p className="text-[10px] text-muted-foreground uppercase">Sự kiện</p>
+                      <p className="text-sm font-semibold text-cyan-400">{eventRevenue.toLocaleString('vi-VN')}đ</p>
+                    </div>
+                    <div className="px-3 py-2 rounded-lg bg-white/5 border border-white/10">
+                      <p className="text-[10px] text-muted-foreground uppercase">Donate</p>
+                      <p className="text-sm font-semibold text-pink-400">{donationRevenue.toLocaleString('vi-VN')}đ</p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
             {/* Summary Stats Row */}
             <div className="grid grid-cols-3 gap-3">
