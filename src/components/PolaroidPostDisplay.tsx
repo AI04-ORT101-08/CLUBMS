@@ -525,7 +525,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark, onRepostIte
                 </>
               )}
               {selectedItem && (
-                <img src={selectedItem.image_url} alt="" className="max-w-full max-h-full object-contain" />
+                <img key={selectedItem.id} src={selectedItem.image_url} alt="" className="max-w-full max-h-full object-contain" />
               )}
               {/* Counter overlay */}
               <div className={`absolute ${mobileDetailExpanded ? 'hidden md:block' : ''} bottom-3 left-1/2 -translate-x-1/2 text-white/60 text-xs bg-black/50 px-2 py-0.5 rounded-full`}>
