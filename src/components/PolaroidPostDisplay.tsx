@@ -180,7 +180,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark, onRepostIte
     setItems(prev => prev.map(i => i.id === item.id ? { ...i, shares_count: i.shares_count + 1 } : i));
     // Copy link tới bài viết kèm id ảnh
     const sharePostId = originalPostId || postId;
-    const shareUrl = `https://miraijc.id.vn/space?post=${sharePostId}&item=${item.id}`;
+    const shareUrl = `https://miraijc.id.vn/space?post=${sharePostId}`;
     try {
       await navigator.clipboard.writeText(shareUrl);
       toast({ title: "Đã sao chép link ảnh!" });
