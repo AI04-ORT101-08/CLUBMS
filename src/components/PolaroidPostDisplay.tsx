@@ -262,7 +262,16 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark, onRepostIte
     const item = displayItems[0];
     return (
       <div className="rounded-lg overflow-hidden">
-        <div className="relative group cursor-pointer" onClick={() => { setItems(prev => prev); setSelectedIndex(items.findIndex(i => i.id === singleItemId)); }}>
+        <div
+          className="relative group cursor-pointer"
+          onClick={() => {
+            if (originalPostId) {
+              navigate(`/space?post=${originalPostId}`);
+            } else {
+              setSelectedIndex(items.findIndex(i => i.id === singleItemId));
+            }
+          }}
+        >
           <img src={item.image_url} alt="" className="w-full max-h-[500px] object-cover" loading="lazy" />
           {item.caption && (
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent px-3 py-2 pointer-events-none">
