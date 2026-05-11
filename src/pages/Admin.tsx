@@ -167,6 +167,45 @@ const Admin = () => {
   const totalRevenue = completedPayments?.reduce((sum, payment) => sum + Number(payment.amount), 0) || 0;
   const averageTransaction = totalTransactions > 0 ? totalRevenue / totalTransactions : 0;
 
+  // Query for completed event registrations revenue (admin only)
+  const { data: eventRevenueData } = useQuery({
+    queryKey: ['event-revenue-stats'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('event_registrations')
+        .select('total_amount')
+        .eq('payment_status', 'completed');
+      if (error) {
+        console.error('Event revenue query error:', error);
+        return [];
+      }
+      return data || [];
+    },
+    enabled: isAdmin,
+  });
+
+  // Query for paid donations revenue (admin only)
+  const { data: donationRevenueData } = useQuery({
+    queryKey: ['donation-revenue-stats'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('donations')
+        .select('amount')
+        .eq('status', 'paid');
+      if (error) {
+        console.error('Donation revenue query error:', error);
+        return [];
+      }
+      return data || [];
+    },
+    enabled: isAdmin,
+  });
+
+  const eventRevenue = eventRevenueData?.reduce((sum, r: any) => sum + Number(r.total_amount || 0), 0) || 0;
+  const donationRevenue = donationRevenueData?.reduce((sum, r: any) => sum + Number(r.amount || 0), 0) || 0;
+  const fundRevenue = totalRevenue;
+  const grandTotalRevenue = fundRevenue + eventRevenue + donationRevenue;
+
   // Query for members count
   const { data: membersCount } = useQuery({
     queryKey: ['members-count'],
