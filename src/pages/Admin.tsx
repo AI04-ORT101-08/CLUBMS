@@ -742,6 +742,35 @@ const Admin = () => {
               </Card>
             </div>
 
+            {/* Grand Total Revenue */}
+            <Card className="border-white/10 bg-gradient-to-br from-emerald-500/10 via-primary/5 to-transparent">
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between gap-4 flex-wrap">
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider">Tổng doanh thu hiện tại</p>
+                    <p className="text-3xl font-bold text-foreground mt-1">
+                      {grandTotalRevenue.toLocaleString('vi-VN')} <span className="text-base font-normal text-muted-foreground">đ</span>
+                    </p>
+                    <p className="text-[11px] text-muted-foreground mt-1">Bao gồm quỹ CLB, sự kiện và donate</p>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 text-center">
+                    <div className="px-3 py-2 rounded-lg bg-white/5 border border-white/10">
+                      <p className="text-[10px] text-muted-foreground uppercase">Quỹ</p>
+                      <p className="text-sm font-semibold text-emerald-400">{fundRevenue.toLocaleString('vi-VN')}đ</p>
+                    </div>
+                    <div className="px-3 py-2 rounded-lg bg-white/5 border border-white/10">
+                      <p className="text-[10px] text-muted-foreground uppercase">Sự kiện</p>
+                      <p className="text-sm font-semibold text-cyan-400">{eventRevenue.toLocaleString('vi-VN')}đ</p>
+                    </div>
+                    <div className="px-3 py-2 rounded-lg bg-white/5 border border-white/10">
+                      <p className="text-[10px] text-muted-foreground uppercase">Donate</p>
+                      <p className="text-sm font-semibold text-pink-400">{donationRevenue.toLocaleString('vi-VN')}đ</p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Summary Stats Row */}
             <div className="grid grid-cols-3 gap-3">
               <Card className="border-white/10">
