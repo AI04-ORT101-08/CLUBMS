@@ -178,9 +178,11 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark, onRepostIte
       device_id: `${deviceInfo.browser}_${deviceInfo.deviceType}`,
     } as any);
     setItems(prev => prev.map(i => i.id === item.id ? { ...i, shares_count: i.shares_count + 1 } : i));
-    // Copy link
+    // Copy link tới bài viết kèm id ảnh
+    const sharePostId = originalPostId || postId;
+    const shareUrl = `${window.location.origin}/space?post=${sharePostId}&item=${item.id}`;
     try {
-      await navigator.clipboard.writeText(item.image_url);
+      await navigator.clipboard.writeText(shareUrl);
       toast({ title: "Đã sao chép link ảnh!" });
     } catch {
       toast({ title: "Đã chia sẻ ảnh!" });
