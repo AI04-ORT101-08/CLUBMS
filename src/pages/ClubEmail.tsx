@@ -16,10 +16,12 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Mail, Send, Search, Users, Filter, Eye, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
-import { Wallet } from "lucide-react";
+import { Wallet, Upload, Download, X, UserPlus } from "lucide-react";
 import { FancySpinner } from "@/components/FancySpinner";
 import { useAuth } from "@/contexts/AuthContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import * as XLSX from "xlsx";
 
 const DEPARTMENTS = ["content", "design", "media", "nhân sự", "tài chính"];
 const KHOA_OPTIONS = ["K17", "K18", "K19", "K20", "K21"];
@@ -64,6 +66,69 @@ const ClubEmail = () => {
 
   // Result
   const [sendResult, setSendResult] = useState<{ sent: number; failed: number } | null>(null);
+
+  // Mode: internal (members) or external (custom emails)
+  const [mode, setMode] = useState<"internal" | "external">("internal");
+  const [externalEmails, setExternalEmails] = useState<string[]>([]);
+  const [externalInput, setExternalInput] = useState("");
+
+  const isValidEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+  const addExternalEmails = (raw: string) => {
+    const parts = raw
+      .split(/[\s,;\n]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const valid: string[] = [];
+    const invalid: string[] = [];
+    for (const p of parts) {
+      if (isValidEmail(p)) valid.push(p.toLowerCase());
+      else invalid.push(p);
+    }
+    setExternalEmails((prev) => Array.from(new Set([...prev, ...valid])));
+    if (invalid.length > 0) toast.error(`Bỏ qua ${invalid.length} email không hợp lệ`);
+    if (valid.length > 0) toast.success(`Đã thêm ${valid.length} email`);
+  };
+
+  const handleExcelUpload = async (file: File) => {
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json<any>(sheet, { header: 1 });
+      const emails: string[] = [];
+      for (const row of rows) {
+        if (!row) continue;
+        for (const cell of row as any[]) {
+          if (typeof cell === "string" && isValidEmail(cell.trim())) {
+            emails.push(cell.trim().toLowerCase());
+          }
+        }
+      }
+      if (emails.length === 0) {
+        toast.error("Không tìm thấy email hợp lệ trong file");
+        return;
+      }
+      setExternalEmails((prev) => Array.from(new Set([...prev, ...emails])));
+      toast.success(`Đã nhập ${emails.length} email từ file`);
+    } catch (err) {
+      console.error(err);
+      toast.error("Lỗi đọc file Excel");
+    }
+  };
+
+  const downloadSampleExcel = () => {
+    const data = [
+      ["email"],
+      ["example1@gmail.com"],
+      ["example2@gmail.com"],
+      ["example3@fpt.edu.vn"],
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Emails");
+    XLSX.writeFile(wb, "mau-email-ngoai.xlsx");
+  };
 
   useEffect(() => {
     loadMembers();
@@ -193,12 +258,14 @@ const ClubEmail = () => {
   const handleSend = async () => {
     if (!subject.trim()) return toast.error("Vui lòng nhập tiêu đề email");
     if (!body.trim()) return toast.error("Vui lòng nhập nội dung email");
-    if (selectedMembers.length === 0) return toast.error("Vui lòng chọn ít nhất 1 người nhận");
+    const emails = mode === "internal"
+      ? selectedMembers.map((m) => m.email!)
+      : externalEmails;
+    if (emails.length === 0) return toast.error("Vui lòng chọn/nhập ít nhất 1 người nhận");
 
     setSending(true);
     setSendResult(null);
     try {
-      const emails = selectedMembers.map((m) => m.email!);
       const { data, error } = await supabase.functions.invoke("send-club-email", {
         body: {
           subject: subject.trim(),
@@ -221,6 +288,8 @@ const ClubEmail = () => {
     }
   };
 
+  const recipientCount = mode === "internal" ? selectedMembers.length : externalEmails.length;
+
   return (
     <SidebarProvider defaultOpen={false}>
       <div className="min-h-screen w-full flex">
@@ -232,9 +301,20 @@ const ClubEmail = () => {
               <h1 className="text-2xl font-bold">Email nội bộ CLB</h1>
             </div>
 
-            {/* Filters */}
-            <Card>
-              <CardHeader className="pb-3 cursor-pointer" onClick={() => setShowFilters(!showFilters)}>
+            <Tabs value={mode} onValueChange={(v) => setMode(v as "internal" | "external")}>
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="internal" className="gap-2">
+                  <Users className="h-4 w-4" /> Thành viên CLB
+                </TabsTrigger>
+                <TabsTrigger value="external" className="gap-2">
+                  <UserPlus className="h-4 w-4" /> Email ngoài
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="internal" className="mt-4">
+                {/* Filters */}
+                <Card>
+                  <CardHeader className="pb-3 cursor-pointer" onClick={() => setShowFilters(!showFilters)}>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base flex items-center gap-2">
                     <Filter className="h-4 w-4" /> Lọc thành viên
