@@ -475,6 +475,108 @@ const ClubEmail = () => {
                 </CardContent>
               )}
             </Card>
+              </TabsContent>
+
+              <TabsContent value="external" className="mt-4">
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <UserPlus className="h-4 w-4" /> Email ngoài
+                      <Badge variant="secondary" className="ml-2">
+                        {externalEmails.length} email
+                      </Badge>
+                    </CardTitle>
+                    <CardDescription>
+                      Nhập email thủ công (cách nhau bởi dấu phẩy, dấu cách hoặc xuống dòng) hoặc tải lên file Excel.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => document.getElementById("excel-upload-input")?.click()}
+                      >
+                        <Upload className="h-4 w-4 mr-2" /> Tải file Excel
+                      </Button>
+                      <input
+                        id="excel-upload-input"
+                        type="file"
+                        accept=".xlsx,.xls,.csv"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleExcelUpload(f);
+                          e.target.value = "";
+                        }}
+                      />
+                      <Button variant="outline" size="sm" onClick={downloadSampleExcel}>
+                        <Download className="h-4 w-4 mr-2" /> Tải file mẫu
+                      </Button>
+                      {externalEmails.length > 0 && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setExternalEmails([])}
+                          className="text-red-400 hover:text-red-300"
+                        >
+                          <X className="h-4 w-4 mr-2" /> Xoá tất cả
+                        </Button>
+                      )}
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label className="text-xs">Nhập email thủ công</Label>
+                      <div className="flex gap-2">
+                        <Textarea
+                          placeholder="vd: a@gmail.com, b@gmail.com&#10;c@fpt.edu.vn"
+                          value={externalInput}
+                          onChange={(e) => setExternalInput(e.target.value)}
+                          rows={3}
+                          className="resize-y flex-1"
+                        />
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            addExternalEmails(externalInput);
+                            setExternalInput("");
+                          }}
+                          disabled={!externalInput.trim()}
+                        >
+                          Thêm
+                        </Button>
+                      </div>
+                    </div>
+
+                    {externalEmails.length > 0 && (
+                      <div className="space-y-1">
+                        <Label className="text-xs">Danh sách người nhận ({externalEmails.length})</Label>
+                        <ScrollArea className="max-h-48 rounded-lg border border-input bg-white/5 p-2">
+                          <div className="flex flex-wrap gap-1.5">
+                            {externalEmails.map((email) => (
+                              <Badge
+                                key={email}
+                                variant="outline"
+                                className="text-xs gap-1 pr-1"
+                              >
+                                {email}
+                                <button
+                                  type="button"
+                                  onClick={() => setExternalEmails((prev) => prev.filter((e) => e !== email))}
+                                  className="hover:text-red-400 ml-0.5"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              </Badge>
+                            ))}
+                          </div>
+                        </ScrollArea>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
 
             {/* Compose */}
             <Card>
@@ -483,7 +585,7 @@ const ClubEmail = () => {
                   <Send className="h-4 w-4" /> Soạn email
                 </CardTitle>
                 <CardDescription>
-                  Email sẽ được gửi từ tài khoản SMTP đã cấu hình. Đã chọn {selectedMembers.length} người nhận.
+                  Email sẽ được gửi từ tài khoản SMTP đã cấu hình. Đã chọn {recipientCount} người nhận.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -516,13 +618,13 @@ const ClubEmail = () => {
                   </Button>
                   <Button
                     onClick={handleSend}
-                    disabled={sending || selectedMembers.length === 0 || !subject.trim() || !body.trim()}
+                    disabled={sending || recipientCount === 0 || !subject.trim() || !body.trim()}
                     className="bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700"
                   >
                     {sending ? (
                       <><FancySpinner className="h-4 w-4 mr-2" /> Đang gửi...</>
                     ) : (
-                      <><Send className="h-4 w-4 mr-2" /> Gửi email ({selectedMembers.length} người)</>
+                      <><Send className="h-4 w-4 mr-2" /> Gửi email ({recipientCount} người)</>
                     )}
                   </Button>
                 </div>
