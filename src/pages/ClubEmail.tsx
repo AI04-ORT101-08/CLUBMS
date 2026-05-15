@@ -664,8 +664,8 @@ const ClubEmail = () => {
                       </div>
                       <div className="flex-1">
                         <p className="font-medium text-sm">Đang gửi {sendTotal} email...</p>
-                        <div className="mt-2">
-                          <Progress value={undefined} className="h-2 bg-white/10 [&>div]:bg-gradient-to-r [&>div]:from-pink-400 [&>div]:to-rose-400 animate-pulse" />
+                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
+                          <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 animate-[slide-in-right_1.5s_ease-in-out_infinite]" style={{ animationDirection: 'alternate' }} />
                         </div>
                       </div>
                     </div>
