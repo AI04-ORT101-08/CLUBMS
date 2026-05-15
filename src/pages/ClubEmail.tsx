@@ -271,6 +271,9 @@ const ClubEmail = () => {
 
     setSending(true);
     setSendResult(null);
+    setSendTotal(emails.length);
+    setAnimatedSent(0);
+    setAnimatedFailed(0);
     try {
       const { data, error } = await supabase.functions.invoke("send-club-email", {
         body: {
@@ -280,7 +283,24 @@ const ClubEmail = () => {
         },
       });
       if (error) throw error;
-      setSendResult({ sent: data?.sent || 0, failed: data?.failed || 0 });
+      const result = { sent: data?.sent || 0, failed: data?.failed || 0 };
+      setSendResult(result);
+      // Count-up animation
+      const duration = 800;
+      const steps = 30;
+      const interval = duration / steps;
+      let step = 0;
+      const timer = setInterval(() => {
+        step++;
+        const progress = step / steps;
+        setAnimatedSent(Math.round(result.sent * progress));
+        setAnimatedFailed(Math.round(result.failed * progress));
+        if (step >= steps) {
+          clearInterval(timer);
+          setAnimatedSent(result.sent);
+          setAnimatedFailed(result.failed);
+        }
+      }, interval);
       if (data?.sent > 0) {
         toast.success(`Đã gửi thành công ${data.sent} email!`);
       }
