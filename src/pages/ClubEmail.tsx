@@ -21,6 +21,7 @@ import { FancySpinner } from "@/components/FancySpinner";
 import { useAuth } from "@/contexts/AuthContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Progress } from "@/components/ui/progress";
 import * as XLSX from "xlsx";
 
 const DEPARTMENTS = ["content", "design", "media", "nhân sự", "tài chính"];
