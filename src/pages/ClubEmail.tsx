@@ -68,6 +68,11 @@ const ClubEmail = () => {
   // Result
   const [sendResult, setSendResult] = useState<{ sent: number; failed: number } | null>(null);
 
+  // Animated count-up for result
+  const [animatedSent, setAnimatedSent] = useState(0);
+  const [animatedFailed, setAnimatedFailed] = useState(0);
+  const [sendTotal, setSendTotal] = useState(0);
+
   // Mode: internal (members) or external (custom emails)
   const [mode, setMode] = useState<"internal" | "external">("internal");
   const [externalEmails, setExternalEmails] = useState<string[]>([]);
