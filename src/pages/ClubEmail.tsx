@@ -16,10 +16,12 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Mail, Send, Search, Users, Filter, Eye, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
-import { Wallet } from "lucide-react";
+import { Wallet, Upload, Download, X, UserPlus } from "lucide-react";
 import { FancySpinner } from "@/components/FancySpinner";
 import { useAuth } from "@/contexts/AuthContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import * as XLSX from "xlsx";
 
 const DEPARTMENTS = ["content", "design", "media", "nhân sự", "tài chính"];
 const KHOA_OPTIONS = ["K17", "K18", "K19", "K20", "K21"];
@@ -64,6 +66,69 @@ const ClubEmail = () => {
 
   // Result
   const [sendResult, setSendResult] = useState<{ sent: number; failed: number } | null>(null);
+
+  // Mode: internal (members) or external (custom emails)
+  const [mode, setMode] = useState<"internal" | "external">("internal");
+  const [externalEmails, setExternalEmails] = useState<string[]>([]);
+  const [externalInput, setExternalInput] = useState("");
+
+  const isValidEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+  const addExternalEmails = (raw: string) => {
+    const parts = raw
+      .split(/[\s,;\n]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const valid: string[] = [];
+    const invalid: string[] = [];
+    for (const p of parts) {
+      if (isValidEmail(p)) valid.push(p.toLowerCase());
+      else invalid.push(p);
+    }
+    setExternalEmails((prev) => Array.from(new Set([...prev, ...valid])));
+    if (invalid.length > 0) toast.error(`Bỏ qua ${invalid.length} email không hợp lệ`);
+    if (valid.length > 0) toast.success(`Đã thêm ${valid.length} email`);
+  };
+
+  const handleExcelUpload = async (file: File) => {
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json<any>(sheet, { header: 1 });
+      const emails: string[] = [];
+      for (const row of rows) {
+        if (!row) continue;
+        for (const cell of row as any[]) {
+          if (typeof cell === "string" && isValidEmail(cell.trim())) {
+            emails.push(cell.trim().toLowerCase());
+          }
+        }
+      }
+      if (emails.length === 0) {
+        toast.error("Không tìm thấy email hợp lệ trong file");
+        return;
+      }
+      setExternalEmails((prev) => Array.from(new Set([...prev, ...emails])));
+      toast.success(`Đã nhập ${emails.length} email từ file`);
+    } catch (err) {
+      console.error(err);
+      toast.error("Lỗi đọc file Excel");
+    }
+  };
+
+  const downloadSampleExcel = () => {
+    const data = [
+      ["email"],
+      ["example1@gmail.com"],
+      ["example2@gmail.com"],
+      ["example3@fpt.edu.vn"],
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Emails");
+    XLSX.writeFile(wb, "mau-email-ngoai.xlsx");
+  };
 
   useEffect(() => {
     loadMembers();
@@ -193,12 +258,14 @@ const ClubEmail = () => {
   const handleSend = async () => {
     if (!subject.trim()) return toast.error("Vui lòng nhập tiêu đề email");
     if (!body.trim()) return toast.error("Vui lòng nhập nội dung email");
-    if (selectedMembers.length === 0) return toast.error("Vui lòng chọn ít nhất 1 người nhận");
+    const emails = mode === "internal"
+      ? selectedMembers.map((m) => m.email!)
+      : externalEmails;
+    if (emails.length === 0) return toast.error("Vui lòng chọn/nhập ít nhất 1 người nhận");
 
     setSending(true);
     setSendResult(null);
     try {
-      const emails = selectedMembers.map((m) => m.email!);
       const { data, error } = await supabase.functions.invoke("send-club-email", {
         body: {
           subject: subject.trim(),
@@ -221,6 +288,8 @@ const ClubEmail = () => {
     }
   };
 
+  const recipientCount = mode === "internal" ? selectedMembers.length : externalEmails.length;
+
   return (
     <SidebarProvider defaultOpen={false}>
       <div className="min-h-screen w-full flex">
@@ -232,9 +301,20 @@ const ClubEmail = () => {
               <h1 className="text-2xl font-bold">Email nội bộ CLB</h1>
             </div>
 
-            {/* Filters */}
-            <Card>
-              <CardHeader className="pb-3 cursor-pointer" onClick={() => setShowFilters(!showFilters)}>
+            <Tabs value={mode} onValueChange={(v) => setMode(v as "internal" | "external")}>
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="internal" className="gap-2">
+                  <Users className="h-4 w-4" /> Thành viên CLB
+                </TabsTrigger>
+                <TabsTrigger value="external" className="gap-2">
+                  <UserPlus className="h-4 w-4" /> Email ngoài
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="internal" className="mt-4">
+                {/* Filters */}
+                <Card>
+                  <CardHeader className="pb-3 cursor-pointer" onClick={() => setShowFilters(!showFilters)}>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base flex items-center gap-2">
                     <Filter className="h-4 w-4" /> Lọc thành viên
@@ -395,6 +475,108 @@ const ClubEmail = () => {
                 </CardContent>
               )}
             </Card>
+              </TabsContent>
+
+              <TabsContent value="external" className="mt-4">
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <UserPlus className="h-4 w-4" /> Email ngoài
+                      <Badge variant="secondary" className="ml-2">
+                        {externalEmails.length} email
+                      </Badge>
+                    </CardTitle>
+                    <CardDescription>
+                      Nhập email thủ công (cách nhau bởi dấu phẩy, dấu cách hoặc xuống dòng) hoặc tải lên file Excel.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => document.getElementById("excel-upload-input")?.click()}
+                      >
+                        <Upload className="h-4 w-4 mr-2" /> Tải file Excel
+                      </Button>
+                      <input
+                        id="excel-upload-input"
+                        type="file"
+                        accept=".xlsx,.xls,.csv"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleExcelUpload(f);
+                          e.target.value = "";
+                        }}
+                      />
+                      <Button variant="outline" size="sm" onClick={downloadSampleExcel}>
+                        <Download className="h-4 w-4 mr-2" /> Tải file mẫu
+                      </Button>
+                      {externalEmails.length > 0 && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setExternalEmails([])}
+                          className="text-red-400 hover:text-red-300"
+                        >
+                          <X className="h-4 w-4 mr-2" /> Xoá tất cả
+                        </Button>
+                      )}
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label className="text-xs">Nhập email thủ công</Label>
+                      <div className="flex gap-2">
+                        <Textarea
+                          placeholder="vd: a@gmail.com, b@gmail.com&#10;c@fpt.edu.vn"
+                          value={externalInput}
+                          onChange={(e) => setExternalInput(e.target.value)}
+                          rows={3}
+                          className="resize-y flex-1"
+                        />
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            addExternalEmails(externalInput);
+                            setExternalInput("");
+                          }}
+                          disabled={!externalInput.trim()}
+                        >
+                          Thêm
+                        </Button>
+                      </div>
+                    </div>
+
+                    {externalEmails.length > 0 && (
+                      <div className="space-y-1">
+                        <Label className="text-xs">Danh sách người nhận ({externalEmails.length})</Label>
+                        <ScrollArea className="max-h-48 rounded-lg border border-input bg-white/5 p-2">
+                          <div className="flex flex-wrap gap-1.5">
+                            {externalEmails.map((email) => (
+                              <Badge
+                                key={email}
+                                variant="outline"
+                                className="text-xs gap-1 pr-1"
+                              >
+                                {email}
+                                <button
+                                  type="button"
+                                  onClick={() => setExternalEmails((prev) => prev.filter((e) => e !== email))}
+                                  className="hover:text-red-400 ml-0.5"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              </Badge>
+                            ))}
+                          </div>
+                        </ScrollArea>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
 
             {/* Compose */}
             <Card>
@@ -403,7 +585,7 @@ const ClubEmail = () => {
                   <Send className="h-4 w-4" /> Soạn email
                 </CardTitle>
                 <CardDescription>
-                  Email sẽ được gửi từ tài khoản SMTP đã cấu hình. Đã chọn {selectedMembers.length} người nhận.
+                  Email sẽ được gửi từ tài khoản SMTP đã cấu hình. Đã chọn {recipientCount} người nhận.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -436,13 +618,13 @@ const ClubEmail = () => {
                   </Button>
                   <Button
                     onClick={handleSend}
-                    disabled={sending || selectedMembers.length === 0 || !subject.trim() || !body.trim()}
+                    disabled={sending || recipientCount === 0 || !subject.trim() || !body.trim()}
                     className="bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700"
                   >
                     {sending ? (
                       <><FancySpinner className="h-4 w-4 mr-2" /> Đang gửi...</>
                     ) : (
-                      <><Send className="h-4 w-4 mr-2" /> Gửi email ({selectedMembers.length} người)</>
+                      <><Send className="h-4 w-4 mr-2" /> Gửi email ({recipientCount} người)</>
                     )}
                   </Button>
                 </div>
