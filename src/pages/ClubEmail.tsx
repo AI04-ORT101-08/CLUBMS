@@ -21,6 +21,7 @@ import { FancySpinner } from "@/components/FancySpinner";
 import { useAuth } from "@/contexts/AuthContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+
 import * as XLSX from "xlsx";
 
 const DEPARTMENTS = ["content", "design", "media", "nhân sự", "tài chính"];
@@ -66,6 +67,11 @@ const ClubEmail = () => {
 
   // Result
   const [sendResult, setSendResult] = useState<{ sent: number; failed: number } | null>(null);
+
+  // Animated count-up for result
+  const [animatedSent, setAnimatedSent] = useState(0);
+  const [animatedFailed, setAnimatedFailed] = useState(0);
+  const [sendTotal, setSendTotal] = useState(0);
 
   // Mode: internal (members) or external (custom emails)
   const [mode, setMode] = useState<"internal" | "external">("internal");
@@ -265,6 +271,9 @@ const ClubEmail = () => {
 
     setSending(true);
     setSendResult(null);
+    setSendTotal(emails.length);
+    setAnimatedSent(0);
+    setAnimatedFailed(0);
     try {
       const { data, error } = await supabase.functions.invoke("send-club-email", {
         body: {
@@ -274,7 +283,24 @@ const ClubEmail = () => {
         },
       });
       if (error) throw error;
-      setSendResult({ sent: data?.sent || 0, failed: data?.failed || 0 });
+      const result = { sent: data?.sent || 0, failed: data?.failed || 0 };
+      setSendResult(result);
+      // Count-up animation
+      const duration = 800;
+      const steps = 30;
+      const interval = duration / steps;
+      let step = 0;
+      const timer = setInterval(() => {
+        step++;
+        const progress = step / steps;
+        setAnimatedSent(Math.round(result.sent * progress));
+        setAnimatedFailed(Math.round(result.failed * progress));
+        if (step >= steps) {
+          clearInterval(timer);
+          setAnimatedSent(result.sent);
+          setAnimatedFailed(result.failed);
+        }
+      }, interval);
       if (data?.sent > 0) {
         toast.success(`Đã gửi thành công ${data.sent} email!`);
       }
@@ -629,16 +655,33 @@ const ClubEmail = () => {
                   </Button>
                 </div>
 
+                {/* Loading Animation */}
+                {sending && (
+                  <div className="rounded-lg border border-pink-500/30 bg-gradient-to-r from-pink-500/10 to-rose-500/10 p-4 mt-3 animate-fade-in">
+                    <div className="flex items-center gap-3">
+                      <div className="relative">
+                        <div className="h-10 w-10 rounded-full border-2 border-pink-400/30 border-t-pink-400 animate-spin" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-medium text-sm">Đang gửi {sendTotal} email...</p>
+                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
+                          <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 animate-[slide-in-right_1.5s_ease-in-out_infinite]" style={{ animationDirection: 'alternate' }} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {sendResult && (
-                  <div className="rounded-lg border border-white/10 p-4 mt-3">
+                  <div className="rounded-lg border border-white/10 p-4 mt-3 animate-scale-in">
                     <div className="flex items-center gap-2 text-green-400">
                       <CheckCircle2 className="h-5 w-5" />
                       <span className="font-medium">Kết quả gửi email</span>
                     </div>
                     <div className="mt-2 text-sm space-y-1">
-                      <p>✅ Gửi thành công: <strong>{sendResult.sent}</strong></p>
+                      <p>✅ Gửi thành công: <strong className="text-lg text-green-400">{animatedSent}</strong></p>
                       {sendResult.failed > 0 && (
-                        <p className="text-red-400">❌ Thất bại: <strong>{sendResult.failed}</strong></p>
+                        <p className="text-red-400">❌ Thất bại: <strong className="text-lg">{animatedFailed}</strong></p>
                       )}
                     </div>
                   </div>
