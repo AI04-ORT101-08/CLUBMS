@@ -655,16 +655,33 @@ const ClubEmail = () => {
                   </Button>
                 </div>
 
+                {/* Loading Animation */}
+                {sending && (
+                  <div className="rounded-lg border border-pink-500/30 bg-gradient-to-r from-pink-500/10 to-rose-500/10 p-4 mt-3 animate-fade-in">
+                    <div className="flex items-center gap-3">
+                      <div className="relative">
+                        <div className="h-10 w-10 rounded-full border-2 border-pink-400/30 border-t-pink-400 animate-spin" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-medium text-sm">Đang gửi {sendTotal} email...</p>
+                        <div className="mt-2">
+                          <Progress value={undefined} className="h-2 bg-white/10 [&>div]:bg-gradient-to-r [&>div]:from-pink-400 [&>div]:to-rose-400 animate-pulse" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {sendResult && (
-                  <div className="rounded-lg border border-white/10 p-4 mt-3">
+                  <div className="rounded-lg border border-white/10 p-4 mt-3 animate-scale-in">
                     <div className="flex items-center gap-2 text-green-400">
                       <CheckCircle2 className="h-5 w-5" />
                       <span className="font-medium">Kết quả gửi email</span>
                     </div>
                     <div className="mt-2 text-sm space-y-1">
-                      <p>✅ Gửi thành công: <strong>{sendResult.sent}</strong></p>
+                      <p>✅ Gửi thành công: <strong className="text-lg text-green-400">{animatedSent}</strong></p>
                       {sendResult.failed > 0 && (
-                        <p className="text-red-400">❌ Thất bại: <strong>{sendResult.failed}</strong></p>
+                        <p className="text-red-400">❌ Thất bại: <strong className="text-lg">{animatedFailed}</strong></p>
                       )}
                     </div>
                   </div>
