@@ -577,6 +577,7 @@ const Events = () => {
       code_marker_color: (event as any).ticket_code_marker_color || "#00FF00",
       template_setup_mode: ((event as any).template_setup_mode as "color" | "manual") || "color",
       fpt_ticket_quota: (event as any).fpt_ticket_quota?.toString() || "",
+      online_payment_enabled: (event as any).online_payment_enabled !== false,
       kiosk_enabled: (event as any).kiosk_enabled || false,
       kiosk_password: "",
       kiosk_price: (event as any).kiosk_price?.toString() || "",
