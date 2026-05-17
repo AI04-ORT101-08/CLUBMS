@@ -486,6 +486,7 @@ const Events = () => {
       code_marker_color: "#00FF00",
       template_setup_mode: "color",
       fpt_ticket_quota: "",
+      online_payment_enabled: true,
       kiosk_enabled: false,
       kiosk_password: "",
       kiosk_price: "",
