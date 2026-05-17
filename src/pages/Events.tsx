@@ -377,6 +377,7 @@ const Events = () => {
           template_styles: templateStyles ? JSON.parse(JSON.stringify(templateStyles)) : null,
           thumbnail_url,
           fpt_ticket_quota: updates.fpt_ticket_quota ? parseInt(updates.fpt_ticket_quota) : null,
+          online_payment_enabled: updates.online_payment_enabled,
           kiosk_enabled: updates.kiosk_enabled,
           kiosk_password_hash: updates.kiosk_enabled && updates.kiosk_password ? updates.kiosk_password : ((editingEvent as any)?.kiosk_password_hash ?? null),
           kiosk_price: updates.kiosk_enabled && updates.kiosk_price ? parseFloat(updates.kiosk_price) : null,
