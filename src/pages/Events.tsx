@@ -1025,12 +1025,24 @@ const Events = () => {
             {events?.map((event) => (
               <Card key={event.id}>
                 <CardHeader>
-                  <div className="flex justify-between items-start">
+                    <div className="flex justify-between items-start">
                     <div className="flex-1">
                       <CardTitle className="mb-2">{event.title}</CardTitle>
-                      <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(event.status)}`}>
-                        {getStatusLabel(event.status)}
-                      </span>
+                      <div className="flex flex-wrap gap-1.5 mb-1">
+                        <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(event.status)}`}>
+                          {getStatusLabel(event.status)}
+                        </span>
+                        {(event as any).online_payment_enabled !== false && (
+                          <span className="inline-block px-2 py-1 rounded-full text-xs font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                            Online
+                          </span>
+                        )}
+                        {(event as any).kiosk_enabled && (
+                          <span className="inline-block px-2 py-1 rounded-full text-xs font-medium bg-pink-500/20 text-pink-400 border border-pink-500/30">
+                            Kiosk
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <div className="flex gap-2">
                       <Button 
