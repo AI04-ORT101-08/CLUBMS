@@ -741,6 +741,44 @@ const Events = () => {
                     />
                   </div>
 
+                  {/* Payment Mode Toggles */}
+                  <div className="space-y-3 rounded-lg border border-white/10 p-3 bg-white/5">
+                    <Label className="text-sm font-medium flex items-center gap-2">
+                      <Settings2 className="h-4 w-4" /> Phương thức thanh toán
+                    </Label>
+                    <p className="text-xs text-muted-foreground">Bật/tắt các kênh thanh toán cho sự kiện này.</p>
+                    <div className="flex items-center justify-between rounded-lg border border-white/10 p-3">
+                      <div className="flex items-center gap-2">
+                        <div className="h-8 w-8 rounded-lg bg-blue-500/15 flex items-center justify-center">
+                          <ExternalLink className="h-4 w-4 text-blue-400" />
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium cursor-pointer">Thanh toán online</Label>
+                          <p className="text-xs text-muted-foreground">QR SePay, thẻ ngân hàng</p>
+                        </div>
+                      </div>
+                      <Switch
+                        checked={formData.online_payment_enabled}
+                        onCheckedChange={(checked) => setFormData({ ...formData, online_payment_enabled: checked })}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between rounded-lg border border-white/10 p-3">
+                      <div className="flex items-center gap-2">
+                        <div className="h-8 w-8 rounded-lg bg-pink-500/15 flex items-center justify-center">
+                          <Monitor className="h-4 w-4 text-pink-400" />
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium cursor-pointer">Thanh toán Kiosk</Label>
+                          <p className="text-xs text-muted-foreground">Bán vé tại quầy, QR/cash</p>
+                        </div>
+                      </div>
+                      <Switch
+                        checked={formData.kiosk_enabled}
+                        onCheckedChange={(checked) => setFormData({ ...formData, kiosk_enabled: checked })}
+                      />
+                    </div>
+                  </div>
+
                   <div className="space-y-2">
                     <div className="flex items-center space-x-2">
                       <Checkbox
