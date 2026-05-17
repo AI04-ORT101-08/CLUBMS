@@ -408,6 +408,7 @@ export type Database = {
           kiosk_ticket_template_url: string | null
           location: string | null
           max_participants: number | null
+          online_payment_enabled: boolean
           qr_position: Json | null
           status: string
           template_setup_mode: string | null
@@ -441,6 +442,7 @@ export type Database = {
           kiosk_ticket_template_url?: string | null
           location?: string | null
           max_participants?: number | null
+          online_payment_enabled?: boolean
           qr_position?: Json | null
           status?: string
           template_setup_mode?: string | null
@@ -474,6 +476,7 @@ export type Database = {
           kiosk_ticket_template_url?: string | null
           location?: string | null
           max_participants?: number | null
+          online_payment_enabled?: boolean
           qr_position?: Json | null
           status?: string
           template_setup_mode?: string | null

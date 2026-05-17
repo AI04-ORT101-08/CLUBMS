@@ -85,6 +85,7 @@ const Events = () => {
     code_marker_color: "#00FF00",
     template_setup_mode: "color" as "color" | "manual",
     fpt_ticket_quota: "",
+    online_payment_enabled: true,
     kiosk_enabled: false,
     kiosk_password: "",
     kiosk_price: "",
@@ -270,6 +271,7 @@ const Events = () => {
           template_styles: templateStyles ? JSON.parse(JSON.stringify(templateStyles)) : null,
           thumbnail_url,
           fpt_ticket_quota: newEvent.fpt_ticket_quota ? parseInt(newEvent.fpt_ticket_quota) : null,
+          online_payment_enabled: newEvent.online_payment_enabled,
           kiosk_enabled: newEvent.kiosk_enabled,
           kiosk_password_hash: newEvent.kiosk_enabled && newEvent.kiosk_password ? newEvent.kiosk_password : null,
           kiosk_price: newEvent.kiosk_enabled && newEvent.kiosk_price ? parseFloat(newEvent.kiosk_price) : null,
@@ -375,6 +377,7 @@ const Events = () => {
           template_styles: templateStyles ? JSON.parse(JSON.stringify(templateStyles)) : null,
           thumbnail_url,
           fpt_ticket_quota: updates.fpt_ticket_quota ? parseInt(updates.fpt_ticket_quota) : null,
+          online_payment_enabled: updates.online_payment_enabled,
           kiosk_enabled: updates.kiosk_enabled,
           kiosk_password_hash: updates.kiosk_enabled && updates.kiosk_password ? updates.kiosk_password : ((editingEvent as any)?.kiosk_password_hash ?? null),
           kiosk_price: updates.kiosk_enabled && updates.kiosk_price ? parseFloat(updates.kiosk_price) : null,
@@ -485,6 +488,7 @@ const Events = () => {
       code_marker_color: "#00FF00",
       template_setup_mode: "color",
       fpt_ticket_quota: "",
+      online_payment_enabled: true,
       kiosk_enabled: false,
       kiosk_password: "",
       kiosk_price: "",
@@ -575,6 +579,7 @@ const Events = () => {
       code_marker_color: (event as any).ticket_code_marker_color || "#00FF00",
       template_setup_mode: ((event as any).template_setup_mode as "color" | "manual") || "color",
       fpt_ticket_quota: (event as any).fpt_ticket_quota?.toString() || "",
+      online_payment_enabled: (event as any).online_payment_enabled !== false,
       kiosk_enabled: (event as any).kiosk_enabled || false,
       kiosk_password: "",
       kiosk_price: (event as any).kiosk_price?.toString() || "",
@@ -734,6 +739,44 @@ const Events = () => {
                       placeholder="Nhập giá vé"
                       required
                     />
+                  </div>
+
+                  {/* Payment Mode Toggles */}
+                  <div className="space-y-3 rounded-lg border border-white/10 p-3 bg-white/5">
+                    <Label className="text-sm font-medium flex items-center gap-2">
+                      <Settings2 className="h-4 w-4" /> Phương thức thanh toán
+                    </Label>
+                    <p className="text-xs text-muted-foreground">Bật/tắt các kênh thanh toán cho sự kiện này.</p>
+                    <div className="flex items-center justify-between rounded-lg border border-white/10 p-3">
+                      <div className="flex items-center gap-2">
+                        <div className="h-8 w-8 rounded-lg bg-blue-500/15 flex items-center justify-center">
+                          <ExternalLink className="h-4 w-4 text-blue-400" />
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium cursor-pointer">Thanh toán online</Label>
+                          <p className="text-xs text-muted-foreground">QR SePay, thẻ ngân hàng</p>
+                        </div>
+                      </div>
+                      <Switch
+                        checked={formData.online_payment_enabled}
+                        onCheckedChange={(checked) => setFormData({ ...formData, online_payment_enabled: checked })}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between rounded-lg border border-white/10 p-3">
+                      <div className="flex items-center gap-2">
+                        <div className="h-8 w-8 rounded-lg bg-pink-500/15 flex items-center justify-center">
+                          <Monitor className="h-4 w-4 text-pink-400" />
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium cursor-pointer">Thanh toán Kiosk</Label>
+                          <p className="text-xs text-muted-foreground">Bán vé tại quầy, QR/cash</p>
+                        </div>
+                      </div>
+                      <Switch
+                        checked={formData.kiosk_enabled}
+                        onCheckedChange={(checked) => setFormData({ ...formData, kiosk_enabled: checked })}
+                      />
+                    </div>
                   </div>
 
                   <div className="space-y-2">
@@ -982,12 +1025,24 @@ const Events = () => {
             {events?.map((event) => (
               <Card key={event.id}>
                 <CardHeader>
-                  <div className="flex justify-between items-start">
+                    <div className="flex justify-between items-start">
                     <div className="flex-1">
                       <CardTitle className="mb-2">{event.title}</CardTitle>
-                      <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(event.status)}`}>
-                        {getStatusLabel(event.status)}
-                      </span>
+                      <div className="flex flex-wrap gap-1.5 mb-1">
+                        <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(event.status)}`}>
+                          {getStatusLabel(event.status)}
+                        </span>
+                        {(event as any).online_payment_enabled !== false && (
+                          <span className="inline-block px-2 py-1 rounded-full text-xs font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                            Online
+                          </span>
+                        )}
+                        {(event as any).kiosk_enabled && (
+                          <span className="inline-block px-2 py-1 rounded-full text-xs font-medium bg-pink-500/20 text-pink-400 border border-pink-500/30">
+                            Kiosk
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <div className="flex gap-2">
                       <Button 
