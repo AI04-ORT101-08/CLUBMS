@@ -86,7 +86,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
 
       if (r.payment_method === "manual") {
         manualTickets += ticketCount;
-      } else if (r.payment_method === "fpt_student") {
+      } else if (["fpt_student", "fpt_student_paid"].includes(r.payment_method)) {
         fptTickets += ticketCount;
       } else {
         // SePay/kiosk/sepay-default: phân loại từng vé theo flag is_fpt_student (nếu có lẫn)
@@ -104,7 +104,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
 
     // Chỉ đếm người mua từ đơn đăng ký thường (loại trừ FPT student & manual),
     // unique theo user_id (fallback email) để tránh trùng khi 1 người mua nhiều đơn
-    const normalPaid = paid.filter((r: any) => r.payment_method !== "manual" && r.payment_method !== "fpt_student");
+    const normalPaid = paid.filter((r: any) => r.payment_method !== "manual" && !["fpt_student", "fpt_student_paid"].includes(r.payment_method));
     const uniqueBuyers = new Set(normalPaid.map((r: any) => r.user_id || r.user_email?.toLowerCase()).filter(Boolean));
 
     return {
@@ -220,12 +220,12 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
 
   // Build dữ liệu cho từng tab (giống workbook Excel)
   const buildTabsData = (regs: any[]) => {
-    const fptRegs = regs.filter((r: any) => r.payment_method === "fpt_student");
-    const otherRegs = regs.filter((r: any) => r.payment_method !== "fpt_student");
+    const fptRegs = regs.filter((r: any) => ["fpt_student", "fpt_student_paid"].includes(r.payment_method));
+    const otherRegs = regs.filter((r: any) => !["fpt_student", "fpt_student_paid"].includes(r.payment_method));
     const manualRegs = regs.filter((r: any) => r.payment_method === "manual");
     const sepayRegs = regs.filter(
       (r: any) =>
-        r.payment_method !== "manual" && r.payment_method !== "fpt_student"
+        r.payment_method !== "manual" && !["fpt_student", "fpt_student_paid"].includes(r.payment_method)
     );
 
     // Đếm số VÉ thực tế (không phải số đơn) — fallback về quantity nếu chưa sinh vé
@@ -434,8 +434,8 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
     const wb = new ExcelJS.Workbook();
 
     // Tách dữ liệu theo loại vé
-    const fptRegs = regs.filter((r: any) => r.payment_method === "fpt_student");
-    const otherRegs = regs.filter((r: any) => r.payment_method !== "fpt_student");
+    const fptRegs = regs.filter((r: any) => ["fpt_student", "fpt_student_paid"].includes(r.payment_method));
+    const otherRegs = regs.filter((r: any) => !["fpt_student", "fpt_student_paid"].includes(r.payment_method));
 
     // Overview sheet
     const ws1 = wb.addWorksheet("Tổng quan");
