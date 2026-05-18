@@ -172,13 +172,69 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
 
   const approveMutation = useMutation({
     mutationFn: async (regId: string) => {
-      // Check quota
-      if (fptTicketQuota && approvedCount >= fptTicketQuota) {
-        throw new Error("Đã đạt giới hạn số lượng vé SV FPT");
-      }
-
       const reg = registrations?.find(r => r.id === regId);
       if (!reg) throw new Error("Không tìm thấy đăng ký");
+
+      const isPaid = reg.ticket_type === "paid";
+
+      // Quota check (per ticket type)
+      if (!isPaid) {
+        if (fptTicketQuota && approvedFreeCount >= fptTicketQuota) {
+          throw new Error("Đã đạt giới hạn số lượng vé SV FPT miễn phí");
+        }
+      } else {
+        const paidQuota = eventRow?.fpt_paid_ticket_quota as number | null;
+        if (paidQuota && approvedPaidCount >= paidQuota) {
+          throw new Error("Đã đạt giới hạn số lượng vé SV FPT trả phí");
+        }
+      }
+
+      if (isPaid) {
+        const price = Number(eventRow?.fpt_paid_ticket_price ?? 0);
+        if (!price || price <= 0) {
+          throw new Error("Chưa cấu hình giá vé SV FPT trả phí");
+        }
+
+        // Create a pending event_registration awaiting payment
+        const { data: regData, error: regErr } = await supabase
+          .from("event_registrations")
+          .insert({
+            event_id: eventId,
+            user_name: reg.student_name,
+            user_email: reg.email,
+            quantity: 1,
+            total_amount: price,
+            payment_status: "pending",
+            payment_method: "fpt_student_paid",
+          })
+          .select()
+          .single();
+        if (regErr) throw regErr;
+
+        const paymentToken = crypto.randomUUID();
+
+        const { error: updateErr } = await supabase
+          .from("fpt_student_registrations" as any)
+          .update({
+            status: "approved",
+            approved_by: user?.id,
+            approved_at: new Date().toISOString(),
+            event_registration_id: regData.id,
+            payment_token: paymentToken,
+          })
+          .eq("id", regId);
+        if (updateErr) throw updateErr;
+
+        // Send payment link email
+        try {
+          await supabase.functions.invoke("send-fpt-payment-email", {
+            body: { fptRegistrationId: regId },
+          });
+        } catch (e) {
+          console.warn("Payment email failed:", e);
+        }
+        return;
+      }
 
       // Update status
       const { error: updateErr } = await supabase
@@ -228,9 +284,14 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
         console.warn("Email send failed:", e);
       }
     },
-    onSuccess: () => {
+    onSuccess: (_d, regId) => {
       queryClient.invalidateQueries({ queryKey: ["fpt-registrations", eventId] });
-      toast({ title: "Đã duyệt", description: "Vé đã được tạo và gửi email cho sinh viên" });
+      const reg = registrations?.find(r => r.id === regId);
+      if (reg?.ticket_type === "paid") {
+        toast({ title: "Đã duyệt", description: "Đã gửi email link thanh toán cho sinh viên" });
+      } else {
+        toast({ title: "Đã duyệt", description: "Vé đã được tạo và gửi email cho sinh viên" });
+      }
     },
     onError: (err: Error) => {
       toast({ title: "Lỗi", description: err.message, variant: "destructive" });
