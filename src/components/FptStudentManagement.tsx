@@ -169,16 +169,74 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
   });
 
   const approvedCount = registrations?.filter(r => r.status === "approved").length || 0;
+  const approvedFreeCount = registrations?.filter(r => r.status === "approved" && (r.ticket_type ?? "free") === "free").length || 0;
+  const approvedPaidCount = registrations?.filter(r => r.status === "approved" && r.ticket_type === "paid").length || 0;
 
   const approveMutation = useMutation({
     mutationFn: async (regId: string) => {
-      // Check quota
-      if (fptTicketQuota && approvedCount >= fptTicketQuota) {
-        throw new Error("Đã đạt giới hạn số lượng vé SV FPT");
-      }
-
       const reg = registrations?.find(r => r.id === regId);
       if (!reg) throw new Error("Không tìm thấy đăng ký");
+
+      const isPaid = reg.ticket_type === "paid";
+
+      // Quota check (per ticket type)
+      if (!isPaid) {
+        if (fptTicketQuota && approvedFreeCount >= fptTicketQuota) {
+          throw new Error("Đã đạt giới hạn số lượng vé SV FPT miễn phí");
+        }
+      } else {
+        const paidQuota = eventRow?.fpt_paid_ticket_quota as number | null;
+        if (paidQuota && approvedPaidCount >= paidQuota) {
+          throw new Error("Đã đạt giới hạn số lượng vé SV FPT trả phí");
+        }
+      }
+
+      if (isPaid) {
+        const price = Number(eventRow?.fpt_paid_ticket_price ?? 0);
+        if (!price || price <= 0) {
+          throw new Error("Chưa cấu hình giá vé SV FPT trả phí");
+        }
+
+        // Create a pending event_registration awaiting payment
+        const { data: regData, error: regErr } = await supabase
+          .from("event_registrations")
+          .insert({
+            event_id: eventId,
+            user_name: reg.student_name,
+            user_email: reg.email,
+            quantity: 1,
+            total_amount: price,
+            payment_status: "pending",
+            payment_method: "fpt_student_paid",
+          })
+          .select()
+          .single();
+        if (regErr) throw regErr;
+
+        const paymentToken = crypto.randomUUID();
+
+        const { error: updateErr } = await supabase
+          .from("fpt_student_registrations" as any)
+          .update({
+            status: "approved",
+            approved_by: user?.id,
+            approved_at: new Date().toISOString(),
+            event_registration_id: regData.id,
+            payment_token: paymentToken,
+          })
+          .eq("id", regId);
+        if (updateErr) throw updateErr;
+
+        // Send payment link email
+        try {
+          await supabase.functions.invoke("send-fpt-payment-email", {
+            body: { fptRegistrationId: regId },
+          });
+        } catch (e) {
+          console.warn("Payment email failed:", e);
+        }
+        return;
+      }
 
       // Update status
       const { error: updateErr } = await supabase
@@ -228,9 +286,14 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
         console.warn("Email send failed:", e);
       }
     },
-    onSuccess: () => {
+    onSuccess: (_d, regId) => {
       queryClient.invalidateQueries({ queryKey: ["fpt-registrations", eventId] });
-      toast({ title: "Đã duyệt", description: "Vé đã được tạo và gửi email cho sinh viên" });
+      const reg = registrations?.find(r => r.id === regId);
+      if (reg?.ticket_type === "paid") {
+        toast({ title: "Đã duyệt", description: "Đã gửi email link thanh toán cho sinh viên" });
+      } else {
+        toast({ title: "Đã duyệt", description: "Vé đã được tạo và gửi email cho sinh viên" });
+      }
     },
     onError: (err: Error) => {
       toast({ title: "Lỗi", description: err.message, variant: "destructive" });
@@ -403,7 +466,14 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
               <TableBody>
                 {filtered.map((r: any) => (
                   <TableRow key={r.id}>
-                    <TableCell className="font-medium">{r.student_name}</TableCell>
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-2">
+                        <span>{r.student_name}</span>
+                        {r.ticket_type === "paid" && (
+                          <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-[10px] px-1.5 py-0">Trả phí</Badge>
+                        )}
+                      </div>
+                    </TableCell>
                     <TableCell className="font-mono text-sm">{r.mssv}</TableCell>
                     <TableCell>{r.class_name}</TableCell>
                     <TableCell>{r.khoa}</TableCell>
@@ -440,8 +510,13 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
             {filtered.map((r: any) => (
               <div key={r.id} className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-2">
                 <div className="flex items-start justify-between">
-                  <div className="min-w-0">
-                    <p className="font-medium truncate">{r.student_name}</p>
+                   <div className="min-w-0">
+                     <p className="font-medium truncate flex items-center gap-2">
+                       <span className="truncate">{r.student_name}</span>
+                       {r.ticket_type === "paid" && (
+                         <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-[10px] px-1.5 py-0 shrink-0">Trả phí</Badge>
+                       )}
+                     </p>
                     <p className="text-xs text-muted-foreground">{r.mssv} • {r.class_name} • {r.khoa}</p>
                     <p className="text-xs text-muted-foreground truncate">{r.email}</p>
                   </div>

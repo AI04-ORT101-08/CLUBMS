@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Upload, CheckCircle2, GraduationCap } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, Upload, CheckCircle2, GraduationCap, Mail } from "lucide-react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useIsMobile } from "@/hooks/use-mobile";
 import bgDesktop from "@/assets/bg-desktop.jpg";
@@ -18,6 +18,8 @@ const MSSV_REGEX = /^[A-Za-z]{2}\d{6}$/;
 
 const FptStudentRegisterForm = () => {
   const { eventId } = useParams();
+  const [searchParams] = useSearchParams();
+  const ticketType = searchParams.get("type") === "paid" ? "paid" : "free";
   const { toast } = useToast();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -39,7 +41,7 @@ const FptStudentRegisterForm = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("events")
-        .select("title, event_date, fpt_ticket_quota")
+        .select("title, event_date, fpt_ticket_quota, fpt_paid_ticket_price, fpt_paid_ticket_quota")
         .eq("id", eventId)
         .single();
       if (error) throw error;
@@ -49,20 +51,24 @@ const FptStudentRegisterForm = () => {
   });
 
   const { data: fptApprovedCount } = useQuery({
-    queryKey: ["fpt-approved-count", eventId],
+    queryKey: ["fpt-approved-count", eventId, ticketType],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("fpt_student_registrations")
         .select("id")
         .eq("event_id", eventId!)
-        .eq("status", "approved");
+        .eq("status", "approved")
+        .eq("ticket_type", ticketType);
       if (error) throw error;
       return data.length;
     },
     enabled: !!eventId,
   });
 
-  const fptQuota = (event as any)?.fpt_ticket_quota as number | null;
+  const fptQuota = ticketType === "paid"
+    ? ((event as any)?.fpt_paid_ticket_quota as number | null)
+    : ((event as any)?.fpt_ticket_quota as number | null);
+  const paidPrice = (event as any)?.fpt_paid_ticket_price as number | null;
   const fptRemaining = fptQuota != null ? Math.max(0, fptQuota - (fptApprovedCount || 0)) : null;
 
   const errors = useMemo(() => {
@@ -105,7 +111,7 @@ const FptStudentRegisterForm = () => {
       // Check duplicate MSSV
       const { data: existing } = await supabase
         .from("fpt_student_registrations")
-        .select("id, status")
+        .select("id, status, ticket_type")
         .eq("event_id", eventId)
         .eq("mssv", mssv.trim().toUpperCase())
         .maybeSingle();
@@ -136,6 +142,7 @@ const FptStudentRegisterForm = () => {
           khoa: khoa.trim(),
           email: email.trim().toLowerCase(),
           student_doc_url: filePath,
+          ticket_type: ticketType,
         });
       if (insertErr) throw insertErr;
 
@@ -158,8 +165,15 @@ const FptStudentRegisterForm = () => {
             </div>
             <h2 className="text-xl font-bold text-white">Đăng ký thành công!</h2>
             <p className="text-white/70 text-sm">
-              Thông tin của bạn đã được gửi đi. Vui lòng chờ ban tổ chức xác nhận. 
-              Bạn sẽ nhận được email khi vé được duyệt.
+              Thông tin của bạn đã được gửi đi. Vui lòng chờ ban tổ chức xác nhận.
+              {ticketType === "paid" ? (
+                <> Sau khi được duyệt, bạn sẽ nhận email kèm <strong className="text-amber-300">link thanh toán</strong> cho vé này.</>
+              ) : (
+                <> Bạn sẽ nhận được email khi vé được duyệt.</>
+              )}
+            </p>
+            <p className="text-white/50 text-xs flex items-center justify-center gap-1">
+              <Mail className="h-3 w-3" /> Kiểm tra cả hộp thư Spam/Promotions
             </p>
             <Button onClick={() => navigate("/payment")} className="w-full bg-white/15 hover:bg-white/25 text-white border border-white/20">
               <ArrowLeft className="h-4 w-4 mr-2" /> Quay lại
@@ -182,8 +196,8 @@ const FptStudentRegisterForm = () => {
             </button>
             <div className="flex-1 min-w-0">
               <h1 className="text-xl sm:text-2xl font-bold text-white drop-shadow-lg flex items-center gap-2">
-                <GraduationCap className="h-5 w-5 text-orange-400" />
-                Đăng ký vé SV FPT
+                <GraduationCap className={`h-5 w-5 ${ticketType === "paid" ? "text-amber-400" : "text-orange-400"}`} />
+                {ticketType === "paid" ? "Đăng ký vé SV FPT (trả phí)" : "Đăng ký vé SV FPT"}
               </h1>
               {event && <p className="text-xs text-white/60 truncate">{event.title}</p>}
             </div>
@@ -193,10 +207,15 @@ const FptStudentRegisterForm = () => {
         <div className="container mx-auto px-4 pb-20 flex-1">
           <div className="max-w-lg mx-auto">
             <form onSubmit={handleSubmit} className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-6 space-y-4">
-              <div className="rounded-lg bg-orange-500/10 border border-orange-500/30 p-3 text-xs text-orange-200 space-y-1">
+              <div className={`rounded-lg ${ticketType === "paid" ? "bg-amber-500/10 border-amber-500/30 text-amber-200" : "bg-orange-500/10 border-orange-500/30 text-orange-200"} border p-3 text-xs space-y-1`}>
                 <p><strong>Lưu ý:</strong> Vé dành riêng cho sinh viên FPT. Vui lòng cung cấp chính xác thông tin và ảnh xác minh (thẻ sinh viên hoặc giao diện FAP có chứa MSSV trùng khớp).</p>
+                {ticketType === "paid" && paidPrice != null && (
+                  <p className="font-semibold text-amber-300">
+                    💰 Giá vé: {paidPrice.toLocaleString("vi-VN")} VNĐ — link thanh toán sẽ được gửi qua email sau khi duyệt.
+                  </p>
+                )}
                 {fptRemaining !== null && (
-                  <p className="font-semibold text-orange-300">
+                  <p className={`font-semibold ${ticketType === "paid" ? "text-amber-300" : "text-orange-300"}`}>
                     🎫 Số vé còn lại: {fptRemaining}{fptQuota ? `/${fptQuota}` : ""}
                   </p>
                 )}
@@ -250,7 +269,9 @@ const FptStudentRegisterForm = () => {
                 onClick={() => setTouched({ name: true, mssv: true, className: true, khoa: true, email: true, doc: true })}
                 className={`w-full font-semibold transition-all duration-300 ${
                   isValid
-                    ? "!bg-orange-500 hover:!bg-orange-600 text-white shadow-lg shadow-orange-500/30"
+                    ? (ticketType === "paid"
+                        ? "!bg-amber-500 hover:!bg-amber-600 text-white shadow-lg shadow-amber-500/30"
+                        : "!bg-orange-500 hover:!bg-orange-600 text-white shadow-lg shadow-orange-500/30")
                     : "bg-white/10 text-white/50"
                 }`}
               >
