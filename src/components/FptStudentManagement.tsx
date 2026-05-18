@@ -329,8 +329,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
 
   const canSendPaymentLink = (registration: any) =>
     registration.status === "approved" &&
-    registration.ticket_type === "paid" &&
-    !!registration.payment_token;
+    registration.ticket_type === "paid";
 
   const filtered =
     registrations?.filter((r) => {
