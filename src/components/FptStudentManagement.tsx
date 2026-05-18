@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Check, X, Eye, GraduationCap, Search, Save } from "lucide-react";
+import { Check, X, Eye, GraduationCap, Search, Save, Mail } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 
@@ -507,6 +507,18 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                           </Button>
                         </div>
                       )}
+                      {r.status === "approved" && r.ticket_type === "paid" && r.payment_token && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-amber-300 hover:text-amber-200 text-xs h-8"
+                          onClick={() => sendPaymentLinkMutation.mutate(r.id)}
+                          disabled={sendingPaymentId === r.id}
+                        >
+                          {sendingPaymentId === r.id ? <FancySpinner className="h-3.5 w-3.5 mr-1" /> : <Mail className="h-3.5 w-3.5 mr-1" />}
+                          Gửi link thanh toán
+                        </Button>
+                      )}
                       {r.status === "rejected" && r.reject_reason && (
                         <span className="text-xs text-muted-foreground" title={r.reject_reason}>Lý do: {r.reject_reason}</span>
                       )}
@@ -547,6 +559,17 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                         <X className="h-3 w-3 mr-1" /> Từ chối
                       </Button>
                     </>
+                  )}
+                  {r.status === "approved" && r.ticket_type === "paid" && r.payment_token && (
+                    <Button
+                      size="sm"
+                      className="bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-xs"
+                      onClick={() => sendPaymentLinkMutation.mutate(r.id)}
+                      disabled={sendingPaymentId === r.id}
+                    >
+                      {sendingPaymentId === r.id ? <FancySpinner className="h-3 w-3 mr-1" /> : <Mail className="h-3 w-3 mr-1" />}
+                      Gửi link thanh toán
+                    </Button>
                   )}
                 </div>
               </div>
