@@ -396,6 +396,8 @@ export type Database = {
           created_by: string | null
           description: string | null
           event_date: string
+          fpt_paid_ticket_price: number | null
+          fpt_paid_ticket_quota: number | null
           fpt_ticket_quota: number | null
           id: string
           is_unlimited_tickets: boolean
@@ -430,6 +432,8 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           event_date: string
+          fpt_paid_ticket_price?: number | null
+          fpt_paid_ticket_quota?: number | null
           fpt_ticket_quota?: number | null
           id?: string
           is_unlimited_tickets?: boolean
@@ -464,6 +468,8 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           event_date?: string
+          fpt_paid_ticket_price?: number | null
+          fpt_paid_ticket_quota?: number | null
           fpt_ticket_quota?: number | null
           id?: string
           is_unlimited_tickets?: boolean

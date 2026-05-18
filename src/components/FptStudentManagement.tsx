@@ -86,6 +86,56 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
   const [quotaInput, setQuotaInput] = useState(fptTicketQuota?.toString() || "");
   const [savingQuota, setSavingQuota] = useState(false);
 
+  // Paid FPT ticket option (price + quota). Flow xử lý sẽ update sau.
+  const { data: eventRow } = useQuery({
+    queryKey: ["event-fpt-paid", eventId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("events")
+        .select("fpt_paid_ticket_price, fpt_paid_ticket_quota")
+        .eq("id", eventId)
+        .single();
+      if (error) throw error;
+      return data as any;
+    },
+  });
+  const [paidEnabled, setPaidEnabled] = useState(false);
+  const [paidPriceInput, setPaidPriceInput] = useState("");
+  const [paidQuotaInput, setPaidQuotaInput] = useState("");
+  const [savingPaid, setSavingPaid] = useState(false);
+
+  // Hydrate from event row when it loads
+  const [hydrated, setHydrated] = useState(false);
+  if (eventRow && !hydrated) {
+    const price = eventRow.fpt_paid_ticket_price;
+    const quota = eventRow.fpt_paid_ticket_quota;
+    setPaidEnabled(price != null);
+    setPaidPriceInput(price != null ? String(price) : "");
+    setPaidQuotaInput(quota != null ? String(quota) : "");
+    setHydrated(true);
+  }
+
+  const handleSavePaid = async () => {
+    setSavingPaid(true);
+    try {
+      const payload: any = paidEnabled
+        ? {
+            fpt_paid_ticket_price: paidPriceInput.trim() ? Number(paidPriceInput) : null,
+            fpt_paid_ticket_quota: paidQuotaInput.trim() ? parseInt(paidQuotaInput) : null,
+          }
+        : { fpt_paid_ticket_price: null, fpt_paid_ticket_quota: null };
+      const { error } = await supabase.from("events").update(payload).eq("id", eventId);
+      if (error) throw error;
+      toast({ title: "Đã cập nhật vé SV FPT trả phí" });
+      queryClient.invalidateQueries({ queryKey: ["event-fpt-paid", eventId] });
+      queryClient.invalidateQueries({ queryKey: ["events"] });
+    } catch (err: any) {
+      toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+    } finally {
+      setSavingPaid(false);
+    }
+  };
+
   const handleSaveQuota = async () => {
     setSavingQuota(true);
     try {
@@ -248,6 +298,58 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">Để trống nếu không giới hạn số lượng vé</p>
+      </div>
+
+      {/* Paid FPT Ticket Setup */}
+      <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-4 space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <Label className="text-sm font-medium flex items-center gap-2">
+            <GraduationCap className="h-4 w-4 text-amber-400" />
+            Vé SV FPT trả phí
+          </Label>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+            <input
+              type="checkbox"
+              checked={paidEnabled}
+              onChange={e => setPaidEnabled(e.target.checked)}
+              className="h-4 w-4 accent-amber-500"
+            />
+            Bật
+          </label>
+        </div>
+        {paidEnabled && (
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Giá vé (VNĐ)</Label>
+              <Input
+                type="number"
+                min="0"
+                placeholder="VD: 50000"
+                value={paidPriceInput}
+                onChange={e => setPaidPriceInput(e.target.value)}
+                className="h-9 text-sm"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Số lượng vé</Label>
+              <Input
+                type="number"
+                min="0"
+                placeholder="Không giới hạn"
+                value={paidQuotaInput}
+                onChange={e => setPaidQuotaInput(e.target.value)}
+                className="h-9 text-sm"
+              />
+            </div>
+          </div>
+        )}
+        <div className="flex items-center justify-between">
+          <p className="text-xs text-muted-foreground">Cấu hình giá & số lượng riêng cho vé SV FPT trả phí. Flow xử lý sẽ bổ sung sau.</p>
+          <Button size="sm" onClick={handleSavePaid} disabled={savingPaid} className="h-9">
+            {savingPaid ? <FancySpinner className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5 mr-1" />}
+            Lưu
+          </Button>
+        </div>
       </div>
 
       {/* Stats */}
