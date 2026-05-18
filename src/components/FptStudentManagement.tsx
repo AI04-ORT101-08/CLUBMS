@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Check, X, Eye, GraduationCap, Search, Save, Mail } from "lucide-react";
+import { Check, X, Eye, GraduationCap, Search, Save } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 
@@ -33,7 +33,6 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
   const [viewingDoc, setViewingDoc] = useState<string | null>(null);
   const [loadingDoc, setLoadingDoc] = useState(false);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
-  const [sendingPaymentId, setSendingPaymentId] = useState<string | null>(null);
 
   const revokeViewingDoc = (docUrl: string | null) => {
     if (docUrl?.startsWith("blob:")) {
@@ -65,9 +64,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
         throw new Error("Không tìm thấy đường dẫn ảnh hợp lệ");
       }
 
-      const { data, error } = await supabase.storage
-        .from("fpt-student-docs")
-        .download(path);
+      const { data, error } = await supabase.storage.from("fpt-student-docs").download(path);
 
       if (error) throw error;
 
@@ -141,10 +138,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
     setSavingQuota(true);
     try {
       const val = quotaInput.trim() ? parseInt(quotaInput) : null;
-      const { error } = await supabase
-        .from("events")
-        .update({ fpt_ticket_quota: val })
-        .eq("id", eventId);
+      const { error } = await supabase.from("events").update({ fpt_ticket_quota: val }).eq("id", eventId);
       if (error) throw error;
       toast({ title: "Đã cập nhật số lượng vé FPT" });
       queryClient.invalidateQueries({ queryKey: ["events"] });
@@ -169,68 +163,17 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
     },
   });
 
-  const approvedCount = registrations?.filter(r => r.status === "approved").length || 0;
-  const approvedFreeCount = registrations?.filter(r => r.status === "approved" && (r.ticket_type ?? "free") === "free").length || 0;
-  const approvedPaidCount = registrations?.filter(r => r.status === "approved" && r.ticket_type === "paid").length || 0;
+  const approvedCount = registrations?.filter((r) => r.status === "approved").length || 0;
 
   const approveMutation = useMutation({
     mutationFn: async (regId: string) => {
-      const reg = registrations?.find(r => r.id === regId);
+      // Check quota
+      if (fptTicketQuota && approvedCount >= fptTicketQuota) {
+        throw new Error("Đã đạt giới hạn số lượng vé SV FPT");
+      }
+
+      const reg = registrations?.find((r) => r.id === regId);
       if (!reg) throw new Error("Không tìm thấy đăng ký");
-
-      const isPaid = reg.ticket_type === "paid";
-
-      // Quota check (per ticket type)
-      if (!isPaid) {
-        if (fptTicketQuota && approvedFreeCount >= fptTicketQuota) {
-          throw new Error("Đã đạt giới hạn số lượng vé SV FPT miễn phí");
-        }
-      } else {
-        const paidQuota = eventRow?.fpt_paid_ticket_quota as number | null;
-        if (paidQuota && approvedPaidCount >= paidQuota) {
-          throw new Error("Đã đạt giới hạn số lượng vé SV FPT trả phí");
-        }
-      }
-
-      if (isPaid) {
-        const price = Number(eventRow?.fpt_paid_ticket_price ?? 0);
-        if (!price || price <= 0) {
-          throw new Error("Chưa cấu hình giá vé SV FPT trả phí");
-        }
-
-        // Create a pending event_registration awaiting payment
-        const { data: regData, error: regErr } = await supabase
-          .from("event_registrations")
-          .insert({
-            event_id: eventId,
-            user_name: reg.student_name,
-            user_email: reg.email,
-            quantity: 1,
-            total_amount: price,
-            payment_status: "pending",
-            payment_method: "fpt_student_paid",
-          })
-          .select()
-          .single();
-        if (regErr) throw regErr;
-
-        const paymentToken = crypto.randomUUID();
-
-        const { error: updateErr } = await supabase
-          .from("fpt_student_registrations" as any)
-          .update({
-            status: "approved",
-            approved_by: user?.id,
-            approved_at: new Date().toISOString(),
-            event_registration_id: regData.id,
-            payment_token: paymentToken,
-          })
-          .eq("id", regId);
-        if (updateErr) throw updateErr;
-
-        // NOTE: KHÔNG gửi email tự động. Admin sẽ bấm "Gửi link thanh toán" riêng sau khi xác minh.
-        return;
-      }
 
       // Update status
       const { error: updateErr } = await supabase
@@ -280,35 +223,12 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
         console.warn("Email send failed:", e);
       }
     },
-    onSuccess: (_d, regId) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["fpt-registrations", eventId] });
-      const reg = registrations?.find(r => r.id === regId);
-      if (reg?.ticket_type === "paid") {
-        toast({ title: "Đã xác minh SV FPT", description: "Bấm 'Gửi link thanh toán' để gửi email cho sinh viên" });
-      } else {
-        toast({ title: "Đã duyệt", description: "Vé đã được tạo và gửi email cho sinh viên" });
-      }
+      toast({ title: "Đã duyệt", description: "Vé đã được tạo và gửi email cho sinh viên" });
     },
     onError: (err: Error) => {
       toast({ title: "Lỗi", description: err.message, variant: "destructive" });
-    },
-  });
-
-  const sendPaymentLinkMutation = useMutation({
-    mutationFn: async (regId: string) => {
-      setSendingPaymentId(regId);
-      const { error } = await supabase.functions.invoke("send-fpt-payment-email", {
-        body: { fptRegistrationId: regId },
-      });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast({ title: "Đã gửi email", description: "Link thanh toán đã được gửi cho sinh viên" });
-      setSendingPaymentId(null);
-    },
-    onError: (err: Error) => {
-      toast({ title: "Lỗi gửi email", description: err.message, variant: "destructive" });
-      setSendingPaymentId(null);
     },
   });
 
@@ -331,20 +251,28 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
     },
   });
 
-  const filtered = registrations?.filter(r => {
-    if (statusFilter !== "all" && r.status !== statusFilter) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      return r.student_name?.toLowerCase().includes(q) || r.mssv?.toLowerCase().includes(q) || r.email?.toLowerCase().includes(q);
-    }
-    return true;
-  }) || [];
+  const filtered =
+    registrations?.filter((r) => {
+      if (statusFilter !== "all" && r.status !== statusFilter) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        return (
+          r.student_name?.toLowerCase().includes(q) ||
+          r.mssv?.toLowerCase().includes(q) ||
+          r.email?.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    }) || [];
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "approved": return <Badge className="bg-green-500/20 text-green-400 border-green-500/30">Đã duyệt</Badge>;
-      case "rejected": return <Badge variant="destructive">Từ chối</Badge>;
-      default: return <Badge variant="secondary">Chờ duyệt</Badge>;
+      case "approved":
+        return <Badge className="bg-green-500/20 text-green-400 border-green-500/30">Đã duyệt</Badge>;
+      case "rejected":
+        return <Badge variant="destructive">Từ chối</Badge>;
+      default:
+        return <Badge variant="secondary">Chờ duyệt</Badge>;
     }
   };
 
@@ -364,7 +292,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
             min="0"
             placeholder="Không giới hạn"
             value={quotaInput}
-            onChange={e => setQuotaInput(e.target.value)}
+            onChange={(e) => setQuotaInput(e.target.value)}
             className="w-40 h-9 text-sm"
           />
           <Button size="sm" onClick={handleSaveQuota} disabled={savingQuota} className="h-9">
@@ -386,7 +314,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
             <input
               type="checkbox"
               checked={paidEnabled}
-              onChange={e => setPaidEnabled(e.target.checked)}
+              onChange={(e) => setPaidEnabled(e.target.checked)}
               className="h-4 w-4 accent-amber-500"
             />
             Bật
@@ -401,7 +329,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                 min="0"
                 placeholder="VD: 50000"
                 value={paidPriceInput}
-                onChange={e => setPaidPriceInput(e.target.value)}
+                onChange={(e) => setPaidPriceInput(e.target.value)}
                 className="h-9 text-sm"
               />
             </div>
@@ -412,14 +340,14 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                 min="0"
                 placeholder="Không giới hạn"
                 value={paidQuotaInput}
-                onChange={e => setPaidQuotaInput(e.target.value)}
+                onChange={(e) => setPaidQuotaInput(e.target.value)}
                 className="h-9 text-sm"
               />
             </div>
           </div>
         )}
         <div className="flex items-center justify-between">
-          <p className="text-xs text-muted-foreground">Cấu hình giá & số lượng riêng cho vé SV FPT trả phí. Flow xử lý sẽ bổ sung sau.</p>
+          <p className="text-xs text-muted-foreground">Cấu hình giá & số lượng riêng cho vé SV FPT trả phí.</p>
           <Button size="sm" onClick={handleSavePaid} disabled={savingPaid} className="h-9">
             {savingPaid ? <FancySpinner className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5 mr-1" />}
             Lưu
@@ -432,9 +360,14 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
         <div className="flex items-center gap-2">
           <GraduationCap className="h-4 w-4 text-orange-400" />
           <span className="text-muted-foreground">SV FPT đã duyệt:</span>
-          <strong>{approvedCount}{fptTicketQuota ? `/${fptTicketQuota}` : ""}</strong>
+          <strong>
+            {approvedCount}
+            {fptTicketQuota ? `/${fptTicketQuota}` : ""}
+          </strong>
           {fptTicketQuota && (
-            <span className="text-xs text-muted-foreground">(còn {Math.max(0, fptTicketQuota - approvedCount)} vé)</span>
+            <span className="text-xs text-muted-foreground">
+              (còn {Math.max(0, fptTicketQuota - approvedCount)} vé)
+            </span>
           )}
         </div>
         <span className="text-muted-foreground">Tổng đăng ký: {registrations?.length || 0}</span>
@@ -444,9 +377,18 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
       <div className="flex items-center gap-2">
         <div className="relative flex-1 sm:w-60">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Tìm tên, MSSV, email..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-9 h-9 text-sm" />
+          <Input
+            placeholder="Tìm tên, MSSV, email..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9 h-9 text-sm"
+          />
         </div>
-        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="h-9 rounded-md border border-white/20 bg-white/10 px-2 text-sm">
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="h-9 rounded-md border border-white/20 bg-white/10 px-2 text-sm"
+        >
           <option value="all">Tất cả</option>
           <option value="pending">Chờ duyệt</option>
           <option value="approved">Đã duyệt</option>
@@ -478,20 +420,18 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
               <TableBody>
                 {filtered.map((r: any) => (
                   <TableRow key={r.id}>
-                    <TableCell className="font-medium">
-                      <div className="flex items-center gap-2">
-                        <span>{r.student_name}</span>
-                        {r.ticket_type === "paid" && (
-                          <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-[10px] px-1.5 py-0">Trả phí</Badge>
-                        )}
-                      </div>
-                    </TableCell>
+                    <TableCell className="font-medium">{r.student_name}</TableCell>
                     <TableCell className="font-mono text-sm">{r.mssv}</TableCell>
                     <TableCell>{r.class_name}</TableCell>
                     <TableCell>{r.khoa}</TableCell>
                     <TableCell className="text-sm">{r.email}</TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="sm" onClick={() => openDoc(r.student_doc_url)} disabled={loadingDoc}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openDoc(r.student_doc_url)}
+                        disabled={loadingDoc}
+                      >
                         <Eye className="h-3.5 w-3.5" />
                       </Button>
                     </TableCell>
@@ -499,28 +439,33 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                     <TableCell>
                       {r.status === "pending" && (
                         <div className="flex gap-1">
-                          <Button size="sm" variant="ghost" className="text-green-400 hover:text-green-300" onClick={() => approveMutation.mutate(r.id)} disabled={approveMutation.isPending}>
-                            {approveMutation.isPending ? <FancySpinner className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-green-400 hover:text-green-300"
+                            onClick={() => approveMutation.mutate(r.id)}
+                            disabled={approveMutation.isPending}
+                          >
+                            {approveMutation.isPending ? (
+                              <FancySpinner className="h-3.5 w-3.5" />
+                            ) : (
+                              <Check className="h-3.5 w-3.5" />
+                            )}
                           </Button>
-                          <Button size="sm" variant="ghost" className="text-red-400 hover:text-red-300" onClick={() => setRejectingId(r.id)}>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-red-400 hover:text-red-300"
+                            onClick={() => setRejectingId(r.id)}
+                          >
                             <X className="h-3.5 w-3.5" />
                           </Button>
                         </div>
                       )}
-                      {r.status === "approved" && r.ticket_type === "paid" && r.payment_token && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="text-amber-300 hover:text-amber-200 text-xs h-8"
-                          onClick={() => sendPaymentLinkMutation.mutate(r.id)}
-                          disabled={sendingPaymentId === r.id}
-                        >
-                          {sendingPaymentId === r.id ? <FancySpinner className="h-3.5 w-3.5 mr-1" /> : <Mail className="h-3.5 w-3.5 mr-1" />}
-                          Gửi link thanh toán
-                        </Button>
-                      )}
                       {r.status === "rejected" && r.reject_reason && (
-                        <span className="text-xs text-muted-foreground" title={r.reject_reason}>Lý do: {r.reject_reason}</span>
+                        <span className="text-xs text-muted-foreground" title={r.reject_reason}>
+                          Lý do: {r.reject_reason}
+                        </span>
                       )}
                     </TableCell>
                   </TableRow>
@@ -534,42 +479,39 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
             {filtered.map((r: any) => (
               <div key={r.id} className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-2">
                 <div className="flex items-start justify-between">
-                   <div className="min-w-0">
-                     <p className="font-medium truncate flex items-center gap-2">
-                       <span className="truncate">{r.student_name}</span>
-                       {r.ticket_type === "paid" && (
-                         <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-[10px] px-1.5 py-0 shrink-0">Trả phí</Badge>
-                       )}
-                     </p>
-                    <p className="text-xs text-muted-foreground">{r.mssv} • {r.class_name} • {r.khoa}</p>
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">{r.student_name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {r.mssv} • {r.class_name} • {r.khoa}
+                    </p>
                     <p className="text-xs text-muted-foreground truncate">{r.email}</p>
                   </div>
                   {getStatusBadge(r.status)}
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" className="text-xs" onClick={() => openDoc(r.student_doc_url)} disabled={loadingDoc}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-xs"
+                    onClick={() => openDoc(r.student_doc_url)}
+                    disabled={loadingDoc}
+                  >
                     <Eye className="h-3 w-3 mr-1" /> Xem ảnh
                   </Button>
                   {r.status === "pending" && (
                     <>
-                      <Button size="sm" className="bg-green-500/20 text-green-400 hover:bg-green-500/30 text-xs" onClick={() => approveMutation.mutate(r.id)} disabled={approveMutation.isPending}>
+                      <Button
+                        size="sm"
+                        className="bg-green-500/20 text-green-400 hover:bg-green-500/30 text-xs"
+                        onClick={() => approveMutation.mutate(r.id)}
+                        disabled={approveMutation.isPending}
+                      >
                         <Check className="h-3 w-3 mr-1" /> Duyệt
                       </Button>
                       <Button size="sm" variant="destructive" className="text-xs" onClick={() => setRejectingId(r.id)}>
                         <X className="h-3 w-3 mr-1" /> Từ chối
                       </Button>
                     </>
-                  )}
-                  {r.status === "approved" && r.ticket_type === "paid" && r.payment_token && (
-                    <Button
-                      size="sm"
-                      className="bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-xs"
-                      onClick={() => sendPaymentLinkMutation.mutate(r.id)}
-                      disabled={sendingPaymentId === r.id}
-                    >
-                      {sendingPaymentId === r.id ? <FancySpinner className="h-3 w-3 mr-1" /> : <Mail className="h-3 w-3 mr-1" />}
-                      Gửi link thanh toán
-                    </Button>
                   )}
                 </div>
               </div>
@@ -579,7 +521,12 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
       )}
 
       {/* Doc viewer dialog */}
-      <Dialog open={!!viewingDoc} onOpenChange={(open) => { if (!open) closeDoc(); }}>
+      <Dialog
+        open={!!viewingDoc}
+        onOpenChange={(open) => {
+          if (!open) closeDoc();
+        }}
+      >
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Ảnh xác minh sinh viên</DialogTitle>
@@ -595,14 +542,29 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
       </Dialog>
 
       {/* Reject reason dialog */}
-      <Dialog open={!!rejectingId} onOpenChange={() => { setRejectingId(null); setRejectReason(""); }}>
+      <Dialog
+        open={!!rejectingId}
+        onOpenChange={() => {
+          setRejectingId(null);
+          setRejectReason("");
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Lý do từ chối</DialogTitle>
             <DialogDescription>Nhập lý do để sinh viên biết vì sao bị từ chối</DialogDescription>
           </DialogHeader>
-          <Textarea value={rejectReason} onChange={e => setRejectReason(e.target.value)} placeholder="VD: Ảnh không rõ MSSV..." rows={3} />
-          <Button variant="destructive" disabled={!rejectReason.trim() || rejectMutation.isPending} onClick={() => rejectingId && rejectMutation.mutate({ regId: rejectingId, reason: rejectReason })}>
+          <Textarea
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            placeholder="VD: Ảnh không rõ MSSV..."
+            rows={3}
+          />
+          <Button
+            variant="destructive"
+            disabled={!rejectReason.trim() || rejectMutation.isPending}
+            onClick={() => rejectingId && rejectMutation.mutate({ regId: rejectingId, reason: rejectReason })}
+          >
             {rejectMutation.isPending ? <FancySpinner className="h-4 w-4 mr-2" /> : null}
             Xác nhận từ chối
           </Button>
