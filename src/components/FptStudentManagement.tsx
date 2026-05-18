@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Check, X, Eye, GraduationCap, Search, Save } from "lucide-react";
+import { Check, X, Eye, GraduationCap, Search, Save, Mail } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 
@@ -33,6 +33,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
   const [viewingDoc, setViewingDoc] = useState<string | null>(null);
   const [loadingDoc, setLoadingDoc] = useState(false);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
+  const [sendingPaymentId, setSendingPaymentId] = useState<string | null>(null);
 
   const revokeViewingDoc = (docUrl: string | null) => {
     if (docUrl?.startsWith("blob:")) {
@@ -227,14 +228,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
           .eq("id", regId);
         if (updateErr) throw updateErr;
 
-        // Send payment link email
-        try {
-          await supabase.functions.invoke("send-fpt-payment-email", {
-            body: { fptRegistrationId: regId },
-          });
-        } catch (e) {
-          console.warn("Payment email failed:", e);
-        }
+        // NOTE: KHÔNG gửi email tự động. Admin sẽ bấm "Gửi link thanh toán" riêng sau khi xác minh.
         return;
       }
 
@@ -290,13 +284,31 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
       queryClient.invalidateQueries({ queryKey: ["fpt-registrations", eventId] });
       const reg = registrations?.find(r => r.id === regId);
       if (reg?.ticket_type === "paid") {
-        toast({ title: "Đã duyệt", description: "Đã gửi email link thanh toán cho sinh viên" });
+        toast({ title: "Đã xác minh SV FPT", description: "Bấm 'Gửi link thanh toán' để gửi email cho sinh viên" });
       } else {
         toast({ title: "Đã duyệt", description: "Vé đã được tạo và gửi email cho sinh viên" });
       }
     },
     onError: (err: Error) => {
       toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const sendPaymentLinkMutation = useMutation({
+    mutationFn: async (regId: string) => {
+      setSendingPaymentId(regId);
+      const { error } = await supabase.functions.invoke("send-fpt-payment-email", {
+        body: { fptRegistrationId: regId },
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: "Đã gửi email", description: "Link thanh toán đã được gửi cho sinh viên" });
+      setSendingPaymentId(null);
+    },
+    onError: (err: Error) => {
+      toast({ title: "Lỗi gửi email", description: err.message, variant: "destructive" });
+      setSendingPaymentId(null);
     },
   });
 
@@ -495,6 +507,18 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                           </Button>
                         </div>
                       )}
+                      {r.status === "approved" && r.ticket_type === "paid" && r.payment_token && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-amber-300 hover:text-amber-200 text-xs h-8"
+                          onClick={() => sendPaymentLinkMutation.mutate(r.id)}
+                          disabled={sendingPaymentId === r.id}
+                        >
+                          {sendingPaymentId === r.id ? <FancySpinner className="h-3.5 w-3.5 mr-1" /> : <Mail className="h-3.5 w-3.5 mr-1" />}
+                          Gửi link thanh toán
+                        </Button>
+                      )}
                       {r.status === "rejected" && r.reject_reason && (
                         <span className="text-xs text-muted-foreground" title={r.reject_reason}>Lý do: {r.reject_reason}</span>
                       )}
@@ -535,6 +559,17 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                         <X className="h-3 w-3 mr-1" /> Từ chối
                       </Button>
                     </>
+                  )}
+                  {r.status === "approved" && r.ticket_type === "paid" && r.payment_token && (
+                    <Button
+                      size="sm"
+                      className="bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-xs"
+                      onClick={() => sendPaymentLinkMutation.mutate(r.id)}
+                      disabled={sendingPaymentId === r.id}
+                    >
+                      {sendingPaymentId === r.id ? <FancySpinner className="h-3 w-3 mr-1" /> : <Mail className="h-3 w-3 mr-1" />}
+                      Gửi link thanh toán
+                    </Button>
                   )}
                 </div>
               </div>
