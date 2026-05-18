@@ -112,14 +112,27 @@ Deno.serve(async (req) => {
     if (matchingTransaction) {
       console.log(`Found matching transaction for registration: ${registration.id}`);
       
+      const { data: linkedFptReg } = await supabaseAdmin
+        .from('fpt_student_registrations')
+        .select('id')
+        .eq('event_registration_id', registration.id)
+        .eq('status', 'approved')
+        .maybeSingle();
+
+      const registrationUpdates: Record<string, string> = { 
+        payment_status: 'completed',
+        transaction_code: matchingTransaction.id,
+        updated_at: new Date().toISOString() 
+      };
+
+      if (linkedFptReg && registration.payment_method !== 'fpt_student_paid') {
+        registrationUpdates.payment_method = 'fpt_student_paid';
+      }
+
       // Update registration status to completed using admin client
       const { error: updateError } = await supabaseAdmin
         .from('event_registrations')
-        .update({ 
-          payment_status: 'completed',
-          transaction_code: matchingTransaction.id,
-          updated_at: new Date().toISOString() 
-        })
+        .update(registrationUpdates)
         .eq('id', registration.id);
 
       if (updateError) {

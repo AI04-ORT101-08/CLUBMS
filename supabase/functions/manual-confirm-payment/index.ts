@@ -74,14 +74,33 @@ Deno.serve(async (req) => {
     if (type === 'event') {
       const registrationId = payload.registrationId;
 
+      const { data: existingReg } = await supabaseAdmin
+        .from('event_registrations')
+        .select('payment_method')
+        .eq('id', registrationId)
+        .maybeSingle();
+
+      const { data: linkedFptReg } = await supabaseAdmin
+        .from('fpt_student_registrations')
+        .select('id')
+        .eq('event_registration_id', registrationId)
+        .eq('status', 'approved')
+        .maybeSingle();
+
+      const registrationUpdates: Record<string, string> = {
+        payment_status: 'completed',
+        transaction_code: 'MANUAL_CONFIRM',
+        updated_at: new Date().toISOString(),
+      };
+
+      if (linkedFptReg && existingReg?.payment_method !== 'fpt_student_paid') {
+        registrationUpdates.payment_method = 'fpt_student_paid';
+      }
+
       // Update registration status to completed
       const { error: updateError } = await supabaseAdmin
         .from('event_registrations')
-        .update({
-          payment_status: 'completed',
-          transaction_code: 'MANUAL_CONFIRM',
-          updated_at: new Date().toISOString(),
-        })
+        .update(registrationUpdates)
         .eq('id', registrationId)
         .eq('payment_status', 'pending');
 

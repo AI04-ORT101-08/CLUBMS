@@ -39,22 +39,41 @@ serve(async (req) => {
     const tickets = data || []
     const alreadyExisted = tickets.length > 0 && tickets[0]?.already_existed
 
-    // Mark tickets as kiosk if registration came from Kiosk
-    if (!alreadyExisted && tickets.length > 0) {
-      const { data: reg } = await supabaseClient
-        .from('event_registrations')
-        .select('payment_method')
-        .eq('id', registrationId)
-        .single()
+    const { data: reg } = await supabaseClient
+      .from('event_registrations')
+      .select('payment_method')
+      .eq('id', registrationId)
+      .single()
 
-      if (reg?.payment_method && String(reg.payment_method).startsWith('kiosk_')) {
-        const ticketIds = tickets.map((t: any) => t.id).filter(Boolean)
-        if (ticketIds.length > 0) {
-          await supabaseClient
-            .from('tickets')
-            .update({ is_kiosk: true })
-            .in('id', ticketIds)
-        }
+    const ticketIds = tickets.map((t: any) => t.id).filter(Boolean)
+
+    if (ticketIds.length > 0 && reg?.payment_method && String(reg.payment_method).startsWith('kiosk_')) {
+      await supabaseClient
+        .from('tickets')
+        .update({ is_kiosk: true })
+        .in('id', ticketIds)
+    }
+
+    const isFptPaymentMethod = reg?.payment_method === 'fpt_student' || reg?.payment_method === 'fpt_student_paid'
+    if (ticketIds.length > 0) {
+      let shouldMarkFpt = isFptPaymentMethod
+
+      if (!shouldMarkFpt) {
+        const { data: fptReg } = await supabaseClient
+          .from('fpt_student_registrations')
+          .select('id')
+          .eq('event_registration_id', registrationId)
+          .eq('status', 'approved')
+          .maybeSingle()
+
+        shouldMarkFpt = !!fptReg
+      }
+
+      if (shouldMarkFpt) {
+        await supabaseClient
+          .from('tickets')
+          .update({ is_fpt_student: true })
+          .in('id', ticketIds)
       }
     }
 

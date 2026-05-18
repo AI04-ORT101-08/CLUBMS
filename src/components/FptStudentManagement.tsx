@@ -201,7 +201,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
             quantity: 1,
             total_amount: price,
             payment_status: "pending",
-            payment_method: "sepay",
+            payment_method: "fpt_student_paid",
           })
           .select()
           .single();
