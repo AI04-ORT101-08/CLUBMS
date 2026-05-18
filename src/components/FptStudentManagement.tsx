@@ -33,6 +33,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
   const [viewingDoc, setViewingDoc] = useState<string | null>(null);
   const [loadingDoc, setLoadingDoc] = useState(false);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
+  const [sendingPaymentId, setSendingPaymentId] = useState<string | null>(null);
 
   const revokeViewingDoc = (docUrl: string | null) => {
     if (docUrl?.startsWith("blob:")) {
@@ -227,14 +228,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
           .eq("id", regId);
         if (updateErr) throw updateErr;
 
-        // Send payment link email
-        try {
-          await supabase.functions.invoke("send-fpt-payment-email", {
-            body: { fptRegistrationId: regId },
-          });
-        } catch (e) {
-          console.warn("Payment email failed:", e);
-        }
+        // NOTE: KHÔNG gửi email tự động. Admin sẽ bấm "Gửi link thanh toán" riêng sau khi xác minh.
         return;
       }
 
@@ -290,13 +284,31 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
       queryClient.invalidateQueries({ queryKey: ["fpt-registrations", eventId] });
       const reg = registrations?.find(r => r.id === regId);
       if (reg?.ticket_type === "paid") {
-        toast({ title: "Đã duyệt", description: "Đã gửi email link thanh toán cho sinh viên" });
+        toast({ title: "Đã xác minh SV FPT", description: "Bấm 'Gửi link thanh toán' để gửi email cho sinh viên" });
       } else {
         toast({ title: "Đã duyệt", description: "Vé đã được tạo và gửi email cho sinh viên" });
       }
     },
     onError: (err: Error) => {
       toast({ title: "Lỗi", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const sendPaymentLinkMutation = useMutation({
+    mutationFn: async (regId: string) => {
+      setSendingPaymentId(regId);
+      const { error } = await supabase.functions.invoke("send-fpt-payment-email", {
+        body: { fptRegistrationId: regId },
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: "Đã gửi email", description: "Link thanh toán đã được gửi cho sinh viên" });
+      setSendingPaymentId(null);
+    },
+    onError: (err: Error) => {
+      toast({ title: "Lỗi gửi email", description: err.message, variant: "destructive" });
+      setSendingPaymentId(null);
     },
   });
 
