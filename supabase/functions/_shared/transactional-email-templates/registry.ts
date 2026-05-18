@@ -10,7 +10,9 @@ export interface TemplateEntry {
 }
 
 import { template as ticketConfirmation } from './ticket-confirmation.tsx'
+import { template as fptPaymentLink } from './fpt-payment-link.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'ticket-confirmation': ticketConfirmation,
+  'fpt-payment-link': fptPaymentLink,
 }
