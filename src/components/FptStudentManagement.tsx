@@ -169,6 +169,8 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
   });
 
   const approvedCount = registrations?.filter(r => r.status === "approved").length || 0;
+  const approvedFreeCount = registrations?.filter(r => r.status === "approved" && (r.ticket_type ?? "free") === "free").length || 0;
+  const approvedPaidCount = registrations?.filter(r => r.status === "approved" && r.ticket_type === "paid").length || 0;
 
   const approveMutation = useMutation({
     mutationFn: async (regId: string) => {
