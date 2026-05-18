@@ -91,13 +91,29 @@ const EventRegister = () => {
   });
 
   const { data: fptApprovedCount } = useQuery({
-    queryKey: ["fpt-approved-count", eventId],
+    queryKey: ["fpt-approved-count-free", eventId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("fpt_student_registrations")
         .select("id")
         .eq("event_id", eventId!)
-        .eq("status", "approved");
+        .eq("status", "approved")
+        .eq("ticket_type", "free");
+      if (error) throw error;
+      return data.length;
+    },
+    enabled: !!eventId,
+  });
+
+  const { data: fptPaidApprovedCount } = useQuery({
+    queryKey: ["fpt-approved-count-paid", eventId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("fpt_student_registrations")
+        .select("id")
+        .eq("event_id", eventId!)
+        .eq("status", "approved")
+        .eq("ticket_type", "paid");
       if (error) throw error;
       return data.length;
     },
@@ -106,6 +122,10 @@ const EventRegister = () => {
 
   const fptQuota = event?.fpt_ticket_quota as number | null;
   const fptRemaining = fptQuota != null ? Math.max(0, fptQuota - (fptApprovedCount || 0)) : null;
+  const fptPaidPrice = (event as any)?.fpt_paid_ticket_price as number | null;
+  const fptPaidQuota = (event as any)?.fpt_paid_ticket_quota as number | null;
+  const fptPaidEnabled = fptPaidPrice != null;
+  const fptPaidRemaining = fptPaidQuota != null ? Math.max(0, fptPaidQuota - (fptPaidApprovedCount || 0)) : null;
 
   const createRegistrationMutation = useMutation({
     mutationFn: async () => {
@@ -227,10 +247,15 @@ const EventRegister = () => {
               Bạn là sinh viên FPT?
             </DialogTitle>
             <DialogDescription className="text-white/60">
-              Sinh viên FPT được đăng ký vé miễn phí với quy trình xác minh riêng.
+              Sinh viên FPT có quy trình xác minh riêng{fptPaidEnabled ? " (vé miễn phí hoặc trả phí)" : " để nhận vé miễn phí"}.
               {fptRemaining !== null && (
                 <span className="block mt-1 text-orange-400 font-medium">
-                  Còn lại: {fptRemaining} vé SV FPT
+                  Còn lại: {fptRemaining} vé miễn phí
+                </span>
+              )}
+              {fptPaidEnabled && fptPaidRemaining !== null && (
+                <span className="block mt-1 text-amber-400 font-medium">
+                  Còn lại: {fptPaidRemaining} vé trả phí
                 </span>
               )}
             </DialogDescription>
@@ -245,8 +270,21 @@ const EventRegister = () => {
               }}
             >
               <GraduationCap className="h-4 w-4 mr-2" />
-              Có, tôi là SV FPT
+              Có, tôi là SV FPT (vé miễn phí)
             </Button>
+            {fptPaidEnabled && (
+              <Button
+                className="w-full !bg-amber-500 hover:!bg-amber-600 text-white font-semibold disabled:opacity-50"
+                disabled={fptPaidRemaining === 0}
+                onClick={() => {
+                  setShowFptDialog(false);
+                  navigate(`/payment/${eventId}/fpt-register?type=paid`);
+                }}
+              >
+                <GraduationCap className="h-4 w-4 mr-2" />
+                SV FPT — vé trả phí{fptPaidPrice ? ` (${fptPaidPrice.toLocaleString("vi-VN")}đ)` : ""}
+              </Button>
+            )}
             <Button
               variant="outline"
               className="w-full bg-white/10 border-white/20 text-white hover:bg-white/20"
