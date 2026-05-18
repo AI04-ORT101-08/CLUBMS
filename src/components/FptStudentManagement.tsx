@@ -466,7 +466,14 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
               <TableBody>
                 {filtered.map((r: any) => (
                   <TableRow key={r.id}>
-                    <TableCell className="font-medium">{r.student_name}</TableCell>
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-2">
+                        <span>{r.student_name}</span>
+                        {r.ticket_type === "paid" && (
+                          <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-[10px] px-1.5 py-0">Trả phí</Badge>
+                        )}
+                      </div>
+                    </TableCell>
                     <TableCell className="font-mono text-sm">{r.mssv}</TableCell>
                     <TableCell>{r.class_name}</TableCell>
                     <TableCell>{r.khoa}</TableCell>
@@ -503,8 +510,13 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
             {filtered.map((r: any) => (
               <div key={r.id} className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-2">
                 <div className="flex items-start justify-between">
-                  <div className="min-w-0">
-                    <p className="font-medium truncate">{r.student_name}</p>
+                   <div className="min-w-0">
+                     <p className="font-medium truncate flex items-center gap-2">
+                       <span className="truncate">{r.student_name}</span>
+                       {r.ticket_type === "paid" && (
+                         <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-[10px] px-1.5 py-0 shrink-0">Trả phí</Badge>
+                       )}
+                     </p>
                     <p className="text-xs text-muted-foreground">{r.mssv} • {r.class_name} • {r.khoa}</p>
                     <p className="text-xs text-muted-foreground truncate">{r.email}</p>
                   </div>
