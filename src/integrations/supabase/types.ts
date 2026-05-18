@@ -516,13 +516,16 @@ export type Database = {
           created_at: string
           email: string
           event_id: string
+          event_registration_id: string | null
           id: string
           khoa: string
           mssv: string
+          payment_token: string | null
           reject_reason: string | null
           status: string
           student_doc_url: string
           student_name: string
+          ticket_type: string
           updated_at: string
         }
         Insert: {
@@ -532,13 +535,16 @@ export type Database = {
           created_at?: string
           email: string
           event_id: string
+          event_registration_id?: string | null
           id?: string
           khoa: string
           mssv: string
+          payment_token?: string | null
           reject_reason?: string | null
           status?: string
           student_doc_url: string
           student_name: string
+          ticket_type?: string
           updated_at?: string
         }
         Update: {
@@ -548,13 +554,16 @@ export type Database = {
           created_at?: string
           email?: string
           event_id?: string
+          event_registration_id?: string | null
           id?: string
           khoa?: string
           mssv?: string
+          payment_token?: string | null
           reject_reason?: string | null
           status?: string
           student_doc_url?: string
           student_name?: string
+          ticket_type?: string
           updated_at?: string
         }
         Relationships: [
@@ -563,6 +572,13 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fpt_student_registrations_event_registration_id_fkey"
+            columns: ["event_registration_id"]
+            isOneToOne: false
+            referencedRelation: "event_registrations"
             referencedColumns: ["id"]
           },
         ]
