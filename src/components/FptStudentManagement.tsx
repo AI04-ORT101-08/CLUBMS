@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Check, X, Eye, GraduationCap, Search, Save } from "lucide-react";
+import { Check, X, Eye, GraduationCap, Search, Save, Send } from "lucide-react";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 
@@ -304,6 +304,34 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
     },
   });
 
+  const sendPaymentLinkMutation = useMutation({
+    mutationFn: async (fptRegistrationId: string) => {
+      const { error } = await supabase.functions.invoke("send-fpt-payment-email", {
+        body: { fptRegistrationId },
+      });
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Đã gửi link thanh toán",
+        description: "Email thanh toán đã được gửi cho sinh viên",
+      });
+    },
+    onError: (err: Error) => {
+      toast({
+        title: "Lỗi",
+        description: err.message || "Không thể gửi link thanh toán",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const canSendPaymentLink = (registration: any) =>
+    registration.status === "approved" &&
+    registration.ticket_type === "paid" &&
+    !!registration.payment_token;
+
   const filtered =
     registrations?.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
@@ -489,7 +517,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                       </Button>
                     </TableCell>
                     <TableCell>{getStatusBadge(r.status)}</TableCell>
-                    <TableCell>
+                      <TableCell>
                       {r.status === "pending" && (
                         <div className="flex gap-1">
                           <Button
@@ -514,6 +542,24 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                             <X className="h-3.5 w-3.5" />
                           </Button>
                         </div>
+                      )}
+                      {canSendPaymentLink(r) && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8"
+                          onClick={() => sendPaymentLinkMutation.mutate(r.id)}
+                          disabled={sendPaymentLinkMutation.isPending}
+                        >
+                          {sendPaymentLinkMutation.isPending ? (
+                            <FancySpinner className="h-3.5 w-3.5" />
+                          ) : (
+                            <>
+                              <Send className="h-3.5 w-3.5 mr-1" />
+                              Gửi link thanh toán
+                            </>
+                          )}
+                        </Button>
                       )}
                       {r.status === "rejected" && r.reject_reason && (
                         <span className="text-xs text-muted-foreground" title={r.reject_reason}>
@@ -565,6 +611,23 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                         <X className="h-3 w-3 mr-1" /> Từ chối
                       </Button>
                     </>
+                  )}
+                  {canSendPaymentLink(r) && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-xs"
+                      onClick={() => sendPaymentLinkMutation.mutate(r.id)}
+                      disabled={sendPaymentLinkMutation.isPending}
+                    >
+                      {sendPaymentLinkMutation.isPending ? (
+                        <FancySpinner className="h-3 w-3" />
+                      ) : (
+                        <>
+                          <Send className="h-3 w-3 mr-1" /> Gửi link
+                        </>
+                      )}
+                    </Button>
                   )}
                 </div>
               </div>
