@@ -31,6 +31,29 @@ const Admin = () => {
   const [removingModId, setRemovingModId] = useState<string | null>(null);
   const { pendingCount, pendingPayments, manualConfirm } = useBackgroundPayment();
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [mKeyCount, setMKeyCount] = useState(0);
+  const [revenueRevealed, setRevenueRevealed] = useState(false);
+
+  // Secret key combo: press 'm' 10 times to reveal revenue
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'm' || e.key === 'M') {
+        setMKeyCount(prev => {
+          const next = prev + 1;
+          if (next >= 10) {
+            setRevenueRevealed(true);
+            return 0;
+          }
+          return next;
+        });
+      } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        // Reset on any other printable key
+        setMKeyCount(0);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const { data: profile } = useQuery({
     queryKey: ['profile', user?.id],
