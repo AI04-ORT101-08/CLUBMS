@@ -1185,8 +1185,11 @@ const Events = () => {
                               <TableCell className="font-medium">
                                 <div className="flex items-center gap-2">
                                   {registration.user_name}
-                                  {['fpt_student', 'fpt_student_paid'].includes(registration.payment_method) && (
-                                    <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-[10px] px-1.5 py-0">FPT</Badge>
+                                  {registration.payment_method === 'fpt_student' && (
+                                    <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-[10px] px-1.5 py-0">FPT free</Badge>
+                                  )}
+                                  {registration.payment_method === 'fpt_student_paid' && (
+                                    <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-[10px] px-1.5 py-0">FPT trả phí</Badge>
                                   )}
                                   {registration.payment_method === 'manual' && (
                                     <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30 text-[10px] px-1.5 py-0">Thủ công</Badge>
@@ -1261,8 +1264,11 @@ const Events = () => {
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <p className="font-medium truncate">{registration.user_name}</p>
-                                {['fpt_student', 'fpt_student_paid'].includes(registration.payment_method) && (
-                                  <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-[10px] px-1.5 py-0">FPT</Badge>
+                                {registration.payment_method === 'fpt_student' && (
+                                  <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-[10px] px-1.5 py-0">FPT free</Badge>
+                                )}
+                                {registration.payment_method === 'fpt_student_paid' && (
+                                  <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-[10px] px-1.5 py-0">FPT trả phí</Badge>
                                 )}
                                 {registration.payment_method === 'manual' && (
                                   <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30 text-[10px] px-1.5 py-0">Thủ công</Badge>

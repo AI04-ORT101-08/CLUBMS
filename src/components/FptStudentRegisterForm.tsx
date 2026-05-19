@@ -81,9 +81,9 @@ const FptStudentRegisterForm = () => {
     if (!khoa.trim()) e.khoa = "Vui lòng nhập khoá";
     if (!email.trim()) e.email = "Vui lòng nhập email";
     else if (!EMAIL_REGEX.test(email.trim())) e.email = "Email không hợp lệ";
-    if (!docFile) e.doc = "Vui lòng tải lên ảnh xác minh";
+    if (ticketType !== "paid" && !docFile) e.doc = "Vui lòng tải lên ảnh xác minh";
     return e;
-  }, [name, mssv, className, khoa, email, docFile]);
+  }, [name, mssv, className, khoa, email, docFile, ticketType]);
 
   const isValid = Object.keys(errors).length === 0;
 
@@ -104,7 +104,7 @@ const FptStudentRegisterForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isValid || !eventId || !docFile) return;
+    if (!isValid || !eventId || (ticketType !== "paid" && !docFile)) return;
     setSubmitting(true);
 
     try {
@@ -123,13 +123,15 @@ const FptStudentRegisterForm = () => {
         return;
       }
 
-      // Upload student doc
-      const ext = docFile.name.split('.').pop();
-      const filePath = `${eventId}/${crypto.randomUUID()}.${ext}`;
-      const { error: uploadErr } = await supabase.storage
-        .from("fpt-student-docs")
-        .upload(filePath, docFile);
-      if (uploadErr) throw uploadErr;
+      let filePath: string | null = null;
+      if (ticketType !== "paid" && docFile) {
+        const ext = docFile.name.split('.').pop();
+        filePath = `${eventId}/${crypto.randomUUID()}.${ext}`;
+        const { error: uploadErr } = await supabase.storage
+          .from("fpt-student-docs")
+          .upload(filePath, docFile);
+        if (uploadErr) throw uploadErr;
+      }
 
       // Insert registration
       const { error: insertErr } = await supabase
@@ -253,15 +255,21 @@ const FptStudentRegisterForm = () => {
                 </div>
               </div>
 
-              <div>
-                <Label className="text-white/80 text-sm">Ảnh xác minh sinh viên *</Label>
-                <p className="text-[10px] text-white/50 mb-1">Chụp ảnh thẻ sinh viên hoặc màn hình FAP có chứa MSSV trùng khớp</p>
-                <Input type="file" accept="image/*" onChange={handleFileChange} className="bg-white/10 border-white/20 text-white cursor-pointer" />
-                {touched.doc && errors.doc && <p className="text-xs text-red-400 mt-1">{errors.doc}</p>}
-                {docPreview && (
-                  <img src={docPreview} alt="Preview" className="mt-2 rounded-lg border border-white/20 max-h-48 w-full object-contain bg-black/30" />
-                )}
-              </div>
+              {ticketType === "paid" ? (
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-100">
+                  Vé SV FPT trả phí <strong className="text-amber-300">không yêu cầu ảnh xác minh</strong>. Sau khi admin duyệt, link thanh toán sẽ được gửi tới email bạn đã nhập.
+                </div>
+              ) : (
+                <div>
+                  <Label className="text-white/80 text-sm">Ảnh xác minh sinh viên *</Label>
+                  <p className="text-[10px] text-white/50 mb-1">Chụp ảnh thẻ sinh viên hoặc màn hình FAP có chứa MSSV trùng khớp</p>
+                  <Input type="file" accept="image/*" onChange={handleFileChange} className="bg-white/10 border-white/20 text-white cursor-pointer" />
+                  {touched.doc && errors.doc && <p className="text-xs text-red-400 mt-1">{errors.doc}</p>}
+                  {docPreview && (
+                    <img src={docPreview} alt="Preview" className="mt-2 rounded-lg border border-white/20 max-h-48 w-full object-contain bg-black/30" />
+                  )}
+                </div>
+              )}
 
               <Button
                 type="submit"

@@ -23,7 +23,7 @@ const FptPaymentPage = () => {
 
       const { data: fpt, error: fptErr } = await supabase
         .from("fpt_student_registrations")
-        .select("event_id, event_registration_id, status, student_name, email")
+        .select("event_id, event_registration_id, status, student_name, email, mssv, class_name, khoa")
         .eq("payment_token", token)
         .maybeSingle();
 
@@ -56,11 +56,16 @@ const FptPaymentPage = () => {
         replace: true,
         state: {
           registrationId: reg.id,
-          userName: reg.user_name,
+          userName: fpt.student_name || reg.user_name,
           userEmail: reg.user_email,
           quantity: reg.quantity,
           totalAmount: Number(reg.total_amount),
           isMember: false,
+          fptStudentInfo: {
+            mssv: fpt.mssv,
+            className: fpt.class_name,
+            khoa: fpt.khoa,
+          },
         },
       });
     };

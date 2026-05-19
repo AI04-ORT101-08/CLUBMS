@@ -155,15 +155,19 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
     queryFn: async () => {
       const { data, error } = await supabase
         .from("fpt_student_registrations" as any)
-        .select("*")
+        .select("*, event_registration:event_registration_id(payment_status, transaction_code, updated_at)")
         .eq("event_id", eventId)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data as any[];
+      return (data as any[]).map((row) => ({
+        ...row,
+        payment_status: row.event_registration?.payment_status ?? null,
+        payment_transaction_code: row.event_registration?.transaction_code ?? null,
+      }));
     },
   });
 
-  const approvedCount = registrations?.filter((r) => r.status === "approved").length || 0;
+  const approvedCount = registrations?.filter((r) => r.status === "approved" && (r.ticket_type ?? "free") === "free").length || 0;
 
   const approveMutation = useMutation({
     mutationFn: async (regId: string) => {
@@ -313,6 +317,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
       if (error) throw error;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["fpt-registrations", eventId] });
       toast({
         title: "Đã gửi link thanh toán",
         description: "Email thanh toán đã được gửi cho sinh viên",
@@ -329,7 +334,9 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
 
   const canSendPaymentLink = (registration: any) =>
     registration.status === "approved" &&
-    registration.ticket_type === "paid";
+    registration.ticket_type === "paid" &&
+    !!registration.event_registration_id &&
+    registration.payment_status !== "completed";
 
   const filtered =
     registrations?.filter((r) => {
@@ -492,7 +499,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                   <TableHead>Lớp</TableHead>
                   <TableHead>Khoá</TableHead>
                   <TableHead>Email</TableHead>
-                  <TableHead>Ảnh</TableHead>
+                    <TableHead>Xác minh</TableHead>
                   <TableHead>Trạng thái</TableHead>
                   <TableHead>Thao tác</TableHead>
                 </TableRow>
@@ -505,20 +512,40 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                     <TableCell>{r.class_name}</TableCell>
                     <TableCell>{r.khoa}</TableCell>
                     <TableCell className="text-sm">{r.email}</TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openDoc(r.student_doc_url)}
-                        disabled={loadingDoc}
-                      >
-                        <Eye className="h-3.5 w-3.5" />
-                      </Button>
-                    </TableCell>
-                    <TableCell>{getStatusBadge(r.status)}</TableCell>
+                     <TableCell>
+                       {(r.ticket_type ?? "free") === "paid" ? (
+                         <div className="space-y-1">
+                           <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30">FPT trả phí</Badge>
+                           <p className="text-xs text-muted-foreground">Không cần ảnh</p>
+                         </div>
+                       ) : (
+                         <Button
+                           variant="ghost"
+                           size="sm"
+                           onClick={() => openDoc(r.student_doc_url)}
+                           disabled={loadingDoc || !r.student_doc_url}
+                         >
+                           <Eye className="h-3.5 w-3.5" />
+                         </Button>
+                       )}
+                     </TableCell>
+                     <TableCell>
+                       <div className="space-y-2">
+                         {getStatusBadge(r.status)}
+                         {(r.ticket_type ?? "free") === "paid" && (
+                           <div className="space-y-1 text-xs">
+                             <Badge variant={r.payment_status === "completed" ? "default" : "secondary"} className="whitespace-nowrap">
+                               {r.payment_status === "completed" ? "Đã TT" : "Chưa TT"}
+                             </Badge>
+                             <p className="text-muted-foreground">Đã gửi link: {r.payment_link_sent_count || 0} lần</p>
+                           </div>
+                         )}
+                       </div>
+                     </TableCell>
                       <TableCell>
-                      {r.status === "pending" && (
-                        <div className="flex gap-1">
+                       <div className="flex flex-wrap gap-1 items-center">
+                       {r.status === "pending" && (
+                         <>
                           <Button
                             size="sm"
                             variant="ghost"
@@ -540,31 +567,39 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                           >
                             <X className="h-3.5 w-3.5" />
                           </Button>
-                        </div>
+                         </>
                       )}
                       {canSendPaymentLink(r) && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-8"
-                          onClick={() => sendPaymentLinkMutation.mutate(r.id)}
-                          disabled={sendPaymentLinkMutation.isPending}
-                        >
-                          {sendPaymentLinkMutation.isPending ? (
-                            <FancySpinner className="h-3.5 w-3.5" />
-                          ) : (
-                            <>
-                              <Send className="h-3.5 w-3.5 mr-1" />
-                              Gửi link thanh toán
-                            </>
-                          )}
-                        </Button>
+                         <div className="flex flex-col gap-1">
+                           <Button
+                             size="sm"
+                             variant="outline"
+                             className="h-8"
+                             onClick={() => sendPaymentLinkMutation.mutate(r.id)}
+                             disabled={sendPaymentLinkMutation.isPending || r.payment_status === "completed"}
+                           >
+                             {sendPaymentLinkMutation.isPending ? (
+                               <FancySpinner className="h-3.5 w-3.5" />
+                             ) : (
+                               <>
+                                 <Send className="h-3.5 w-3.5 mr-1" />
+                                 Gửi link thanh toán
+                               </>
+                             )}
+                           </Button>
+                           {r.payment_link_last_sent_at && (
+                             <span className="text-[11px] text-muted-foreground">
+                               Gần nhất: {format(toZonedTime(new Date(r.payment_link_last_sent_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm")}
+                             </span>
+                           )}
+                         </div>
                       )}
                       {r.status === "rejected" && r.reject_reason && (
                         <span className="text-xs text-muted-foreground" title={r.reject_reason}>
                           Lý do: {r.reject_reason}
                         </span>
                       )}
+                       </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -587,15 +622,19 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                   {getStatusBadge(r.status)}
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-xs"
-                    onClick={() => openDoc(r.student_doc_url)}
-                    disabled={loadingDoc}
-                  >
-                    <Eye className="h-3 w-3 mr-1" /> Xem ảnh
-                  </Button>
+                  {(r.ticket_type ?? "free") === "paid" ? (
+                    <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30">FPT trả phí</Badge>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs"
+                      onClick={() => openDoc(r.student_doc_url)}
+                      disabled={loadingDoc || !r.student_doc_url}
+                    >
+                      <Eye className="h-3 w-3 mr-1" /> Xem ảnh
+                    </Button>
+                  )}
                   {r.status === "pending" && (
                     <>
                       <Button
@@ -617,7 +656,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                       variant="outline"
                       className="text-xs"
                       onClick={() => sendPaymentLinkMutation.mutate(r.id)}
-                      disabled={sendPaymentLinkMutation.isPending}
+                      disabled={sendPaymentLinkMutation.isPending || r.payment_status === "completed"}
                     >
                       {sendPaymentLinkMutation.isPending ? (
                         <FancySpinner className="h-3 w-3" />
@@ -629,6 +668,17 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                     </Button>
                   )}
                 </div>
+                {(r.ticket_type ?? "free") === "paid" && (
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span>Thanh toán: {r.payment_status === "completed" ? "Đã TT" : "Chưa TT"}</span>
+                    <span>Gửi link: {r.payment_link_sent_count || 0} lần</span>
+                  </div>
+                )}
+                {canSendPaymentLink(r) && r.payment_link_last_sent_at && (
+                  <p className="text-[11px] text-muted-foreground">
+                    Gửi gần nhất: {format(toZonedTime(new Date(r.payment_link_last_sent_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm")}
+                  </p>
+                )}
               </div>
             ))}
           </div>

@@ -21,6 +21,11 @@ interface LocationState {
   quantity: number;
   totalAmount: number;
   isMember: boolean;
+  fptStudentInfo?: {
+    mssv?: string;
+    className?: string;
+    khoa?: string;
+  };
 }
 
 const EventCheckout = () => {
@@ -44,6 +49,7 @@ const EventCheckout = () => {
   const quantity = state?.quantity || 0;
   const totalAmount = state?.totalAmount || 0;
   const isMember = state?.isMember ?? false;
+  const fptStudentInfo = state?.fptStudentInfo;
 
   // Fetch SePay settings from system_settings
   const { data: sepaySettings } = useQuery({
@@ -302,6 +308,16 @@ const EventCheckout = () => {
                       <span>Số lượng:</span>
                       <span className="font-medium text-white">x{quantity}</span>
                     </div>
+                      {fptStudentInfo?.mssv && (
+                        <div className="flex justify-between text-white/70 gap-3">
+                          <span>SV FPT:</span>
+                          <span className="font-medium text-white text-right">
+                            {fptStudentInfo.mssv}
+                            {fptStudentInfo.className ? ` • ${fptStudentInfo.className}` : ""}
+                            {fptStudentInfo.khoa ? ` • ${fptStudentInfo.khoa}` : ""}
+                          </span>
+                        </div>
+                      )}
                     <div className="flex justify-between pt-1.5 border-t border-white/10">
                       <span className="font-semibold text-white">Tổng tiền:</span>
                       <span className="font-bold text-white">{totalAmount.toLocaleString("vi-VN")} VNĐ</span>

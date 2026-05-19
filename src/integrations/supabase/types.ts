@@ -520,10 +520,12 @@ export type Database = {
           id: string
           khoa: string
           mssv: string
+          payment_link_last_sent_at: string | null
+          payment_link_sent_count: number
           payment_token: string | null
           reject_reason: string | null
           status: string
-          student_doc_url: string
+          student_doc_url: string | null
           student_name: string
           ticket_type: string
           updated_at: string
@@ -539,10 +541,12 @@ export type Database = {
           id?: string
           khoa: string
           mssv: string
+          payment_link_last_sent_at?: string | null
+          payment_link_sent_count?: number
           payment_token?: string | null
           reject_reason?: string | null
           status?: string
-          student_doc_url: string
+          student_doc_url?: string | null
           student_name: string
           ticket_type?: string
           updated_at?: string
@@ -558,10 +562,12 @@ export type Database = {
           id?: string
           khoa?: string
           mssv?: string
+          payment_link_last_sent_at?: string | null
+          payment_link_sent_count?: number
           payment_token?: string | null
           reject_reason?: string | null
           status?: string
-          student_doc_url?: string
+          student_doc_url?: string | null
           student_name?: string
           ticket_type?: string
           updated_at?: string
