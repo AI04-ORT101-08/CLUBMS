@@ -576,7 +576,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                              variant="outline"
                              className="h-8"
                              onClick={() => sendPaymentLinkMutation.mutate(r.id)}
-                             disabled={sendPaymentLinkMutation.isPending}
+                             disabled={sendPaymentLinkMutation.isPending || r.payment_status === "completed"}
                            >
                              {sendPaymentLinkMutation.isPending ? (
                                <FancySpinner className="h-3.5 w-3.5" />
@@ -656,7 +656,7 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                       variant="outline"
                       className="text-xs"
                       onClick={() => sendPaymentLinkMutation.mutate(r.id)}
-                      disabled={sendPaymentLinkMutation.isPending}
+                      disabled={sendPaymentLinkMutation.isPending || r.payment_status === "completed"}
                     >
                       {sendPaymentLinkMutation.isPending ? (
                         <FancySpinner className="h-3 w-3" />
