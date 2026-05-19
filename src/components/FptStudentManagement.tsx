@@ -155,11 +155,15 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
     queryFn: async () => {
       const { data, error } = await supabase
         .from("fpt_student_registrations" as any)
-        .select("*")
+        .select("*, event_registration:event_registration_id(payment_status, transaction_code, updated_at)")
         .eq("event_id", eventId)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data as any[];
+      return (data as any[]).map((row) => ({
+        ...row,
+        payment_status: row.event_registration?.payment_status ?? null,
+        payment_transaction_code: row.event_registration?.transaction_code ?? null,
+      }));
     },
   });
 
@@ -330,7 +334,9 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
 
   const canSendPaymentLink = (registration: any) =>
     registration.status === "approved" &&
-    registration.ticket_type === "paid";
+    registration.ticket_type === "paid" &&
+    !!registration.event_registration_id &&
+    registration.payment_status !== "completed";
 
   const filtered =
     registrations?.filter((r) => {
