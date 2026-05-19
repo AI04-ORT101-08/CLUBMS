@@ -63,6 +63,15 @@ Deno.serve(async (req) => {
     );
     if (sendErr) throw sendErr;
 
+    const { error: updateErr } = await supabaseAdmin
+      .from('fpt_student_registrations')
+      .update({
+        payment_link_sent_count: Number(fptReg.payment_link_sent_count ?? 0) + 1,
+        payment_link_last_sent_at: new Date().toISOString(),
+      })
+      .eq('id', fptReg.id);
+    if (updateErr) throw updateErr;
+
     return new Response(JSON.stringify({ success: true, sendData }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
