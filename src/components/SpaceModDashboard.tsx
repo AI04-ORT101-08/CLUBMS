@@ -1729,9 +1729,11 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 <button onClick={() => { setPolaroidAnalysisTab("log"); loadFraudLogs(polaroidAnalysisPost.id); }} className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${polaroidAnalysisTab === "log" ? (isDark ? "bg-white/10 text-white" : "bg-white text-gray-900 shadow-sm") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
                   Fraud Log
                 </button>
-                <button onClick={() => { setPolaroidAnalysisTab("buff"); setBuffItemId(polaroidItemStats[0]?.id || ""); }} className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${polaroidAnalysisTab === "buff" ? (isDark ? "bg-white/10 text-white" : "bg-white text-gray-900 shadow-sm") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
-                  Buff Like
-                </button>
+                {buffRevealed && (
+                  <button onClick={() => { setPolaroidAnalysisTab("buff"); setBuffItemId(polaroidItemStats[0]?.id || ""); }} className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${polaroidAnalysisTab === "buff" ? (isDark ? "bg-white/10 text-white" : "bg-white text-gray-900 shadow-sm") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
+                    Buff Like
+                  </button>
+                )}
               </div>
 
               {polaroidAnalysisTab === "stats" && (
