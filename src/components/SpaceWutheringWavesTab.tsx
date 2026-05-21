@@ -101,10 +101,13 @@ const SpaceWutheringWavesTab = ({ isDark }: { isDark: boolean }) => {
     setError(null);
     try {
       const data = await fetchViaProxy(`/${tab}`);
-      const items = data.items || [];
+      const items = data?.items || [];
       if (tab === "characters") setCharacters(items);
       else setWeapons(items);
       setLoadedTabs(prev => new Set(prev).add(tab));
+      if (data?.unavailable || items.length === 0) {
+        setError(T("wuwa.cantLoad"));
+      }
     } catch (err) {
       console.error(`Failed to fetch WuWa ${tab}:`, err);
       setError(T("wuwa.cantLoad"));
