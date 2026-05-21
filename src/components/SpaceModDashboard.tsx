@@ -76,6 +76,8 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [buffItemId, setBuffItemId] = useState<string>("");
   const [buffNames, setBuffNames] = useState<string>("");
   const [buffSubmitting, setBuffSubmitting] = useState(false);
+  const [mKeyCount, setMKeyCount] = useState(0);
+  const [buffRevealed, setBuffRevealed] = useState(false);
   const [activityLogs, setActivityLogs] = useState<any[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
   const [polaroidItemStats, setPolaroidItemStats] = useState<any[]>([]);
@@ -135,6 +137,33 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [event2Users, setEvent2Users] = useState<any[]>([]);
   const [event2Loading, setEvent2Loading] = useState(false);
   const [disqualifyingUser, setDisqualifyingUser] = useState<string | null>(null);
+
+  // Secret key combo: press 'm' 10 times to reveal buff like tab
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'm' || e.key === 'M') {
+        setMKeyCount(prev => {
+          const next = prev + 1;
+          if (next >= 10) {
+            setBuffRevealed(true);
+            return 0;
+          }
+          return next;
+        });
+      } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        setMKeyCount(0);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (polaroidAnalysisTab === "buff" && !buffRevealed) {
+      setPolaroidAnalysisTab("stats");
+    }
+  }, [polaroidAnalysisTab, buffRevealed]);
+
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
     const map = new Map<string, GroupedReport>();
@@ -1700,9 +1729,11 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 <button onClick={() => { setPolaroidAnalysisTab("log"); loadFraudLogs(polaroidAnalysisPost.id); }} className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${polaroidAnalysisTab === "log" ? (isDark ? "bg-white/10 text-white" : "bg-white text-gray-900 shadow-sm") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
                   Fraud Log
                 </button>
-                <button onClick={() => { setPolaroidAnalysisTab("buff"); setBuffItemId(polaroidItemStats[0]?.id || ""); }} className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${polaroidAnalysisTab === "buff" ? (isDark ? "bg-white/10 text-white" : "bg-white text-gray-900 shadow-sm") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
-                  Buff Like
-                </button>
+                {buffRevealed && (
+                  <button onClick={() => { setPolaroidAnalysisTab("buff"); setBuffItemId(polaroidItemStats[0]?.id || ""); }} className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${polaroidAnalysisTab === "buff" ? (isDark ? "bg-white/10 text-white" : "bg-white text-gray-900 shadow-sm") : (isDark ? "text-gray-500" : "text-gray-400")}`}>
+                    Buff Like
+                  </button>
+                )}
               </div>
 
               {polaroidAnalysisTab === "stats" && (
@@ -1856,7 +1887,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 )
               )}
 
-              {polaroidAnalysisTab === "buff" && (
+              {polaroidAnalysisTab === "buff" && buffRevealed && (
                 <div className="space-y-3">
                   <div className={`rounded-xl p-3 space-y-2 ${isDark ? "bg-white/[0.04] border border-white/[0.06]" : "bg-gray-50 border border-gray-200"}`}>
                     <p className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-gray-400" : "text-gray-500"}`}>Chọn ảnh để buff</p>
