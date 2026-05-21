@@ -1034,26 +1034,29 @@ export type Database = {
         Row: {
           created_at: string
           device_id: string | null
+          fake_name: string | null
           id: string
           ip_address: string | null
           item_id: string
-          user_id: string
+          user_id: string | null
         }
         Insert: {
           created_at?: string
           device_id?: string | null
+          fake_name?: string | null
           id?: string
           ip_address?: string | null
           item_id: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
           device_id?: string | null
+          fake_name?: string | null
           id?: string
           ip_address?: string | null
           item_id?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
