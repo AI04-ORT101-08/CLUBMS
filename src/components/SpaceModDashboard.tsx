@@ -1897,7 +1897,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                         if (error) throw error;
                         toast({ title: "Đã buff", description: `Đã thêm ${names.length} like ảo` });
                         setBuffNames("");
-                        if (polaroidAnalysisPost) loadAnalysis(polaroidAnalysisPost.id);
+                        if (polaroidAnalysisPost) loadPolaroidAnalysis(polaroidAnalysisPost.id);
                       } catch (e: any) {
                         toast({ title: "Lỗi", description: e?.message || "Không thể buff like", variant: "destructive" });
                       } finally {
