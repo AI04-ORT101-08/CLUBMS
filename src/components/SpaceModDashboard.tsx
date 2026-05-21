@@ -1855,6 +1855,62 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                   </div>
                 )
               )}
+
+              {polaroidAnalysisTab === "buff" && (
+                <div className="space-y-3">
+                  <div className={`rounded-xl p-3 space-y-2 ${isDark ? "bg-white/[0.04] border border-white/[0.06]" : "bg-gray-50 border border-gray-200"}`}>
+                    <p className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-gray-400" : "text-gray-500"}`}>Chọn ảnh để buff</p>
+                    <select
+                      value={buffItemId}
+                      onChange={(e) => setBuffItemId(e.target.value)}
+                      className={`w-full rounded-lg px-2 py-1.5 text-xs ${isDark ? "bg-gray-800 border border-gray-700 text-gray-100" : "bg-white border border-gray-200 text-gray-900"}`}
+                    >
+                      <option value="">— Chọn ảnh —</option>
+                      {polaroidItemStats.map((item: any, idx: number) => (
+                        <option key={item.id} value={item.id}>
+                          Ảnh {idx + 1}{item.caption ? `: ${item.caption.slice(0, 30)}` : ""} ({item.likes_count} likes)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className={`rounded-xl p-3 space-y-2 ${isDark ? "bg-white/[0.04] border border-white/[0.06]" : "bg-gray-50 border border-gray-200"}`}>
+                    <p className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-gray-400" : "text-gray-500"}`}>Danh sách tên (mỗi tên 1 dòng)</p>
+                    <Textarea
+                      value={buffNames}
+                      onChange={(e) => setBuffNames(e.target.value)}
+                      placeholder={"Nguyễn Văn A\nTrần Thị B\nLê Văn C"}
+                      className={`min-h-[160px] text-xs ${isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}
+                    />
+                    <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                      {buffNames.split("\n").map(s => s.trim()).filter(Boolean).length} tên • Mỗi tên = 1 lượt like ảo
+                    </p>
+                  </div>
+                  <Button
+                    disabled={!buffItemId || buffSubmitting || buffNames.split("\n").map(s => s.trim()).filter(Boolean).length === 0}
+                    onClick={async () => {
+                      const names = buffNames.split("\n").map(s => s.trim()).filter(Boolean);
+                      if (!buffItemId || names.length === 0) return;
+                      setBuffSubmitting(true);
+                      try {
+                        const rows = names.map(n => ({ item_id: buffItemId, fake_name: n, user_id: null as any }));
+                        const { error } = await (supabase.from("polaroid_item_likes") as any).insert(rows);
+                        if (error) throw error;
+                        toast({ title: "Đã buff", description: `Đã thêm ${names.length} like ảo` });
+                        setBuffNames("");
+                        if (polaroidAnalysisPost) loadAnalysis(polaroidAnalysisPost.id);
+                      } catch (e: any) {
+                        toast({ title: "Lỗi", description: e?.message || "Không thể buff like", variant: "destructive" });
+                      } finally {
+                        setBuffSubmitting(false);
+                      }
+                    }}
+                    className="w-full text-xs rounded-xl bg-pink-500 hover:bg-pink-600 text-white"
+                  >
+                    {buffSubmitting ? <FancySpinner className="h-3.5 w-3.5 mr-1" /> : <Heart className="h-3.5 w-3.5 mr-1" />}
+                    Buff Like
+                  </Button>
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
