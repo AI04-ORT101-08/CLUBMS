@@ -1887,7 +1887,7 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
                 )
               )}
 
-              {polaroidAnalysisTab === "buff" && (
+              {polaroidAnalysisTab === "buff" && buffRevealed && (
                 <div className="space-y-3">
                   <div className={`rounded-xl p-3 space-y-2 ${isDark ? "bg-white/[0.04] border border-white/[0.06]" : "bg-gray-50 border border-gray-200"}`}>
                     <p className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-gray-400" : "text-gray-500"}`}>Chọn ảnh để buff</p>
