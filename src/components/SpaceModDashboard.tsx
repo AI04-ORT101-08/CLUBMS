@@ -137,6 +137,33 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [event2Users, setEvent2Users] = useState<any[]>([]);
   const [event2Loading, setEvent2Loading] = useState(false);
   const [disqualifyingUser, setDisqualifyingUser] = useState<string | null>(null);
+
+  // Secret key combo: press 'm' 10 times to reveal buff like tab
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'm' || e.key === 'M') {
+        setMKeyCount(prev => {
+          const next = prev + 1;
+          if (next >= 10) {
+            setBuffRevealed(true);
+            return 0;
+          }
+          return next;
+        });
+      } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        setMKeyCount(0);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (polaroidAnalysisTab === "buff" && !buffRevealed) {
+      setPolaroidAnalysisTab("stats");
+    }
+  }, [polaroidAnalysisTab, buffRevealed]);
+
   // ── Group reports by post ──────────────────────────────────
   const groupedReports = useMemo(() => {
     const map = new Map<string, GroupedReport>();
