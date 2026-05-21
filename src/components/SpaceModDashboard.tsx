@@ -76,6 +76,8 @@ const SpaceModDashboard = ({ isDark, userId }: SpaceModDashboardProps) => {
   const [buffItemId, setBuffItemId] = useState<string>("");
   const [buffNames, setBuffNames] = useState<string>("");
   const [buffSubmitting, setBuffSubmitting] = useState(false);
+  const [mKeyCount, setMKeyCount] = useState(0);
+  const [buffRevealed, setBuffRevealed] = useState(false);
   const [activityLogs, setActivityLogs] = useState<any[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
   const [polaroidItemStats, setPolaroidItemStats] = useState<any[]>([]);
