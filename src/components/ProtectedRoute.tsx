@@ -7,12 +7,14 @@ interface ProtectedRouteProps {
   children: React.ReactNode;
   requireSuperAdmin?: boolean;
   requireAdmin?: boolean;
+  requireTenantAdmin?: boolean;
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ 
   children, 
   requireSuperAdmin = false,
-  requireAdmin = false 
+  requireAdmin = false,
+  requireTenantAdmin = false,
 }) => {
   const { user, loading, isSuperAdmin, isAdmin, userRole } = useAuth();
 
@@ -26,6 +28,16 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   if (!user) {
     return <Navigate to="/auth" replace />;
+  }
+
+  // Tenant admin scope
+  if (userRole === 'tenant_admin') {
+    if (requireTenantAdmin) return <>{children}</>;
+    return <Navigate to="/tenant" replace />;
+  }
+
+  if (requireTenantAdmin) {
+    return <Navigate to="/admin" replace />;
   }
 
   // Block external/invalid role accounts from accessing internal club pages

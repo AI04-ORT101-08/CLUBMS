@@ -19,7 +19,14 @@ import AdminSidebar from "@/components/AdminSidebar";
 import { FancySpinner } from "@/components/FancySpinner";
 const Admin = () => {
   const navigate = useNavigate();
-  const { user, isAdmin, isSuperAdmin } = useAuth();
+  const { user, isAdmin, isSuperAdmin, userRole } = useAuth();
+
+  // Tenant admins go to their own dashboard
+  useEffect(() => {
+    if (userRole === 'tenant_admin') {
+      navigate('/tenant', { replace: true });
+    }
+  }, [userRole, navigate]);
   const [showTransactionsDialog, setShowTransactionsDialog] = useState(false);
   const [showDeptMembers, setShowDeptMembers] = useState(false);
   const [showRevenueDialog, setShowRevenueDialog] = useState(false);

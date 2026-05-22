@@ -301,6 +301,7 @@ export type Database = {
           payment_method: string | null
           payment_status: string
           quantity: number
+          tenant_id: string | null
           total_amount: number
           transaction_code: string | null
           updated_at: string
@@ -316,6 +317,7 @@ export type Database = {
           payment_method?: string | null
           payment_status?: string
           quantity?: number
+          tenant_id?: string | null
           total_amount: number
           transaction_code?: string | null
           updated_at?: string
@@ -331,6 +333,7 @@ export type Database = {
           payment_method?: string | null
           payment_status?: string
           quantity?: number
+          tenant_id?: string | null
           total_amount?: number
           transaction_code?: string | null
           updated_at?: string
@@ -346,6 +349,13 @@ export type Database = {
             referencedRelation: "events"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "event_registrations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
         ]
       }
       event_ticket_tiers: {
@@ -356,6 +366,7 @@ export type Database = {
           id: string
           name: string
           sort_order: number
+          tenant_id: string | null
           ticket_template_url: string | null
           updated_at: string
         }
@@ -366,6 +377,7 @@ export type Database = {
           id?: string
           name: string
           sort_order?: number
+          tenant_id?: string | null
           ticket_template_url?: string | null
           updated_at?: string
         }
@@ -376,6 +388,7 @@ export type Database = {
           id?: string
           name?: string
           sort_order?: number
+          tenant_id?: string | null
           ticket_template_url?: string | null
           updated_at?: string
         }
@@ -385,6 +398,13 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_ticket_tiers_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -415,6 +435,7 @@ export type Database = {
           status: string
           template_setup_mode: string | null
           template_styles: Json | null
+          tenant_id: string | null
           thumbnail_url: string | null
           ticket_code_marker_color: string | null
           ticket_price: number | null
@@ -451,6 +472,7 @@ export type Database = {
           status?: string
           template_setup_mode?: string | null
           template_styles?: Json | null
+          tenant_id?: string | null
           thumbnail_url?: string | null
           ticket_code_marker_color?: string | null
           ticket_price?: number | null
@@ -487,6 +509,7 @@ export type Database = {
           status?: string
           template_setup_mode?: string | null
           template_styles?: Json | null
+          tenant_id?: string | null
           thumbnail_url?: string | null
           ticket_code_marker_color?: string | null
           ticket_price?: number | null
@@ -504,6 +527,13 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -527,6 +557,7 @@ export type Database = {
           status: string
           student_doc_url: string | null
           student_name: string
+          tenant_id: string | null
           ticket_type: string
           updated_at: string
         }
@@ -548,6 +579,7 @@ export type Database = {
           status?: string
           student_doc_url?: string | null
           student_name: string
+          tenant_id?: string | null
           ticket_type?: string
           updated_at?: string
         }
@@ -569,6 +601,7 @@ export type Database = {
           status?: string
           student_doc_url?: string | null
           student_name?: string
+          tenant_id?: string | null
           ticket_type?: string
           updated_at?: string
         }
@@ -585,6 +618,13 @@ export type Database = {
             columns: ["event_registration_id"]
             isOneToOne: false
             referencedRelation: "event_registrations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fpt_student_registrations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -715,6 +755,7 @@ export type Database = {
           ip_address: string | null
           is_active: boolean
           last_heartbeat: string
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -726,6 +767,7 @@ export type Database = {
           ip_address?: string | null
           is_active?: boolean
           last_heartbeat?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -737,6 +779,7 @@ export type Database = {
           ip_address?: string | null
           is_active?: boolean
           last_heartbeat?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -745,6 +788,13 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kiosk_sessions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -2638,6 +2688,51 @@ export type Database = {
           },
         ]
       }
+      tenants: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          is_active: boolean
+          name: string
+          owner_email: string
+          owner_user_id: string | null
+          sepay_account_holder: string | null
+          sepay_account_number: string | null
+          sepay_api_token: string | null
+          sepay_bank_code: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          is_active?: boolean
+          name: string
+          owner_email: string
+          owner_user_id?: string | null
+          sepay_account_holder?: string | null
+          sepay_account_number?: string | null
+          sepay_api_token?: string | null
+          sepay_bank_code?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          owner_email?: string
+          owner_user_id?: string | null
+          sepay_account_holder?: string | null
+          sepay_account_number?: string | null
+          sepay_api_token?: string | null
+          sepay_bank_code?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ticket_sessions: {
         Row: {
           created_at: string
@@ -2645,6 +2740,7 @@ export type Database = {
           ip_address: string | null
           last_heartbeat: string
           session_token: string
+          tenant_id: string | null
           ticket_id: string
           user_agent: string | null
         }
@@ -2654,6 +2750,7 @@ export type Database = {
           ip_address?: string | null
           last_heartbeat?: string
           session_token: string
+          tenant_id?: string | null
           ticket_id: string
           user_agent?: string | null
         }
@@ -2663,10 +2760,18 @@ export type Database = {
           ip_address?: string | null
           last_heartbeat?: string
           session_token?: string
+          tenant_id?: string | null
           ticket_id?: string
           user_agent?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "ticket_sessions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ticket_sessions_ticket_id_fkey"
             columns: ["ticket_id"]
@@ -2688,6 +2793,7 @@ export type Database = {
           is_kiosk: boolean
           qr_data: Json
           registration_id: string
+          tenant_id: string | null
           ticket_code: string
           ticket_image_url: string | null
           tier_id: string | null
@@ -2708,6 +2814,7 @@ export type Database = {
           is_kiosk?: boolean
           qr_data: Json
           registration_id: string
+          tenant_id?: string | null
           ticket_code: string
           ticket_image_url?: string | null
           tier_id?: string | null
@@ -2728,6 +2835,7 @@ export type Database = {
           is_kiosk?: boolean
           qr_data?: Json
           registration_id?: string
+          tenant_id?: string | null
           ticket_code?: string
           ticket_image_url?: string | null
           tier_id?: string | null
@@ -2750,6 +2858,13 @@ export type Database = {
             columns: ["registration_id"]
             isOneToOne: false
             referencedRelation: "event_registrations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
           {
@@ -2880,6 +2995,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_tenant_row: { Args: { _tenant_id: string }; Returns: boolean }
       claim_stamp: { Args: { p_token: string }; Returns: Json }
       delete_email: {
         Args: { message_id: number; queue_name: string }
@@ -2910,6 +3026,7 @@ export type Database = {
         Args: { user_email: string }
         Returns: Database["public"]["Enums"]["department_type"]
       }
+      get_user_tenant_id: { Args: { _user_id: string }; Returns: string }
       grant_quiz_rewards_by_leaderboard:
         | { Args: { p_quiz_id: string }; Returns: Json }
         | { Args: { p_quiz_id: string; p_top_n?: number }; Returns: Json }
@@ -2920,6 +3037,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_tenant_expired: { Args: { _tenant_id: string }; Returns: boolean }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -2950,6 +3068,7 @@ export type Database = {
         | "user"
         | "department_leader"
         | "external"
+        | "tenant_admin"
       department_type: "nhân sự" | "media" | "content" | "tài chính" | "design"
       quiz_attempt_status: "in_progress" | "submitted" | "expired" | "abandoned"
       quiz_difficulty: "easy" | "medium" | "hard" | "extreme"
@@ -3097,6 +3216,7 @@ export const Constants = {
         "user",
         "department_leader",
         "external",
+        "tenant_admin",
       ],
       department_type: ["nhân sự", "media", "content", "tài chính", "design"],
       quiz_attempt_status: ["in_progress", "submitted", "expired", "abandoned"],
