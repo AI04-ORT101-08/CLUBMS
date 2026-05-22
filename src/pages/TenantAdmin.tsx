@@ -31,6 +31,29 @@ const TenantAdmin = () => {
   const [loading, setLoading] = useState(true);
   const [sepayForm, setSepayForm] = useState({ token: "", account: "", bank: "", holder: "" });
   const [saving, setSaving] = useState(false);
+  const [qrPasteLink, setQrPasteLink] = useState("");
+  const [testAmount, setTestAmount] = useState("10000");
+
+  const parseQrLink = (link: string) => {
+    try {
+      const url = new URL(link.trim());
+      const acc = url.searchParams.get("acc") || "";
+      const bank = url.searchParams.get("bank") || "";
+      if (!acc || !bank) { toast.error("Link không có tham số acc/bank"); return; }
+      setSepayForm((p) => ({ ...p, account: acc, bank }));
+      toast.success(`Đã tách: ${bank} · ${acc}`);
+    } catch {
+      toast.error("Link không hợp lệ");
+    }
+  };
+
+  const buildQrLink = (amount: string, des = "DEMO123") => {
+    if (!sepayForm.account || !sepayForm.bank) return "";
+    const params = new URLSearchParams({ acc: sepayForm.account, bank: sepayForm.bank });
+    if (amount && Number(amount) > 0) params.set("amount", String(Number(amount)));
+    if (des) params.set("des", des);
+    return `https://qr.sepay.vn/img?${params.toString()}`;
+  };
 
   useEffect(() => {
     if (!user) { navigate("/auth"); return; }
@@ -134,30 +157,55 @@ const TenantAdmin = () => {
                 <div><Label>Chủ tài khoản</Label><Input value={sepayForm.holder} onChange={(e) => setSepayForm({ ...sepayForm, holder: e.target.value })} /></div>
                 <Button onClick={saveSepay} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Lưu cấu hình"}</Button>
 
-                {sepayForm.account && sepayForm.bank && (() => {
-                  const qrLink = `https://qr.sepay.vn/img?${new URLSearchParams({
-                    acc: sepayForm.account,
-                    bank: sepayForm.bank,
-                    amount: "10000",
-                    des: "DEMO123",
-                  }).toString()}`;
-                  return (
-                    <div className="mt-4 pt-4 border-t border-white/10 space-y-2">
-                      <Label>Link QR thanh toán (mẫu)</Label>
-                      <p className="text-xs text-muted-foreground">
-                        Hệ thống tự dựng theo định dạng <code>qr.sepay.vn/img</code> như cổng thanh toán hiện tại.
-                        Tham số <code>amount</code> và <code>des</code> sẽ được thay tự động khi khách thanh toán.
-                      </p>
-                      <div className="flex gap-2">
-                        <Input readOnly value={qrLink} className="font-mono text-xs" />
-                        <Button type="button" variant="outline" onClick={() => { navigator.clipboard.writeText(qrLink); toast.success("Đã copy link QR"); }}>Copy</Button>
-                      </div>
-                      <div className="flex justify-center pt-2">
-                        <img src={qrLink} alt="QR mẫu" className="w-48 h-48 rounded-lg border border-white/10 bg-white" loading="lazy" />
-                      </div>
+                <div className="mt-4 pt-4 border-t border-white/10 space-y-2">
+                  <Label>Dán link QR sẵn có (tự tách acc/bank)</Label>
+                  <p className="text-xs text-muted-foreground">
+                    Dán link QR SePay bất kỳ (ví dụ <code>https://qr.sepay.vn/img?acc=...&bank=...</code>), hệ thống tự cắt số tài khoản & mã ngân hàng điền vào form trên.
+                  </p>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="https://qr.sepay.vn/img?acc=...&bank=..."
+                      value={qrPasteLink}
+                      onChange={(e) => setQrPasteLink(e.target.value)}
+                      className="font-mono text-xs"
+                    />
+                    <Button type="button" variant="outline" onClick={() => parseQrLink(qrPasteLink)}>Tách</Button>
+                  </div>
+                </div>
+
+                {sepayForm.account && sepayForm.bank && (
+                  <div className="mt-4 pt-4 border-t border-white/10 space-y-2">
+                    <Label>Test link QR theo số tiền</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Nhập số tiền để hệ thống gen link QR mẫu theo cấu hình hiện tại.
+                    </p>
+                    <div className="flex gap-2">
+                      <Input
+                        type="number"
+                        min={1000}
+                        placeholder="10000"
+                        value={testAmount}
+                        onChange={(e) => setTestAmount(e.target.value)}
+                      />
+                      <span className="text-sm text-muted-foreground self-center">VND</span>
                     </div>
-                  );
-                })()}
+                    {(() => {
+                      const qrLink = buildQrLink(testAmount);
+                      if (!qrLink) return null;
+                      return (
+                        <div className="space-y-2 pt-2">
+                          <div className="flex gap-2">
+                            <Input readOnly value={qrLink} className="font-mono text-xs" />
+                            <Button type="button" variant="outline" onClick={() => { navigator.clipboard.writeText(qrLink); toast.success("Đã copy"); }}>Copy</Button>
+                          </div>
+                          <div className="flex justify-center pt-1">
+                            <img src={qrLink} alt="QR mẫu" className="w-48 h-48 rounded-lg border border-white/10 bg-white" loading="lazy" />
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
