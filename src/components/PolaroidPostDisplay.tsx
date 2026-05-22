@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ChevronLeft, ChevronRight, X, Heart, Repeat2, Share2, MessageCircle, Send, Pencil, Check, Reply, ExternalLink } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, Heart, Repeat2, Share2, MessageCircle, Send, Pencil, Check, Reply, ExternalLink, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useDeviceInfo } from "@/hooks/useDeviceInfo";
@@ -51,6 +52,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark, onRepostIte
   const { toast } = useToast();
   const deviceInfo = useDeviceInfo();
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const [items, setItems] = useState<PolaroidItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
