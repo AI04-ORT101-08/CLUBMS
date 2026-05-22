@@ -419,20 +419,20 @@ const MiraiSpace = () => {
                       className={`min-w-[140px] ${isDark ? "bg-gray-900 border-gray-700" : ""}`}
                     >
                       {isOwner && (
-                        <>
-                          <DropdownMenuItem
-                            onClick={() => setEditingComment({ id: c.id, content: c.content })}
-                            className={`text-xs ${isDark ? "text-gray-300 focus:bg-gray-800" : ""}`}
-                          >
-                            <Pencil className="h-3.5 w-3.5 mr-2" /> Chỉnh sửa
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => handleDeleteComment(c.id, c.post_id)}
-                            className={`text-xs text-red-500 focus:text-red-500 ${isDark ? "focus:bg-gray-800" : ""}`}
-                          >
-                            <Trash2 className="h-3.5 w-3.5 mr-2" /> Xóa
-                          </DropdownMenuItem>
-                        </>
+                        <DropdownMenuItem
+                          onClick={() => setEditingComment({ id: c.id, content: c.content })}
+                          className={`text-xs ${isDark ? "text-gray-300 focus:bg-gray-800" : ""}`}
+                        >
+                          <Pencil className="h-3.5 w-3.5 mr-2" /> Chỉnh sửa
+                        </DropdownMenuItem>
+                      )}
+                      {(isOwner || isAdmin || isCurrentUserMod) && (
+                        <DropdownMenuItem
+                          onClick={() => handleDeleteComment(c.id, c.post_id)}
+                          className={`text-xs text-red-500 focus:text-red-500 ${isDark ? "focus:bg-gray-800" : ""}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 mr-2" /> Xóa
+                        </DropdownMenuItem>
                       )}
                       {!isOwner && (
                         <DropdownMenuItem
