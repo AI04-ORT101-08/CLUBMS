@@ -3718,7 +3718,7 @@ const MiraiSpace = () => {
                                         {T("post.editPost")}
                                       </DropdownMenuItem>
                                     )}
-                                    {(user.id === post.user_id || isCurrentUserMod) && (
+                                    {(user.id === post.user_id || isCurrentUserMod || isAdmin) && (
                                       <DropdownMenuItem
                                         onClick={() => handleDeletePost(post.id)}
                                         className={`cursor-pointer gap-2 text-red-400 ${isDark ? "focus:bg-gray-800" : "focus:bg-pink-50"}`}
