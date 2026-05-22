@@ -71,10 +71,18 @@ Deno.serve(async (req) => {
 
     console.log('Found pending registration:', registration.id);
 
-    // Call SePay API
-    const sepayApiToken = Deno.env.get('SEPAY_API_TOKEN');
+    // Resolve SePay token: per-tenant override if registration belongs to a tenant
+    let sepayApiToken = Deno.env.get('SEPAY_API_TOKEN') ?? '';
+    if (registration.tenant_id) {
+      const { data: tenant } = await supabaseAdmin
+        .from('tenants')
+        .select('sepay_api_token')
+        .eq('id', registration.tenant_id)
+        .maybeSingle();
+      if (tenant?.sepay_api_token) sepayApiToken = tenant.sepay_api_token;
+    }
     if (!sepayApiToken) {
-      throw new Error('SEPAY_API_TOKEN not configured');
+      throw new Error('SePay API token not configured for this tenant');
     }
 
     console.log('Calling SePay API...');
