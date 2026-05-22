@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ChevronLeft, ChevronRight, X, Heart, Repeat2, Share2, MessageCircle, Send, Pencil, Check, Reply, ExternalLink } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, Heart, Repeat2, Share2, MessageCircle, Send, Pencil, Check, Reply, ExternalLink, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useDeviceInfo } from "@/hooks/useDeviceInfo";
@@ -51,6 +52,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark, onRepostIte
   const { toast } = useToast();
   const deviceInfo = useDeviceInfo();
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const [items, setItems] = useState<PolaroidItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -313,6 +315,7 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark, onRepostIte
   const renderNestedComments = (roots: PolaroidComment[], depth = 0) => {
     return roots.map(c => {
       const children = comments.filter(ch => ch.parent_id === c.id);
+      const canDelete = !!userId && (isAdmin || c.user_id === userId);
       return (
         <div key={c.id} style={{ marginLeft: depth > 0 ? Math.min(depth * 16, 48) : 0 }}>
           <div className="flex gap-2">
@@ -337,6 +340,23 @@ const PolaroidPostDisplay = ({ postId, userId, postAuthorId, isDark, onRepostIte
                     onClick={() => { setReplyingTo(c.id); }}
                   >
                     <Reply className="h-3 w-3" /> Trả lời
+                  </button>
+                )}
+                {canDelete && (
+                  <button
+                    className="text-[10px] text-gray-500 hover:text-red-400 flex items-center gap-0.5"
+                    onClick={async () => {
+                      if (!confirm("Xoá bình luận này?")) return;
+                      const { error } = await supabase.from("polaroid_item_comments").delete().eq("id", c.id);
+                      if (error) {
+                        toast({ title: "Không thể xoá", description: error.message, variant: "destructive" });
+                      } else {
+                        setComments(prev => prev.filter(x => x.id !== c.id && x.parent_id !== c.id));
+                        toast({ title: "Đã xoá bình luận" });
+                      }
+                    }}
+                  >
+                    <Trash2 className="h-3 w-3" /> Xoá
                   </button>
                 )}
               </div>
