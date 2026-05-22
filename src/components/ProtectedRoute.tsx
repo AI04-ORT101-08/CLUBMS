@@ -36,7 +36,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return <Navigate to="/tenant" replace />;
   }
 
-  if (requireTenantAdmin && userRole !== 'tenant_admin') {
+  if (requireTenantAdmin) {
     return <Navigate to="/admin" replace />;
   }
 
