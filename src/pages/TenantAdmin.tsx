@@ -76,6 +76,9 @@ const TenantAdmin = () => {
           bank: data.sepay_bank_code || "",
           holder: data.sepay_account_holder || "",
         });
+        if (data.sepay_account_number && data.sepay_bank_code) {
+          setQrPasteLink(`https://qr.sepay.vn/img?acc=${data.sepay_account_number}&bank=${data.sepay_bank_code}`);
+        }
       }
       setLoading(false);
     })();
@@ -152,15 +155,10 @@ const TenantAdmin = () => {
               <CardHeader><CardTitle>Cấu hình SePay</CardTitle></CardHeader>
               <CardContent className="space-y-3">
                 <div><Label>API Token</Label><Input type="password" value={sepayForm.token} onChange={(e) => setSepayForm({ ...sepayForm, token: e.target.value })} /></div>
-                <div><Label>Số tài khoản nhận tiền</Label><Input value={sepayForm.account} onChange={(e) => setSepayForm({ ...sepayForm, account: e.target.value })} /></div>
-                <div><Label>Mã ngân hàng (vd: VCB, TCB, MB)</Label><Input value={sepayForm.bank} onChange={(e) => setSepayForm({ ...sepayForm, bank: e.target.value })} /></div>
-                <div><Label>Chủ tài khoản</Label><Input value={sepayForm.holder} onChange={(e) => setSepayForm({ ...sepayForm, holder: e.target.value })} /></div>
-                <Button onClick={saveSepay} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Lưu cấu hình"}</Button>
-
-                <div className="mt-4 pt-4 border-t border-white/10 space-y-2">
-                  <Label>Dán link QR sẵn có (tự tách acc/bank)</Label>
+                <div className="space-y-1">
+                  <Label>Link QR SePay</Label>
                   <p className="text-xs text-muted-foreground">
-                    Dán link QR SePay bất kỳ (ví dụ <code>https://qr.sepay.vn/img?acc=...&bank=...</code>), hệ thống tự cắt số tài khoản & mã ngân hàng điền vào form trên.
+                    Dán link QR (vd <code>https://qr.sepay.vn/img?acc=...&bank=...</code>), hệ thống tự tách số tài khoản & mã ngân hàng.
                   </p>
                   <div className="flex gap-2">
                     <Input
@@ -171,7 +169,12 @@ const TenantAdmin = () => {
                     />
                     <Button type="button" variant="outline" onClick={() => parseQrLink(qrPasteLink)}>Tách</Button>
                   </div>
+                  {sepayForm.account && sepayForm.bank && (
+                    <p className="text-xs text-emerald-400">Đã tách: {sepayForm.bank} · {sepayForm.account}</p>
+                  )}
                 </div>
+                <div><Label>Chủ tài khoản</Label><Input value={sepayForm.holder} onChange={(e) => setSepayForm({ ...sepayForm, holder: e.target.value })} /></div>
+                <Button onClick={saveSepay} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Lưu cấu hình"}</Button>
 
                 {sepayForm.account && sepayForm.bank && (
                   <div className="mt-4 pt-4 border-t border-white/10 space-y-2">
