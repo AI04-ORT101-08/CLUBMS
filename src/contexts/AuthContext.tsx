@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 
-type UserRole = 'superadmin' | 'admin' | 'department_leader' | 'user' | 'external';
+type UserRole = 'superadmin' | 'admin' | 'department_leader' | 'user' | 'external' | 'tenant_admin';
 
 interface AuthContextType {
   user: User | null;
@@ -17,6 +17,7 @@ interface AuthContextType {
   isSuperAdmin: boolean;
   isAdmin: boolean;
   isDepartmentLeader: boolean;
+  isTenantAdmin: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -204,6 +205,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     isSuperAdmin: userRole === 'superadmin',
     isAdmin: userRole === 'admin' || userRole === 'superadmin',
     isDepartmentLeader: userRole === 'department_leader',
+    isTenantAdmin: userRole === 'tenant_admin',
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
