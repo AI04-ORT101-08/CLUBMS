@@ -31,6 +31,29 @@ const TenantAdmin = () => {
   const [loading, setLoading] = useState(true);
   const [sepayForm, setSepayForm] = useState({ token: "", account: "", bank: "", holder: "" });
   const [saving, setSaving] = useState(false);
+  const [qrPasteLink, setQrPasteLink] = useState("");
+  const [testAmount, setTestAmount] = useState("10000");
+
+  const parseQrLink = (link: string) => {
+    try {
+      const url = new URL(link.trim());
+      const acc = url.searchParams.get("acc") || "";
+      const bank = url.searchParams.get("bank") || "";
+      if (!acc || !bank) { toast.error("Link không có tham số acc/bank"); return; }
+      setSepayForm((p) => ({ ...p, account: acc, bank }));
+      toast.success(`Đã tách: ${bank} · ${acc}`);
+    } catch {
+      toast.error("Link không hợp lệ");
+    }
+  };
+
+  const buildQrLink = (amount: string, des = "DEMO123") => {
+    if (!sepayForm.account || !sepayForm.bank) return "";
+    const params = new URLSearchParams({ acc: sepayForm.account, bank: sepayForm.bank });
+    if (amount && Number(amount) > 0) params.set("amount", String(Number(amount)));
+    if (des) params.set("des", des);
+    return `https://qr.sepay.vn/img?${params.toString()}`;
+  };
 
   useEffect(() => {
     if (!user) { navigate("/auth"); return; }
