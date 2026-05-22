@@ -133,6 +133,31 @@ const TenantAdmin = () => {
                 <div><Label>Mã ngân hàng (vd: VCB, TCB, MB)</Label><Input value={sepayForm.bank} onChange={(e) => setSepayForm({ ...sepayForm, bank: e.target.value })} /></div>
                 <div><Label>Chủ tài khoản</Label><Input value={sepayForm.holder} onChange={(e) => setSepayForm({ ...sepayForm, holder: e.target.value })} /></div>
                 <Button onClick={saveSepay} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Lưu cấu hình"}</Button>
+
+                {sepayForm.account && sepayForm.bank && (() => {
+                  const qrLink = `https://qr.sepay.vn/img?${new URLSearchParams({
+                    acc: sepayForm.account,
+                    bank: sepayForm.bank,
+                    amount: "10000",
+                    des: "DEMO123",
+                  }).toString()}`;
+                  return (
+                    <div className="mt-4 pt-4 border-t border-white/10 space-y-2">
+                      <Label>Link QR thanh toán (mẫu)</Label>
+                      <p className="text-xs text-muted-foreground">
+                        Hệ thống tự dựng theo định dạng <code>qr.sepay.vn/img</code> như cổng thanh toán hiện tại.
+                        Tham số <code>amount</code> và <code>des</code> sẽ được thay tự động khi khách thanh toán.
+                      </p>
+                      <div className="flex gap-2">
+                        <Input readOnly value={qrLink} className="font-mono text-xs" />
+                        <Button type="button" variant="outline" onClick={() => { navigator.clipboard.writeText(qrLink); toast.success("Đã copy link QR"); }}>Copy</Button>
+                      </div>
+                      <div className="flex justify-center pt-2">
+                        <img src={qrLink} alt="QR mẫu" className="w-48 h-48 rounded-lg border border-white/10 bg-white" loading="lazy" />
+                      </div>
+                    </div>
+                  );
+                })()}
               </CardContent>
             </Card>
           </TabsContent>
