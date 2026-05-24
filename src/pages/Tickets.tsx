@@ -213,6 +213,15 @@ const Tickets = () => {
   const [searchEmail, setSearchEmail] = useState("");
   const [showSearch, setShowSearch] = useState(false);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    const prevDark = root.classList.contains("dark");
+    root.classList.add("dark");
+    return () => {
+      if (!prevDark) root.classList.remove("dark");
+    };
+  }, []);
+
   const { data: tickets, isLoading, refetch } = useQuery({
     queryKey: ["tickets", user?.id, searchEmail],
     queryFn: async () => {
