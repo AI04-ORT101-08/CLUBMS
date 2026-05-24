@@ -61,6 +61,17 @@ const Events = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Force dark mode for admin event management to avoid white-on-white inputs
+  useEffect(() => {
+    const root = document.documentElement;
+    const prevDark = root.classList.contains("dark");
+    root.classList.add("dark");
+    return () => {
+      if (!prevDark) root.classList.remove("dark");
+    };
+  }, []);
+
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const [viewingEventId, setViewingEventId] = useState<string | null>(null);
