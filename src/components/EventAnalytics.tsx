@@ -18,6 +18,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
@@ -166,6 +167,10 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
   };
 
   const [isExporting, setIsExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState(0);
+  const [exportLabel, setExportLabel] = useState("");
+  const [exportTotal, setExportTotal] = useState(0);
+  const [exportDone, setExportDone] = useState(0);
 
   // Sync to Google Sheets
   const [syncDialogOpen, setSyncDialogOpen] = useState(false);
@@ -430,7 +435,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
 
   const BATCH_SIZE = 100;
 
-  const buildWorkbook = async (regs: any[], partLabel?: string) => {
+  const buildWorkbook = async (regs: any[], partLabel?: string, onRow?: () => void) => {
     const wb = new ExcelJS.Workbook();
 
     // Tách dữ liệu theo loại vé
@@ -507,6 +512,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
             ws.getCell(row.number, 12).value = photoUrls[0];
           }
         }
+        onRow?.();
       }
     };
 
@@ -530,6 +536,9 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
   const exportExcel = async () => {
     if (!registrations || isExporting) return;
     setIsExporting(true);
+    setExportProgress(0);
+    setExportDone(0);
+    setExportLabel("Đang chuẩn bị...");
 
     try {
       // Loại trừ các đơn đang chờ thanh toán
@@ -537,20 +546,39 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
 
       if (exportData.length === 0) return;
 
+      setExportTotal(exportData.length);
+      let done = 0;
+      const tick = () => {
+        done += 1;
+        setExportDone(done);
+        setExportProgress(Math.round((done / exportData.length) * 100));
+      };
+
       if (exportData.length <= BATCH_SIZE) {
-        const wb = await buildWorkbook(exportData);
+        setExportLabel(`Đang xử lý ${exportData.length} đơn...`);
+        const wb = await buildWorkbook(exportData, undefined, tick);
+        setExportLabel("Đang tạo file Excel...");
         await downloadWorkbook(wb, `${eventTitle}_analytics.xlsx`);
       } else {
         const totalParts = Math.ceil(exportData.length / BATCH_SIZE);
         for (let i = 0; i < totalParts; i++) {
           const chunk = exportData.slice(i * BATCH_SIZE, (i + 1) * BATCH_SIZE);
           const partLabel = `${i + 1}/${totalParts} (${i * BATCH_SIZE + 1}-${Math.min((i + 1) * BATCH_SIZE, exportData.length)})`;
-          const wb = await buildWorkbook(chunk, partLabel);
+          setExportLabel(`Đang xử lý phần ${partLabel}`);
+          const wb = await buildWorkbook(chunk, partLabel, tick);
           await downloadWorkbook(wb, `${eventTitle}_analytics_part${i + 1}.xlsx`);
         }
       }
+      setExportProgress(100);
+      setExportLabel("Hoàn tất!");
     } finally {
-      setIsExporting(false);
+      setTimeout(() => {
+        setIsExporting(false);
+        setExportProgress(0);
+        setExportDone(0);
+        setExportTotal(0);
+        setExportLabel("");
+      }, 600);
     }
   };
 
