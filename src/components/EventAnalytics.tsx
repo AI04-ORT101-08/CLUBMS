@@ -949,6 +949,24 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={isExporting}>
+        <DialogContent className="sm:max-w-md" onPointerDownOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileSpreadsheet className="h-5 w-5" /> Đang xuất Excel
+            </DialogTitle>
+            <DialogDescription>{exportLabel || "Đang xử lý..."}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <Progress value={exportProgress} />
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>{exportDone}/{exportTotal} đơn</span>
+              <span>{exportProgress}%</span>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
