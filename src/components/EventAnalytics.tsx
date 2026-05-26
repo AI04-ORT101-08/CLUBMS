@@ -178,6 +178,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
   const [selectedSheetId, setSelectedSheetId] = useState<string>("");
   const [syncTabPrefix, setSyncTabPrefix] = useState("");
   const [isSyncing, setIsSyncing] = useState(false);
+  const [syncMode, setSyncMode] = useState<"full" | "info_only">("full");
 
   // Lưu cấu hình sync gần nhất theo eventId trong localStorage
   // { sheetRowId, sheetId, sheetName, tabs: { overview, normal, fpt } }
@@ -219,12 +220,14 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
     const stamp = format(new Date(), "dd/MM HH:mm");
     setSyncTabPrefix(`${safeTitle} - ${stamp}`);
     setSelectedSheetId("");
+    setSyncMode("full");
     setSyncChoiceOpen(false);
     setSyncDialogOpen(true);
   };
 
   // Build dữ liệu cho từng tab (giống workbook Excel)
-  const buildTabsData = (regs: any[]) => {
+  const buildTabsData = (regs: any[], mode: "full" | "info_only" = "full") => {
+    const isInfoOnly = mode === "info_only";
     const fptRegs = regs.filter((r: any) => ["fpt_student", "fpt_student_paid"].includes(r.payment_method));
     const otherRegs = regs.filter((r: any) => !["fpt_student", "fpt_student_paid"].includes(r.payment_method));
     const manualRegs = regs.filter((r: any) => r.payment_method === "manual");
@@ -278,7 +281,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
       ["Phân tích sự kiện", eventTitle],
       ["Ngày xuất", format(new Date(), "dd/MM/yyyy HH:mm")],
       [],
-      ["Tổng doanh thu", revenue],
+      ...(isInfoOnly ? [] : [["Tổng doanh thu", revenue]]),
       ["Tổng vé bán", totalTickets],
       ["Số người mua", uniqueBuyers.size],
       ["Đã check-in", checkedIn],
@@ -288,10 +291,10 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
       ["Vé thủ công", manualTickets],
     ];
 
-    const headers = [
-      "Tên", "Email", "SL", "Tổng tiền", "Loại vé", "Hạng vé", "Phương thức",
-      "Mã giao dịch", "Trạng thái", "Thời gian mua", "Mã vé", "Check-in", "Ảnh check-in",
-    ];
+    const headers = isInfoOnly
+      ? ["Tên", "Email", "SL", "Loại vé", "Hạng vé", "Trạng thái", "Thời gian mua", "Mã vé", "Check-in", "Ảnh check-in"]
+      : ["Tên", "Email", "SL", "Tổng tiền", "Loại vé", "Hạng vé", "Phương thức",
+         "Mã giao dịch", "Trạng thái", "Thời gian mua", "Mã vé", "Check-in", "Ảnh check-in"];
     const buildRows = (data: any[]) => {
       const rows = data.map((r: any) => {
         const tickets = r.tickets || [];
@@ -303,23 +306,37 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
         // Lấy ảnh check-in đầu tiên có sẵn → dùng IMAGE() để embed trực tiếp vào ô
         const photoUrl = tickets.find((t: any) => t.checkin_photo_url)?.checkin_photo_url || "";
         const photoCell = photoUrl ? `=IMAGE("${photoUrl}", 4, 80, 80)` : "";
-        return [
-          r.user_name || "",
-          r.user_email || "",
-          r.quantity || 0,
-          r.total_amount || 0,
-          ticketType,
-          tierNames,
-          r.payment_method === "fpt_student" ? "Miễn phí"
-            : r.payment_method === "manual" ? "Thủ công"
-            : r.payment_method || "sepay",
-          r.transaction_code || "",
-          "Đã thanh toán",
-          format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
-          tickets.map((t: any) => t.ticket_code).join(", "),
-          tickets.map((t: any) => (t.is_checked_in ? "Đã check-in" : "Chưa")).join(", "),
-          photoCell,
-        ];
+        const base = isInfoOnly
+          ? [
+              r.user_name || "",
+              r.user_email || "",
+              r.quantity || 0,
+              ticketType,
+              tierNames,
+              "Đã thanh toán",
+              format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
+              tickets.map((t: any) => t.ticket_code).join(", "),
+              tickets.map((t: any) => (t.is_checked_in ? "Đã check-in" : "Chưa")).join(", "),
+              photoCell,
+            ]
+          : [
+              r.user_name || "",
+              r.user_email || "",
+              r.quantity || 0,
+              r.total_amount || 0,
+              ticketType,
+              tierNames,
+              r.payment_method === "fpt_student" ? "Miễn phí"
+                : r.payment_method === "manual" ? "Thủ công"
+                : r.payment_method || "sepay",
+              r.transaction_code || "",
+              "Đã thanh toán",
+              format(toZonedTime(new Date(r.created_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm"),
+              tickets.map((t: any) => t.ticket_code).join(", "),
+              tickets.map((t: any) => (t.is_checked_in ? "Đã check-in" : "Chưa")).join(", "),
+              photoCell,
+            ];
+        return base;
       });
       return [headers, ...rows];
     };
@@ -362,7 +379,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
         normal: `${prefix} - Vé thường & TC`,
         fpt: `${prefix} - Vé SV FPT`,
       };
-      const data = buildTabsData(completed);
+      const data = buildTabsData(completed, syncMode);
 
       // Tạo các tab cần thiết
       await callSheets({ action: "addSheet", sheetId: target.sheet_id, range: tabs.overview });
@@ -380,6 +397,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
         sheetId: target.sheet_id,
         sheetName: target.name,
         tabs,
+        mode: syncMode,
       });
 
       toast.success(`Đã tạo và đồng bộ ${completed.length} đơn vào "${target.name}"`);
@@ -405,7 +423,7 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
 
     setIsSyncing(true);
     try {
-      const data = buildTabsData(completed);
+      const data = buildTabsData(completed, (cfg.mode as "full" | "info_only") || "full");
       const tabs = cfg.tabs;
 
       // Đảm bảo các tab tồn tại (idempotent — đã xử lý "already exists")
@@ -890,6 +908,39 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
               <p className="text-xs text-muted-foreground">
                 Sẽ tạo: "{syncTabPrefix.trim() || "..."} - Tổng quan", " - Vé thường &amp; TC", " - Vé SV FPT".
               </p>
+            </div>
+            <div className="space-y-2">
+              <Label>Chế độ đồng bộ</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSyncMode("full")}
+                  className={`text-left p-3 rounded-md border text-sm transition-colors ${
+                    syncMode === "full"
+                      ? "border-primary bg-primary/10"
+                      : "border-input hover:bg-accent/50"
+                  }`}
+                >
+                  <div className="font-semibold">Đầy đủ</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">
+                    Bao gồm doanh thu, tổng tiền, phương thức, mã giao dịch.
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSyncMode("info_only")}
+                  className={`text-left p-3 rounded-md border text-sm transition-colors ${
+                    syncMode === "info_only"
+                      ? "border-primary bg-primary/10"
+                      : "border-input hover:bg-accent/50"
+                  }`}
+                >
+                  <div className="font-semibold">Chỉ thông tin</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">
+                    Ẩn toàn bộ thông tin liên quan tới tiền & thanh toán.
+                  </div>
+                </button>
+              </div>
             </div>
           </div>
           <DialogFooter>
