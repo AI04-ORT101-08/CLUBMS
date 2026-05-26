@@ -17,11 +17,12 @@ import ShoppingModeSetup from "./ShoppingModeSetup";
 import { FancySpinner } from "@/components/FancySpinner";
 interface ShoppingModeConfig {
   enabled: boolean;
+  mode?: "full" | "info_only";
   columns: {
     product_name: string;
-    price: string;
+    price?: string;
     quantity: string;
-    total: string;
+    total?: string;
   };
   assigned_members: string[];
   assigned_departments: string[];
