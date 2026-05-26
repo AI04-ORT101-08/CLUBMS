@@ -909,6 +909,39 @@ const EventAnalytics = ({ eventId, eventTitle, ticketPrice }: EventAnalyticsProp
                 Sẽ tạo: "{syncTabPrefix.trim() || "..."} - Tổng quan", " - Vé thường &amp; TC", " - Vé SV FPT".
               </p>
             </div>
+            <div className="space-y-2">
+              <Label>Chế độ đồng bộ</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSyncMode("full")}
+                  className={`text-left p-3 rounded-md border text-sm transition-colors ${
+                    syncMode === "full"
+                      ? "border-primary bg-primary/10"
+                      : "border-input hover:bg-accent/50"
+                  }`}
+                >
+                  <div className="font-semibold">Đầy đủ</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">
+                    Bao gồm doanh thu, tổng tiền, phương thức, mã giao dịch.
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSyncMode("info_only")}
+                  className={`text-left p-3 rounded-md border text-sm transition-colors ${
+                    syncMode === "info_only"
+                      ? "border-primary bg-primary/10"
+                      : "border-input hover:bg-accent/50"
+                  }`}
+                >
+                  <div className="font-semibold">Chỉ thông tin</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">
+                    Ẩn toàn bộ thông tin liên quan tới tiền & thanh toán.
+                  </div>
+                </button>
+              </div>
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setSyncDialogOpen(false)} disabled={isSyncing}>
