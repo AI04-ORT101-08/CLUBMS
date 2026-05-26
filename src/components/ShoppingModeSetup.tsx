@@ -15,11 +15,12 @@ import { ShoppingCart, Users, Building2, X, Save } from "lucide-react";
 import { FancySpinner } from "@/components/FancySpinner";
 interface ShoppingModeConfig {
   enabled: boolean;
+  mode?: "full" | "info_only";
   columns: {
     product_name: string;
-    price: string;
+    price?: string;
     quantity: string;
-    total: string;
+    total?: string;
   };
   assigned_members: string[];
   assigned_departments: string[];
@@ -47,6 +48,7 @@ const ShoppingModeSetup = ({
   const [isSaving, setIsSaving] = useState(false);
   const [config, setConfig] = useState<ShoppingModeConfig>({
     enabled: true,
+    mode: "full",
     columns: {
       product_name: "",
       price: "",
@@ -74,10 +76,11 @@ const ShoppingModeSetup = ({
   // Initialize config from currentConfig
   useEffect(() => {
     if (currentConfig) {
-      setConfig(currentConfig);
+      setConfig({ mode: "full", ...currentConfig });
     } else {
       setConfig({
         enabled: true,
+        mode: "full",
         columns: {
           product_name: "",
           price: "",
@@ -91,8 +94,13 @@ const ShoppingModeSetup = ({
   }, [currentConfig, open]);
 
   const handleSave = async () => {
-    if (!config.columns.product_name || !config.columns.price || !config.columns.quantity || !config.columns.total) {
-      toast.error("Vui lòng chọn đầy đủ các cột");
+    const isFull = (config.mode ?? "full") === "full";
+    if (!config.columns.product_name || !config.columns.quantity) {
+      toast.error("Vui lòng chọn cột tên sản phẩm và số lượng");
+      return;
+    }
+    if (isFull && (!config.columns.price || !config.columns.total)) {
+      toast.error("Vui lòng chọn đầy đủ các cột giá và tổng tiền");
       return;
     }
 
@@ -152,6 +160,25 @@ const ShoppingModeSetup = ({
         </DialogHeader>
 
         <div className="flex-1 overflow-auto space-y-6 py-4">
+          {/* Mode Selection */}
+          <div className="space-y-2">
+            <Label>Chế độ</Label>
+            <Tabs
+              value={config.mode ?? "full"}
+              onValueChange={(v) => setConfig(prev => ({ ...prev, mode: v as "full" | "info_only" }))}
+            >
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="full">Đầy đủ (có giá tiền)</TabsTrigger>
+                <TabsTrigger value="info_only">Chỉ thông tin</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <p className="text-xs text-muted-foreground">
+              {(config.mode ?? "full") === "full"
+                ? "Form sẽ có tên sản phẩm, giá, số lượng và tổng tiền."
+                : "Form chỉ có tên sản phẩm và số lượng, không có thông tin tiền."}
+            </p>
+          </div>
+
           {/* Column Mapping */}
           <div className="space-y-4">
             <h3 className="font-medium flex items-center gap-2">
@@ -179,6 +206,7 @@ const ShoppingModeSetup = ({
                 </Select>
               </div>
 
+              {(config.mode ?? "full") === "full" && (
               <div className="space-y-2">
                 <Label>Cột giá tiền</Label>
                 <Select 
@@ -198,6 +226,7 @@ const ShoppingModeSetup = ({
                   </SelectContent>
                 </Select>
               </div>
+              )}
 
               <div className="space-y-2">
                 <Label>Cột số lượng mua</Label>
@@ -219,6 +248,7 @@ const ShoppingModeSetup = ({
                 </Select>
               </div>
 
+              {(config.mode ?? "full") === "full" && (
               <div className="space-y-2">
                 <Label>Cột tổng tiền</Label>
                 <Select 
@@ -238,6 +268,7 @@ const ShoppingModeSetup = ({
                   </SelectContent>
                 </Select>
               </div>
+              )}
             </div>
           </div>
 
