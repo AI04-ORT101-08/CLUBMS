@@ -29,6 +29,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [userProfile, setUserProfile] = useState<{ avatar_url?: string | null; full_name?: string | null } | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const checkTenantAccess = async (userId: string) => {
+    // If the user owns a tenant, enforce is_active + expires_at
+    const { data: tenant } = await supabase
+      .from('tenants')
+      .select('id, name, is_active, expires_at')
+      .eq('owner_user_id', userId)
+      .maybeSingle();
+    if (!tenant) return true;
+    const expired = !tenant.is_active || (tenant.expires_at && new Date(tenant.expires_at) < new Date());
+    if (expired) {
+      await supabase.auth.signOut();
+      setUser(null);
+      setSession(null);
+      setUserRole(null);
+      setUserProfile(null);
+      if (typeof window !== 'undefined') {
+        setTimeout(() => {
+          try {
+            const { toast } = require('sonner');
+            toast.error('Tài khoản đã hết hạn hoặc bị vô hiệu hóa. Vui lòng liên hệ MiraiJC để gia hạn.');
+          } catch {}
+        }, 0);
+      }
+      return false;
+    }
+    return true;
+  };
+
   const fetchUserRole = async (userId: string) => {
     try {
       const { data, error } = await supabase
