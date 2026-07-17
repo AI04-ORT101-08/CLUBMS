@@ -94,6 +94,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let initialLoadDone = false;
 
     const loadUserState = async (currentUser: User) => {
+      const ok = await checkTenantAccess(currentUser.id);
+      if (!ok) return;
       await Promise.all([
         fetchUserRole(currentUser.id),
         fetchUserProfile(currentUser.id),
@@ -153,6 +155,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (error) throw error;
       
       if (data.user) {
+        const ok = await checkTenantAccess(data.user.id);
+        if (!ok) return { error: new Error('Tài khoản đã hết hạn') };
         await fetchUserRole(data.user.id);
         await fetchUserProfile(data.user.id);
       }
