@@ -10,9 +10,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Plus, Trash2, KeyRound, Loader2, Search, Pencil, History, Copy, RefreshCw } from "lucide-react";
+import { Plus, Trash2, KeyRound, Loader2, Search, Pencil, History, Copy, RefreshCw, MoreHorizontal, Eye, Power, CalendarPlus, CheckCircle2, XCircle, Building2, Mail, Phone, Wallet, Image as ImageIcon, FileText } from "lucide-react";
 import { format } from "date-fns";
 
 interface TenantUsage {
@@ -38,6 +39,12 @@ interface Tenant {
   contact_phone: string | null;
   sender_email_name: string | null;
   notes: string | null;
+  logo_url: string | null;
+  brand_color: string | null;
+  sepay_api_token: string | null;
+  sepay_account_number: string | null;
+  sepay_bank_code: string | null;
+  sepay_account_holder: string | null;
   usage?: TenantUsage;
 }
 
@@ -70,6 +77,7 @@ const TenantManagement = () => {
   const [auditOpen, setAuditOpen] = useState<Tenant | null>(null);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [credentialsDialog, setCredentialsDialog] = useState<{ email: string; password: string } | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState<Tenant | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({ ...emptyForm });
@@ -252,17 +260,18 @@ const TenantManagement = () => {
             {loading ? (
               <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-md border border-border">
                 <Table>
                   <TableHeader>
-                    <TableRow>
+                    <TableRow className="bg-muted/40">
                       <TableHead>Khách hàng</TableHead>
                       <TableHead>Gói</TableHead>
+                      <TableHead>Cài đặt</TableHead>
                       <TableHead>Sử dụng</TableHead>
-                      <TableHead>Doanh thu tháng</TableHead>
+                      <TableHead className="text-right">Doanh thu tháng</TableHead>
                       <TableHead>Hết hạn</TableHead>
                       <TableHead>Trạng thái</TableHead>
-                      <TableHead className="text-right">Thao tác</TableHead>
+                      <TableHead className="w-12"></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -270,33 +279,67 @@ const TenantManagement = () => {
                       const st = statusOf(t);
                       const evLimit = t.max_events ? `/${t.max_events}` : "";
                       const tkLimit = t.max_tickets_per_month ? `/${t.max_tickets_per_month}` : "";
+                      const sepayOK = !!(t.sepay_api_token && t.sepay_account_number);
+                      const brandOK = !!(t.sender_email_name || t.logo_url);
                       return (
-                        <TableRow key={t.id}>
+                        <TableRow key={t.id} className="hover:bg-muted/30 cursor-pointer" onClick={() => setDetailsOpen(t)}>
                           <TableCell>
-                            <div className="font-medium">{t.name}</div>
-                            <div className="text-xs text-muted-foreground">{t.owner_email}</div>
+                            <div className="flex items-center gap-3">
+                              {t.logo_url ? (
+                                <img src={t.logo_url} alt="" className="h-9 w-9 rounded object-cover border border-border" />
+                              ) : (
+                                <div className="h-9 w-9 rounded bg-primary/10 flex items-center justify-center shrink-0">
+                                  <Building2 className="h-4 w-4 text-primary" />
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <div className="font-medium truncate">{t.name}</div>
+                                <div className="text-xs text-muted-foreground truncate">{t.owner_email}</div>
+                              </div>
+                            </div>
                           </TableCell>
                           <TableCell><Badge variant="outline" className="uppercase text-xs">{t.plan}</Badge></TableCell>
-                          <TableCell className="text-xs text-muted-foreground">
+                          <TableCell>
+                            <div className="flex flex-wrap gap-1">
+                              <Badge variant={sepayOK ? "default" : "outline"} className={`text-[10px] gap-1 ${sepayOK ? "" : "text-muted-foreground"}`}>
+                                {sepayOK ? <CheckCircle2 className="h-2.5 w-2.5" /> : <XCircle className="h-2.5 w-2.5" />} SePay
+                              </Badge>
+                              <Badge variant={brandOK ? "default" : "outline"} className={`text-[10px] gap-1 ${brandOK ? "" : "text-muted-foreground"}`}>
+                                {brandOK ? <CheckCircle2 className="h-2.5 w-2.5" /> : <XCircle className="h-2.5 w-2.5" />} Brand
+                              </Badge>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                             <div>{t.usage?.events_count ?? 0}{evLimit} sự kiện</div>
                             <div>{t.usage?.tickets_this_month ?? 0}{tkLimit} vé/tháng</div>
                           </TableCell>
-                          <TableCell className="tabular-nums">{Number(t.usage?.revenue_this_month ?? 0).toLocaleString("vi-VN")} ₫</TableCell>
-                          <TableCell className="text-sm">{format(new Date(t.expires_at), "dd/MM/yyyy")}</TableCell>
+                          <TableCell className="tabular-nums text-right whitespace-nowrap">{Number(t.usage?.revenue_this_month ?? 0).toLocaleString("vi-VN")} ₫</TableCell>
+                          <TableCell className="text-sm whitespace-nowrap">{format(new Date(t.expires_at), "dd/MM/yyyy")}</TableCell>
                           <TableCell><Badge className={st.cls}>{st.label}</Badge></TableCell>
-                          <TableCell className="text-right space-x-1 whitespace-nowrap">
-                            <Button size="sm" variant="ghost" onClick={() => handleExtend(t, 30)} title="Gia hạn 30 ngày">+30d</Button>
-                            <Button size="sm" variant="ghost" onClick={() => openEdit(t)} title="Sửa"><Pencil className="h-4 w-4" /></Button>
-                            <Button size="sm" variant="ghost" onClick={() => setPwDialog(t)} title="Đặt lại mật khẩu"><KeyRound className="h-4 w-4" /></Button>
-                            <Button size="sm" variant="ghost" onClick={() => openAudit(t)} title="Lịch sử"><History className="h-4 w-4" /></Button>
-                            <Button size="sm" variant="ghost" onClick={() => handleToggleActive(t)}>{t.is_active ? "Tắt" : "Bật"}</Button>
-                            <Button size="sm" variant="ghost" className="text-destructive" onClick={() => handleDelete(t)} title="Xoá"><Trash2 className="h-4 w-4" /></Button>
+                          <TableCell onClick={(e) => e.stopPropagation()}>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button size="icon" variant="ghost" className="h-8 w-8"><MoreHorizontal className="h-4 w-4" /></Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-52">
+                                <DropdownMenuItem onClick={() => setDetailsOpen(t)}><Eye className="h-4 w-4 mr-2" />Xem chi tiết</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => openEdit(t)}><Pencil className="h-4 w-4 mr-2" />Sửa thông tin</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleExtend(t, 30)}><CalendarPlus className="h-4 w-4 mr-2" />Gia hạn +30 ngày</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleExtend(t, 90)}><CalendarPlus className="h-4 w-4 mr-2" />Gia hạn +90 ngày</DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onClick={() => setPwDialog(t)}><KeyRound className="h-4 w-4 mr-2" />Đặt lại mật khẩu</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => openAudit(t)}><History className="h-4 w-4 mr-2" />Lịch sử</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleToggleActive(t)}><Power className="h-4 w-4 mr-2" />{t.is_active ? "Tắt tài khoản" : "Kích hoạt"}</DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => handleDelete(t)}><Trash2 className="h-4 w-4 mr-2" />Xoá vĩnh viễn</DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </TableCell>
                         </TableRow>
                       );
                     })}
                     {filtered.length === 0 && (
-                      <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">Không có khách hàng phù hợp</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">Không có khách hàng phù hợp</TableCell></TableRow>
                     )}
                   </TableBody>
                 </Table>
@@ -448,6 +491,114 @@ const TenantManagement = () => {
               </div>
             ))}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Details dialog */}
+      <Dialog open={!!detailsOpen} onOpenChange={(o) => !o && setDetailsOpen(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-3">
+              {detailsOpen?.logo_url ? (
+                <img src={detailsOpen.logo_url} alt="" className="h-10 w-10 rounded object-cover border border-border" />
+              ) : (
+                <div className="h-10 w-10 rounded bg-primary/10 flex items-center justify-center"><Building2 className="h-5 w-5 text-primary" /></div>
+              )}
+              <div>
+                <div>{detailsOpen?.name}</div>
+                <div className="text-xs font-normal text-muted-foreground">{detailsOpen?.owner_email}</div>
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          {detailsOpen && (() => {
+            const t = detailsOpen;
+            const st = statusOf(t);
+            const Row = ({ icon: Icon, label, value, mono }: { icon: any; label: string; value: React.ReactNode; mono?: boolean }) => (
+              <div className="flex items-start gap-3 py-2 border-b border-border/50 last:border-0">
+                <Icon className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs text-muted-foreground">{label}</div>
+                  <div className={`text-sm break-words ${mono ? "font-mono" : ""}`}>{value ?? <span className="text-muted-foreground italic">Chưa có</span>}</div>
+                </div>
+              </div>
+            );
+            return (
+              <div className="space-y-4">
+                {/* Status header */}
+                <div className="flex flex-wrap gap-2">
+                  <Badge className={st.cls}>{st.label}</Badge>
+                  <Badge variant="outline" className="uppercase">{t.plan}</Badge>
+                  <Badge variant="outline">Tạo {format(new Date(t.created_at), "dd/MM/yyyy")}</Badge>
+                  <Badge variant="outline">Hết hạn {format(new Date(t.expires_at), "dd/MM/yyyy HH:mm")}</Badge>
+                </div>
+
+                {/* Usage stats */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {[
+                    { label: "Sự kiện", value: `${t.usage?.events_count ?? 0}${t.max_events ? `/${t.max_events}` : ""}` },
+                    { label: "Đang mở", value: t.usage?.events_active ?? 0 },
+                    { label: "Vé tháng", value: `${t.usage?.tickets_this_month ?? 0}${t.max_tickets_per_month ? `/${t.max_tickets_per_month}` : ""}` },
+                    { label: "Doanh thu tháng", value: Number(t.usage?.revenue_this_month ?? 0).toLocaleString("vi-VN") + " ₫" },
+                  ].map((s) => (
+                    <div key={s.label} className="rounded border border-border p-3 bg-muted/30">
+                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{s.label}</div>
+                      <div className="text-lg font-semibold mt-1">{s.value}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-4">
+                  {/* Contact & Branding */}
+                  <div className="rounded border border-border p-4">
+                    <h4 className="text-sm font-semibold mb-2 flex items-center gap-2"><Building2 className="h-4 w-4" />Thông tin công ty</h4>
+                    <Row icon={Mail} label="Email đăng nhập" value={t.owner_email} mono />
+                    <Row icon={Phone} label="SĐT liên hệ" value={t.contact_phone} />
+                    <Row icon={Mail} label="Tên gửi email vé" value={t.sender_email_name} />
+                    <Row icon={ImageIcon} label="Logo URL" value={t.logo_url ? <a href={t.logo_url} target="_blank" rel="noreferrer" className="text-primary underline break-all">{t.logo_url}</a> : null} />
+                    <Row icon={FileText} label="Slug" value={t.slug} mono />
+                  </div>
+
+                  {/* SePay config */}
+                  <div className="rounded border border-border p-4">
+                    <h4 className="text-sm font-semibold mb-2 flex items-center gap-2"><Wallet className="h-4 w-4" />Cấu hình SePay</h4>
+                    <Row icon={KeyRound} label="API Token" value={t.sepay_api_token ? (
+                      <span className="flex items-center gap-2">
+                        <span className="font-mono">••••{t.sepay_api_token.slice(-4)}</span>
+                        <Badge variant="outline" className="text-[10px]"><CheckCircle2 className="h-2.5 w-2.5 mr-1" />Đã cấu hình</Badge>
+                      </span>
+                    ) : null} />
+                    <Row icon={Wallet} label="Số tài khoản" value={t.sepay_account_number} mono />
+                    <Row icon={Wallet} label="Mã ngân hàng" value={t.sepay_bank_code} mono />
+                    <Row icon={Building2} label="Chủ tài khoản" value={t.sepay_account_holder} />
+                  </div>
+                </div>
+
+                {/* Limits */}
+                <div className="rounded border border-border p-4">
+                  <h4 className="text-sm font-semibold mb-2">Giới hạn gói</h4>
+                  <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div><span className="text-muted-foreground">Số sự kiện tối đa: </span>{t.max_events ?? "Không giới hạn"}</div>
+                    <div><span className="text-muted-foreground">Vé/tháng: </span>{t.max_tickets_per_month ?? "Không giới hạn"}</div>
+                  </div>
+                </div>
+
+                {/* Notes */}
+                {t.notes && (
+                  <div className="rounded border border-border p-4">
+                    <h4 className="text-sm font-semibold mb-2">Ghi chú nội bộ</h4>
+                    <p className="text-sm whitespace-pre-wrap text-muted-foreground">{t.notes}</p>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-2 pt-2">
+                  <Button variant="outline" size="sm" onClick={() => { setDetailsOpen(null); openEdit(t); }}><Pencil className="h-4 w-4 mr-2" />Sửa</Button>
+                  <Button variant="outline" size="sm" onClick={() => { setDetailsOpen(null); setPwDialog(t); }}><KeyRound className="h-4 w-4 mr-2" />Đặt lại mật khẩu</Button>
+                  <Button variant="outline" size="sm" onClick={() => { setDetailsOpen(null); openAudit(t); }}><History className="h-4 w-4 mr-2" />Lịch sử</Button>
+                  <Button variant="outline" size="sm" onClick={() => handleExtend(t, 30)}><CalendarPlus className="h-4 w-4 mr-2" />+30 ngày</Button>
+                </div>
+              </div>
+            );
+          })()}
         </DialogContent>
       </Dialog>
     </>
