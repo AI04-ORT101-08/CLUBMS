@@ -56,6 +56,21 @@ Deno.serve(async (req) => {
 
     console.log(`Found ${tickets?.length || 0} tickets for registration`);
 
+    // Tenant branding (if event/registration belongs to a tenant)
+    let organizerName = '';
+    let organizerLogoUrl = '';
+    if (registration.tenant_id) {
+      const { data: tenant } = await supabaseAdmin
+        .from('tenants')
+        .select('name, sender_email_name, logo_url')
+        .eq('id', registration.tenant_id)
+        .maybeSingle();
+      if (tenant) {
+        organizerName = tenant.sender_email_name || tenant.name || '';
+        organizerLogoUrl = tenant.logo_url || '';
+      }
+    }
+
     // Format event date
     const eventDate = new Date(registration.events.event_date);
     const formattedDate = eventDate.toLocaleDateString('vi-VN', {
@@ -90,6 +105,8 @@ Deno.serve(async (req) => {
           totalAmount: registration.total_amount,
           paymentMethod: registration.payment_method || 'sepay',
           tickets: ticketData,
+          organizerName,
+          organizerLogoUrl,
         },
       },
     });
