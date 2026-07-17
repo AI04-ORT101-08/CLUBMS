@@ -2688,47 +2688,112 @@ export type Database = {
           },
         ]
       }
+      tenant_audit_log: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_user_id: string | null
+          created_at: string
+          details: Json
+          id: string
+          tenant_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_user_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          tenant_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_user_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_audit_log_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenants: {
         Row: {
+          brand_color: string | null
+          contact_phone: string | null
           created_at: string
           expires_at: string
           id: string
           is_active: boolean
+          logo_url: string | null
+          max_events: number | null
+          max_tickets_per_month: number | null
           name: string
+          notes: string | null
           owner_email: string
           owner_user_id: string | null
+          plan: string
+          sender_email_name: string | null
           sepay_account_holder: string | null
           sepay_account_number: string | null
           sepay_api_token: string | null
           sepay_bank_code: string | null
+          slug: string | null
           updated_at: string
         }
         Insert: {
+          brand_color?: string | null
+          contact_phone?: string | null
           created_at?: string
           expires_at: string
           id?: string
           is_active?: boolean
+          logo_url?: string | null
+          max_events?: number | null
+          max_tickets_per_month?: number | null
           name: string
+          notes?: string | null
           owner_email: string
           owner_user_id?: string | null
+          plan?: string
+          sender_email_name?: string | null
           sepay_account_holder?: string | null
           sepay_account_number?: string | null
           sepay_api_token?: string | null
           sepay_bank_code?: string | null
+          slug?: string | null
           updated_at?: string
         }
         Update: {
+          brand_color?: string | null
+          contact_phone?: string | null
           created_at?: string
           expires_at?: string
           id?: string
           is_active?: boolean
+          logo_url?: string | null
+          max_events?: number | null
+          max_tickets_per_month?: number | null
           name?: string
+          notes?: string | null
           owner_email?: string
           owner_user_id?: string | null
+          plan?: string
+          sender_email_name?: string | null
           sepay_account_holder?: string | null
           sepay_account_number?: string | null
           sepay_api_token?: string | null
           sepay_bank_code?: string | null
+          slug?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -3061,6 +3126,7 @@ export type Database = {
         Args: { p_answers: Json; p_attempt_id: string }
         Returns: Json
       }
+      tenant_usage_stats: { Args: { _tenant_id: string }; Returns: Json }
     }
     Enums: {
       app_role:
