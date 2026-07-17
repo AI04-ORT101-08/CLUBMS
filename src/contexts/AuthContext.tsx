@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 type UserRole = 'superadmin' | 'admin' | 'department_leader' | 'user' | 'external' | 'tenant_admin';
 
@@ -44,14 +45,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSession(null);
       setUserRole(null);
       setUserProfile(null);
-      if (typeof window !== 'undefined') {
-        setTimeout(() => {
-          try {
-            const { toast } = require('sonner');
-            toast.error('Tài khoản đã hết hạn hoặc bị vô hiệu hóa. Vui lòng liên hệ MiraiJC để gia hạn.');
-          } catch {}
-        }, 0);
-      }
+      toast.error('Tài khoản đã hết hạn hoặc bị vô hiệu hóa. Vui lòng liên hệ MiraiJC để gia hạn.');
       return false;
     }
     return true;
