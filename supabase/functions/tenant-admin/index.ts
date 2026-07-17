@@ -17,6 +17,17 @@ function json(body: unknown, status = 200) {
   });
 }
 
+const EDITABLE_FIELDS = [
+  "name", "expires_at", "is_active", "contact_phone", "logo_url",
+  "brand_color", "plan", "max_events", "max_tickets_per_month",
+  "sender_email_name", "notes", "slug",
+] as const;
+
+function slugify(s: string) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 40);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -41,17 +52,43 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!roleRow) return json({ error: "Permission denied" }, 403);
 
+    const logAudit = async (tenant_id: string | null, action: string, details: Record<string, unknown> = {}) => {
+      await admin.from("tenant_audit_log").insert({
+        tenant_id, actor_user_id: user.id, actor_email: user.email, action, details,
+      });
+    };
+
     const body = await req.json();
     const { action } = body;
 
     if (action === "list") {
       const { data, error } = await admin.from("tenants").select("*").order("created_at", { ascending: false });
       if (error) throw error;
-      return json({ tenants: data });
+      // Fetch usage for each tenant (parallel)
+      const withUsage = await Promise.all((data ?? []).map(async (t: any) => {
+        const { data: usage } = await admin.rpc("tenant_usage_stats", { _tenant_id: t.id });
+        return { ...t, usage };
+      }));
+      return json({ tenants: withUsage });
+    }
+
+    if (action === "get_usage") {
+      const { data, error } = await admin.rpc("tenant_usage_stats", { _tenant_id: body.id });
+      if (error) throw error;
+      return json({ usage: data });
+    }
+
+    if (action === "audit_log") {
+      const { data, error } = await admin
+        .from("tenant_audit_log").select("*")
+        .eq("tenant_id", body.id).order("created_at", { ascending: false }).limit(100);
+      if (error) throw error;
+      return json({ logs: data });
     }
 
     if (action === "create") {
-      const { name, email, password, expires_at } = body;
+      const { name, email, password, expires_at, plan, max_events, max_tickets_per_month,
+        contact_phone, sender_email_name, notes } = body;
       if (!name || !email || !password || !expires_at) return json({ error: "Missing fields" }, 400);
 
       // Create auth user
@@ -74,24 +111,34 @@ Deno.serve(async (req) => {
       // Create tenant row
       const { data: tenant, error: tErr } = await admin
         .from("tenants")
-        .insert({ name, owner_email: email, owner_user_id: newUserId, expires_at })
+        .insert({
+          name, owner_email: email, owner_user_id: newUserId, expires_at,
+          slug: slugify(name) + "-" + Math.random().toString(36).slice(2, 6),
+          plan: plan ?? "standard",
+          max_events: max_events ?? null,
+          max_tickets_per_month: max_tickets_per_month ?? null,
+          contact_phone: contact_phone ?? null,
+          sender_email_name: sender_email_name ?? null,
+          notes: notes ?? null,
+        })
         .select()
         .single();
       if (tErr) {
         await admin.auth.admin.deleteUser(newUserId);
         return json({ error: tErr.message }, 400);
       }
+      await logAudit(tenant.id, "create", { name, email, expires_at });
       return json({ tenant });
     }
 
     if (action === "update") {
-      const { id, name, expires_at, is_active } = body;
+      const { id } = body;
+      if (!id) return json({ error: "Missing id" }, 400);
       const updates: Record<string, unknown> = {};
-      if (name !== undefined) updates.name = name;
-      if (expires_at !== undefined) updates.expires_at = expires_at;
-      if (is_active !== undefined) updates.is_active = is_active;
+      for (const k of EDITABLE_FIELDS) if (body[k] !== undefined) updates[k] = body[k];
       const { data, error } = await admin.from("tenants").update(updates).eq("id", id).select().single();
       if (error) throw error;
+      await logAudit(id, "update", updates);
       return json({ tenant: data });
     }
 
@@ -99,11 +146,14 @@ Deno.serve(async (req) => {
       const { user_id, password } = body;
       const { error } = await admin.auth.admin.updateUserById(user_id, { password });
       if (error) throw error;
+      const { data: t } = await admin.from("tenants").select("id").eq("owner_user_id", user_id).maybeSingle();
+      await logAudit(t?.id ?? null, "reset_password", { user_id });
       return json({ ok: true });
     }
 
     if (action === "delete") {
       const { id, user_id } = body;
+      await logAudit(id, "delete", { user_id });
       await admin.from("tenants").delete().eq("id", id);
       if (user_id) await admin.auth.admin.deleteUser(user_id);
       return json({ ok: true });
