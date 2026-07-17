@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 type UserRole = 'superadmin' | 'admin' | 'department_leader' | 'user' | 'external' | 'tenant_admin';
 
@@ -28,6 +29,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [userRole, setUserRole] = useState<UserRole | null>(null);
   const [userProfile, setUserProfile] = useState<{ avatar_url?: string | null; full_name?: string | null } | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const checkTenantAccess = async (userId: string) => {
+    // If the user owns a tenant, enforce is_active + expires_at
+    const { data: tenant } = await supabase
+      .from('tenants')
+      .select('id, name, is_active, expires_at')
+      .eq('owner_user_id', userId)
+      .maybeSingle();
+    if (!tenant) return true;
+    const expired = !tenant.is_active || (tenant.expires_at && new Date(tenant.expires_at) < new Date());
+    if (expired) {
+      await supabase.auth.signOut();
+      setUser(null);
+      setSession(null);
+      setUserRole(null);
+      setUserProfile(null);
+      toast.error('Tài khoản đã hết hạn hoặc bị vô hiệu hóa. Vui lòng liên hệ MiraiJC để gia hạn.');
+      return false;
+    }
+    return true;
+  };
 
   const fetchUserRole = async (userId: string) => {
     try {
@@ -72,6 +94,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let initialLoadDone = false;
 
     const loadUserState = async (currentUser: User) => {
+      const ok = await checkTenantAccess(currentUser.id);
+      if (!ok) return;
       await Promise.all([
         fetchUserRole(currentUser.id),
         fetchUserProfile(currentUser.id),
@@ -131,6 +155,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (error) throw error;
       
       if (data.user) {
+        const ok = await checkTenantAccess(data.user.id);
+        if (!ok) return { error: new Error('Tài khoản đã hết hạn') };
         await fetchUserRole(data.user.id);
         await fetchUserProfile(data.user.id);
       }
