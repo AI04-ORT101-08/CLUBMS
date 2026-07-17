@@ -10,9 +10,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Plus, Trash2, KeyRound, Loader2, Search, Pencil, History, Copy, RefreshCw } from "lucide-react";
+import { Plus, Trash2, KeyRound, Loader2, Search, Pencil, History, Copy, RefreshCw, MoreHorizontal, Eye, Power, CalendarPlus, CheckCircle2, XCircle, Building2, Mail, Phone, Wallet, Image as ImageIcon, FileText } from "lucide-react";
 import { format } from "date-fns";
 
 interface TenantUsage {
@@ -38,6 +39,12 @@ interface Tenant {
   contact_phone: string | null;
   sender_email_name: string | null;
   notes: string | null;
+  logo_url: string | null;
+  brand_color: string | null;
+  sepay_api_token: string | null;
+  sepay_account_number: string | null;
+  sepay_bank_code: string | null;
+  sepay_account_holder: string | null;
   usage?: TenantUsage;
 }
 
@@ -70,6 +77,7 @@ const TenantManagement = () => {
   const [auditOpen, setAuditOpen] = useState<Tenant | null>(null);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [credentialsDialog, setCredentialsDialog] = useState<{ email: string; password: string } | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState<Tenant | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({ ...emptyForm });
