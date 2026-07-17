@@ -30,6 +30,8 @@ interface TicketConfirmationProps {
   quantity?: number
   totalAmount?: number
   paymentMethod?: string
+  organizerName?: string
+  organizerLogoUrl?: string
   tickets?: Array<{
     ticketCode: string
     viewUrl: string
@@ -44,6 +46,8 @@ const TicketConfirmationEmail = ({
   quantity = 1,
   totalAmount = 0,
   paymentMethod = 'sepay',
+  organizerName = '',
+  organizerLogoUrl = '',
   tickets = [],
 }: TicketConfirmationProps) => (
   <Html lang="vi" dir="ltr">
@@ -51,7 +55,7 @@ const TicketConfirmationEmail = ({
     <Preview>Xác nhận vé - {eventTitle}</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Img src={LOGO_URL} width="64" height="64" alt={SITE_NAME} style={logo} />
+        <Img src={organizerLogoUrl || LOGO_URL} width="64" height="64" alt={organizerName || SITE_NAME} style={logo} />
 
         <Heading style={h1}>Xác nhận vé thành công!</Heading>
 
@@ -121,7 +125,7 @@ const TicketConfirmationEmail = ({
 
         <Text style={footer}>
           Trân trọng,<br />
-          <strong>Ban Tổ Chức {SITE_NAME}</strong>
+          <strong>Ban Tổ Chức {organizerName || SITE_NAME}</strong>
         </Text>
       </Container>
     </Body>
