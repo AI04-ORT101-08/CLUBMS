@@ -260,17 +260,18 @@ const TenantManagement = () => {
             {loading ? (
               <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-md border border-border">
                 <Table>
                   <TableHeader>
-                    <TableRow>
+                    <TableRow className="bg-muted/40">
                       <TableHead>Khách hàng</TableHead>
                       <TableHead>Gói</TableHead>
+                      <TableHead>Cài đặt</TableHead>
                       <TableHead>Sử dụng</TableHead>
-                      <TableHead>Doanh thu tháng</TableHead>
+                      <TableHead className="text-right">Doanh thu tháng</TableHead>
                       <TableHead>Hết hạn</TableHead>
                       <TableHead>Trạng thái</TableHead>
-                      <TableHead className="text-right">Thao tác</TableHead>
+                      <TableHead className="w-12"></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -278,33 +279,67 @@ const TenantManagement = () => {
                       const st = statusOf(t);
                       const evLimit = t.max_events ? `/${t.max_events}` : "";
                       const tkLimit = t.max_tickets_per_month ? `/${t.max_tickets_per_month}` : "";
+                      const sepayOK = !!(t.sepay_api_token && t.sepay_account_number);
+                      const brandOK = !!(t.sender_email_name || t.logo_url);
                       return (
-                        <TableRow key={t.id}>
+                        <TableRow key={t.id} className="hover:bg-muted/30 cursor-pointer" onClick={() => setDetailsOpen(t)}>
                           <TableCell>
-                            <div className="font-medium">{t.name}</div>
-                            <div className="text-xs text-muted-foreground">{t.owner_email}</div>
+                            <div className="flex items-center gap-3">
+                              {t.logo_url ? (
+                                <img src={t.logo_url} alt="" className="h-9 w-9 rounded object-cover border border-border" />
+                              ) : (
+                                <div className="h-9 w-9 rounded bg-primary/10 flex items-center justify-center shrink-0">
+                                  <Building2 className="h-4 w-4 text-primary" />
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <div className="font-medium truncate">{t.name}</div>
+                                <div className="text-xs text-muted-foreground truncate">{t.owner_email}</div>
+                              </div>
+                            </div>
                           </TableCell>
                           <TableCell><Badge variant="outline" className="uppercase text-xs">{t.plan}</Badge></TableCell>
-                          <TableCell className="text-xs text-muted-foreground">
+                          <TableCell>
+                            <div className="flex flex-wrap gap-1">
+                              <Badge variant={sepayOK ? "default" : "outline"} className={`text-[10px] gap-1 ${sepayOK ? "" : "text-muted-foreground"}`}>
+                                {sepayOK ? <CheckCircle2 className="h-2.5 w-2.5" /> : <XCircle className="h-2.5 w-2.5" />} SePay
+                              </Badge>
+                              <Badge variant={brandOK ? "default" : "outline"} className={`text-[10px] gap-1 ${brandOK ? "" : "text-muted-foreground"}`}>
+                                {brandOK ? <CheckCircle2 className="h-2.5 w-2.5" /> : <XCircle className="h-2.5 w-2.5" />} Brand
+                              </Badge>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                             <div>{t.usage?.events_count ?? 0}{evLimit} sự kiện</div>
                             <div>{t.usage?.tickets_this_month ?? 0}{tkLimit} vé/tháng</div>
                           </TableCell>
-                          <TableCell className="tabular-nums">{Number(t.usage?.revenue_this_month ?? 0).toLocaleString("vi-VN")} ₫</TableCell>
-                          <TableCell className="text-sm">{format(new Date(t.expires_at), "dd/MM/yyyy")}</TableCell>
+                          <TableCell className="tabular-nums text-right whitespace-nowrap">{Number(t.usage?.revenue_this_month ?? 0).toLocaleString("vi-VN")} ₫</TableCell>
+                          <TableCell className="text-sm whitespace-nowrap">{format(new Date(t.expires_at), "dd/MM/yyyy")}</TableCell>
                           <TableCell><Badge className={st.cls}>{st.label}</Badge></TableCell>
-                          <TableCell className="text-right space-x-1 whitespace-nowrap">
-                            <Button size="sm" variant="ghost" onClick={() => handleExtend(t, 30)} title="Gia hạn 30 ngày">+30d</Button>
-                            <Button size="sm" variant="ghost" onClick={() => openEdit(t)} title="Sửa"><Pencil className="h-4 w-4" /></Button>
-                            <Button size="sm" variant="ghost" onClick={() => setPwDialog(t)} title="Đặt lại mật khẩu"><KeyRound className="h-4 w-4" /></Button>
-                            <Button size="sm" variant="ghost" onClick={() => openAudit(t)} title="Lịch sử"><History className="h-4 w-4" /></Button>
-                            <Button size="sm" variant="ghost" onClick={() => handleToggleActive(t)}>{t.is_active ? "Tắt" : "Bật"}</Button>
-                            <Button size="sm" variant="ghost" className="text-destructive" onClick={() => handleDelete(t)} title="Xoá"><Trash2 className="h-4 w-4" /></Button>
+                          <TableCell onClick={(e) => e.stopPropagation()}>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button size="icon" variant="ghost" className="h-8 w-8"><MoreHorizontal className="h-4 w-4" /></Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-52">
+                                <DropdownMenuItem onClick={() => setDetailsOpen(t)}><Eye className="h-4 w-4 mr-2" />Xem chi tiết</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => openEdit(t)}><Pencil className="h-4 w-4 mr-2" />Sửa thông tin</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleExtend(t, 30)}><CalendarPlus className="h-4 w-4 mr-2" />Gia hạn +30 ngày</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleExtend(t, 90)}><CalendarPlus className="h-4 w-4 mr-2" />Gia hạn +90 ngày</DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onClick={() => setPwDialog(t)}><KeyRound className="h-4 w-4 mr-2" />Đặt lại mật khẩu</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => openAudit(t)}><History className="h-4 w-4 mr-2" />Lịch sử</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleToggleActive(t)}><Power className="h-4 w-4 mr-2" />{t.is_active ? "Tắt tài khoản" : "Kích hoạt"}</DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => handleDelete(t)}><Trash2 className="h-4 w-4 mr-2" />Xoá vĩnh viễn</DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </TableCell>
                         </TableRow>
                       );
                     })}
                     {filtered.length === 0 && (
-                      <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">Không có khách hàng phù hợp</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">Không có khách hàng phù hợp</TableCell></TableRow>
                     )}
                   </TableBody>
                 </Table>
