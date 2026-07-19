@@ -93,12 +93,40 @@ Deno.serve(async (req) => {
       },
     });
 
+    let authUserId: string | null = newUser?.user?.id ?? null;
+
     if (createUserError) {
       console.error('Create user error:', createUserError);
-      return new Response(
-        JSON.stringify({ error: createUserError.message }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      const isDuplicate = (createUserError as any).code === 'email_exists'
+        || /already been registered|already registered|already exists/i.test(createUserError.message);
+      if (!isDuplicate) {
+        return new Response(
+          JSON.stringify({ error: createUserError.message }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      // Look up existing user by email
+      let foundId: string | null = null;
+      for (let page = 1; page <= 20 && !foundId; page++) {
+        const { data: list, error: listErr } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
+        if (listErr) break;
+        const match = list.users.find(u => (u.email || '').toLowerCase() === request.email.toLowerCase());
+        if (match) foundId = match.id;
+        if (!list.users.length || list.users.length < 200) break;
+      }
+      if (!foundId) {
+        return new Response(
+          JSON.stringify({ error: 'Email đã tồn tại nhưng không tìm thấy user tương ứng' }),
+          { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      authUserId = foundId;
+      // Reset password to the requested one so the member can log in
+      await supabaseAdmin.auth.admin.updateUserById(foundId, {
+        password: request.password_hash,
+        email_confirm: true,
+        user_metadata: { full_name: request.full_name },
+      });
     }
 
     // Add member to members table
@@ -117,16 +145,19 @@ Deno.serve(async (req) => {
       // Don't fail the whole operation if member creation fails
     }
 
-    // Assign user role
-    const { error: roleError } = await supabaseAdmin
-      .from('user_roles')
-      .insert({
-        user_id: newUser.user.id,
-        role: 'user',
-      });
-
-    if (roleError) {
-      console.error('Assign role error:', roleError);
+    // Assign user role (upsert to avoid duplicate error if user already had a role)
+    if (authUserId) {
+      const { data: existingRole } = await supabaseAdmin
+        .from('user_roles')
+        .select('id')
+        .eq('user_id', authUserId)
+        .maybeSingle();
+      if (!existingRole) {
+        const { error: roleError } = await supabaseAdmin
+          .from('user_roles')
+          .insert({ user_id: authUserId, role: 'user' });
+        if (roleError) console.error('Assign role error:', roleError);
+      }
     }
 
     // Update registration request status
@@ -147,7 +178,7 @@ Deno.serve(async (req) => {
       JSON.stringify({ 
         success: true, 
         message: 'Account created successfully',
-        userId: newUser.user.id 
+        userId: authUserId
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
