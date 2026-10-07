@@ -168,7 +168,7 @@ const App = () => (
                 <MaintenanceWrapper>
                   <Toaster />
                   <Sonner />
-                  <BrowserRouter>
+                  <BrowserRouter><OAuthResume />
                     <GlassBackground>
                       <AnimatedRoutes />
                     </GlassBackground>
