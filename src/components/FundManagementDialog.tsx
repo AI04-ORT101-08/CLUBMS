@@ -184,7 +184,7 @@ export default function FundManagementDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[80vh]">
+      <DialogContent className="flex max-w-2xl max-h-[90dvh] flex-col overflow-hidden bg-popover text-popover-foreground border-border/20">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <User className="h-5 w-5 text-primary" />
@@ -195,7 +195,7 @@ export default function FundManagementDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-3 gap-4 mb-4">
+        <div className="grid shrink-0 grid-cols-3 gap-2 sm:gap-4">
           <div className="bg-primary/10 p-4 rounded-lg border border-primary/20">
             <p className="text-sm text-muted-foreground mb-1">Tổng thành viên</p>
             <p className="text-2xl font-bold text-foreground">{members.length}</p>
@@ -210,13 +210,13 @@ export default function FundManagementDialog({
           </div>
         </div>
 
-        <div className="bg-primary/5 p-3 rounded-lg border border-primary/10 mb-4">
+        <div className="shrink-0 bg-primary/5 p-3 rounded-lg border border-primary/10">
           <p className="text-sm text-muted-foreground">Tổng tiền đã thu</p>
           <p className="text-xl font-bold text-primary">{totalPaid.toLocaleString('vi-VN')}đ</p>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-3">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col">
+          <TabsList className="grid w-full shrink-0 grid-cols-3">
             <TabsTrigger value="all">
               Tất cả ({members.length})
             </TabsTrigger>
@@ -228,7 +228,7 @@ export default function FundManagementDialog({
             </TabsTrigger>
           </TabsList>
 
-          <ScrollArea className="h-[400px] mt-4">
+          <ScrollArea className="min-h-0 h-[400px] flex-1 mt-4 pr-2">
             <TabsContent value="all" className="space-y-2 mt-0">
               {membersWithPaymentStatus.map(member => (
                 <MemberCard 
@@ -288,10 +288,10 @@ function MemberCard({
   isLoading: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between p-3 border rounded-lg bg-card hover:bg-accent/50 transition-colors">
-      <div className="flex-1">
-        <div className="flex items-center gap-2">
-          <p className="font-medium text-foreground">{member.name}</p>
+    <div className="flex flex-col gap-3 p-3 border border-border/15 rounded-lg bg-muted text-foreground hover:bg-muted/80 transition-colors sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="font-medium text-foreground break-words">{member.name}</p>
           {member.hasPaid ? (
             <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
               <Check className="h-3 w-3 mr-1" />
@@ -304,7 +304,7 @@ function MemberCard({
             </Badge>
           )}
         </div>
-        <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-sm text-muted-foreground">
           <span>MSSV: {member.mssv}</span>
           <span>•</span>
           <span>{member.department}</span>
@@ -315,7 +315,7 @@ function MemberCard({
           </p>
         )}
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
         <div className="text-right">
           {member.hasPaid ? (
             <p className="text-sm font-semibold text-green-600 dark:text-green-400">
