@@ -228,7 +228,7 @@ export default function FundManagementDialog({
             </TabsTrigger>
           </TabsList>
 
-          <ScrollArea className="min-h-0 h-[400px] flex-1 mt-4 pr-2">
+          <div className="min-h-0 max-h-[50dvh] flex-1 mt-4 pr-2 overflow-y-auto overscroll-contain" style={{ touchAction: "pan-y" }}>
             <TabsContent value="all" className="space-y-2 mt-0">
               {membersWithPaymentStatus.map(member => (
                 <MemberCard 
@@ -267,7 +267,7 @@ export default function FundManagementDialog({
                 />
               ))}
             </TabsContent>
-          </ScrollArea>
+          </div>
         </Tabs>
       </DialogContent>
     </Dialog>
