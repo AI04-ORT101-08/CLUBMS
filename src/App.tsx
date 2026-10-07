@@ -13,6 +13,25 @@ import MaintenanceWrapper from "./components/MaintenanceWrapper";
 import GlassBackground from "./components/GlassBackground";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
+import OAuthConsent, { OAUTH_NEXT_KEY } from "./pages/OAuthConsent";
+import { supabase as __sb } from "@/integrations/supabase/client";
+import { useEffect as __useEffect } from "react";
+
+function OAuthResume() {
+  __useEffect(() => {
+    const go = (has: boolean) => {
+      const next = sessionStorage.getItem(OAUTH_NEXT_KEY);
+      if (has && next && next.startsWith("/.lovable/oauth/consent") && window.location.pathname !== "/.lovable/oauth/consent") {
+        sessionStorage.removeItem(OAUTH_NEXT_KEY);
+        window.location.replace(next);
+      }
+    };
+    __sb.auth.getSession().then(({ data }) => go(!!data.session));
+    const { data: sub } = __sb.auth.onAuthStateChange((_e, s) => go(!!s));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+  return null;
+}
 import Setup from "./pages/Setup";
 import Admin from "./pages/Admin";
 import Payment from "./pages/Payment";
@@ -81,6 +100,7 @@ const AnimatedRoutes = () => {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<P><Index /></P>} />
         <Route path="/register" element={<P><Register /></P>} />
+        <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
         <Route path="/auth" element={<P><Auth /></P>} />
         <Route path="/setup" element={<P><Setup /></P>} />
         <Route path="/admin" element={<ProtectedRoute><P><Admin /></P></ProtectedRoute>} />
@@ -148,7 +168,7 @@ const App = () => (
                 <MaintenanceWrapper>
                   <Toaster />
                   <Sonner />
-                  <BrowserRouter>
+                  <BrowserRouter><OAuthResume />
                     <GlassBackground>
                       <AnimatedRoutes />
                     </GlassBackground>
