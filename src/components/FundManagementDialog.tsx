@@ -184,7 +184,7 @@ export default function FundManagementDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-w-2xl max-h-[90dvh] flex-col overflow-hidden bg-popover text-popover-foreground border-border/20">
+      <DialogContent className="dark flex max-w-2xl max-h-[90dvh] flex-col overflow-hidden !bg-background text-foreground border-border">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <User className="h-5 w-5 text-primary" />
@@ -288,7 +288,7 @@ function MemberCard({
   isLoading: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3 p-3 border border-border/15 rounded-lg bg-muted text-foreground hover:bg-muted/80 transition-colors sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 p-3 border border-border rounded-lg !bg-card text-card-foreground hover:!bg-muted transition-colors sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-medium text-foreground break-words">{member.name}</p>
