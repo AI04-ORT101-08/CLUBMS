@@ -152,7 +152,7 @@ const AnimatedRoutes = () => {
         <Route path="/unsubscribe" element={<P><Unsubscribe /></P>} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<P><NotFound /></P>} />
-      </Routes>
+      </Routes></>
     </AnimatePresence>
   );
 };
