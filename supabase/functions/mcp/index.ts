@@ -64,11 +64,11 @@ var list_events_default = defineTool({
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ limit }, ctx) => {
     if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
-    const { data, error } = await supabaseForUser(ctx).from("events").select("id,name,event_date,location,status,description").order("event_date", { ascending: false }).limit(limit);
+    const { data, error } = await supabaseForUser(ctx).from("events").select("id,title,event_date,location,status,description").order("event_date", { ascending: false }).limit(limit);
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     const events = (data ?? []).map((e) => ({
       id: String(e.id),
-      name: String(e.name ?? ""),
+      name: String(e.title ?? ""),
       event_date: String(e.event_date),
       location: e.location ?? null,
       status: String(e.status),
