@@ -63,7 +63,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUserRole((data?.role as UserRole) ?? 'external');
     } catch (error) {
       console.error('Error fetching user role:', error);
-      setUserRole('external');
+      // Keep the previous role on transient network errors to avoid kicking users out
+      setUserRole((prev) => prev ?? 'external');
     }
   };
 
@@ -79,7 +80,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUserProfile(data);
     } catch (error) {
       console.error('Error fetching user profile:', error);
-      setUserProfile(null);
     }
   };
 
@@ -92,33 +92,50 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     let initialLoadDone = false;
+    let loadedUserId: string | null = null;
+    let loadPromise: Promise<void> = Promise.resolve();
 
-    const loadUserState = async (currentUser: User) => {
-      const ok = await checkTenantAccess(currentUser.id);
-      if (!ok) return;
-      await Promise.all([
-        fetchUserRole(currentUser.id),
-        fetchUserProfile(currentUser.id),
-      ]);
+    const finishInitialLoad = () => {
+      if (!initialLoadDone) {
+        initialLoadDone = true;
+        setLoading(false);
+      }
     };
 
-    // Set up auth state listener
+    const loadUserState = async (currentUser: User) => {
+      // Avoid re-fetching on token refresh / tab focus for the same user
+      if (loadedUserId === currentUser.id) return loadPromise;
+      loadedUserId = currentUser.id;
+      loadPromise = (async () => {
+        const ok = await checkTenantAccess(currentUser.id);
+        if (!ok) { loadedUserId = null; return; }
+        await Promise.all([
+          fetchUserRole(currentUser.id),
+          fetchUserProfile(currentUser.id),
+        ]);
+      })();
+      return loadPromise;
+    };
+
+    // Set up auth state listener (no awaits inside the callback)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+      (event, session) => {
         setSession(session);
         const currentUser = session?.user ?? null;
         setUser(currentUser);
 
         if (currentUser) {
-          void loadUserState(currentUser);
-        } else {
+          if (event === 'USER_UPDATED') loadedUserId = null;
+          setTimeout(() => {
+            void loadUserState(currentUser).finally(finishInitialLoad);
+          }, 0);
+        } else if (event === 'SIGNED_OUT') {
+          loadedUserId = null;
           setUserRole(null);
           setUserProfile(null);
-        }
-
-        if (!initialLoadDone) {
-          initialLoadDone = true;
-          setLoading(false);
+          finishInitialLoad();
+        } else {
+          finishInitialLoad();
         }
       }
     );
@@ -130,15 +147,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setSession(session);
         const currentUser = session?.user ?? null;
         setUser(currentUser);
-
         if (currentUser) {
           await loadUserState(currentUser);
         }
       } finally {
-        if (!initialLoadDone) {
-          initialLoadDone = true;
-          setLoading(false);
-        }
+        finishInitialLoad();
       }
     })();
 
