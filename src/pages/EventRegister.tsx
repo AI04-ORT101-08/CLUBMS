@@ -9,10 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ArrowLeft, ArrowRight, GraduationCap } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useIsMobile } from "@/hooks/use-mobile";
 import miraiLogo from "@/assets/mirai-logo.jpg";
-import bgDesktop from "@/assets/bg-desktop.jpg";
-import bgMobile from "@/assets/bg-mobile.jpg";
 
 const NAME_REGEX = /^[a-zA-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠàáâãèéêìíòóôõùúăđĩũơƯĂẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼỀỀỂẾưăạảấầẩẫậắằẳẵặẹẻẽềềểếỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪễệỉịọỏốồổỗộớờởỡợụủứừỬỮỰỲỴÝỶỸửữựỳỵýỷỹ\s]+$/;
 const PHONE_REGEX = /^[0-9]{10}$/;
@@ -23,8 +20,6 @@ const EventRegister = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
-  const bgImage = isMobile ? bgMobile : bgDesktop;
   const [quantity, setQuantity] = useState(1);
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
@@ -206,12 +201,10 @@ const EventRegister = () => {
   if (isLoading) {
     return (
       <div
-        className="min-h-screen flex flex-col relative bg-cover bg-center bg-no-repeat bg-fixed -mb-16"
-        style={{ backgroundImage: `url(${bgImage})` }}
+        className="min-h-screen flex flex-col relative bg-background text-foreground -mb-16"
       >
-        <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
         <div className="relative z-10 flex-1 flex items-center justify-center">
-          <div className="h-12 w-12 rounded-full border-4 border-white/10 border-t-white animate-spin" />
+          <div className="h-12 w-12 rounded-full border-4 border-border border-t-primary animate-spin" />
         </div>
       </div>
     );
@@ -220,12 +213,10 @@ const EventRegister = () => {
   if (!event) {
     return (
       <div
-        className="min-h-screen flex flex-col relative bg-cover bg-center bg-no-repeat bg-fixed -mb-16"
-        style={{ backgroundImage: `url(${bgImage})` }}
+        className="min-h-screen flex flex-col relative bg-background text-foreground -mb-16"
       >
-        <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
         <div className="relative z-10 flex-1 flex items-center justify-center">
-          <p className="text-white/70 text-lg">Không tìm thấy sự kiện</p>
+          <p className="text-muted-foreground text-lg">Không tìm thấy sự kiện</p>
         </div>
       </div>
     );
@@ -233,28 +224,26 @@ const EventRegister = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col relative bg-cover bg-center bg-no-repeat bg-fixed -mb-16"
-      style={{ backgroundImage: `url(${bgImage})` }}
+      className="min-h-screen flex flex-col relative bg-background text-foreground -mb-16"
     >
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
 
       {/* FPT Student Popup */}
       <Dialog open={showFptDialog} onOpenChange={setShowFptDialog}>
-        <DialogContent className="max-w-sm bg-black/80 backdrop-blur-xl border-white/20">
+        <DialogContent className="max-w-sm bg-popover  border-border">
           <DialogHeader>
-            <DialogTitle className="text-white flex items-center gap-2">
-              <GraduationCap className="h-5 w-5 text-orange-400" />
+            <DialogTitle className="text-foreground flex items-center gap-2">
+              <GraduationCap className="h-5 w-5 text-warning" />
               Bạn là sinh viên FPT?
             </DialogTitle>
-            <DialogDescription className="text-white/60">
+            <DialogDescription className="text-muted-foreground">
               Sinh viên FPT có quy trình xác minh riêng{fptPaidEnabled ? " (vé miễn phí hoặc trả phí)" : " để nhận vé miễn phí"}.
               {fptRemaining !== null && (
-                <span className="block mt-1 text-orange-400 font-medium">
+                <span className="block mt-1 text-warning font-medium">
                   Còn lại: {fptRemaining} vé miễn phí
                 </span>
               )}
               {fptPaidEnabled && fptPaidRemaining !== null && (
-                <span className="block mt-1 text-amber-400 font-medium">
+                <span className="block mt-1 text-warning font-medium">
                   Còn lại: {fptPaidRemaining} vé trả phí
                 </span>
               )}
@@ -262,7 +251,7 @@ const EventRegister = () => {
           </DialogHeader>
           <div className="flex flex-col gap-3 mt-2">
             <Button
-              className="w-full !bg-orange-500 hover:!bg-orange-600 text-white font-semibold disabled:opacity-50"
+              className="w-full bg-warning-muted hover:bg-warning-muted/80 text-warning font-semibold disabled:opacity-50"
               disabled={fptRemaining === 0}
               onClick={() => {
                 setShowFptDialog(false);
@@ -274,7 +263,7 @@ const EventRegister = () => {
             </Button>
             {fptPaidEnabled && (
               <Button
-                className="w-full !bg-amber-500 hover:!bg-amber-600 text-white font-semibold disabled:opacity-50"
+                className="w-full bg-warning-muted hover:bg-warning-muted/80 text-warning font-semibold disabled:opacity-50"
                 disabled={fptPaidRemaining === 0}
                 onClick={() => {
                   setShowFptDialog(false);
@@ -287,7 +276,7 @@ const EventRegister = () => {
             )}
             <Button
               variant="outline"
-              className="w-full bg-white/10 border-white/20 text-white hover:bg-white/20"
+              className="w-full bg-muted border-border text-foreground hover:bg-muted"
               onClick={() => setShowFptDialog(false)}
             >
               Không, tiếp tục mua vé thường
@@ -299,13 +288,13 @@ const EventRegister = () => {
       <div className="relative z-10 flex-1 flex flex-col">
         {/* Header */}
         <div className="container mx-auto px-4 pt-6 sm:pt-8">
-          <button
+          <Button variant="outline"
             onClick={() => navigate("/payment")}
-            className="group h-10 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white hover:bg-white/25 active:scale-95 transition-all duration-300 px-4 gap-2 mb-6"
+            className="group h-10 rounded-full bg-muted  border border-border flex items-center justify-center text-foreground hover:bg-muted active:scale-95 transition-all duration-300 px-4 gap-2 mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="text-sm font-medium">Quay lại</span>
-          </button>
+          </Button>
         </div>
 
         {/* Content - horizontal on desktop */}
@@ -317,37 +306,37 @@ const EventRegister = () => {
                 <img
                   src={event.thumbnail_url}
                   alt={event.title}
-                  className="w-full max-h-48 lg:max-h-64 object-cover rounded-xl mb-4 shadow-2xl ring-2 ring-white/20"
+                  className="w-full max-h-48 lg:max-h-64 object-cover rounded-lg mb-4  ring-2 ring-border"
                 />
               ) : (
                 <img
                   src={miraiLogo}
                   alt="Mirai JC"
-                  className="h-16 w-16 mx-auto mb-4 rounded-full object-cover shadow-2xl ring-4 ring-white/20"
+                  className="h-16 w-16 mx-auto mb-4 rounded-full object-cover  ring-4 ring-border"
                 />
               )}
-              <h1 className="text-2xl lg:text-3xl font-bold mb-1 text-white drop-shadow-lg">
+              <h1 className="text-2xl lg:text-3xl font-bold mb-1 text-foreground ">
                 Đăng ký mua vé
               </h1>
-              <p className="text-sm text-white/70 drop-shadow-md">{event.title}</p>
+              <p className="text-sm text-muted-foreground ">{event.title}</p>
             </div>
 
             {/* Right: Form */}
             <div className="flex-1 min-w-0">
-              <div className="rounded-xl bg-white/10 backdrop-blur-md border border-white/20 shadow-lg overflow-hidden">
-                <div className="p-4 sm:p-5 border-b border-white/10">
-                  <h2 className="text-lg font-bold text-white">Thông tin đăng ký</h2>
-                  <p className="text-sm text-white/60">Vui lòng nhập thông tin của bạn</p>
+              <div className="rounded-lg bg-muted  border border-border  overflow-hidden">
+                <div className="p-4 sm:p-5 border-b border-border">
+                  <h2 className="text-lg font-bold text-foreground">Thông tin đăng ký</h2>
+                  <p className="text-sm text-muted-foreground">Vui lòng nhập thông tin của bạn</p>
                 </div>
                 <div className="p-4 sm:p-5">
                   <form onSubmit={handleSubmit} className="space-y-5">
                     {!user && (
-                      <div className="space-y-4 p-4 rounded-lg bg-white/5 border border-white/10">
-                         <p className="text-sm font-medium text-white/80">Thông tin người mua</p>
+                      <div className="space-y-4 p-4 rounded-lg bg-muted border border-border">
+                         <p className="text-sm font-medium text-foreground">Thông tin người mua</p>
                          <div className="space-y-1">
-                           <Label htmlFor="guestName" className="text-white/80">Họ và tên *</Label>
+                           <Label htmlFor="guestName" className="text-foreground">Họ và tên *</Label>
                            {touched.name && validationErrors.name && (
-                             <p className="text-xs text-red-400">{validationErrors.name}</p>
+                             <p className="text-xs text-destructive">{validationErrors.name}</p>
                            )}
                            <Input
                              id="guestName"
@@ -359,9 +348,9 @@ const EventRegister = () => {
                            />
                          </div>
                          <div className="space-y-1">
-                           <Label htmlFor="guestEmail" className="text-white/80">Email *</Label>
+                           <Label htmlFor="guestEmail" className="text-foreground">Email *</Label>
                            {touched.email && validationErrors.email && (
-                             <p className="text-xs text-red-400">{validationErrors.email}</p>
+                             <p className="text-xs text-destructive">{validationErrors.email}</p>
                            )}
                            <Input
                              id="guestEmail"
@@ -371,14 +360,14 @@ const EventRegister = () => {
                              onBlur={() => markTouched("email")}
                              placeholder="Nhập email"
                            />
-                           <p className="text-xs text-white/50">
+                           <p className="text-xs text-muted-foreground">
                              Vé sẽ được gửi đến email này
                            </p>
                          </div>
                          <div className="space-y-1">
-                           <Label htmlFor="guestPhone" className="text-white/80">Số điện thoại (tùy chọn)</Label>
+                           <Label htmlFor="guestPhone" className="text-foreground">Số điện thoại (tùy chọn)</Label>
                            {touched.phone && validationErrors.phone && (
-                             <p className="text-xs text-red-400">{validationErrors.phone}</p>
+                             <p className="text-xs text-destructive">{validationErrors.phone}</p>
                            )}
                            <Input
                              id="guestPhone"
@@ -393,7 +382,7 @@ const EventRegister = () => {
                     )}
 
                     <div className="space-y-2">
-                      <Label htmlFor="quantity" className="text-white/80">Số lượng vé *</Label>
+                      <Label htmlFor="quantity" className="text-foreground">Số lượng vé *</Label>
                       <Input
                         id="quantity"
                         type="number"
@@ -404,22 +393,22 @@ const EventRegister = () => {
                         required
                       />
                       {availableTickets !== null && (
-                        <p className="text-xs text-white/50">
+                        <p className="text-xs text-muted-foreground">
                           Còn lại {availableTickets} vé
                         </p>
                       )}
                     </div>
 
-                    <div className="space-y-2 pt-4 border-t border-white/10">
-                      <div className="flex justify-between text-sm text-white/70">
+                    <div className="space-y-2 pt-4 border-t border-border">
+                      <div className="flex justify-between text-sm text-muted-foreground">
                         <span>Đơn giá:</span>
                         <span>{(event.ticket_price ?? 0).toLocaleString("vi-VN")} VNĐ</span>
                       </div>
-                      <div className="flex justify-between text-sm text-white/70">
+                      <div className="flex justify-between text-sm text-muted-foreground">
                         <span>Số lượng:</span>
                         <span>x {quantity}</span>
                       </div>
-                      <div className="flex justify-between text-lg font-bold text-white pt-2 border-t border-white/10">
+                      <div className="flex justify-between text-lg font-bold text-foreground pt-2 border-t border-border">
                         <span>Tổng cộng:</span>
                         <span>{((event.ticket_price ?? 0) * quantity).toLocaleString("vi-VN")} VNĐ</span>
                       </div>
@@ -428,7 +417,7 @@ const EventRegister = () => {
                     <div className="flex gap-3 pt-2">
                       <Button
                         type="button"
-                        className="flex-1 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm border border-white/20"
+                        className="flex-1 bg-muted text-foreground hover:bg-muted  border border-border"
                         onClick={() => navigate("/payment")}
                       >
                         <ArrowLeft className="mr-2 h-4 w-4" />
@@ -436,7 +425,7 @@ const EventRegister = () => {
                       </Button>
                        <Button
                          type="submit"
-                         className="flex-1 font-semibold text-white backdrop-blur-sm border transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:!bg-white/10 disabled:border-white/20 !bg-primary hover:!bg-primary/85 border-primary/50 shadow-lg shadow-primary/25"
+                         className="flex-1 font-semibold text-primary-foreground  border transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:!bg-muted disabled:border-border !bg-primary hover:!bg-primary/85 border-primary/50 "
                          disabled={createRegistrationMutation.isPending || !isFormValid}
                        >
                          {createRegistrationMutation.isPending ? "Đang xử lý..." : "Tiếp tục"}

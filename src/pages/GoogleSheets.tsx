@@ -7,7 +7,7 @@ const GoogleSheets = () => {
       <Navigation />
       <main className="container mx-auto px-4 py-4 sm:py-8">
         <div className="mb-6 sm:mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+          <h1 className="text-3xl sm:text-4xl font-bold mb-2 text-foreground">
             Quản lý Google Sheets
           </h1>
           <p className="text-sm sm:text-base text-muted-foreground">

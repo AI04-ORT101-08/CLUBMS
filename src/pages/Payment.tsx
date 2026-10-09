@@ -8,10 +8,7 @@ import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { useIsMobile } from "@/hooks/use-mobile";
 import miraiLogo from "@/assets/mirai-logo.jpg";
-import bgDesktop from "@/assets/bg-desktop.jpg";
-import bgMobile from "@/assets/bg-mobile.jpg";
 
 const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
 
@@ -44,13 +41,13 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
     const eventDate = new Date(event.event_date);
 
     if (now >= eventDate) {
-      return { status: "ongoing", label: "Đang tổ chức", color: "bg-green-500/80 text-white border-0" };
+      return { status: "ongoing", label: "Đang tổ chức", color: "bg-success-muted text-success border-0" };
     } else if (saleEnd && now > saleEnd) {
-      return { status: "expired", label: "Đã hết hạn bán vé", color: "bg-white/20 text-white/70 border-0" };
+      return { status: "expired", label: "Đã hết hạn bán vé", color: "bg-muted text-muted-foreground border-0" };
     } else if (saleStart && now < saleStart) {
-      return { status: "not-open", label: "Chưa mở bán", color: "bg-yellow-500/60 text-white border-0" };
+      return { status: "not-open", label: "Chưa mở bán", color: "bg-warning-muted text-warning border-0" };
     } else {
-      return { status: "on-sale", label: "Đang mở bán", color: "bg-primary/70 text-white border-0" };
+      return { status: "on-sale", label: "Đang mở bán", color: "bg-primary/10 text-primary border-0" };
     }
   };
 
@@ -116,7 +113,7 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
 
   return (
     <div className="group cursor-pointer transition-all duration-300 hover:scale-[1.01]" onClick={() => canBuyTickets && onBuyClick()}>
-      <div className="rounded-xl overflow-hidden bg-white/10 backdrop-blur-md border border-white/20 shadow-lg hover:shadow-2xl hover:bg-white/15 transition-all duration-300 flex flex-col sm:flex-row">
+      <div className="rounded-lg overflow-hidden bg-muted  border border-border  hover: hover:bg-muted transition-all duration-300 flex flex-col sm:flex-row">
         {event.thumbnail_url && (
           <div className="w-full sm:w-48 lg:w-56 h-36 sm:h-auto sm:min-h-[160px] overflow-hidden shrink-0">
             <img
@@ -128,22 +125,22 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
         )}
         <div className="p-3.5 sm:p-4 space-y-2 flex-1 min-w-0">
           <div className="flex justify-between items-center gap-2">
-            <h3 className="text-base font-bold text-white drop-shadow-md truncate">{event.title}</h3>
+            <h3 className="text-base font-bold text-foreground  truncate">{event.title}</h3>
             <Badge className={eventStatus.color + " shrink-0 text-xs"}>{eventStatus.label}</Badge>
           </div>
 
           {event.description && (
-            <p className="text-white/70 text-xs line-clamp-1">{event.description}</p>
+            <p className="text-muted-foreground text-xs line-clamp-1">{event.description}</p>
           )}
 
           {countdown && timeLeft && (
-            <div className="flex items-center gap-1.5 text-white font-semibold bg-white/10 backdrop-blur-sm px-2.5 py-1.5 rounded-lg text-xs border border-white/10">
+            <div className="flex items-center gap-1.5 text-foreground font-semibold bg-muted  px-2.5 py-1.5 rounded-lg text-xs border border-border">
               <Clock className="h-3.5 w-3.5 text-primary-foreground" />
               <span>{countdown.label}: {timeLeft}</span>
             </div>
           )}
 
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/70">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <Calendar className="h-3.5 w-3.5" />
               <span>{format(toZonedTime(new Date(event.event_date), VN_TIMEZONE), "dd/MM/yyyy HH:mm")}</span>
@@ -166,13 +163,13 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
             </div>
           </div>
 
-          <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-3">
-            <p className="text-lg font-bold text-white drop-shadow-md">
+          <div className="pt-2 border-t border-border flex items-center justify-between gap-3">
+            <p className="text-lg font-bold text-foreground ">
               {event.ticket_price?.toLocaleString("vi-VN") || 0} VNĐ
             </p>
             <Button
               size="sm"
-              className="!bg-primary text-white hover:!bg-primary/80 hover:shadow-lg hover:shadow-primary/30 backdrop-blur-sm border border-primary/50 font-semibold px-5 text-xs transition-all duration-300"
+              className="!bg-primary text-primary-foreground hover:!bg-primary/80   border border-primary/50 font-semibold px-5 text-xs transition-all duration-300"
               disabled={!canBuyTickets}
               onClick={(e) => { e.stopPropagation(); onBuyClick(); }}
             >
@@ -187,8 +184,6 @@ const EventCard = ({ event, availableTickets, isSoldOut, onBuyClick }: EventCard
 
 const Payment = () => {
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
-  const bgImage = isMobile ? bgMobile : bgDesktop;
 
   const { data: events, isLoading } = useQuery({
     queryKey: ["available-events"],
@@ -232,22 +227,20 @@ const Payment = () => {
 
   return (
     <div
-      className="fixed inset-0 flex flex-col bg-cover bg-center bg-no-repeat overflow-hidden"
-      style={{ backgroundImage: `url(${bgImage})` }}
+      className="fixed inset-0 flex flex-col bg-background text-foreground overflow-hidden"
     >
       {/* Overlay */}
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
 
       <div className="relative z-10 flex flex-col h-full overflow-hidden">
         {/* Header - fixed */}
         <div className="shrink-0 container mx-auto px-4 pt-6 sm:pt-8">
-          <button
+          <Button variant="outline"
             onClick={() => navigate("/")}
-            className="group h-10 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white hover:bg-white/25 active:scale-95 transition-all duration-300 px-4 gap-2 mb-6"
+            className="group h-10 rounded-full bg-muted  border border-border flex items-center justify-center text-foreground hover:bg-muted active:scale-95 transition-all duration-300 px-4 gap-2 mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="text-sm font-medium">Trang chủ</span>
-          </button>
+          </Button>
         </div>
 
         {/* Title - fixed */}
@@ -255,12 +248,12 @@ const Payment = () => {
           <img
             src={miraiLogo}
             alt="Mirai JC"
-            className="h-16 w-16 sm:h-20 sm:w-20 mx-auto mb-4 rounded-full object-cover shadow-2xl ring-4 ring-white/20"
+            className="h-16 w-16 sm:h-20 sm:w-20 mx-auto mb-4 rounded-full object-cover  ring-4 ring-border"
           />
-          <h1 className="text-3xl sm:text-5xl font-bold mb-2 text-white drop-shadow-lg">
+          <h1 className="text-3xl sm:text-5xl font-bold mb-2 text-foreground ">
             Sự kiện đang mở bán vé
           </h1>
-          <p className="text-sm sm:text-lg text-white/70 drop-shadow-md">
+          <p className="text-sm sm:text-lg text-muted-foreground ">
             Chọn sự kiện để đăng ký mua vé
           </p>
         </div>
@@ -270,12 +263,12 @@ const Payment = () => {
           <div className="max-w-3xl mx-auto">
             {isLoading ? (
               <div className="text-center py-12">
-                <div className="h-12 w-12 rounded-full border-4 border-white/10 border-t-white animate-spin mx-auto mb-4" />
-                <p className="text-white/70">Đang tải...</p>
+                <div className="h-12 w-12 rounded-full border-4 border-border border-t-primary animate-spin mx-auto mb-4" />
+                <p className="text-muted-foreground">Đang tải...</p>
               </div>
             ) : events?.length === 0 ? (
-              <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-10 text-center">
-                <p className="text-white/70 text-lg">Hiện chưa có sự kiện nào mở bán vé</p>
+              <div className="rounded-lg bg-muted  border border-border p-10 text-center">
+                <p className="text-muted-foreground text-lg">Hiện chưa có sự kiện nào mở bán vé</p>
               </div>
             ) : (
               <div className="space-y-6">
