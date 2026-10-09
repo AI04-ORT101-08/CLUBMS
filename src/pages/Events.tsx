@@ -613,13 +613,13 @@ const Events = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "upcoming":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200";
+        return "bg-info-muted text-info";
       case "ongoing":
-        return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200";
+        return "bg-success-muted text-success";
       case "completed":
-        return "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200";
+        return "bg-muted text-muted-foreground";
       default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200";
+        return "bg-muted text-muted-foreground";
     }
   };
 
@@ -640,9 +640,9 @@ const Events = () => {
     <div className="min-h-screen">
       <Navigation />
       <div className="container mx-auto p-6 max-w-6xl">
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-wrap justify-between items-start gap-4 mb-6">
           <div>
-            <h1 className="text-3xl font-bold mb-2">Quản lý sự kiện</h1>
+            <h1 className="text-2xl sm:text-3xl font-semibold mb-2">Quản lý sự kiện</h1>
             <p className="text-muted-foreground">Tạo và quản lý các sự kiện của câu lạc bộ</p>
           </div>
           <div className="flex gap-2">

@@ -224,7 +224,7 @@ const TenantManagement = () => {
             { label: "Sắp hết hạn (≤7d)", value: totals.expiringSoon },
             { label: "Doanh thu tháng", value: totals.revenue.toLocaleString("vi-VN") + " ₫" },
           ].map((s) => (
-            <Card key={s.label} className="!bg-background/95 !backdrop-blur-none border border-border shadow-sm !text-foreground">
+            <Card key={s.label} className="!bg-background/95 ! border border-border shadow-sm !text-foreground">
               <CardContent className="p-4">
                 <p className="text-xs text-foreground/60">{s.label}</p>
                 <p className="text-2xl font-semibold mt-1 text-foreground">{s.value}</p>
@@ -233,7 +233,7 @@ const TenantManagement = () => {
           ))}
         </div>
 
-        <Card className="!bg-background/95 !backdrop-blur-none border border-border shadow-sm !text-foreground">
+        <Card className="!bg-background/95 ! border border-border shadow-sm !text-foreground">
           <CardHeader className="flex flex-row items-center justify-between gap-3 flex-wrap">
             <CardTitle className="text-lg">Quản lý khách hàng</CardTitle>
             <div className="flex gap-2 items-center flex-wrap">
@@ -541,7 +541,7 @@ const TenantManagement = () => {
                     { label: "Doanh thu tháng", value: Number(t.usage?.revenue_this_month ?? 0).toLocaleString("vi-VN") + " ₫" },
                   ].map((s) => (
                     <div key={s.label} className="rounded border border-border p-3 bg-muted/30">
-                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{s.label}</div>
+                      <div className="text-[10px] uppercase  text-muted-foreground">{s.label}</div>
                       <div className="text-lg font-semibold mt-1">{s.value}</div>
                     </div>
                   ))}

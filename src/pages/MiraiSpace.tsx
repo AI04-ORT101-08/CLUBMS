@@ -326,7 +326,7 @@ const MiraiSpace = () => {
     const fontSize = depth === 0 ? "text-xs" : "text-[11px]";
     const contentSize = depth === 0 ? "text-sm" : "text-xs";
     const bgClass =
-      depth === 0 ? (isDark ? "bg-gray-800" : "bg-pink-50/80") : isDark ? "bg-gray-800/60" : "bg-pink-50/50";
+      depth === 0 ? (isDark ? "bg-muted" : "bg-pink-50/80") : isDark ? "bg-muted" : "bg-pink-50/50";
     const replies = c.replies || [];
     const isExpanded = expandedReplies.has(c.id);
     const visibleReplies = isExpanded ? replies : replies.slice(0, MAX_VISIBLE_REPLIES);
@@ -339,22 +339,22 @@ const MiraiSpace = () => {
       return (
         <div key={c.id}>
           <div className="flex gap-2">
-            <div className={`${avatarSize} shrink-0 rounded-full ${isDark ? "bg-gray-800" : "bg-gray-200"}`} />
+            <div className={`${avatarSize} shrink-0 rounded-full ${isDark ? "bg-muted" : "bg-muted"}`} />
             <div className="flex-1 min-w-0">
-              <div className={`rounded-xl px-3 py-1.5 ${isDark ? "bg-gray-800/40" : "bg-gray-100/60"}`}>
-                <p className={`${contentSize} italic ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+              <div className={`rounded-lg px-3 py-1.5 ${isDark ? "bg-muted" : "bg-muted"}`}>
+                <p className={`${contentSize} italic ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                   Phản hồi này đã bị xóa.
                 </p>
               </div>
               {replies.length > 0 && (
                 <div
-                  className={`mt-1.5 space-y-1.5 ${depth < 4 ? "pl-2 border-l-2" : "pl-1 border-l"} ${isDark ? "border-gray-700/50" : "border-pink-200/30"}`}
+                  className={`mt-1.5 space-y-1.5 ${depth < 4 ? "pl-2 border-l-2" : "pl-1 border-l"} ${isDark ? "border-border" : "border-border"}`}
                 >
                   {visibleReplies.map((r) => renderComment(r, depth + 1))}
                   {hiddenCount > 0 && !isExpanded && (
                     <button
                       onClick={() => toggleExpandedReplies(c.id)}
-                      className={`text-[10px] font-medium pl-2 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
+                      className={`text-xs font-medium pl-2 ${isDark ? "text-primary-light hover:text-primary-light" : "text-primary-light hover:text-primary-light"}`}
                     >
                       Xem thêm {hiddenCount} trả lời...
                     </button>
@@ -362,7 +362,7 @@ const MiraiSpace = () => {
                   {isExpanded && hiddenCount > 0 && (
                     <button
                       onClick={() => toggleExpandedReplies(c.id)}
-                      className={`text-[10px] font-medium pl-2 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
+                      className={`text-xs font-medium pl-2 ${isDark ? "text-primary-light hover:text-primary-light" : "text-primary-light hover:text-primary-light"}`}
                     >
                       Thu gọn
                     </button>
@@ -381,25 +381,25 @@ const MiraiSpace = () => {
           <Avatar className={`${avatarSize} shrink-0`}>
             <AvatarImage src={c.profiles?.avatar_url || ""} />
             <AvatarFallback
-              className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}
+              className={`text-xs ${isDark ? "bg-muted text-muted-foreground" : "bg-pink-50 text-primary-light"}`}
             >
               {(c.profiles?.full_name || "?")[0]?.toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <div className={`rounded-xl px-3 py-1.5 ${bgClass} group relative`}>
+            <div className={`rounded-lg px-3 py-1.5 ${bgClass} group relative`}>
               <div className="flex items-center justify-between">
-                <p className={`${fontSize} font-semibold flex items-center gap-1 ${isDark ? "" : "text-gray-900"}`}>
+                <p className={`${fontSize} font-semibold flex items-center gap-1 ${isDark ? "" : "text-foreground"}`}>
                   {c.profiles?.full_name || "Người dùng"}
                   {c.is_member && (
                     <span
-                      className={`inline-flex px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}
+                      className={`inline-flex px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                     >
                       MiraiJC
                     </span>
                   )}
                   {c.is_edited && (
-                    <span className={`text-[9px] font-normal ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                    <span className={`text-[11px] font-normal ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                       (đã chỉnh sửa)
                     </span>
                   )}
@@ -409,19 +409,19 @@ const MiraiSpace = () => {
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <button
-                        className={`opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded ${isDark ? "hover:bg-gray-700" : "hover:bg-gray-200"}`}
+                        className={`opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded ${isDark ? "hover:bg-muted" : "hover:bg-muted"}`}
                       >
-                        <MoreHorizontal className={`h-3.5 w-3.5 ${isDark ? "text-gray-500" : "text-gray-400"}`} />
+                        <MoreHorizontal className={`h-3.5 w-3.5 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`} />
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                       align="end"
-                      className={`min-w-[140px] ${isDark ? "bg-gray-900 border-gray-700" : ""}`}
+                      className={`min-w-[140px] ${isDark ? "bg-card border-border" : ""}`}
                     >
                       {isOwner && (
                         <DropdownMenuItem
                           onClick={() => setEditingComment({ id: c.id, content: c.content })}
-                          className={`text-xs ${isDark ? "text-gray-300 focus:bg-gray-800" : ""}`}
+                          className={`text-xs ${isDark ? "text-muted-foreground focus:bg-muted" : ""}`}
                         >
                           <Pencil className="h-3.5 w-3.5 mr-2" /> Chỉnh sửa
                         </DropdownMenuItem>
@@ -429,7 +429,7 @@ const MiraiSpace = () => {
                       {(isOwner || isAdmin || isCurrentUserMod) && (
                         <DropdownMenuItem
                           onClick={() => handleDeleteComment(c.id, c.post_id)}
-                          className={`text-xs text-red-500 focus:text-red-500 ${isDark ? "focus:bg-gray-800" : ""}`}
+                          className={`text-xs text-red-500 focus:text-red-500 ${isDark ? "focus:bg-muted" : ""}`}
                         >
                           <Trash2 className="h-3.5 w-3.5 mr-2" /> Xóa
                         </DropdownMenuItem>
@@ -440,7 +440,7 @@ const MiraiSpace = () => {
                             setReportingCommentId(c.id);
                             setCommentReportReason("");
                           }}
-                          className={`text-xs ${isDark ? "text-gray-300 focus:bg-gray-800" : ""}`}
+                          className={`text-xs ${isDark ? "text-muted-foreground focus:bg-muted" : ""}`}
                         >
                           <Flag className="h-3.5 w-3.5 mr-2" /> Báo cáo
                         </DropdownMenuItem>
@@ -454,7 +454,7 @@ const MiraiSpace = () => {
                   <Textarea
                     value={editingComment.content}
                     onChange={(e) => setEditingComment({ ...editingComment, content: e.target.value })}
-                    className={`text-xs min-h-[40px] resize-none ${isDark ? "bg-gray-700 border-gray-600 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}
+                    className={`text-xs min-h-[40px] resize-none ${isDark ? "bg-muted border-border text-foreground" : "bg-card border-border text-foreground"}`}
                     rows={2}
                   />
                   <div className="flex gap-1.5 justify-end">
@@ -462,7 +462,7 @@ const MiraiSpace = () => {
                       size="sm"
                       variant="ghost"
                       onClick={() => setEditingComment(null)}
-                      className="h-6 text-[10px] px-2"
+                      className="h-6 text-xs px-2"
                     >
                       Hủy
                     </Button>
@@ -470,43 +470,43 @@ const MiraiSpace = () => {
                       size="sm"
                       onClick={() => handleEditComment(c.id, editingComment.content, c.post_id)}
                       disabled={!editingComment.content.trim()}
-                      className={`h-6 text-[10px] px-2 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
+                      className={`h-6 text-xs px-2 ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
                     >
                       Lưu
                     </Button>
                   </div>
                 </div>
               ) : (
-                <p className={`${contentSize} ${isDark ? "" : "text-gray-900"}`}>{c.content}</p>
+                <p className={`${contentSize} ${isDark ? "" : "text-foreground"}`}>{c.content}</p>
               )}
             </div>
             <div className="flex items-center gap-3 mt-0.5 px-1">
               <button
                 onClick={() => handleCommentLike(c.id, c.is_liked, commentPostId)}
-                className={`text-[10px] font-medium ${c.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
+                className={`text-xs font-medium ${c.is_liked ? "text-primary-light" : isDark ? "text-muted-foreground hover:text-primary-light" : "text-muted-foreground hover:text-primary-light"}`}
               >
                 Thích{c.likes_count > 0 ? ` (${c.likes_count})` : ""}
               </button>
               <button
                 onClick={() => setReplyingTo({ commentId: c.id, name: c.profiles?.full_name || "Người dùng" })}
-                className={`text-[10px] font-medium ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}
+                className={`text-xs font-medium ${isDark ? "text-muted-foreground hover:text-muted-foreground" : "text-muted-foreground hover:text-muted-foreground"}`}
               >
                 Trả lời
               </button>
-              <span className={`text-[9px] ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+              <span className={`text-[11px] ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                 {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: dateLocale })}
               </span>
             </div>
 
             {replies.length > 0 && (
               <div
-                className={`mt-1.5 space-y-1.5 ${depth < 4 ? "pl-2 border-l-2" : "pl-1 border-l"} ${isDark ? "border-gray-700/50" : "border-pink-200/30"}`}
+                className={`mt-1.5 space-y-1.5 ${depth < 4 ? "pl-2 border-l-2" : "pl-1 border-l"} ${isDark ? "border-border" : "border-border"}`}
               >
                 {visibleReplies.map((r) => renderComment(r, depth + 1))}
                 {hiddenCount > 0 && !isExpanded && (
                   <button
                     onClick={() => toggleExpandedReplies(c.id)}
-                    className={`text-[10px] font-medium pl-2 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
+                    className={`text-xs font-medium pl-2 ${isDark ? "text-primary-light hover:text-primary-light" : "text-primary-light hover:text-primary-light"}`}
                   >
                     Xem thêm {hiddenCount} trả lời...
                   </button>
@@ -514,7 +514,7 @@ const MiraiSpace = () => {
                 {isExpanded && hiddenCount > 0 && (
                   <button
                     onClick={() => toggleExpandedReplies(c.id)}
-                    className={`text-[10px] font-medium pl-2 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
+                    className={`text-xs font-medium pl-2 ${isDark ? "text-primary-light hover:text-primary-light" : "text-primary-light hover:text-primary-light"}`}
                   >
                     Thu gọn
                   </button>
@@ -2227,21 +2227,21 @@ const MiraiSpace = () => {
   if (user && !isClubMember && isBeforeLaunch && !loading) {
     return (
       <div
-        className={`fixed inset-0 flex items-center justify-center ${isDark ? "bg-black text-gray-100" : "bg-gray-100 text-gray-900"}`}
+        className={`fixed inset-0 flex items-center justify-center ${isDark ? "bg-black text-foreground" : "bg-muted text-foreground"}`}
       >
         <div className="text-center max-w-sm mx-4">
           <div
             className={`h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4 ${isDark ? "bg-pink-500/15" : "bg-pink-50"}`}
           >
-            <Clock className="h-8 w-8 text-pink-500" />
+            <Clock className="h-8 w-8 text-primary-light" />
           </div>
           <h2 className="text-xl font-bold mb-2">MiraiSpace chưa ra mắt</h2>
-          <p className={`text-sm mb-4 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+          <p className={`text-sm mb-4 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
             MiraiSpace sẽ chính thức ra mắt vào ngày 18/03/2026. Vui lòng quay lại sau!
           </p>
           <Button
             onClick={() => navigate("/")}
-            className={`rounded-xl ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
+            className={`rounded-lg ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`}
           >
             Quay về trang chủ
           </Button>
@@ -2252,13 +2252,13 @@ const MiraiSpace = () => {
 
   return (
     <div
-      className={`fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "bg-black text-gray-100" : "space-light bg-gray-100 lg:bg-gradient-to-b lg:from-pink-50 lg:via-white lg:to-pink-50/30 text-gray-900"}`}
+      className={`fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "" : "space-light"} bg-background text-foreground`}
     >
       {/* Banned overlay */}
       {banInfo?.banned && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 ">
           <div
-            className={`mx-4 max-w-sm w-full rounded-2xl p-6 text-center shadow-2xl ${isDark ? "bg-gray-900 border border-gray-700" : "bg-white border border-gray-200"}`}
+            className={`mx-4 max-w-sm w-full rounded-lg p-6 text-center shadow-2xl ${isDark ? "bg-card border border-border" : "bg-card border border-border"}`}
           >
             <div className="flex items-center justify-center mb-4">
               <div
@@ -2280,15 +2280,15 @@ const MiraiSpace = () => {
               </div>
             </div>
             <h2 className="text-xl font-bold text-red-500 mb-2">Tài khoản của bạn đã bị cấm</h2>
-            <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+            <p className={`text-sm ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
               Thời gian bị cấm:{" "}
-              <span className={`font-semibold ${isDark ? "text-gray-200" : "text-gray-800"}`}>{getBanTimeText()}</span>
+              <span className={`font-semibold ${isDark ? "text-foreground" : "text-foreground"}`}>{getBanTimeText()}</span>
             </p>
             <div className="mt-6">
               <Button
                 variant="ghost"
                 onClick={() => navigate("/")}
-                className={`w-full rounded-xl text-xs ${isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"}`}
+                className={`w-full rounded-lg text-xs ${isDark ? "text-muted-foreground hover:bg-muted" : "text-muted-foreground hover:bg-muted"}`}
               >
                 Quay về trang chủ
               </Button>
@@ -2298,7 +2298,7 @@ const MiraiSpace = () => {
       )}
       {/* Header - Facebook style on mobile */}
       <div
-        className={`sticky top-0 z-50 backdrop-blur-md border-b shrink-0 transition-colors duration-300 ${isDark ? "bg-gray-950/80 border-gray-800" : "bg-white/90 border-gray-200"}`}
+        className={`sticky top-0 z-50  border-b shrink-0 transition-colors duration-300 bg-card border-border`}
       >
         {/* Row 1: Logo + action icons */}
         <div className="w-full flex items-center gap-2 px-4 md:px-6 py-2">
@@ -2306,7 +2306,7 @@ const MiraiSpace = () => {
             variant="ghost"
             size="icon"
             onClick={() => navigate("/?from=space")}
-            className={`lg:flex hidden ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}`}
+            className={`lg:flex hidden ${isDark ? "text-muted-foreground hover:bg-muted" : "text-muted-foreground hover:bg-pink-50"}`}
           >
             <Home className="h-5 w-5" />
           </Button>
@@ -2316,7 +2316,7 @@ const MiraiSpace = () => {
               setMobileTab("home");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className={`text-2xl lg:text-xl font-bold bg-gradient-to-r bg-clip-text text-transparent cursor-pointer ${isDark ? "from-pink-400 to-rose-400" : "from-pink-500 to-rose-500"}`}
+            className={`text-2xl lg:text-xl font-semibold text-foreground cursor-pointer`}
           >
             MiraiSpace
           </h1>
@@ -2329,7 +2329,7 @@ const MiraiSpace = () => {
                   variant="ghost"
                   size="icon"
                   onClick={() => setActiveView(activeView === "dashboard" ? "feed" : "dashboard")}
-                  className={`h-9 w-9 rounded-full ${activeView === "dashboard" ? (isDark ? "bg-blue-500/20 text-blue-400" : "bg-blue-100 text-blue-600") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}
+                  className={`h-9 w-9 rounded-full ${activeView === "dashboard" ? (isDark ? "bg-blue-500/20 text-blue-400" : "bg-blue-100 text-blue-600") : isDark ? "text-muted-foreground hover:bg-muted" : "text-muted-foreground hover:bg-muted"}`}
                 >
                   <BarChart3 className="h-5 w-5" />
                 </Button>
@@ -2339,7 +2339,7 @@ const MiraiSpace = () => {
                 variant="ghost"
                 size="icon"
                 onClick={() => setFriendSearchOpen(true)}
-                className={`hidden lg:flex h-9 w-9 rounded-full ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}
+                className={`hidden lg:flex h-9 w-9 rounded-full ${isDark ? "text-muted-foreground hover:bg-muted" : "text-muted-foreground hover:bg-muted"}`}
               >
                 <Search className="h-5 w-5" />
               </Button>
@@ -2348,7 +2348,7 @@ const MiraiSpace = () => {
                 variant="ghost"
                 size="icon"
                 onClick={() => setCreatePostOpen(true)}
-                className={`lg:hidden h-9 w-9 rounded-full ${isDark ? "bg-gray-800 text-gray-300" : "bg-gray-100 text-gray-600"}`}
+                className={`lg:hidden h-9 w-9 rounded-full ${isDark ? "bg-muted text-muted-foreground" : "bg-muted text-muted-foreground"}`}
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -2369,7 +2369,7 @@ const MiraiSpace = () => {
                 variant="ghost"
                 size="icon"
                 onClick={() => setFriendSearchOpen(true)}
-                className={`lg:hidden h-9 w-9 rounded-full ${isDark ? "bg-gray-800 text-gray-300" : "bg-gray-100 text-gray-600"}`}
+                className={`lg:hidden h-9 w-9 rounded-full ${isDark ? "bg-muted text-muted-foreground" : "bg-muted text-muted-foreground"}`}
               >
                 <Search className="h-5 w-5" />
               </Button>
@@ -2378,7 +2378,7 @@ const MiraiSpace = () => {
                 variant="ghost"
                 size="icon"
                 onClick={() => setMusicPlayerVisible((v) => !v)}
-                className={`h-9 w-9 rounded-full ${musicPlayerVisible ? (isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600") : isDark ? "lg:text-gray-300 lg:hover:bg-gray-800 bg-gray-800 text-gray-300 lg:bg-transparent" : "lg:text-gray-600 lg:hover:bg-gray-100 bg-gray-100 text-gray-600 lg:bg-transparent"}`}
+                className={`h-9 w-9 rounded-full ${musicPlayerVisible ? (isDark ? "bg-pink-500/20 text-primary-light" : "bg-pink-100 text-primary-light") : isDark ? "lg:text-muted-foreground lg:hover:bg-muted bg-muted text-muted-foreground lg:bg-transparent" : "lg:text-muted-foreground lg:hover:bg-muted bg-muted text-muted-foreground lg:bg-transparent"}`}
               >
                 <Music className="h-5 w-5" />
               </Button>
@@ -2397,11 +2397,11 @@ const MiraiSpace = () => {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className={`relative overflow-visible h-9 w-9 rounded-full lg:rounded-md ${isDark ? "lg:text-gray-300 lg:hover:bg-gray-800 bg-gray-800 text-gray-300 lg:bg-transparent" : "lg:text-gray-600 lg:hover:bg-gray-100 bg-gray-100 text-gray-600 lg:bg-transparent"}`}
+                    className={`relative overflow-visible h-9 w-9 rounded-full lg:rounded-md ${isDark ? "lg:text-muted-foreground lg:hover:bg-muted bg-muted text-muted-foreground lg:bg-transparent" : "lg:text-muted-foreground lg:hover:bg-muted bg-muted text-muted-foreground lg:bg-transparent"}`}
                   >
                     <MessageSquare className="h-5 w-5" />
                     {unreadMessages > 0 && (
-                      <span className="absolute -top-1 -right-1 h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center px-1 pointer-events-none">
+                      <span className="absolute -top-1 -right-1 h-4 min-w-[16px] rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center px-1 pointer-events-none">
                         {unreadMessages > 9 ? "9+" : unreadMessages}
                       </span>
                     )}
@@ -2409,10 +2409,10 @@ const MiraiSpace = () => {
                 </PopoverTrigger>
                 <PopoverContent
                   align="end"
-                  className={`w-80 p-0 max-h-[400px] flex flex-col ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-gray-200"}`}
+                  className={`w-80 p-0 max-h-[400px] flex flex-col ${isDark ? "bg-card border-border text-foreground" : "bg-card border-border"}`}
                 >
                   <div
-                    className={`px-4 py-2.5 border-b font-bold text-sm ${isDark ? "border-gray-800" : "border-gray-100 text-black"}`}
+                    className={`px-4 py-2.5 border-b font-bold text-sm ${isDark ? "border-border" : "border-border text-black"}`}
                   >
                     {T("msg.title")}
                   </div>
@@ -2431,10 +2431,10 @@ const MiraiSpace = () => {
                   >
                     {msgFriendsLoading ? (
                       <div className="flex justify-center py-8">
-                        <FancySpinner className={`h-5 w-5 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                        <FancySpinner className={`h-5 w-5 ${isDark ? "text-primary-light" : "text-primary-light"}`} />
                       </div>
                     ) : msgFriends.length === 0 ? (
-                      <div className={`text-center py-8 px-4 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                      <div className={`text-center py-8 px-4 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                         <MessageSquare className="h-8 w-8 mx-auto mb-2 opacity-50" />
                         <p className="text-sm">{T("msg.noFriends")}</p>
                       </div>
@@ -2443,39 +2443,39 @@ const MiraiSpace = () => {
                         <button
                           key={friend.id}
                           onClick={() => openChatFromDropdown(friend)}
-                          className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}
+                          className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${isDark ? "hover:bg-muted" : "hover:bg-card"}`}
                         >
                           <div className="relative">
                             <Avatar className="h-10 w-10">
                               <AvatarImage src={friend.avatar_url || ""} />
                               <AvatarFallback
-                                className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                                className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                               >
                                 {(friend.full_name || friend.email || "?")[0]?.toUpperCase()}
                               </AvatarFallback>
                             </Avatar>
                             {(friend.unread_count || 0) > 0 && (
-                              <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+                              <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center">
                                 {friend.unread_count}
                               </span>
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
                             <p
-                              className={`text-sm font-semibold truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}
+                              className={`text-sm font-semibold truncate ${isDark ? "text-foreground" : "text-foreground"}`}
                             >
                               {friend.full_name || friend.email.split("@")[0]}
                             </p>
                             {friend.last_message && (
                               <p
-                                className={`text-xs truncate mt-0.5 ${(friend.unread_count || 0) > 0 ? (isDark ? "text-gray-200 font-medium" : "text-gray-700 font-medium") : isDark ? "text-gray-500" : "text-gray-400"}`}
+                                className={`text-xs truncate mt-0.5 ${(friend.unread_count || 0) > 0 ? (isDark ? "text-foreground font-medium" : "text-foreground font-medium") : isDark ? "text-muted-foreground" : "text-muted-foreground"}`}
                               >
                                 {friend.last_message}
                               </p>
                             )}
                           </div>
                           {friend.last_message_at && (
-                            <span className={`text-[10px] shrink-0 ${isDark ? "text-gray-600" : "text-gray-300"}`}>
+                            <span className={`text-xs shrink-0 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                               {formatDistanceToNow(new Date(friend.last_message_at), { addSuffix: false, locale: dateLocale })}
                             </span>
                           )}
@@ -2487,7 +2487,7 @@ const MiraiSpace = () => {
                         msgFriendsEnrichedCount < msgFriends.length ||
                         msgVisibleCount < msgFriends.length) && (
                       <div className="flex justify-center py-2">
-                        <FancySpinner className={`h-4 w-4 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                        <FancySpinner className={`h-4 w-4 ${isDark ? "text-primary-light" : "text-primary-light"}`} />
                       </div>
                     )}
                   </div>
@@ -2499,11 +2499,11 @@ const MiraiSpace = () => {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className={`hidden lg:flex relative ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}
+                    className={`hidden lg:flex relative ${isDark ? "text-muted-foreground hover:bg-muted" : "text-muted-foreground hover:bg-muted"}`}
                   >
                     <Bell className="h-5 w-5" />
                     {unreadCount > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] flex items-center justify-center px-1">
+                      <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-xs font-bold rounded-full h-4 min-w-[16px] flex items-center justify-center px-1">
                         {unreadCount > 9 ? "9+" : unreadCount}
                       </span>
                     )}
@@ -2511,18 +2511,18 @@ const MiraiSpace = () => {
                 </PopoverTrigger>
                 <PopoverContent
                   align="end"
-                  className={`w-80 p-0 max-h-[400px] flex flex-col ${isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200"}`}
+                  className={`w-80 p-0 max-h-[400px] flex flex-col ${isDark ? "bg-card border-border" : "bg-card border-border"}`}
                 >
                   <div
-                    className={`flex items-center justify-between px-4 py-3 border-b shrink-0 ${isDark ? "border-gray-700" : "border-gray-100"}`}
+                    className={`flex items-center justify-between px-4 py-3 border-b shrink-0 ${isDark ? "border-border" : "border-border"}`}
                   >
-                    <h3 className={`font-semibold text-sm ${isDark ? "text-gray-100" : "text-gray-900"}`}>{T("notif.title")}</h3>
+                    <h3 className={`font-semibold text-sm ${isDark ? "text-foreground" : "text-foreground"}`}>{T("notif.title")}</h3>
                     {unreadCount > 0 && (
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={markAllRead}
-                        className={`text-xs h-7 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+                        className={`text-xs h-7 ${isDark ? "text-primary-light hover:bg-muted" : "text-primary-light hover:bg-pink-50"}`}
                       >
                         {T("notif.readAll")}
                       </Button>
@@ -2530,7 +2530,7 @@ const MiraiSpace = () => {
                   </div>
                   <ScrollArea className="flex-1 overflow-y-auto">
                     {notifications.length === 0 ? (
-                      <p className={`text-center py-8 text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                      <p className={`text-center py-8 text-sm ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                         {T("notif.noNotifications")}
                       </p>
                     ) : (
@@ -2553,16 +2553,16 @@ const MiraiSpace = () => {
                               handleShowProfilePopup(notif.actor_id);
                             }
                           }}
-                          className={`px-4 py-3 border-b cursor-pointer transition-colors ${isDark ? `border-gray-800 ${notif.is_read ? "bg-gray-900" : "bg-gray-800/50"} hover:bg-gray-800` : `border-gray-100 ${notif.is_read ? "bg-white" : "bg-blue-50/50"} hover:bg-gray-50`}`}
+                          className={`px-4 py-3 border-b cursor-pointer transition-colors ${isDark ? `border-border ${notif.is_read ? "bg-card" : "bg-muted"} hover:bg-muted` : `border-border ${notif.is_read ? "bg-card" : "bg-blue-50/50"} hover:bg-card`}`}
                         >
-                          <p className={`text-sm font-medium ${isDark ? "text-gray-200" : "text-gray-800"}`}>
+                          <p className={`text-sm font-medium ${isDark ? "text-foreground" : "text-foreground"}`}>
                             {notif.title}
                           </p>
-                          <p className={`text-xs mt-0.5 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                          <p className={`text-xs mt-0.5 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                             {notif.content}
                           </p>
                           <div className="flex items-center justify-between mt-1">
-                            <p className={`text-[10px] ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                            <p className={`text-xs ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                                {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: dateLocale })}
                             </p>
                           </div>
@@ -2580,23 +2580,23 @@ const MiraiSpace = () => {
                       <Avatar className="h-7 w-7">
                         <AvatarImage src={userProfile?.avatar_url || ""} />
                         <AvatarFallback
-                          className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                          className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                         >
                           {(userProfile?.full_name || user.email || "?")[0]?.toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                       <span
-                        className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-gray-200" : "text-gray-900"}`}
+                        className={`text-sm font-medium max-w-[120px] truncate ${isDark ? "text-foreground" : "text-foreground"}`}
                       >
                         {userProfile?.full_name || user.email?.split("@")[0]}
                       </span>
                       {isClubMember && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">
+                        <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-pink-500 text-white leading-none">
                           MiraiJC
                         </span>
                       )}
                       {isCurrentUserMod && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">
+                        <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-blue-500 text-white leading-none">
                           Moderator
                         </span>
                       )}
@@ -2604,34 +2604,34 @@ const MiraiSpace = () => {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className={isDark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-200 shadow-lg"}
+                    className={isDark ? "bg-card border-border" : "bg-card border-border shadow-lg"}
                   >
                     <DropdownMenuItem
                       onClick={() => handleShowProfile()}
-                      className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}
+                      className={`cursor-pointer ${isDark ? "text-foreground focus:bg-muted" : "text-foreground focus:bg-card"}`}
                     >
                       <User className="h-4 w-4 mr-2" /> Profile
                     </DropdownMenuItem>
                     {isClubMember && (
                       <DropdownMenuItem
                         onClick={() => navigate("/admin")}
-                        className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}
+                        className={`cursor-pointer ${isDark ? "text-foreground focus:bg-muted" : "text-foreground focus:bg-card"}`}
                       >
                         <ArrowRightLeft className="h-4 w-4 mr-2" /> {T("menu.internalAccount")}
                       </DropdownMenuItem>
                     )}
                     {/* Language switcher */}
-                    <div className={`px-2 py-1.5 ${isDark ? "border-t border-gray-800" : "border-t border-gray-100"}`}>
+                    <div className={`px-2 py-1.5 ${isDark ? "border-t border-border" : "border-t border-border"}`}>
                       <div className="flex items-center gap-1.5">
-                        <Languages className={`h-4 w-4 mr-0.5 shrink-0 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
+                        <Languages className={`h-4 w-4 mr-0.5 shrink-0 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`} />
                         {([["vi", "🇻🇳"], ["en", "🇬🇧"], ["ja", "🇯🇵"]] as const).map(([code, flag]) => (
                           <button
                             key={code}
                             onClick={(e) => { e.stopPropagation(); setLanguage(code); }}
                             className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
                               systemLang === code
-                                ? isDark ? "bg-pink-500/20 text-pink-300" : "bg-pink-100 text-pink-700"
-                                : isDark ? "text-gray-400 hover:bg-gray-800" : "text-gray-500 hover:bg-gray-100"
+                                ? isDark ? "bg-pink-500/20 text-primary-light" : "bg-pink-100 text-primary-light"
+                                : isDark ? "text-muted-foreground hover:bg-muted" : "text-muted-foreground hover:bg-muted"
                             }`}
                           >
                             {flag}
@@ -2641,7 +2641,7 @@ const MiraiSpace = () => {
                     </div>
                     <DropdownMenuItem
                       onClick={handleSignOut}
-                      className={`cursor-pointer ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-gray-50"}`}
+                      className={`cursor-pointer ${isDark ? "text-foreground focus:bg-muted" : "text-foreground focus:bg-card"}`}
                     >
                       <LogOut className="h-4 w-4 mr-2" /> {T("menu.logout")}
                     </DropdownMenuItem>
@@ -2653,7 +2653,7 @@ const MiraiSpace = () => {
                 variant="ghost"
                 size="icon"
                 onClick={toggleSpaceTheme}
-                className={`hidden lg:flex ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-gray-100"}`}
+                className={`hidden lg:flex ${isDark ? "text-muted-foreground hover:bg-muted" : "text-muted-foreground hover:bg-muted"}`}
               >
                 {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </Button>
@@ -2697,7 +2697,7 @@ const MiraiSpace = () => {
 
             return (
               <div
-                className={`lg:hidden flex items-center border-t relative ${isDark ? "border-gray-800" : "border-gray-100"}`}
+                className={`lg:hidden flex items-center border-t relative ${isDark ? "border-border" : "border-border"}`}
                 style={{ maxWidth: "100%" }}
               >
                 {/* Sliding indicator */}
@@ -2725,11 +2725,11 @@ const MiraiSpace = () => {
                       className={`flex-1 flex flex-col items-center justify-center py-2 md:py-2.5 relative transition-colors duration-200 ${
                         isActive
                           ? isDark
-                            ? "text-pink-400"
-                            : "text-pink-500"
+                            ? "text-primary-light"
+                            : "text-primary-light"
                           : isDark
-                            ? "text-gray-500"
-                            : "text-gray-400"
+                            ? "text-muted-foreground"
+                            : "text-muted-foreground"
                       }`}
                     >
                       <div className="relative">
@@ -2739,7 +2739,7 @@ const MiraiSpace = () => {
                           >
                             <AvatarImage src={userProfile?.avatar_url || ""} />
                             <AvatarFallback
-                              className={`text-[10px] font-semibold ${isDark ? "bg-gray-800 text-gray-400" : "bg-gray-100 text-gray-500"}`}
+                              className={`text-xs font-semibold ${isDark ? "bg-muted text-muted-foreground" : "bg-muted text-muted-foreground"}`}
                             >
                               {(userProfile?.full_name || "?")[0]?.toUpperCase()}
                             </AvatarFallback>
@@ -2842,18 +2842,18 @@ const MiraiSpace = () => {
           className={`px-4 md:px-6 py-3 space-y-1 max-w-2xl mx-auto ${mobileTab === "friends" ? "block lg:hidden" : "hidden"}`}
         >
           <div className="flex items-center justify-between mb-3">
-            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>{T("friends.title")}</h2>
+            <h2 className={`text-xl font-bold ${isDark ? "text-foreground" : "text-foreground"}`}>{T("friends.title")}</h2>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setFriendSearchOpen(true)}
-              className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}
+              className={`text-xs ${isDark ? "text-primary-light" : "text-primary-light"}`}
             >
               <Search className="h-3.5 w-3.5 mr-1" /> {T("friends.findShort")}
             </Button>
           </div>
           {/* Sub-tabs with sliding indicator */}
-          <div className={`flex rounded-lg overflow-hidden mb-3 relative ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+          <div className={`flex rounded-lg overflow-hidden mb-3 relative ${isDark ? "bg-muted" : "bg-muted"}`}>
             {/* Sliding background */}
             <div
               className={`absolute top-0 bottom-0 w-1/2 rounded-lg transition-transform duration-300 ease-in-out ${isDark ? "bg-pink-600" : "bg-pink-500"}`}
@@ -2861,17 +2861,17 @@ const MiraiSpace = () => {
             />
             <button
               onClick={() => setFriendsSubTab("list")}
-              className={`flex-1 py-2 text-sm font-medium transition-colors duration-200 relative z-10 ${friendsSubTab === "list" ? "text-white" : isDark ? "text-gray-400" : "text-gray-500"}`}
+              className={`flex-1 py-2 text-sm font-medium transition-colors duration-200 relative z-10 ${friendsSubTab === "list" ? "text-white" : isDark ? "text-muted-foreground" : "text-muted-foreground"}`}
             >
               {T("friends.count")} ({friendsList.length})
             </button>
             <button
               onClick={() => setFriendsSubTab("requests")}
-              className={`flex-1 py-2 text-sm font-medium transition-colors duration-200 relative z-10 ${friendsSubTab === "requests" ? "text-white" : isDark ? "text-gray-400" : "text-gray-500"}`}
+              className={`flex-1 py-2 text-sm font-medium transition-colors duration-200 relative z-10 ${friendsSubTab === "requests" ? "text-white" : isDark ? "text-muted-foreground" : "text-muted-foreground"}`}
             >
               {T("friends.requestsShort")}{" "}
               {friendRequests.length > 0 && (
-                <span className="ml-1 inline-flex items-center justify-center h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[9px] font-bold px-1">
+                <span className="ml-1 inline-flex items-center justify-center h-4 min-w-[16px] rounded-full bg-red-500 text-white text-[11px] font-bold px-1">
                   {friendRequests.length}
                 </span>
               )}
@@ -2882,18 +2882,18 @@ const MiraiSpace = () => {
           <div key={friendsSubTab} >
             {friendsLoading ? (
               <div className="flex justify-center py-12">
-                <FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                <FancySpinner className={`h-6 w-6 ${isDark ? "text-primary-light" : "text-primary-light"}`} />
               </div>
             ) : friendsSubTab === "list" ? (
               friendsList.length === 0 ? (
-                <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                <div className={`text-center py-12 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                   <UserCheck className="h-12 w-12 mx-auto mb-3 opacity-30" />
                   <p className="text-sm">{T("friends.noFriends")}</p>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setFriendSearchOpen(true)}
-                    className={`mt-2 text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}
+                    className={`mt-2 text-xs ${isDark ? "text-primary-light" : "text-primary-light"}`}
                   >
                     <Search className="h-3.5 w-3.5 mr-1" /> {T("friends.findFriends")}
                   </Button>
@@ -2902,14 +2902,14 @@ const MiraiSpace = () => {
                 friendsList.map((friend, idx) => (
                   <div
                     key={friend.id}
-                    className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}
+                    className={`flex items-center gap-3 p-3 rounded-lg transition-colors ${isDark ? "hover:bg-muted" : "hover:bg-card"}`}
                     style={{ animation: `slideUp 0.3s ease-out ${idx * 0.04}s both` }}
                   >
                     <button onClick={() => handleShowProfile(friend.id)} className="shrink-0">
                       <Avatar className="h-11 w-11">
                         <AvatarImage src={friend.avatar_url || ""} />
                         <AvatarFallback
-                          className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                          className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                         >
                           {(friend.full_name || friend.email || "?")[0]?.toUpperCase()}
                         </AvatarFallback>
@@ -2918,19 +2918,19 @@ const MiraiSpace = () => {
                     <div className="flex-1 min-w-0">
                       <button onClick={() => handleShowProfile(friend.id)} className="text-left">
                         <p
-                          className={`text-sm font-semibold truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}
+                          className={`text-sm font-semibold truncate flex items-center gap-1.5 ${isDark ? "text-foreground" : "text-foreground"}`}
                         >
                           {friend.full_name || friend.email.split("@")[0]}
                           {friend.is_member && (
                             <span
-                              className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}
+                              className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                             >
                               MiraiJC
                             </span>
                           )}
                         </p>
                       </button>
-                      <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{friend.email}</p>
+                      <p className={`text-xs truncate ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>{friend.email}</p>
                     </div>
                     <div className="flex gap-1.5">
                       <Button
@@ -2950,7 +2950,7 @@ const MiraiSpace = () => {
                               prev.map((c) => (c.friend.id === friend.id ? { ...c, minimized: false } : c)),
                             );
                         }}
-                        className={`h-8 w-8 p-0 ${isDark ? "text-gray-400 hover:text-pink-400" : "text-gray-500 hover:text-pink-500"}`}
+                        className={`h-8 w-8 p-0 ${isDark ? "text-muted-foreground hover:text-primary-light" : "text-muted-foreground hover:text-primary-light"}`}
                       >
                         <MessageSquare className="h-4 w-4" />
                       </Button>
@@ -2959,7 +2959,7 @@ const MiraiSpace = () => {
                         variant="ghost"
                         onClick={() => handleRemoveFriend(friend.friendship_id)}
                         disabled={friendActionLoading === friend.friendship_id}
-                        className={`h-8 w-8 p-0 ${isDark ? "text-gray-500 hover:text-red-400" : "text-gray-400 hover:text-red-500"}`}
+                        className={`h-8 w-8 p-0 ${isDark ? "text-muted-foreground hover:text-red-400" : "text-muted-foreground hover:text-red-500"}`}
                       >
                         {friendActionLoading === friend.friendship_id ? (
                           <FancySpinner className="h-3.5 w-3.5" />
@@ -2972,7 +2972,7 @@ const MiraiSpace = () => {
                 ))
               )
             ) : friendRequests.length === 0 ? (
-              <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+              <div className={`text-center py-12 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                 <UserPlus className="h-12 w-12 mx-auto mb-3 opacity-30" />
                 <p className="text-sm">{T("friends.noRequestsFull")}</p>
               </div>
@@ -2980,14 +2980,14 @@ const MiraiSpace = () => {
               friendRequests.map((req, idx) => (
                 <div
                   key={req.id}
-                  className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "hover:bg-gray-800/60" : "hover:bg-gray-50"}`}
+                  className={`flex items-center gap-3 p-3 rounded-lg transition-colors ${isDark ? "hover:bg-muted" : "hover:bg-card"}`}
                   style={{ animation: `slideUp 0.3s ease-out ${idx * 0.04}s both` }}
                 >
                   <button onClick={() => handleShowProfile(req.id)} className="shrink-0">
                     <Avatar className="h-11 w-11">
                       <AvatarImage src={req.avatar_url || ""} />
                       <AvatarFallback
-                        className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                        className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                       >
                         {(req.full_name || req.email || "?")[0]?.toUpperCase()}
                       </AvatarFallback>
@@ -2996,19 +2996,19 @@ const MiraiSpace = () => {
                   <div className="flex-1 min-w-0">
                     <button onClick={() => handleShowProfile(req.id)} className="text-left">
                       <p
-                        className={`text-sm font-semibold truncate flex items-center gap-1.5 ${isDark ? "text-gray-100" : "text-gray-900"}`}
+                        className={`text-sm font-semibold truncate flex items-center gap-1.5 ${isDark ? "text-foreground" : "text-foreground"}`}
                       >
                         {req.full_name || req.email.split("@")[0]}
                         {req.is_member && (
                           <span
-                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                           >
                             MiraiJC
                           </span>
                         )}
                       </p>
                     </button>
-                    <p className={`text-xs truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>{req.email}</p>
+                    <p className={`text-xs truncate ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>{req.email}</p>
                   </div>
                   <div className="flex gap-1.5">
                     <Button
@@ -3030,7 +3030,7 @@ const MiraiSpace = () => {
                       variant="outline"
                       onClick={() => handleDeclineRequest(req.friendship_id, req.requester_id)}
                       disabled={friendActionLoading === req.requester_id}
-                      className={`h-8 text-xs ${isDark ? "border-gray-700 text-gray-400 hover:text-red-400" : "border-gray-200 text-gray-500 hover:text-red-500"}`}
+                      className={`h-8 text-xs ${isDark ? "border-border text-muted-foreground hover:text-red-400" : "border-border text-muted-foreground hover:text-red-500"}`}
                     >
                       <X className="h-3.5 w-3.5" />
                     </Button>
@@ -3047,20 +3047,20 @@ const MiraiSpace = () => {
           style={{ maxHeight: "calc(100vh - 140px)" }}
         >
           <div className="flex items-center justify-between mb-3">
-            <h2 className={`text-xl font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>{T("notif.title")}</h2>
+            <h2 className={`text-xl font-bold ${isDark ? "text-foreground" : "text-foreground"}`}>{T("notif.title")}</h2>
             {unreadCount > 0 && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={markAllRead}
-                className={`text-xs ${isDark ? "text-pink-400" : "text-pink-500"}`}
+                className={`text-xs ${isDark ? "text-primary-light" : "text-primary-light"}`}
               >
                 {T("notif.readAll")}
               </Button>
             )}
           </div>
           {notifications.length === 0 ? (
-            <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+            <div className={`text-center py-12 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
               <Bell className="h-12 w-12 mx-auto mb-3 opacity-30" />
               <p className="text-sm">{T("notif.noNotifications")}</p>
             </div>
@@ -3086,29 +3086,29 @@ const MiraiSpace = () => {
                     handleShowProfilePopup(notif.actor_id);
                   }
                 }}
-                className={`flex items-start gap-3 px-3 py-3 rounded-xl cursor-pointer transition-colors ${
+                className={`flex items-start gap-3 px-3 py-3 rounded-lg cursor-pointer transition-colors ${
                   isDark
-                    ? `${notif.is_read ? "" : "bg-gray-800/50"} hover:bg-gray-800/70`
-                    : `${notif.is_read ? "" : "bg-blue-50/60"} hover:bg-gray-50`
+                    ? `${notif.is_read ? "" : "bg-muted"} hover:bg-muted`
+                    : `${notif.is_read ? "" : "bg-blue-50/60"} hover:bg-card`
                 }`}
               >
                 <div
-                  className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${isDark ? "bg-gray-800" : "bg-gray-100"}`}
+                  className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${isDark ? "bg-muted" : "bg-muted"}`}
                 >
-                  {notif.type === "like" && <Heart className="h-5 w-5 text-pink-500" />}
+                  {notif.type === "like" && <Heart className="h-5 w-5 text-primary-light" />}
                   {notif.type === "comment" && <MessageCircle className="h-5 w-5 text-blue-500" />}
                   {notif.type === "friend_request" && <UserPlus className="h-5 w-5 text-green-500" />}
                   {!["like", "comment", "friend_request"].includes(notif.type) && (
-                    <Bell className="h-5 w-5 text-gray-400" />
+                    <Bell className="h-5 w-5 text-muted-foreground" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p
-                    className={`text-sm ${notif.is_read ? "" : "font-semibold"} ${isDark ? "text-gray-200" : "text-gray-800"}`}
+                    className={`text-sm ${notif.is_read ? "" : "font-semibold"} ${isDark ? "text-foreground" : "text-foreground"}`}
                   >
                     {notif.content}
                   </p>
-                  <p className={`text-xs mt-1 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  <p className={`text-xs mt-1 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                     {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: dateLocale })}
                   </p>
                 </div>
@@ -3125,37 +3125,37 @@ const MiraiSpace = () => {
           {user && userProfile && (
             <button
               onClick={() => handleShowProfile()}
-              className={`w-full flex items-center gap-3 p-3 rounded-xl transition-colors ${isDark ? "bg-gray-900 hover:bg-gray-800" : "bg-white shadow-sm hover:bg-gray-50"}`}
+              className={`w-full flex items-center gap-3 p-3 rounded-lg transition-colors ${isDark ? "bg-card hover:bg-muted" : "bg-card hover:bg-card"}`}
             >
               <Avatar className="h-12 w-12">
                 <AvatarImage src={userProfile.avatar_url || ""} />
                 <AvatarFallback
-                  className={`text-lg font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                  className={`text-lg font-semibold ${isDark ? "bg-pink-900/50 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                 >
                   {(userProfile.full_name || "?")[0]?.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className="text-left flex-1 min-w-0">
-                <p className={`font-bold text-base truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                <p className={`font-bold text-base truncate ${isDark ? "text-foreground" : "text-foreground"}`}>
                   {userProfile.full_name || user.email?.split("@")[0]}
                 </p>
-                <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>{T("menu.profile")}</p>
+                <p className={`text-xs ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>{T("menu.profile")}</p>
               </div>
               <div className="flex items-center gap-1.5">
                 {isClubMember && (
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-pink-500 text-white leading-none">
+                  <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-pink-500 text-white leading-none">
                     MiraiJC
                   </span>
                 )}
                 {isCurrentUserMod && (
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500 text-white leading-none">
+                  <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-blue-500 text-white leading-none">
                     Mod
                   </span>
                 )}
               </div>
             </button>
           )}
-          <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
+          <div className={`rounded-lg overflow-hidden ${isDark ? "bg-card" : "bg-card"}`}>
             {[
               { icon: User, label: T("menu.profile"), onClick: () => handleShowProfile() },
               { 
@@ -3203,10 +3203,10 @@ const MiraiSpace = () => {
               <button
                 key={i}
                 onClick={item.onClick}
-                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800 last:border-0" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100 last:border-0"}`}
+                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-foreground hover:bg-muted border-b border-border last:border-0" : "text-foreground hover:bg-card border-b border-border last:border-0"}`}
               >
                 <div
-                  className={`h-8 w-8 rounded-lg flex items-center justify-center relative ${isDark ? "bg-gray-800" : "bg-gray-100"}`}
+                  className={`h-8 w-8 rounded-lg flex items-center justify-center relative ${isDark ? "bg-muted" : "bg-muted"}`}
                 >
                   {item.customIcon ? (
                     <img src={item.customIcon} alt={item.label} className="h-4 w-4 object-contain rounded-full" />
@@ -3221,22 +3221,22 @@ const MiraiSpace = () => {
               </button>
             ))}
           </div>
-          <div className={`rounded-xl overflow-hidden ${isDark ? "bg-gray-900" : "bg-white shadow-sm"}`}>
+          <div className={`rounded-lg overflow-hidden ${isDark ? "bg-card" : "bg-card"}`}>
             <button
               onClick={toggleSpaceTheme}
-              className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-gray-200 hover:bg-gray-800 border-b border-gray-800" : "text-gray-700 hover:bg-gray-50 border-b border-gray-100"}`}
+              className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-foreground hover:bg-muted border-b border-border" : "text-foreground hover:bg-card border-b border-border"}`}
             >
               <div
-                className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}
+                className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-muted" : "bg-muted"}`}
               >
                 {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </div>
               <span className="text-sm font-medium">{isDark ? T("menu.lightMode") : T("menu.darkMode")}</span>
             </button>
             {/* Language selector */}
-            <div className={`w-full px-4 py-3.5 transition-colors ${isDark ? "text-gray-200 border-b border-gray-800" : "text-gray-700 border-b border-gray-100"}`}>
+            <div className={`w-full px-4 py-3.5 transition-colors ${isDark ? "text-foreground border-b border-border" : "text-foreground border-b border-border"}`}>
               <div className="flex items-center gap-3 mb-2">
-                <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
+                <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-muted" : "bg-muted"}`}>
                   <Languages className="h-4 w-4" />
                 </div>
                 <span className="text-sm font-medium">{T("menu.language")}</span>
@@ -3248,8 +3248,8 @@ const MiraiSpace = () => {
                     onClick={() => setLanguage(code)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                       systemLang === code
-                        ? isDark ? "bg-pink-500/20 text-pink-300 ring-1 ring-pink-500/50" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
-                        : isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                        ? isDark ? "bg-pink-500/20 text-primary-light ring-1 ring-pink-500/50" : "bg-pink-100 text-primary-light ring-1 ring-pink-300"
+                        : isDark ? "bg-muted text-muted-foreground hover:bg-muted" : "bg-muted text-muted-foreground hover:bg-muted"
                     }`}
                   >
                     {flag} {code.toUpperCase()}
@@ -3259,7 +3259,7 @@ const MiraiSpace = () => {
             </div>
             <button
               onClick={handleSignOut}
-              className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-red-400 hover:bg-gray-800" : "text-red-500 hover:bg-red-50"}`}
+              className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors ${isDark ? "text-red-400 hover:bg-muted" : "text-red-500 hover:bg-red-50"}`}
             >
               <div
                 className={`h-8 w-8 rounded-lg flex items-center justify-center ${isDark ? "bg-red-500/10" : "bg-red-50"}`}
@@ -3305,26 +3305,26 @@ const MiraiSpace = () => {
                 {/* User Profile Card */}
                 {user && userProfile && (
                   <div
-                    className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                    className={`rounded-lg p-3 transition-colors ${isDark ? "bg-card border border-border" : "bg-card border border-border shadow-sm"}`}
                   >
                     <div className="flex items-center gap-3">
                       <button onClick={() => handleShowProfile()} className="cursor-pointer">
                         <Avatar className="h-12 w-12">
                           <AvatarImage src={userProfile.avatar_url || ""} />
                           <AvatarFallback
-                            className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                            className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                           >
                             {(userProfile.full_name || user.email || "?")[0]?.toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
                       </button>
                       <div className="min-w-0 flex-1">
-                        <p className={`font-semibold text-sm truncate ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                        <p className={`font-semibold text-sm truncate ${isDark ? "text-foreground" : "text-foreground"}`}>
                           {userProfile.full_name || user.email?.split("@")[0]}
                         </p>
                         {isClubMember && (
                           <span
-                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none mt-0.5 ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold leading-none mt-0.5 ${isDark ? "bg-pink-500/20 text-primary-light border border-pink-500/30" : "bg-pink-100 text-primary-light border border-border"}`}
                           >
                             MiraiJC
                           </span>
@@ -3336,99 +3336,99 @@ const MiraiSpace = () => {
 
                 {/* Quick Nav */}
                 <div
-                  className={`rounded-xl p-2 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                  className={`rounded-lg p-2 transition-colors ${isDark ? "bg-card border border-border" : "bg-card border border-border shadow-sm"}`}
                 >
                   <button
                     onClick={() => handleShowProfile()}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-muted-foreground hover:bg-muted" : "text-foreground hover:bg-pink-50"}`}
                   >
                     <User className="h-4 w-4" /> Profile
                   </button>
                   <button
                     onClick={() => setFriendSearchOpen(true)}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-muted-foreground hover:bg-muted" : "text-foreground hover:bg-pink-50"}`}
                   >
                     <Search className="h-4 w-4" /> {T("menu.findFriends")}
                   </button>
                   <button
                     onClick={() => navigate("/space/buy-tickets")}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-muted-foreground hover:bg-muted" : "text-foreground hover:bg-pink-50"}`}
                   >
                     <ShoppingCart className="h-4 w-4" /> {T("menu.buyTickets")}
                   </button>
                   <button
                     onClick={() => navigate("/space/my-tickets")}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-muted-foreground hover:bg-muted" : "text-foreground hover:bg-pink-50"}`}
                   >
                     <Ticket className="h-4 w-4" /> {T("menu.myTickets")}
                   </button>
                   <button
                     onClick={() => navigate("/space/quiz")}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-fuchsia-400 hover:bg-gray-800" : "text-fuchsia-600 hover:bg-fuchsia-50"}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-fuchsia-400 hover:bg-muted" : "text-fuchsia-600 hover:bg-fuchsia-50"}`}
                   >
                     <Gamepad2 className="h-4 w-4" /> Quiz Minigame
                   </button>
                   <button
                     onClick={() => navigate("/space/stamps")}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-orange-400 hover:bg-gray-800" : "text-orange-600 hover:bg-orange-50"}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-orange-400 hover:bg-muted" : "text-orange-600 hover:bg-orange-50"}`}
                   >
                     <Stamp className="h-4 w-4" /> Stamp Collect
                   </button>
                   <button
                     onClick={() => navigate("/donate")}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-primary-light hover:bg-muted" : "text-primary-light hover:bg-pink-50"}`}
                   >
                     <Heart className="h-4 w-4" /> Donate
                   </button>
                   {isEventActive && (
                     <button
                       onClick={() => setActiveView((activeView as string) === "event" ? "feed" : "event")}
-                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${(activeView as string) === "event" ? (isDark ? "bg-orange-500/20 text-orange-300" : "bg-orange-100 text-orange-700") : isDark ? "text-orange-400 hover:bg-gray-800" : "text-orange-500 hover:bg-orange-50"}`}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${(activeView as string) === "event" ? (isDark ? "bg-orange-500/20 text-orange-300" : "bg-orange-100 text-orange-700") : isDark ? "text-orange-400 hover:bg-muted" : "text-orange-500 hover:bg-orange-50"}`}
                     >
                       <Calendar className="h-4 w-4" /> 🏁 Mirai Grand Prix
                     </button>
                   )}
                   <button
                     onClick={() => setActiveView(activeView === "hoyoverse" ? "feed" : "hoyoverse")}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "hoyoverse" ? (isDark ? "bg-purple-500/20 text-purple-300" : "bg-purple-100 text-purple-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "hoyoverse" ? (isDark ? "bg-purple-500/20 text-purple-300" : "bg-purple-100 text-purple-700") : isDark ? "text-muted-foreground hover:bg-muted" : "text-foreground hover:bg-pink-50"}`}
                   >
                     <img src={hoyoverseLogo} alt="HoYoverse" className="h-4 w-4 rounded-full object-cover" /> HoYoverse
                   </button>
                   <button
                     onClick={() => setActiveView(activeView === "f1" ? "feed" : "f1")}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "f1" ? (isDark ? "bg-red-500/20 text-red-300" : "bg-red-100 text-red-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "f1" ? (isDark ? "bg-red-500/20 text-red-300" : "bg-red-100 text-red-700") : isDark ? "text-muted-foreground hover:bg-muted" : "text-foreground hover:bg-pink-50"}`}
                   >
                     <img src={f1Logo} alt="F1" className="h-4 w-4 object-contain" /> Formula 1
                   </button>
                   <button
                     onClick={() => setActiveView(activeView === "wuwa" ? "feed" : "wuwa")}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "wuwa" ? (isDark ? "bg-cyan-500/20 text-cyan-300" : "bg-cyan-100 text-cyan-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "wuwa" ? (isDark ? "bg-cyan-500/20 text-cyan-300" : "bg-cyan-100 text-cyan-700") : isDark ? "text-muted-foreground hover:bg-muted" : "text-foreground hover:bg-pink-50"}`}
                   >
                     <img src={wuwaLogo} alt="WuWa" className="h-4 w-4 object-contain" /> Wuthering Waves
                   </button>
                   <button
                     onClick={() => setActiveView(activeView === "manga" ? "feed" : "manga")}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "manga" ? (isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-700") : isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-700 hover:bg-pink-50"}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeView === "manga" ? (isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-700") : isDark ? "text-muted-foreground hover:bg-muted" : "text-foreground hover:bg-pink-50"}`}
                   >
                     <BookOpen className="h-4 w-4" /> Manga
                   </button>
                   <button
                     onClick={() => navigate("/discord")}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-indigo-400 hover:bg-gray-800" : "text-indigo-500 hover:bg-indigo-50"}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-indigo-400 hover:bg-muted" : "text-indigo-500 hover:bg-indigo-50"}`}
                   >
                     <Bot className="h-4 w-4" /> Discord
                   </button>
                   {isClubMember && (
                     <button
                       onClick={() => navigate("/admin")}
-                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800" : "text-black hover:bg-pink-50"}`}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-muted-foreground hover:bg-muted" : "text-black hover:bg-pink-50"}`}
                     >
                       <ArrowRightLeft className="h-4 w-4" /> {T("menu.internalAccount")}
                     </button>
                   )}
                   <button
                     onClick={handleSignOut}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-gray-300 hover:bg-gray-800 text-red-400" : "text-red-500 hover:bg-red-50"}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isDark ? "text-muted-foreground hover:bg-muted text-red-400" : "text-red-500 hover:bg-red-50"}`}
                   >
                     <LogOut className="h-4 w-4" /> {T("menu.logout")}
                   </button>
@@ -3436,9 +3436,9 @@ const MiraiSpace = () => {
 
                 {/* Tag Filter */}
                 <div
-                  className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                  className={`rounded-lg p-3 transition-colors ${isDark ? "bg-card border border-border" : "bg-card border border-border shadow-sm"}`}
                 >
-                  <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                  <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-muted-foreground" : "text-foreground"}`}>
                     🏷️ {T("sidebar.filter")}
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
@@ -3447,11 +3447,11 @@ const MiraiSpace = () => {
                       className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
                         filterTag === null
                           ? isDark
-                            ? "bg-pink-900/40 text-pink-300 ring-1 ring-pink-500/50"
-                            : "bg-pink-100 text-pink-700 ring-1 ring-pink-300"
+                            ? "bg-pink-900/40 text-primary-light ring-1 ring-pink-500/50"
+                            : "bg-pink-100 text-primary-light ring-1 ring-pink-300"
                           : isDark
-                            ? "bg-gray-800 text-gray-400 hover:bg-gray-700"
-                            : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                            ? "bg-muted text-muted-foreground hover:bg-muted"
+                            : "bg-muted text-muted-foreground hover:bg-muted"
                       }`}
                     >
                       {T("sidebar.allTags")}
@@ -3463,7 +3463,7 @@ const MiraiSpace = () => {
                         className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
                           filterTag === tag.value
                             ? `${isDark ? tag.darkColor : tag.color} ${isDark ? tag.darkTextColor : tag.textColor} ring-1 ring-current`
-                            : `${isDark ? "bg-gray-800 text-gray-400 hover:bg-gray-700" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`
+                            : `${isDark ? "bg-muted text-muted-foreground hover:bg-muted" : "bg-muted text-muted-foreground hover:bg-muted"}`
                         }`}
                       >
                         {tag.label}
@@ -3477,8 +3477,8 @@ const MiraiSpace = () => {
                               onClick={() => setShowSuggestTag(true)}
                               className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
                                 isDark
-                                  ? "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-pink-400"
-                                  : "bg-gray-100 text-gray-400 hover:bg-gray-200 hover:text-pink-500"
+                                  ? "bg-muted text-muted-foreground hover:bg-muted hover:text-primary-light"
+                                  : "bg-muted text-muted-foreground hover:bg-muted hover:text-primary-light"
                               }`}
                             >
                               +
@@ -3496,9 +3496,9 @@ const MiraiSpace = () => {
                 {/* Vouchers */}
                 {user && (
                   <div
-                    className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                    className={`rounded-lg p-3 transition-colors ${isDark ? "bg-card border border-border" : "bg-card border border-border shadow-sm"}`}
                   >
-                    <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                    <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-muted-foreground" : "text-foreground"}`}>
                       🎟️ {T("voucher.yourVouchers")}
                     </h3>
                     {userVouchers.length > 0 ? (
@@ -3513,19 +3513,19 @@ const MiraiSpace = () => {
                                 {T("voucher.discount").replace("{0}", Number(v.discount_amount).toLocaleString(systemLang === "ja" ? "ja-JP" : systemLang === "en" ? "en-US" : "vi-VN"))}
                               </span>
                               <span
-                                className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-600"}`}
+                                className={`text-[11px] px-1.5 py-0.5 rounded-full font-medium ${isDark ? "bg-green-500/20 text-green-300" : "bg-green-100 text-green-600"}`}
                               >
                                 {T("voucher.buyTicket")}
                               </span>
                             </div>
-                            <p className={`text-[10px] mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                            <p className={`text-xs mt-0.5 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                               {T("voucher.code")}: {v.code}
                             </p>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <p className={`text-[10px] text-center py-2 ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                      <p className={`text-xs text-center py-2 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                         {T("voucher.noVouchers")}
                       </p>
                     )}
@@ -3533,7 +3533,7 @@ const MiraiSpace = () => {
                 )}
 
                 {/* Footer */}
-                <p className={`text-[10px] text-center ${isDark ? "text-gray-700" : "text-gray-300"}`}>
+                <p className={`text-xs text-center ${isDark ? "text-foreground" : "text-muted-foreground"}`}>
                   © {new Date().getFullYear()} MiraiJC
                 </p>
               </div>
@@ -3547,18 +3547,18 @@ const MiraiSpace = () => {
                       <>
                         <div
                           onClick={() => setCreatePostOpen(true)}
-                          className={`lg:rounded-xl p-2.5 md:p-3 flex items-center gap-2.5 md:gap-3 cursor-pointer transition-colors ${isDark ? "bg-gray-900 border-y lg:border border-gray-800 hover:bg-gray-800/70" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm hover:bg-gray-50"}`}
+                          className={`lg:rounded-lg p-2.5 md:p-3 flex items-center gap-2.5 md:gap-3 cursor-pointer transition-colors ${isDark ? "bg-card border-y lg:border border-border hover:bg-muted" : "bg-card border-y lg:border border-border lg:border-border lg:shadow-sm hover:bg-card"}`}
                         >
                           <Avatar className="h-9 w-9 md:h-10 md:w-10 shrink-0">
                             <AvatarImage src={userProfile?.avatar_url || ""} />
                             <AvatarFallback
-                              className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                              className={`text-sm font-semibold ${isDark ? "bg-pink-900/50 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                             >
                               {(userProfile?.full_name || "?")[0]?.toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
                           <div
-                            className={`flex-1 rounded-full border px-4 py-2 text-sm ${isDark ? "border-gray-700 text-gray-500" : "border-gray-200 text-gray-400"}`}
+                            className={`flex-1 rounded-full border px-4 py-2 text-sm ${isDark ? "border-border text-muted-foreground" : "border-border text-muted-foreground"}`}
                           >
                             {userProfile?.full_name
                               ? systemLang === "en" ? `What's on your mind, ${userProfile.full_name}?`
@@ -3590,10 +3590,10 @@ const MiraiSpace = () => {
                     {/* Posts */}
                     {loading ? (
                       <div className="flex justify-center py-12">
-                        <FancySpinner className={`h-8 w-8 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                        <FancySpinner className={`h-8 w-8 ${isDark ? "text-primary-light" : "text-primary-light"}`} />
                       </div>
                     ) : posts.length === 0 ? (
-                      <div className={`text-center py-12 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                      <div className={`text-center py-12 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                         <p className="text-lg font-medium">{T("post.noPostsYet")}</p>
                       </div>
                     ) : (
@@ -3603,7 +3603,7 @@ const MiraiSpace = () => {
                           <div
                             key={post.id}
                             id={`post-${post.id}`}
-                            className={`lg:rounded-xl overflow-hidden transition-all duration-300 ${isDark ? "bg-gray-900 border-y lg:border border-gray-800" : "bg-white border-y lg:border border-gray-200 lg:border-pink-100 lg:shadow-sm"}`}
+                            className={`lg:rounded-lg overflow-hidden transition-all duration-300 ${isDark ? "bg-card border-y lg:border border-border" : "bg-card border-y lg:border border-border lg:border-border lg:shadow-sm"}`}
                           >
                             {/* Post Header */}
                             <div className="flex items-center gap-2.5 md:gap-3 px-3 md:px-4 pt-3 pb-1.5">
@@ -3629,14 +3629,14 @@ const MiraiSpace = () => {
                                       {post.profiles?.full_name || T("post.user")}
                                       {post.is_member && (
                                         <span
-                                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}
+                                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-primary-light border border-pink-500/30" : "bg-pink-100 text-primary-light border border-border"}`}
                                         >
                                           MiraiJC
                                         </span>
                                       )}
                                       {post.is_moderator && (
                                         <span
-                                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-blue-100 text-blue-600 border border-blue-200"}`}
+                                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold leading-none ${isDark ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-blue-100 text-blue-600 border border-blue-200"}`}
                                         >
                                           Moderator
                                         </span>
@@ -3644,7 +3644,7 @@ const MiraiSpace = () => {
                                     </span>
                                   </button>
                                   {post.tagged_users && post.tagged_users.length > 0 && (
-                                    <span className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                                    <span className={`text-xs ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                                       {" cùng với "}
                                       {post.tagged_users.length <= 2 ? (
                                         post.tagged_users.map((t, i) => (
@@ -3652,7 +3652,7 @@ const MiraiSpace = () => {
                                             {i > 0 && " và "}
                                             <button
                                               onClick={() => handleShowProfile(t.id)}
-                                              className={`font-semibold hover:underline ${isDark ? "text-gray-200" : "text-gray-700"}`}
+                                              className={`font-semibold hover:underline ${isDark ? "text-foreground" : "text-foreground"}`}
                                             >
                                               {t.full_name || "Người dùng"}
                                             </button>
@@ -3662,7 +3662,7 @@ const MiraiSpace = () => {
                                         <>
                                           <button
                                             onClick={() => handleShowProfile(post.tagged_users![0].id)}
-                                            className={`font-semibold hover:underline ${isDark ? "text-gray-200" : "text-gray-700"}`}
+                                            className={`font-semibold hover:underline ${isDark ? "text-foreground" : "text-foreground"}`}
                                           >
                                             {post.tagged_users[0].full_name || "Người dùng"}
                                           </button>
@@ -3673,7 +3673,7 @@ const MiraiSpace = () => {
                                     </span>
                                   )}
                                 </div>
-                                <p className={`text-xs flex items-center gap-1.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                <p className={`text-xs flex items-center gap-1.5 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                                   {post.is_pinned && !post.repost_of && (
                                     <span className={`inline-flex items-center gap-1 font-semibold ${isDark ? "text-yellow-400" : "text-yellow-600"}`}>
                                       <Pin className="h-3 w-3 fill-current" />
@@ -3689,7 +3689,7 @@ const MiraiSpace = () => {
                                     <Button
                                       variant="ghost"
                                       size="icon"
-                                      className={`h-8 w-8 ${isDark ? "text-gray-500 hover:bg-gray-800" : "text-gray-400 hover:bg-pink-50"}`}
+                                      className={`h-8 w-8 ${isDark ? "text-muted-foreground hover:bg-muted" : "text-muted-foreground hover:bg-pink-50"}`}
                                     >
                                       <MoreHorizontal className="h-4 w-4" />
                                     </Button>
@@ -3697,13 +3697,13 @@ const MiraiSpace = () => {
                                   <DropdownMenuContent
                                     align="end"
                                     className={
-                                      isDark ? "bg-gray-900 border-gray-700" : "bg-white border-pink-100 shadow-lg"
+                                      isDark ? "bg-card border-border" : "bg-card border-border shadow-lg"
                                     }
                                   >
                                     {user.id !== post.user_id && (
                                       <DropdownMenuItem
                                         onClick={() => setReportingPostId(post.id)}
-                                        className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}
+                                        className={`cursor-pointer gap-2 ${isDark ? "text-foreground focus:bg-muted" : "text-foreground focus:bg-pink-50"}`}
                                       >
                                         <Flag className="h-3.5 w-3.5 text-orange-400" />
                                         {T("post.report")}
@@ -3712,7 +3712,7 @@ const MiraiSpace = () => {
                                     {user.id === post.user_id && !post.repost_of && (
                                       <DropdownMenuItem
                                         onClick={() => openEditPost(post)}
-                                        className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}
+                                        className={`cursor-pointer gap-2 ${isDark ? "text-foreground focus:bg-muted" : "text-foreground focus:bg-pink-50"}`}
                                       >
                                         <Pencil className="h-3.5 w-3.5 text-blue-400" />
                                         {T("post.editPost")}
@@ -3721,7 +3721,7 @@ const MiraiSpace = () => {
                                     {(user.id === post.user_id || isCurrentUserMod || isAdmin) && (
                                       <DropdownMenuItem
                                         onClick={() => handleDeletePost(post.id)}
-                                        className={`cursor-pointer gap-2 text-red-400 ${isDark ? "focus:bg-gray-800" : "focus:bg-pink-50"}`}
+                                        className={`cursor-pointer gap-2 text-red-400 ${isDark ? "focus:bg-muted" : "focus:bg-pink-50"}`}
                                       >
                                         <Trash2 className="h-3.5 w-3.5" />
                                         {T("post.deletePost")}
@@ -3730,7 +3730,7 @@ const MiraiSpace = () => {
                                     {isAdmin && !post.repost_of && (
                                       <DropdownMenuItem
                                         onClick={() => handleTogglePin(post)}
-                                        className={`cursor-pointer gap-2 ${isDark ? "text-gray-200 focus:bg-gray-800" : "text-gray-900 focus:bg-pink-50"}`}
+                                        className={`cursor-pointer gap-2 ${isDark ? "text-foreground focus:bg-muted" : "text-foreground focus:bg-pink-50"}`}
                                       >
                                         {post.is_pinned ? (
                                           <>
@@ -3769,7 +3769,7 @@ const MiraiSpace = () => {
                             {/* Embedded original post (for reposts) */}
                             {post.repost_of ? (
                               <div
-                                className={`mx-3 mb-2 rounded-xl border overflow-hidden ${isDark ? "border-gray-700 bg-gray-800/50" : "border-gray-200 bg-gray-50"}`}
+                                className={`mx-3 mb-2 rounded-lg border overflow-hidden ${isDark ? "border-border bg-muted" : "border-border bg-card"}`}
                               >
                                 {/* Original post header */}
                                 <div className="flex items-center gap-2 p-2.5">
@@ -3780,7 +3780,7 @@ const MiraiSpace = () => {
                                     <Avatar className="h-8 w-8">
                                       <AvatarImage src={post.repost_of.profiles?.avatar_url || ""} />
                                       <AvatarFallback
-                                        className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                                        className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                                       >
                                         {(post.repost_of.profiles?.full_name || "?")[0]?.toUpperCase()}
                                       </AvatarFallback>
@@ -3795,14 +3795,14 @@ const MiraiSpace = () => {
                                         {post.repost_of.profiles?.full_name || "Người dùng"}
                                         {post.repost_of.is_member && (
                                           <span
-                                            className={`inline-flex items-center px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400" : "bg-pink-100 text-pink-600"}`}
+                                            className={`inline-flex items-center px-1 py-0.5 rounded text-[8px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                                           >
                                             MiraiJC
                                           </span>
                                         )}
                                       </span>
                                     </button>
-                                    <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                    <p className={`text-xs ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                                       {formatDistanceToNow(new Date(post.repost_of.created_at), {
                                         addSuffix: true,
                                         locale: dateLocale,
@@ -3822,11 +3822,11 @@ const MiraiSpace = () => {
                                 )}
                                 {post.repost_of.is_sensitive && !revealedSensitive.has(post.repost_of.id) ? (
                                   <div
-                                    className={`mx-2.5 mb-2 rounded-lg flex flex-col items-center justify-center gap-2 py-8 ${isDark ? "bg-gray-800/80" : "bg-gray-100"}`}
+                                    className={`mx-2.5 mb-2 rounded-lg flex flex-col items-center justify-center gap-2 py-8 ${isDark ? "bg-muted" : "bg-muted"}`}
                                   >
-                                    <EyeOff className={`h-6 w-6 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
+                                    <EyeOff className={`h-6 w-6 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`} />
                                     <p
-                                      className={`text-xs font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}
+                                      className={`text-xs font-semibold ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}
                                     >
                                       {T("sensitive.title")}
                                     </p>
@@ -3840,7 +3840,7 @@ const MiraiSpace = () => {
                                           return n;
                                         })
                                       }
-                                      className={`text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}
+                                      className={`text-xs rounded-full ${isDark ? "border-border text-muted-foreground hover:bg-muted" : ""}`}
                                     >
                                       <Eye className="h-3.5 w-3.5 mr-1" /> {T("sensitive.view")}
                                     </Button>
@@ -3877,7 +3877,7 @@ const MiraiSpace = () => {
                                             return n;
                                           })
                                         }
-                                        className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-gray-600 hover:bg-white"}`}
+                                        className={`absolute top-2 right-2 px-2 py-1 rounded-full text-xs font-medium ${isDark ? "bg-card text-muted-foreground hover:bg-card" : "bg-card/80 text-muted-foreground hover:bg-card"}`}
                                       >
                                         <EyeOff className="h-3 w-3 inline mr-1" />
                                         {T("sensitive.blur")}
@@ -3915,7 +3915,7 @@ const MiraiSpace = () => {
                                         {isLong && (
                                           <button
                                             onClick={toggleExpand}
-                                            className={`text-sm font-medium mt-1 ${isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-500 hover:text-pink-600"}`}
+                                            className={`text-sm font-medium mt-1 ${isDark ? "text-primary-light hover:text-primary-light" : "text-primary-light hover:text-primary-light"}`}
                                           >
                                             {isExpanded ? T("post.collapse") : T("post.expandMore")}
                                           </button>
@@ -3955,7 +3955,7 @@ const MiraiSpace = () => {
                                       return (
                                         <span
                                           key={tagValue}
-                                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${isDark ? `${tag.darkColor} ${tag.darkTextColor}` : `${tag.color} ${tag.textColor}`}`}
+                                          className={`px-2 py-0.5 rounded-full text-xs font-semibold ${isDark ? `${tag.darkColor} ${tag.darkTextColor}` : `${tag.color} ${tag.textColor}`}`}
                                         >
                                           #{tag.label}
                                         </span>
@@ -3966,15 +3966,15 @@ const MiraiSpace = () => {
                                 {/* Sensitive overlay or normal media */}
                                 {post.is_sensitive && !revealedSensitive.has(post.id) ? (
                                   <div
-                                    className={`relative flex flex-col items-center justify-center gap-2 py-12 ${isDark ? "bg-gray-800/80" : "bg-gray-100"}`}
+                                    className={`relative flex flex-col items-center justify-center gap-2 py-12 ${isDark ? "bg-muted" : "bg-muted"}`}
                                   >
-                                    <EyeOff className={`h-8 w-8 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
+                                    <EyeOff className={`h-8 w-8 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`} />
                                     <p
-                                      className={`text-sm font-semibold ${isDark ? "text-gray-300" : "text-gray-600"}`}
+                                      className={`text-sm font-semibold ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}
                                     >
                                       {T("sensitive.title")}
                                     </p>
-                                    <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                    <p className={`text-xs ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                                       {T("sensitive.warning")}
                                     </p>
                                     <Button
@@ -3987,7 +3987,7 @@ const MiraiSpace = () => {
                                           return n;
                                         })
                                       }
-                                      className={`mt-1 text-xs rounded-full ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`}
+                                      className={`mt-1 text-xs rounded-full ${isDark ? "border-border text-muted-foreground hover:bg-muted" : ""}`}
                                     >
                                       <Eye className="h-3.5 w-3.5 mr-1" /> {T("sensitive.view")}
                                     </Button>
@@ -4028,7 +4028,7 @@ const MiraiSpace = () => {
                                             return n;
                                           })
                                         }
-                                        className={`absolute top-2 right-2 px-2 py-1 rounded-full text-[10px] font-medium ${isDark ? "bg-gray-900/80 text-gray-300 hover:bg-gray-900" : "bg-white/80 text-gray-600 hover:bg-white"}`}
+                                        className={`absolute top-2 right-2 px-2 py-1 rounded-full text-xs font-medium ${isDark ? "bg-card text-muted-foreground hover:bg-card" : "bg-card/80 text-muted-foreground hover:bg-card"}`}
                                       >
                                         <EyeOff className="h-3 w-3 inline mr-1" />
                                         {T("sensitive.blur")}
@@ -4041,7 +4041,7 @@ const MiraiSpace = () => {
 
                             {/* Actions */}
                             <div
-                              className={`flex items-center gap-1 px-3 py-1.5 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}
+                              className={`flex items-center gap-1 px-3 py-1.5 border-t ${isDark ? "border-border" : "border-pink-50"}`}
                             >
                               <TooltipProvider delayDuration={300}>
                                 <Tooltip
@@ -4053,7 +4053,7 @@ const MiraiSpace = () => {
                                     <Button
                                       variant="ghost"
                                       size="sm"
-                                      className={`gap-1.5 ${post.is_liked ? "text-pink-500" : isDark ? "text-gray-500 hover:text-pink-400" : "text-gray-400 hover:text-pink-500"}`}
+                                      className={`gap-1.5 ${post.is_liked ? "text-primary-light" : isDark ? "text-muted-foreground hover:text-primary-light" : "text-muted-foreground hover:text-primary-light"}`}
                                       onClick={() => handleLike(post.id, post.is_liked)}
                                     >
                                       <Heart className={`h-4 w-4 ${post.is_liked ? "fill-pink-500" : ""}`} />
@@ -4063,7 +4063,7 @@ const MiraiSpace = () => {
                                   {post.likes_count > 0 && (
                                     <TooltipContent
                                       side="top"
-                                      className={`text-xs max-w-[200px] ${isDark ? "bg-gray-800 text-gray-200 border-gray-700" : ""}`}
+                                      className={`text-xs max-w-[200px] ${isDark ? "bg-muted text-foreground border-border" : ""}`}
                                     >
                                       <button
                                         type="button"
@@ -4074,7 +4074,7 @@ const MiraiSpace = () => {
                                         className="text-left hover:underline"
                                       >
                                         {getLikersText(post.id) || "Đang tải..."}
-                                        <span className={`block text-[10px] mt-0.5 ${isDark ? "text-pink-400" : "text-pink-500"}`}>
+                                        <span className={`block text-xs mt-0.5 ${isDark ? "text-primary-light" : "text-primary-light"}`}>
                                           Xem tất cả
                                         </span>
                                       </button>
@@ -4085,7 +4085,7 @@ const MiraiSpace = () => {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-gray-300" : "text-gray-400 hover:text-gray-600"}`}
+                                className={`gap-1.5 ${isDark ? "text-muted-foreground hover:text-muted-foreground" : "text-muted-foreground hover:text-muted-foreground"}`}
                                 onClick={() => toggleComments(post.id)}
                               >
                                 <MessageCircle className="h-4 w-4" />
@@ -4094,7 +4094,7 @@ const MiraiSpace = () => {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-green-400" : "text-gray-400 hover:text-green-600"}`}
+                                className={`gap-1.5 ${isDark ? "text-muted-foreground hover:text-green-400" : "text-muted-foreground hover:text-green-600"}`}
                                 onClick={() => {
                                   setRepostingPost(post);
                                   setRepostCaption("");
@@ -4107,7 +4107,7 @@ const MiraiSpace = () => {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className={`gap-1.5 ${isDark ? "text-gray-500 hover:text-blue-400" : "text-gray-400 hover:text-blue-600"}`}
+                                className={`gap-1.5 ${isDark ? "text-muted-foreground hover:text-blue-400" : "text-muted-foreground hover:text-blue-600"}`}
                                 onClick={() => handleShare(post.repost_of || post)}
                               >
                                 <Share2 className="h-4 w-4" />
@@ -4120,10 +4120,10 @@ const MiraiSpace = () => {
                     {/* Infinite scroll trigger */}
                     <div ref={loadMoreRef} className="py-4 flex justify-center">
                       {loadingMore && (
-                        <FancySpinner className={`h-6 w-6 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                        <FancySpinner className={`h-6 w-6 ${isDark ? "text-primary-light" : "text-primary-light"}`} />
                       )}
                       {!hasMore && posts.length > 0 && (
-                        <p className={`text-xs ${isDark ? "text-gray-600" : "text-gray-400"}`}>
+                        <p className={`text-xs ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                           {T("post.allPostsShown")}
                         </p>
                       )}
@@ -4168,15 +4168,15 @@ const MiraiSpace = () => {
               <div className="hidden lg:flex flex-col min-w-0 w-[260px] xl:w-[280px] max-w-[260px] xl:max-w-[280px] space-y-2.5 sticky top-3 min-h-[calc(100vh-56px)] max-h-[calc(100vh-56px)] overflow-y-auto overflow-x-hidden scrollbar-thin px-2">
                 {/* Online Friends / Recent Chats */}
                 <div
-                  className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                  className={`rounded-lg p-3 transition-colors ${isDark ? "bg-card border border-border" : "bg-card border border-border shadow-sm"}`}
                 >
-                  <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                  <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-muted-foreground" : "text-foreground"}`}>
                     <MessageSquare className="h-3.5 w-3.5 inline mr-1" />
                     {T("sidebar.contacts")}
                   </h3>
                   {msgFriends.length === 0 ? (
                     <div>
-                      <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>{T("sidebar.noMessages")}</p>
+                      <p className={`text-xs ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>{T("sidebar.noMessages")}</p>
                     </div>
                   ) : (
                     <div className="space-y-1">
@@ -4184,28 +4184,28 @@ const MiraiSpace = () => {
                         <button
                           key={friend.id}
                           onClick={() => openChatFromDropdown(friend)}
-                          className={`w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800" : "hover:bg-pink-50"}`}
+                          className={`w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg transition-colors ${isDark ? "hover:bg-muted" : "hover:bg-pink-50"}`}
                         >
                           <Avatar className="h-8 w-8 shrink-0">
                             <AvatarImage src={friend.avatar_url || ""} />
                             <AvatarFallback
-                              className={`text-xs ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}
+                              className={`text-xs ${isDark ? "bg-muted text-muted-foreground" : "bg-pink-50 text-primary-light"}`}
                             >
                               {(friend.full_name || "?")[0]?.toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
                           <div className="flex-1 min-w-0 text-left">
-                            <p className={`text-xs font-medium truncate ${isDark ? "text-gray-200" : "text-gray-700"}`}>
+                            <p className={`text-xs font-medium truncate ${isDark ? "text-foreground" : "text-foreground"}`}>
                               {friend.full_name || friend.email.split("@")[0]}
                             </p>
                             {friend.last_message && (
-                              <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                              <p className={`text-xs truncate ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                                 {friend.last_message}
                               </p>
                             )}
                           </div>
                           {(friend.unread_count || 0) > 0 && (
-                            <span className="h-4 min-w-[16px] rounded-full bg-pink-500 text-white text-[10px] font-bold flex items-center justify-center px-1">
+                            <span className="h-4 min-w-[16px] rounded-full bg-pink-500 text-white text-xs font-bold flex items-center justify-center px-1">
                               {friend.unread_count}
                             </span>
                           )}
@@ -4217,18 +4217,18 @@ const MiraiSpace = () => {
 
                 {/* Friends & Requests */}
                 <div
-                  className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                  className={`rounded-lg p-3 transition-colors ${isDark ? "bg-card border border-border" : "bg-card border border-border shadow-sm"}`}
                 >
-                  <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                  <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-muted-foreground" : "text-foreground"}`}>
                     <UserCheck className="h-3.5 w-3.5 inline mr-1" />
                     {T("friends.count")} ({friendsList.length})
                   </h3>
 
                   {/* Friend Requests sub-section */}
                   {friendRequests.length > 0 && (
-                    <div className={`mb-2 pb-2 ${isDark ? "border-b border-gray-800" : "border-b border-gray-100"}`}>
+                    <div className={`mb-2 pb-2 ${isDark ? "border-b border-border" : "border-b border-border"}`}>
                       <p
-                        className={`text-[10px] font-semibold uppercase tracking-wide mb-1.5 ${isDark ? "text-yellow-400" : "text-orange-500"}`}
+                        className={`text-xs font-semibold uppercase  mb-1.5 ${isDark ? "text-yellow-400" : "text-orange-500"}`}
                       >
                         <UserPlus className="h-3 w-3 inline mr-0.5" />
                         {T("friends.requestCount")} ({friendRequests.length})
@@ -4240,7 +4240,7 @@ const MiraiSpace = () => {
                               <Avatar className="h-8 w-8">
                                 <AvatarImage src={req.avatar_url || ""} />
                                 <AvatarFallback
-                                  className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}
+                                  className={`text-xs ${isDark ? "bg-muted text-muted-foreground" : "bg-pink-50 text-primary-light"}`}
                                 >
                                   {(req.full_name || "?")[0]?.toUpperCase()}
                                 </AvatarFallback>
@@ -4248,7 +4248,7 @@ const MiraiSpace = () => {
                             </button>
                             <div className="flex-1 min-w-0">
                               <p
-                                className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}
+                                className={`text-xs font-medium truncate text-left ${isDark ? "text-foreground" : "text-foreground"}`}
                               >
                                 {req.full_name || req.email.split("@")[0]}
                               </p>
@@ -4259,7 +4259,7 @@ const MiraiSpace = () => {
                                 variant="ghost"
                                 onClick={() => handleAcceptRequest(req.friendship_id, req.requester_id)}
                                 disabled={friendActionLoading === req.requester_id}
-                                className={`h-6 w-6 p-0 ${isDark ? "text-green-400 hover:bg-gray-800" : "text-green-500 hover:bg-green-50"}`}
+                                className={`h-6 w-6 p-0 ${isDark ? "text-green-400 hover:bg-muted" : "text-green-500 hover:bg-green-50"}`}
                               >
                                 {friendActionLoading === req.requester_id ? (
                                   <FancySpinner className="h-3 w-3" />
@@ -4272,7 +4272,7 @@ const MiraiSpace = () => {
                                 variant="ghost"
                                 onClick={() => handleDeclineRequest(req.friendship_id, req.requester_id)}
                                 disabled={friendActionLoading === req.requester_id}
-                                className={`h-6 w-6 p-0 ${isDark ? "text-gray-500 hover:text-red-400 hover:bg-gray-800" : "text-gray-400 hover:text-red-500 hover:bg-red-50"}`}
+                                className={`h-6 w-6 p-0 ${isDark ? "text-muted-foreground hover:text-red-400 hover:bg-muted" : "text-muted-foreground hover:text-red-500 hover:bg-red-50"}`}
                               >
                                 <X className="h-3.5 w-3.5" />
                               </Button>
@@ -4285,7 +4285,7 @@ const MiraiSpace = () => {
 
                   {/* Friends list */}
                   {friendsList.length === 0 ? (
-                    <p className={`text-xs text-center py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                    <p className={`text-xs text-center py-2 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                       {T("friends.noFriendsShort")}
                     </p>
                   ) : (
@@ -4296,7 +4296,7 @@ const MiraiSpace = () => {
                             <Avatar className="h-8 w-8">
                               <AvatarImage src={friend.avatar_url || ""} />
                               <AvatarFallback
-                                className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}
+                                className={`text-xs ${isDark ? "bg-muted text-muted-foreground" : "bg-pink-50 text-primary-light"}`}
                               >
                                 {(friend.full_name || "?")[0]?.toUpperCase()}
                               </AvatarFallback>
@@ -4305,7 +4305,7 @@ const MiraiSpace = () => {
                           <div className="flex-1 min-w-0">
                             <button onClick={() => handleShowProfile(friend.id)} className="block">
                               <p
-                                className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}
+                                className={`text-xs font-medium truncate text-left ${isDark ? "text-foreground" : "text-foreground"}`}
                               >
                                 {friend.full_name || friend.email.split("@")[0]}
                               </p>
@@ -4328,7 +4328,7 @@ const MiraiSpace = () => {
                                   prev.map((c) => (c.friend.id === friend.id ? { ...c, minimized: false } : c)),
                                 );
                             }}
-                            className={`h-6 w-6 p-0 shrink-0 ${isDark ? "text-gray-400 hover:text-pink-400 hover:bg-gray-800" : "text-gray-400 hover:text-pink-500 hover:bg-pink-50"}`}
+                            className={`h-6 w-6 p-0 shrink-0 ${isDark ? "text-muted-foreground hover:text-primary-light hover:bg-muted" : "text-muted-foreground hover:text-primary-light hover:bg-pink-50"}`}
                           >
                             <MessageSquare className="h-3.5 w-3.5" />
                           </Button>
@@ -4341,9 +4341,9 @@ const MiraiSpace = () => {
                 {/* Suggested Friends */}
                 {suggestedFriends.length > 0 && (
                   <div
-                    className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                    className={`rounded-lg p-3 transition-colors ${isDark ? "bg-card border border-border" : "bg-card border border-border shadow-sm"}`}
                   >
-                    <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                    <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-muted-foreground" : "text-foreground"}`}>
                       <UserPlus className="h-3.5 w-3.5 inline mr-1" />
                        {T("friends.suggestions")}
                     </h3>
@@ -4361,7 +4361,7 @@ const MiraiSpace = () => {
                               <Avatar className="h-8 w-8">
                                 <AvatarImage src={sf.avatar_url || ""} />
                                 <AvatarFallback
-                                  className={`text-[10px] ${isDark ? "bg-gray-800 text-gray-400" : "bg-pink-50 text-pink-500"}`}
+                                  className={`text-xs ${isDark ? "bg-muted text-muted-foreground" : "bg-pink-50 text-primary-light"}`}
                                 >
                                   {(sf.full_name || "?")[0]?.toUpperCase()}
                                 </AvatarFallback>
@@ -4370,13 +4370,13 @@ const MiraiSpace = () => {
                             <div className="flex-1 min-w-0">
                               <button onClick={() => handleShowProfile(sf.id)} className="block">
                                 <p
-                                  className={`text-xs font-medium truncate text-left ${isDark ? "text-gray-200" : "text-gray-700"}`}
+                                  className={`text-xs font-medium truncate text-left ${isDark ? "text-foreground" : "text-foreground"}`}
                                 >
                                   {sf.full_name || "Người dùng"}
                                 </p>
                               </button>
                               {mutualText && (
-                                <p className={`text-[10px] truncate ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                                <p className={`text-xs truncate ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                                   {mutualText}
                                 </p>
                               )}
@@ -4384,7 +4384,7 @@ const MiraiSpace = () => {
                             <Button
                               size="sm"
                               variant="ghost"
-                              className={`h-7 w-7 p-0 shrink-0 ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+                              className={`h-7 w-7 p-0 shrink-0 ${isDark ? "text-primary-light hover:bg-muted" : "text-primary-light hover:bg-pink-50"}`}
                               onClick={() => sendFriendRequest(sf.id)}
                               disabled={sf.sending}
                             >
@@ -4402,26 +4402,26 @@ const MiraiSpace = () => {
                 )}
                 {suggestedFriends.length === 0 && (
                   <div
-                    className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                    className={`rounded-lg p-3 transition-colors ${isDark ? "bg-card border border-border" : "bg-card border border-border shadow-sm"}`}
                   >
-                    <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                    <h3 className={`text-xs font-semibold mb-2 ${isDark ? "text-muted-foreground" : "text-foreground"}`}>
                       <UserPlus className="h-3.5 w-3.5 inline mr-1" />
                       {T("friends.suggestions")}
                     </h3>
-                    <p className={`text-[10px] text-center py-2 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                    <p className={`text-xs text-center py-2 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                       {T("friends.noSuggestions")}
                     </p>
                   </div>
                 )}
 
                 <div
-                  className={`rounded-xl p-3 transition-colors ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-sm"}`}
+                  className={`rounded-lg p-3 transition-colors ${isDark ? "bg-card border border-border" : "bg-card border border-border shadow-sm"}`}
                 >
-                  <h3 className={`text-xs font-semibold mb-1.5 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                  <h3 className={`text-xs font-semibold mb-1.5 ${isDark ? "text-muted-foreground" : "text-foreground"}`}>
                     📊 {T("stats.title")}
                   </h3>
                   <div className="space-y-2">
-                    <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                    <div className={`flex justify-between text-xs ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                       <span>{T("stats.postsToday")}</span>
                       <span className="font-semibold">
                         {
@@ -4433,7 +4433,7 @@ const MiraiSpace = () => {
                         }
                       </span>
                     </div>
-                    <div className={`flex justify-between text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                    <div className={`flex justify-between text-xs ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                       <span>{T("stats.totalPosts")}</span>
                       <span className="font-semibold">{posts.length}</span>
                     </div>
@@ -4441,7 +4441,7 @@ const MiraiSpace = () => {
                 </div>
 
                 {/* Footer */}
-                <p className={`text-[10px] text-center ${isDark ? "text-gray-700" : "text-gray-300"}`}>
+                <p className={`text-xs text-center ${isDark ? "text-foreground" : "text-muted-foreground"}`}>
                   © {new Date().getFullYear()} MiraiJC
                 </p>
               </div>
@@ -4474,10 +4474,10 @@ const MiraiSpace = () => {
           }}
         >
           <DialogContent
-            className={`max-w-md max-h-[70vh] flex flex-col ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}
+            className={`max-w-md max-h-[70vh] flex flex-col ${isDark ? "bg-card border-border text-foreground" : "bg-card border-border"}`}
           >
             <DialogHeader>
-              <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Bình luận</DialogTitle>
+              <DialogTitle className={isDark ? "text-foreground" : "text-foreground"}>Bình luận</DialogTitle>
             </DialogHeader>
             <div className="flex-1 overflow-y-auto space-y-3 pr-1">
               {commentPostId &&
@@ -4487,28 +4487,28 @@ const MiraiSpace = () => {
                   </div>
                 ))}
               {commentPostId && (comments[commentPostId] || []).length === 0 && (
-                <p className={`text-sm text-center py-4 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                <p className={`text-sm text-center py-4 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                   Chưa có bình luận nào
                 </p>
               )}
             </div>
             {user && commentPostId && (
-              <div className={`pt-3 border-t ${isDark ? "border-gray-800" : "border-pink-50"}`}>
+              <div className={`pt-3 border-t ${isDark ? "border-border" : "border-pink-50"}`}>
                 {replyingTo && (
                   <div
-                    className={`flex items-center justify-between mb-2 px-1 text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}
+                    className={`flex items-center justify-between mb-2 px-1 text-xs ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}
                   >
                     <span>
                       Đang trả lời <strong>{replyingTo.name}</strong>
                     </span>
-                    <button onClick={() => setReplyingTo(null)} className="hover:text-pink-500">
+                    <button onClick={() => setReplyingTo(null)} className="hover:text-primary-light">
                       <X className="h-3 w-3" />
                     </button>
                   </div>
                 )}
                 <div className="flex gap-2 items-center">
                   <input
-                    className={`flex-1 rounded-full px-3 py-1.5 text-sm outline-none ${isDark ? "bg-gray-800 text-gray-100 placeholder:text-gray-500" : "bg-pink-50 text-gray-900 placeholder:text-gray-400"}`}
+                    className={`flex-1 rounded-full px-3 py-1.5 text-sm outline-none ${isDark ? "bg-muted text-foreground placeholder:text-muted-foreground" : "bg-pink-50 text-foreground placeholder:text-muted-foreground"}`}
                     placeholder={replyingTo ? "Viết trả lời..." : "Viết bình luận..."}
                     value={commentInputs[commentPostId] || ""}
                     onChange={(e) => setCommentInputs((prev) => ({ ...prev, [commentPostId]: e.target.value }))}
@@ -4517,7 +4517,7 @@ const MiraiSpace = () => {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className={`h-8 w-8 ${isDark ? "text-pink-400" : "text-pink-500"}`}
+                    className={`h-8 w-8 ${isDark ? "text-primary-light" : "text-primary-light"}`}
                     disabled={commentLoading[commentPostId] || !commentInputs[commentPostId]?.trim()}
                     onClick={() => handleComment(commentPostId)}
                   >
@@ -4536,33 +4536,33 @@ const MiraiSpace = () => {
           setShowProfile(open);
         }}
       >
-        <DialogContent className={`max-w-sm ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white"}`}>
+        <DialogContent className={`max-w-sm ${isDark ? "bg-card border-border text-foreground" : "bg-card"}`}>
           <DialogHeader>
-            <DialogTitle className={isDark ? "text-gray-100" : ""}>Yêu cầu kết bạn</DialogTitle>
+            <DialogTitle className={isDark ? "text-foreground" : ""}>Yêu cầu kết bạn</DialogTitle>
           </DialogHeader>
           {viewProfileUser && (
             <div className="flex flex-col items-center gap-3 pb-2">
               <Avatar className="h-20 w-20">
                 <AvatarImage src={viewProfileUser.avatar_url || ""} />
                 <AvatarFallback
-                  className={`text-2xl font-bold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                  className={`text-2xl font-bold ${isDark ? "bg-pink-900/50 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                 >
                   {(viewProfileUser.full_name || viewProfileUser.email || "?")[0]?.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className="flex items-center gap-2">
-                <h2 className={`text-lg font-bold ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+                <h2 className={`text-lg font-bold ${isDark ? "text-foreground" : "text-foreground"}`}>
                   {viewProfileUser.full_name || viewProfileUser.email.split("@")[0]}
                 </h2>
                 {viewProfileUser.is_member && (
                   <span
-                    className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : "bg-pink-100 text-pink-600 border border-pink-200"}`}
+                    className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold leading-none ${isDark ? "bg-pink-500/20 text-primary-light border border-pink-500/30" : "bg-pink-100 text-primary-light border border-border"}`}
                   >
                     MiraiJC
                   </span>
                 )}
               </div>
-              <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>{viewProfileUser.email}</p>
+              <p className={`text-sm ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>{viewProfileUser.email}</p>
 
               {/* Friendship action */}
               {user && viewProfileUser.id !== user.id && (
@@ -4588,7 +4588,7 @@ const MiraiSpace = () => {
                           setViewProfileFriendship(null);
                           toast({ title: "Đã từ chối lời mời kết bạn" });
                         }}
-                        className={isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}
+                        className={isDark ? "border-border text-muted-foreground hover:bg-muted" : ""}
                       >
                         <X className="h-4 w-4 mr-1.5" />
                         Từ chối
@@ -4603,8 +4603,8 @@ const MiraiSpace = () => {
                         !viewProfileFriendship
                           ? `${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`
                           : viewProfileFriendship.status === "pending" && viewProfileFriendship.direction === "sent"
-                            ? `${isDark ? "bg-gray-700 text-gray-400" : "bg-gray-200 text-gray-500"} cursor-default`
-                            : `${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-800" : ""}`
+                            ? `${isDark ? "bg-muted text-muted-foreground" : "bg-muted text-muted-foreground"} cursor-default`
+                            : `${isDark ? "border-border text-muted-foreground hover:bg-muted" : ""}`
                       }
                       disabled={
                         viewProfileFriendship?.status === "pending" && viewProfileFriendship.direction === "sent"
@@ -4641,7 +4641,7 @@ const MiraiSpace = () => {
                   setShowProfile(false);
                   navigate(`/space/profile/${viewProfileUser.id}`);
                 }}
-                className={`mt-2 text-xs ${isDark ? "text-pink-400 hover:bg-gray-800" : "text-pink-500 hover:bg-pink-50"}`}
+                className={`mt-2 text-xs ${isDark ? "text-primary-light hover:bg-muted" : "text-primary-light hover:bg-pink-50"}`}
               >
                 Xem trang cá nhân đầy đủ →
               </Button>
@@ -4662,18 +4662,18 @@ const MiraiSpace = () => {
         }}
       >
         <DialogContent
-          className={`max-w-md ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100"}`}
+          className={`max-w-md ${isDark ? "bg-card border-border text-foreground" : "bg-card border-border"}`}
         >
           <DialogHeader>
-            <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Báo cáo bài viết</DialogTitle>
+            <DialogTitle className={isDark ? "text-foreground" : "text-foreground"}>Báo cáo bài viết</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label className={`text-xs ${isDark ? "text-gray-300" : "text-gray-700"}`}>Lý do *</Label>
+              <Label className={`text-xs ${isDark ? "text-muted-foreground" : "text-foreground"}`}>Lý do *</Label>
               <select
                 value={reportReason}
                 onChange={(e) => setReportReason(e.target.value)}
-                className={`w-full mt-1 rounded-lg border p-2 text-sm ${isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}
+                className={`w-full mt-1 rounded-lg border p-2 text-sm ${isDark ? "bg-muted border-border text-foreground" : "bg-card border-border text-foreground"}`}
               >
                 <option value="">Chọn lý do</option>
                 <option value="Spam">Spam</option>
@@ -4684,12 +4684,12 @@ const MiraiSpace = () => {
               </select>
             </div>
             <div>
-              <Label className={`text-xs ${isDark ? "text-gray-300" : "text-gray-700"}`}>Chi tiết (tùy chọn)</Label>
+              <Label className={`text-xs ${isDark ? "text-muted-foreground" : "text-foreground"}`}>Chi tiết (tùy chọn)</Label>
               <Textarea
                 value={reportDetails}
                 onChange={(e) => setReportDetails(e.target.value)}
                 placeholder="Mô tả thêm..."
-                className={`mt-1 text-sm ${isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"}`}
+                className={`mt-1 text-sm ${isDark ? "bg-muted border-border" : "border-border"}`}
                 rows={3}
               />
             </div>
@@ -4716,18 +4716,18 @@ const MiraiSpace = () => {
         }}
       >
         <DialogContent
-          className={`max-w-md ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100"}`}
+          className={`max-w-md ${isDark ? "bg-card border-border text-foreground" : "bg-card border-border"}`}
         >
           <DialogHeader>
-            <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>Báo cáo bình luận</DialogTitle>
+            <DialogTitle className={isDark ? "text-foreground" : "text-foreground"}>Báo cáo bình luận</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label className={`text-xs ${isDark ? "text-gray-300" : "text-gray-700"}`}>Lý do *</Label>
+              <Label className={`text-xs ${isDark ? "text-muted-foreground" : "text-foreground"}`}>Lý do *</Label>
               <select
                 value={commentReportReason}
                 onChange={(e) => setCommentReportReason(e.target.value)}
-                className={`w-full mt-1 rounded-lg border p-2 text-sm ${isDark ? "bg-gray-800 border-gray-700 text-gray-100" : "bg-white border-gray-200 text-gray-900"}`}
+                className={`w-full mt-1 rounded-lg border p-2 text-sm ${isDark ? "bg-muted border-border text-foreground" : "bg-card border-border text-foreground"}`}
               >
                 <option value="">Chọn lý do</option>
                 <option value="Spam">Spam</option>
@@ -4761,10 +4761,10 @@ const MiraiSpace = () => {
         }}
       >
         <DialogContent
-          className={`max-w-md ${isDark ? "bg-gray-900 border-gray-800 text-gray-100" : "bg-white border-pink-100"}`}
+          className={`max-w-md ${isDark ? "bg-card border-border text-foreground" : "bg-card border-border"}`}
         >
           <DialogHeader>
-            <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>
+            <DialogTitle className={isDark ? "text-foreground" : "text-foreground"}>
               <div className="flex items-center gap-2">
                 <Repeat2 className="h-5 w-5 text-green-500" />
                 Repost bài viết
@@ -4776,19 +4776,19 @@ const MiraiSpace = () => {
               value={repostCaption}
               onChange={(e) => setRepostCaption(e.target.value)}
               placeholder="Thêm bình luận của bạn (tùy chọn)..."
-              className={`text-sm ${isDark ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500" : "border-gray-200 text-gray-900"}`}
+              className={`text-sm ${isDark ? "bg-muted border-border text-foreground placeholder:text-muted-foreground" : "border-border text-foreground"}`}
               rows={3}
             />
             {/* Preview of original post */}
             {repostingPost && (
               <div
-                className={`rounded-xl border overflow-hidden ${isDark ? "border-gray-700 bg-gray-800/50" : "border-gray-200 bg-gray-50"}`}
+                className={`rounded-lg border overflow-hidden ${isDark ? "border-border bg-muted" : "border-border bg-card"}`}
               >
                 <div className="flex items-center gap-2 p-2.5">
                   <Avatar className="h-7 w-7">
                     <AvatarImage src={(repostingPost.repost_of || repostingPost).profiles?.avatar_url || ""} />
                     <AvatarFallback
-                      className={`text-[10px] font-semibold ${isDark ? "bg-pink-900/50 text-pink-300" : "bg-pink-100 text-pink-600"}`}
+                      className={`text-xs font-semibold ${isDark ? "bg-pink-900/50 text-primary-light" : "bg-pink-100 text-primary-light"}`}
                     >
                       {((repostingPost.repost_of || repostingPost).profiles?.full_name || "?")[0]?.toUpperCase()}
                     </AvatarFallback>
@@ -4797,7 +4797,7 @@ const MiraiSpace = () => {
                     <p className="text-xs font-semibold">
                       {(repostingPost.repost_of || repostingPost).profiles?.full_name || "Người dùng"}
                     </p>
-                    <p className={`text-[10px] ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                    <p className={`text-xs ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                       {formatDistanceToNow(new Date((repostingPost.repost_of || repostingPost).created_at), {
                         addSuffix: true,
                         locale: dateLocale,
@@ -4835,10 +4835,10 @@ const MiraiSpace = () => {
         }}
       >
         <DialogContent
-          className={`max-w-lg ${isDark ? "bg-gray-900 border-gray-700 text-gray-100" : "bg-white border-pink-100"}`}
+          className={`max-w-lg ${isDark ? "bg-card border-border text-foreground" : "bg-card border-border"}`}
         >
           <DialogHeader>
-            <DialogTitle className={isDark ? "text-gray-100" : "text-gray-900"}>
+            <DialogTitle className={isDark ? "text-foreground" : "text-foreground"}>
               <div className="flex items-center gap-2">
                 <Pencil className="h-5 w-5 text-blue-400" />
                 Chỉnh sửa bài viết
@@ -4847,17 +4847,17 @@ const MiraiSpace = () => {
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label className={`text-xs ${isDark ? "text-gray-300" : "text-gray-700"}`}>Nội dung</Label>
+              <Label className={`text-xs ${isDark ? "text-muted-foreground" : "text-foreground"}`}>Nội dung</Label>
               <Textarea
                 value={editContent}
                 onChange={(e) => setEditContent(e.target.value)}
                 placeholder="Viết gì đó..."
-                className={`mt-1 text-sm min-h-[100px] ${isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"}`}
+                className={`mt-1 text-sm min-h-[100px] ${isDark ? "bg-muted border-border" : "border-border"}`}
                 rows={4}
               />
             </div>
             <div>
-              <Label className={`text-xs ${isDark ? "text-gray-300" : "text-gray-700"}`}>Tags *</Label>
+              <Label className={`text-xs ${isDark ? "text-muted-foreground" : "text-foreground"}`}>Tags *</Label>
               <div className="flex flex-wrap gap-1.5 mt-1.5">
                 {POST_TAGS.map((tag) => {
                   const isSelected = editTags.includes(tag.value);
@@ -4874,8 +4874,8 @@ const MiraiSpace = () => {
                         isSelected
                           ? `${tag.color} ring-2 ring-offset-1 ${isDark ? "ring-offset-gray-900" : "ring-offset-white"} ring-current`
                           : isDark
-                            ? "bg-gray-800 text-gray-400 hover:bg-gray-700"
-                            : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                            ? "bg-muted text-muted-foreground hover:bg-muted"
+                            : "bg-muted text-muted-foreground hover:bg-muted"
                       }`}
                     >
                       {tag.label}
@@ -4885,7 +4885,7 @@ const MiraiSpace = () => {
               </div>
             </div>
             {editingPost?.media_urls && editingPost.media_urls.length > 0 && (
-              <p className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+              <p className={`text-xs ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                 📎 {editingPost.media_urls.length} media đính kèm (không thể thay đổi)
               </p>
             )}
@@ -4904,10 +4904,10 @@ const MiraiSpace = () => {
         <SuggestTagDialog open={showSuggestTag} onOpenChange={setShowSuggestTag} isDark={isDark} userId={user.id} />
       )}
       <Dialog open={!!likersDialogPostId} onOpenChange={(o) => !o && setLikersDialogPostId(null)}>
-        <DialogContent className={isDark ? "bg-gray-900 border-gray-800 text-gray-100" : ""}>
+        <DialogContent className={isDark ? "bg-card border-border text-foreground" : ""}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Heart className="h-4 w-4 fill-pink-500 text-pink-500" />
+              <Heart className="h-4 w-4 fill-pink-500 text-primary-light" />
               Người đã thích bài viết
             </DialogTitle>
           </DialogHeader>
@@ -4917,13 +4917,13 @@ const MiraiSpace = () => {
               if (!list) {
                 return (
                   <div className="flex justify-center py-6">
-                    <FancySpinner className={`h-5 w-5 ${isDark ? "text-pink-400" : "text-pink-500"}`} />
+                    <FancySpinner className={`h-5 w-5 ${isDark ? "text-primary-light" : "text-primary-light"}`} />
                   </div>
                 );
               }
               if (list.length === 0) {
                 return (
-                  <p className={`text-sm text-center py-6 ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                  <p className={`text-sm text-center py-6 ${isDark ? "text-muted-foreground" : "text-muted-foreground"}`}>
                     Chưa có ai thích bài này
                   </p>
                 );
@@ -4938,11 +4938,11 @@ const MiraiSpace = () => {
                           setLikersDialogPostId(null);
                           navigate(`/space/profile/${u.id}`);
                         }}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isDark ? "hover:bg-gray-800" : "hover:bg-gray-100"}`}
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isDark ? "hover:bg-muted" : "hover:bg-muted"}`}
                       >
                         <Avatar className="h-9 w-9">
                           <AvatarImage src={u.avatar_url || ""} />
-                          <AvatarFallback className={isDark ? "bg-gray-800 text-gray-300" : "bg-gray-200 text-gray-600"}>
+                          <AvatarFallback className={isDark ? "bg-muted text-muted-foreground" : "bg-muted text-muted-foreground"}>
                             {u.full_name.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>

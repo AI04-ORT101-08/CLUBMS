@@ -27,9 +27,9 @@ const SpaceBuyTicketsPage = () => {
   }, [user, navigate]);
 
   return (
-    <div className={`min-h-screen flex flex-col ${isDark ? "bg-[#18191a] text-gray-100" : "bg-[#f0f2f5] text-gray-900"}`}>
+    <div className={`min-h-screen flex flex-col ${isDark ? "" : "space-light"} bg-background text-foreground`}>
       {/* Header */}
-      <div className={`sticky top-0 z-40 ${isDark ? "bg-[#242526] border-gray-700" : "bg-white border-gray-200"} border-b shadow-sm`}>
+      <div className={`sticky top-0 z-40 bg-card border-border border-b shadow-sm`}>
         <div className="max-w-2xl mx-auto flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
             <Button

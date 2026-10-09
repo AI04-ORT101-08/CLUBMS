@@ -57,7 +57,7 @@ const Auth = () => {
         variant="ghost"
         size="icon"
         onClick={() => navigate('/')}
-        className="absolute top-4 left-4 z-20 text-white hover:bg-white/10"
+        className="absolute top-4 left-4 z-20 text-foreground hover:bg-accent"
       >
         <ArrowLeft className="h-5 w-5" />
       </Button>
@@ -67,7 +67,7 @@ const Auth = () => {
             <img src={miraiLogo} alt="Mirai JC Logo" className="h-20 w-20 rounded-full object-cover" />
           </div>
           <div className="text-center">
-            <CardTitle className="text-2xl bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+            <CardTitle className="text-2xl text-foreground">
               {T('auth.login')}
             </CardTitle>
             <CardDescription>
@@ -90,7 +90,7 @@ const Auth = () => {
               </p>
             </div>
 
-            <Button type="submit" className="w-full bg-gradient-to-r from-primary to-primary-light hover:opacity-90 text-white shadow-[var(--shadow-glow)]" disabled={loading}>
+            <Button type="submit" className="w-full" disabled={loading}>
               {loading && <FancySpinner className="mr-2 h-4 w-4" />}
               {T('auth.login')}
             </Button>

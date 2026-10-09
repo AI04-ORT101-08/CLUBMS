@@ -501,11 +501,11 @@ const Kiosk = () => {
   // Login screen
   if (!authenticatedKiosk) {
     return (
-      <div className="fixed inset-0 overflow-y-auto bg-background/80 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6">
+      <div className="fixed inset-0 overflow-y-auto bg-background  flex items-center justify-center p-4 sm:p-6">
         <Card className="w-full max-w-4xl border-primary/20 shadow-[var(--shadow-medium)] overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-2">
             {/* Left: Brand / event preview */}
-            <div className="relative bg-gradient-to-br from-primary/15 via-primary/5 to-background p-8 flex flex-col justify-between min-h-[280px]">
+            <div className="relative bg-card p-8 flex flex-col justify-between min-h-[280px]">
               <div className="flex items-center gap-3">
                 <img
                   src={miraiLogo}
@@ -523,7 +523,7 @@ const Kiosk = () => {
                     <img
                       src={selectedEventPreview.thumbnail_url}
                       alt={selectedEventPreview.title}
-                      className="w-full aspect-video object-cover rounded-xl border border-primary/20"
+                      className="w-full aspect-video object-cover rounded-lg border border-primary/20"
                     />
                   )}
                   <p className="text-xl font-bold leading-tight">{selectedEventPreview.title}</p>
@@ -581,7 +581,7 @@ const Kiosk = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value.toUpperCase())}
                       placeholder="Nhập mật khẩu"
-                      className="h-14 text-center text-2xl tracking-widest font-mono"
+                      className="h-14 text-center text-2xl  font-mono"
                       onKeyDown={(e) => e.key === "Enter" && handleLogin()}
                     />
                   </div>
@@ -622,7 +622,7 @@ const Kiosk = () => {
   const total = (authenticatedKiosk.ticket_price || 0) * quantity;
 
   return (
-    <div className="fixed inset-0 overflow-y-auto bg-background/80 backdrop-blur-xl p-4 lg:p-6">
+    <div className="fixed inset-0 overflow-y-auto bg-background  p-4 lg:p-6">
       <WarningDialog />
       <AlertDialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
         <AlertDialogContent>
@@ -643,7 +643,7 @@ const Kiosk = () => {
               value={logoutPassword}
               onChange={(e) => setLogoutPassword(e.target.value.toUpperCase())}
               placeholder="Nhập mật khẩu"
-              className="h-12 text-center text-xl tracking-widest font-mono"
+              className="h-12 text-center text-xl  font-mono"
               onKeyDown={(e) => e.key === "Enter" && !isVerifyingLogout && confirmLogout()}
               autoFocus
             />
@@ -684,22 +684,22 @@ const Kiosk = () => {
       </div>
 
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        <div className="lg:sticky lg:top-4 space-y-4 rounded-2xl bg-gradient-to-br from-primary/15 via-primary/5 to-background p-5 border border-primary/20 shadow-[var(--shadow-soft)]">
+        <div className="lg:sticky lg:top-4 space-y-4 rounded-lg bg-card p-5 border border-primary/20 shadow-[var(--shadow-soft)]">
           {authenticatedKiosk.thumbnail_url ? (
             <img
               src={authenticatedKiosk.thumbnail_url}
               alt={authenticatedKiosk.name}
-              className="w-full aspect-video object-cover rounded-xl border border-primary/20"
+              className="w-full aspect-video object-cover rounded-lg border border-primary/20"
             />
           ) : (
-            <div className="w-full aspect-video rounded-xl border border-primary/20 bg-primary/5 flex items-center justify-center">
+            <div className="w-full aspect-video rounded-lg border border-primary/20 bg-primary/5 flex items-center justify-center">
               <Ticket className="h-16 w-16 text-primary/40" />
             </div>
           )}
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <img src={miraiLogo} alt="" className="h-8 w-8 rounded-full object-cover" />
-              <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
+              <span className="text-xs uppercase  text-muted-foreground font-semibold">
                 MyMirai · Kiosk thanh toán
               </span>
             </div>
@@ -722,8 +722,8 @@ const Kiosk = () => {
               </p>
             )}
           </div>
-          <div className="rounded-xl bg-primary/10 border border-primary/20 p-4">
-            <p className="text-xs uppercase text-muted-foreground tracking-wider">Giá vé</p>
+          <div className="rounded-lg bg-primary/10 border border-primary/20 p-4">
+            <p className="text-xs uppercase text-muted-foreground ">Giá vé</p>
             <p className="text-2xl lg:text-3xl font-bold text-primary">
               {(authenticatedKiosk.ticket_price || 0).toLocaleString("vi-VN")} VNĐ
             </p>
