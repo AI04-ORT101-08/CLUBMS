@@ -41,37 +41,37 @@ const AdminSidebar = ({
   const isActive = (path: string) => location.pathname === path;
 
   const managementItems = [
-    { label: 'Thành viên', icon: Users, path: '/members', color: 'text-blue-400' },
-    { label: 'Phân quyền', icon: UserCog, path: '/user-management', color: 'text-violet-400' },
-    { label: 'Đăng ký', icon: UserPlus, path: '/registration-requests', color: 'text-cyan-400', badge: pendingRegistrations },
-    { label: 'Sự kiện', icon: Calendar, path: '/events', color: 'text-blue-400' },
+    { label: 'Thành viên', icon: Users, path: '/members', color: 'text-muted-foreground' },
+    { label: 'Phân quyền', icon: UserCog, path: '/user-management', color: 'text-muted-foreground' },
+    { label: 'Đăng ký', icon: UserPlus, path: '/registration-requests', color: 'text-muted-foreground', badge: pendingRegistrations },
+    { label: 'Sự kiện', icon: Calendar, path: '/events', color: 'text-muted-foreground' },
     
-    { label: 'Google Sheets', icon: FileSpreadsheet, path: '/google-sheets', color: 'text-green-400' },
-    { label: 'Speaker', icon: Volume2, path: '/speaker-admin', color: 'text-teal-400' },
-    { label: 'Discord', icon: Bot, path: '/discord', color: 'text-indigo-400' },
-    { label: 'Quiz', icon: Gamepad2, path: '/admin/quiz', color: 'text-fuchsia-400' },
-    { label: 'Stamp Collect', icon: Stamp, path: '/admin/stamps', color: 'text-orange-400' },
-    { label: 'Email nội bộ', icon: Mail, path: '/admin/club-email', color: 'text-rose-400' },
-    { label: 'Khách hàng', icon: Building2, path: '/admin/tenants', color: 'text-emerald-400' },
+    { label: 'Google Sheets', icon: FileSpreadsheet, path: '/google-sheets', color: 'text-muted-foreground' },
+    { label: 'Speaker', icon: Volume2, path: '/speaker-admin', color: 'text-muted-foreground' },
+    { label: 'Discord', icon: Bot, path: '/discord', color: 'text-muted-foreground' },
+    { label: 'Quiz', icon: Gamepad2, path: '/admin/quiz', color: 'text-muted-foreground' },
+    { label: 'Stamp Collect', icon: Stamp, path: '/admin/stamps', color: 'text-muted-foreground' },
+    { label: 'Email nội bộ', icon: Mail, path: '/admin/club-email', color: 'text-muted-foreground' },
+    { label: 'Khách hàng', icon: Building2, path: '/admin/tenants', color: 'text-muted-foreground' },
   ];
 
   const systemItems = [
     { label: 'Cài đặt', icon: Settings, path: '/system-settings', color: 'text-primary' },
-    { label: 'Báo lỗi', icon: Bug, path: '/bug-reports', color: 'text-red-400', badge: pendingBugCount },
-    { label: 'MiraiSpace', icon: Sparkles, action: onOpenSpaceMod, color: 'text-pink-400' },
-    { label: 'Quét nền', icon: Radio, action: onOpenBgPayments, color: 'text-amber-400', badge: pendingCount },
+    { label: 'Báo lỗi', icon: Bug, path: '/bug-reports', color: 'text-muted-foreground', badge: pendingBugCount },
+    { label: 'MiraiSpace', icon: Sparkles, action: onOpenSpaceMod, color: 'text-muted-foreground' },
+    { label: 'Quét nền', icon: Radio, action: onOpenBgPayments, color: 'text-muted-foreground', badge: pendingCount },
   ];
 
   return (
-    <Sidebar side="right" variant="floating" collapsible="icon" className="admin-sidebar pt-[72px] pb-14 pr-2">
-      <SidebarHeader className="p-2 border-b border-white/10">
+    <Sidebar side="right" variant="sidebar" collapsible="icon" className="admin-sidebar pt-16 pb-14">
+      <SidebarHeader className="p-2 border-b border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               onClick={() => navigate('/admin')}
               isActive={isActive('/admin')}
               tooltip={collapsed ? 'Dashboard' : undefined}
-              className="hover:bg-white/5 data-[active=true]:bg-white/10"
+              className="hover:bg-sidebar-accent data-[active=true]:bg-primary/10 data-[active=true]:text-primary-light"
             >
               <LayoutDashboard className="h-4 w-4 text-primary shrink-0" />
               {!collapsed && <span className="text-sm font-semibold text-foreground">Dashboard</span>}
@@ -82,7 +82,7 @@ const AdminSidebar = ({
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
+          <SidebarGroupLabel className="text-[10px] uppercase  text-muted-foreground">
             {!collapsed ? 'Quản lý' : ''}
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -93,7 +93,7 @@ const AdminSidebar = ({
                     onClick={() => navigate(item.path)}
                     isActive={isActive(item.path)}
                     tooltip={collapsed ? item.label : undefined}
-                    className="hover:bg-white/5 data-[active=true]:bg-white/10"
+                    className="hover:bg-sidebar-accent data-[active=true]:bg-primary/10 data-[active=true]:text-primary-light"
                   >
                     <item.icon className={`h-4 w-4 ${item.color} shrink-0`} />
                     {!collapsed && (
@@ -115,7 +115,7 @@ const AdminSidebar = ({
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
+          <SidebarGroupLabel className="text-[10px] uppercase  text-muted-foreground">
             {!collapsed ? 'Hệ thống' : ''}
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -123,10 +123,10 @@ const AdminSidebar = ({
               {systemItems.map((item) => (
                 <SidebarMenuItem key={item.label}>
                   <SidebarMenuButton
-                    onClick={() => item.action ? item.action() : navigate(item.path!)}
+                    onClick={() => { if (item.action) item.action(); else if (item.path) navigate(item.path); }}
                     isActive={item.path ? isActive(item.path) : false}
                     tooltip={collapsed ? item.label : undefined}
-                    className="hover:bg-white/5 data-[active=true]:bg-white/10"
+                    className="hover:bg-sidebar-accent data-[active=true]:bg-primary/10 data-[active=true]:text-primary-light"
                   >
                     <item.icon className={`h-4 w-4 ${item.color} shrink-0`} />
                     {!collapsed && (
@@ -155,7 +155,7 @@ const AdminSidebar = ({
                 <SidebarMenuButton
                   onClick={() => navigate('/')}
                   tooltip={collapsed ? 'Trang chủ' : undefined}
-                  className="hover:bg-white/5"
+                  className="hover:bg-sidebar-accent"
                 >
                   <Home className="h-4 w-4 text-muted-foreground shrink-0" />
                   {!collapsed && <span className="text-sm text-muted-foreground">Trang chủ</span>}
@@ -167,13 +167,13 @@ const AdminSidebar = ({
       </SidebarContent>
 
       {/* Toggle button inside sidebar */}
-      <SidebarFooter className="p-2 border-t border-white/10">
+      <SidebarFooter className="p-2 border-t border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               onClick={toggleSidebar}
               tooltip={collapsed ? 'Mở rộng' : undefined}
-              className="hover:bg-white/5"
+              className="hover:bg-sidebar-accent"
             >
               {collapsed ? (
                 <PanelLeftClose className="h-4 w-4 text-muted-foreground shrink-0" />

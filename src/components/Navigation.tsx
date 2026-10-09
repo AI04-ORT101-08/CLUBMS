@@ -187,8 +187,8 @@ const Navigation = () => {
           <DrawerClose asChild>
             <NavLink
               to="/payment"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-              activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+              className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors hover:bg-secondary"
+              activeClassName="bg-primary/10 text-primary-light hover:bg-primary/15"
             >
               <CreditCard className="h-4 w-4" />
               <span>Payment</span>
@@ -197,8 +197,8 @@ const Navigation = () => {
           <DrawerClose asChild>
             <NavLink
               to="/club-funds"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-              activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+              className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors hover:bg-secondary"
+              activeClassName="bg-primary/10 text-primary-light hover:bg-primary/15"
             >
               <Wallet className="h-4 w-4" />
               <span>Quỹ CLB</span>
@@ -209,16 +209,16 @@ const Navigation = () => {
         <>
           <NavLink
             to="/payment"
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-            activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+            className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors hover:bg-secondary"
+            activeClassName="bg-primary/10 text-primary-light hover:bg-primary/15"
           >
             <CreditCard className="h-4 w-4" />
             <span>Payment</span>
           </NavLink>
           <NavLink
             to="/club-funds"
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary"
-            activeClassName="bg-primary text-primary-foreground hover:bg-primary"
+            className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors hover:bg-secondary"
+            activeClassName="bg-primary/10 text-primary-light hover:bg-primary/15"
           >
             <Wallet className="h-4 w-4" />
             <span>Quỹ CLB</span>
@@ -231,7 +231,7 @@ const Navigation = () => {
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-secondary h-auto"
+            className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors hover:bg-secondary h-auto"
           >
             <MoreHorizontal className="h-4 w-4" />
             <span className="hidden md:inline">Khác</span>
@@ -276,7 +276,7 @@ const Navigation = () => {
   );
 
   return (
-    <nav className="bg-white/10 backdrop-blur-md border-b border-white/20 shadow-sm fixed top-0 left-0 right-0 z-50">
+    <nav className="bg-background border-b border-border fixed top-0 left-0 right-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-1.5 sm:gap-2 cursor-pointer" onClick={() => navigate("/admin")}>
@@ -287,7 +287,7 @@ const Navigation = () => {
                 <img src={f1Logo} alt="F1 Logo" className="h-5 sm:h-6 object-contain" />
               </>
             )}
-            <span className="text-lg sm:text-xl font-bold text-primary ml-1">MyMirai</span>
+            <span className="text-lg sm:text-xl font-semibold text-foreground ml-1">MyMirai</span>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4">
@@ -304,7 +304,7 @@ const Navigation = () => {
                 {isMobile ? (
                   <Drawer>
                     <DrawerTrigger asChild>
-                      <Button variant="ghost" size="icon">
+                      <Button variant="ghost" size="icon" aria-label="Mở menu">
                         <Menu className="h-5 w-5" />
                       </Button>
                     </DrawerTrigger>
@@ -416,7 +416,7 @@ const Navigation = () => {
                 ) : (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="rounded-full">
+                      <Button variant="ghost" size="icon" aria-label="Tài khoản" className="rounded-full">
                         <Avatar>
                           <AvatarImage src={userProfile?.avatar_url || undefined} />
                           <AvatarFallback className="bg-primary/10 text-primary">
