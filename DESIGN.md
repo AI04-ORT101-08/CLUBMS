@@ -16,6 +16,11 @@ colors:
   success: "hsl(151 54% 63%)"
   warning: "hsl(40 86% 67%)"
   info: "hsl(207 80% 73%)"
+  accent: "hsl(240 4% 22%)"
+  accent-foreground: "hsl(240 5% 96%)"
+  destructive: "hsl(0 72% 53%)"
+  destructive-foreground: "hsl(0 0% 100%)"
+  input: "hsl(240 4% 31%)"
 typography:
   body:
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'

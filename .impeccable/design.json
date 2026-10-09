@@ -140,7 +140,7 @@
         ]
       },
       "border": {
-        "role": "neutral",
+        "role": "functional",
         "displayName": "Border",
         "canonical": "hsl(240 4% 25%)",
         "tonalRamp": [
@@ -155,7 +155,7 @@
         ]
       },
       "ring": {
-        "role": "neutral",
+        "role": "functional",
         "displayName": "Ring",
         "canonical": "hsl(350 85% 74%)",
         "tonalRamp": [
@@ -170,7 +170,7 @@
         ]
       },
       "success": {
-        "role": "neutral",
+        "role": "functional",
         "displayName": "Success",
         "canonical": "hsl(151 54% 63%)",
         "tonalRamp": [
@@ -185,7 +185,7 @@
         ]
       },
       "warning": {
-        "role": "neutral",
+        "role": "functional",
         "displayName": "Warning",
         "canonical": "hsl(40 86% 67%)",
         "tonalRamp": [
@@ -200,7 +200,7 @@
         ]
       },
       "info": {
-        "role": "neutral",
+        "role": "functional",
         "displayName": "Info",
         "canonical": "hsl(207 80% 73%)",
         "tonalRamp": [
@@ -213,6 +213,81 @@
           "hsl(207 80% 80%)",
           "hsl(207 80% 95%)"
         ]
+      },
+      "accent": {
+        "role": "functional",
+        "displayName": "Accent",
+        "canonical": "hsl(240 4% 22%)",
+        "tonalRamp": [
+          "hsl(240 4% 15%)",
+          "hsl(240 4% 25%)",
+          "hsl(240 4% 35%)",
+          "hsl(240 4% 45%)",
+          "hsl(240 4% 55%)",
+          "hsl(240 4% 65%)",
+          "hsl(240 4% 80%)",
+          "hsl(240 4% 95%)"
+        ]
+      },
+      "accent-foreground": {
+        "role": "functional",
+        "displayName": "Accent Foreground",
+        "canonical": "hsl(240 5% 96%)",
+        "tonalRamp": [
+          "hsl(240 5% 15%)",
+          "hsl(240 5% 25%)",
+          "hsl(240 5% 35%)",
+          "hsl(240 5% 45%)",
+          "hsl(240 5% 55%)",
+          "hsl(240 5% 65%)",
+          "hsl(240 5% 80%)",
+          "hsl(240 5% 95%)"
+        ]
+      },
+      "destructive": {
+        "role": "functional",
+        "displayName": "Destructive",
+        "canonical": "hsl(0 72% 53%)",
+        "tonalRamp": [
+          "hsl(0 72% 15%)",
+          "hsl(0 72% 25%)",
+          "hsl(0 72% 35%)",
+          "hsl(0 72% 45%)",
+          "hsl(0 72% 55%)",
+          "hsl(0 72% 65%)",
+          "hsl(0 72% 80%)",
+          "hsl(0 72% 95%)"
+        ]
+      },
+      "destructive-foreground": {
+        "role": "functional",
+        "displayName": "Destructive Foreground",
+        "canonical": "hsl(0 0% 100%)",
+        "tonalRamp": [
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 35%)",
+          "hsl(0 0% 45%)",
+          "hsl(0 0% 55%)",
+          "hsl(0 0% 65%)",
+          "hsl(0 0% 80%)",
+          "hsl(0 0% 95%)"
+        ]
+      },
+      "input": {
+        "role": "functional",
+        "displayName": "Input",
+        "canonical": "hsl(240 4% 31%)",
+        "tonalRamp": [
+          "hsl(240 4% 15%)",
+          "hsl(240 4% 25%)",
+          "hsl(240 4% 35%)",
+          "hsl(240 4% 45%)",
+          "hsl(240 4% 55%)",
+          "hsl(240 4% 65%)",
+          "hsl(240 4% 80%)",
+          "hsl(240 4% 95%)"
+        ]
       }
     },
     "shadows": [
@@ -224,9 +299,9 @@
     ],
     "motion": [
       {
-        "name": "page-enter",
-        "value": "slideUp 0.3s ease-out",
-        "purpose": "Existing route entrance, respects reduced motion"
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Global animation and transition reduction under prefers-reduced-motion"
       }
     ],
     "breakpoints": [
@@ -250,7 +325,7 @@
       "kind": "button",
       "description": "Primary Button shared primitive",
       "html": "<button class=\"ds-button ds-primary\">Lưu</button>",
-      "css": ".ds-button{height:40px;padding:0 16px;border-radius:6px;border:1px solid hsl(var(--border));font:500 14px sans-serif;cursor:pointer;transition:background .2s}.ds-button:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}.ds-primary{background:hsl(var(--primary));color:hsl(var(--primary-foreground))}.ds-primary:hover{filter:brightness(1.08)}",
+      "css": ".ds-button{height:40px;padding:0 16px;border-radius:6px;border:1px solid hsl(var(--border));font:500 14px sans-serif;cursor:pointer;transition:background .2s}.ds-button:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}.ds-primary{background:hsl(var(--primary));color:hsl(var(--primary-foreground))}.ds-primary:hover{background:hsl(var(--primary)/.9)}",
       "refersTo": "button-primary"
     },
     {
@@ -258,14 +333,14 @@
       "kind": "button",
       "description": "Outline Button shared primitive",
       "html": "<button class=\"ds-button ds-outline\">Lưu</button>",
-      "css": ".ds-button{height:40px;padding:0 16px;border-radius:6px;border:1px solid hsl(var(--border));font:500 14px sans-serif;cursor:pointer;transition:background .2s}.ds-button:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}.ds-outline{background:hsl(var(--background));color:hsl(var(--foreground))}.ds-outline:hover{filter:brightness(1.08)}"
+      "css": ".ds-button{height:40px;padding:0 16px;border-radius:6px;border:1px solid hsl(var(--border));font:500 14px sans-serif;cursor:pointer;transition:background .2s}.ds-button:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}.ds-outline{background:hsl(var(--background));color:hsl(var(--foreground))}.ds-outline:hover{background:hsl(var(--accent));color:hsl(var(--accent-foreground))}"
     },
     {
       "name": "Ghost Button",
       "kind": "button",
       "description": "Ghost Button shared primitive",
       "html": "<button class=\"ds-button ds-ghost\">Lưu</button>",
-      "css": ".ds-button{height:40px;padding:0 16px;border-radius:6px;border:1px solid hsl(var(--border));font:500 14px sans-serif;cursor:pointer;transition:background .2s}.ds-button:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}.ds-ghost{background:hsl(var(--background));color:hsl(var(--foreground))}.ds-ghost:hover{filter:brightness(1.08)}"
+      "css": ".ds-button{height:40px;padding:0 16px;border-radius:6px;border:1px solid hsl(var(--border));font:500 14px sans-serif;cursor:pointer;transition:background .2s}.ds-button:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}.ds-ghost{background:hsl(var(--background));color:hsl(var(--foreground))}.ds-ghost:hover{background:hsl(var(--accent));color:hsl(var(--accent-foreground))}"
     },
     {
       "name": "Input",
