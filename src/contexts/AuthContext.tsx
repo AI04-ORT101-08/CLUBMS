@@ -63,7 +63,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUserRole((data?.role as UserRole) ?? 'external');
     } catch (error) {
       console.error('Error fetching user role:', error);
-      setUserRole('external');
+      // Keep the previous role on transient network errors to avoid kicking users out
+      setUserRole((prev) => prev ?? 'external');
     }
   };
 
@@ -79,7 +80,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUserProfile(data);
     } catch (error) {
       console.error('Error fetching user profile:', error);
-      setUserProfile(null);
     }
   };
 
@@ -93,6 +93,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     let initialLoadDone = false;
     let loadedUserId: string | null = null;
+    let loadPromise: Promise<void> = Promise.resolve();
 
     const finishInitialLoad = () => {
       if (!initialLoadDone) {
@@ -103,14 +104,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const loadUserState = async (currentUser: User) => {
       // Avoid re-fetching on token refresh / tab focus for the same user
-      if (loadedUserId === currentUser.id) return;
+      if (loadedUserId === currentUser.id) return loadPromise;
       loadedUserId = currentUser.id;
-      const ok = await checkTenantAccess(currentUser.id);
-      if (!ok) { loadedUserId = null; return; }
-      await Promise.all([
-        fetchUserRole(currentUser.id),
-        fetchUserProfile(currentUser.id),
-      ]);
+      loadPromise = (async () => {
+        const ok = await checkTenantAccess(currentUser.id);
+        if (!ok) { loadedUserId = null; return; }
+        await Promise.all([
+          fetchUserRole(currentUser.id),
+          fetchUserProfile(currentUser.id),
+        ]);
+      })();
+      return loadPromise;
     };
 
     // Set up auth state listener (no awaits inside the callback)
