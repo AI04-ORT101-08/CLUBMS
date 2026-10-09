@@ -224,7 +224,7 @@ const TenantManagement = () => {
             { label: "Sắp hết hạn (≤7d)", value: totals.expiringSoon },
             { label: "Doanh thu tháng", value: totals.revenue.toLocaleString("vi-VN") + " ₫" },
           ].map((s) => (
-            <Card key={s.label} className="!bg-background/95 ! border border-border shadow-sm !text-foreground">
+            <Card key={s.label} className="bg-transparent border-0 shadow-none text-foreground">
               <CardContent className="p-4">
                 <p className="text-xs text-foreground/60">{s.label}</p>
                 <p className="text-2xl font-semibold mt-1 text-foreground">{s.value}</p>
@@ -233,9 +233,9 @@ const TenantManagement = () => {
           ))}
         </div>
 
-        <Card className="!bg-background/95 ! border border-border shadow-sm !text-foreground">
+        <Card className="bg-transparent border-0 shadow-none text-foreground">
           <CardHeader className="flex flex-row items-center justify-between gap-3 flex-wrap">
-            <CardTitle className="text-lg">Quản lý khách hàng</CardTitle>
+            <CardTitle className="text-lg"><h1>Quản lý khách hàng</h1></CardTitle>
             <div className="flex gap-2 items-center flex-wrap">
               <div className="relative">
                 <Search className="h-4 w-4 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />

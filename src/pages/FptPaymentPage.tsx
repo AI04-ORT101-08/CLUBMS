@@ -1,17 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsMobile } from "@/hooks/use-mobile";
-import bgDesktop from "@/assets/bg-desktop.jpg";
-import bgMobile from "@/assets/bg-mobile.jpg";
 import { FancySpinner } from "@/components/FancySpinner";
 import { AlertCircle } from "lucide-react";
 
 const FptPaymentPage = () => {
   const { token } = useParams();
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
-  const bgImage = isMobile ? bgMobile : bgDesktop;
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -74,21 +69,19 @@ const FptPaymentPage = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col relative bg-cover bg-center bg-no-repeat bg-fixed -mb-16"
-      style={{ backgroundImage: `url(${bgImage})` }}
+      className="min-h-screen flex flex-col relative bg-background text-foreground -mb-16"
     >
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
       <div className="relative z-10 flex-1 flex items-center justify-center p-4">
         {error ? (
-          <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-8 max-w-md w-full text-center space-y-3">
-            <div className="h-14 w-14 rounded-full bg-red-500/20 flex items-center justify-center mx-auto">
-              <AlertCircle className="h-7 w-7 text-red-400" />
+          <div className="rounded-lg bg-muted  border border-border p-8 max-w-md w-full text-center space-y-3">
+            <div className="h-14 w-14 rounded-full bg-destructive/10 flex items-center justify-center mx-auto">
+              <AlertCircle className="h-7 w-7 text-destructive" />
             </div>
-            <h2 className="text-lg font-bold text-white">Không thể mở link</h2>
-            <p className="text-white/70 text-sm">{error}</p>
+            <h2 className="text-lg font-bold text-foreground">Không thể mở link</h2>
+            <p className="text-muted-foreground text-sm">{error}</p>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-3 text-white/80">
+          <div className="flex flex-col items-center gap-3 text-foreground">
             <FancySpinner className="h-10 w-10" />
             <p className="text-sm">Đang chuẩn bị trang thanh toán...</p>
           </div>

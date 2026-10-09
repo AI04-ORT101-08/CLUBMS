@@ -56,7 +56,7 @@ const Shopping = () => {
 
   if (selectedSheet) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/20">
+      <div className="min-h-screen bg-background">
         <Navigation />
         <main className="container mx-auto px-4 py-8">
           <Button 
@@ -78,7 +78,7 @@ const Shopping = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/20">
+    <div className="min-h-screen bg-background">
       <Navigation />
       <main className="container mx-auto px-4 py-8">
         <div className="flex items-center gap-3 mb-8">
