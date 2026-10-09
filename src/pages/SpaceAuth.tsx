@@ -249,12 +249,10 @@ const SpaceAuth = () => {
     }
   };
 
-  const inputClass = isDark
-    ? "bg-gray-800 border-gray-700 text-white placeholder:text-gray-500"
-    : "bg-white border-pink-200 focus:border-pink-400 text-gray-900 placeholder:text-gray-400";
+  const inputClass = "bg-background border-input text-foreground placeholder:text-muted-foreground";
   const labelClass = isDark ? "text-gray-300" : "text-gray-900 font-medium";
   const linkClass = isDark ? "text-pink-400 hover:text-pink-300" : "text-pink-600 hover:text-pink-700";
-  const btnClass = `w-full ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white`;
+  const btnClass = "w-full";
   const subtextClass = isDark ? "text-gray-400" : "text-gray-600";
   const headingClass = isDark ? "text-gray-100" : "text-gray-900";
 
@@ -463,20 +461,20 @@ const SpaceAuth = () => {
   };
 
   return (
-    <div className={`fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "bg-gray-950 text-gray-100" : "bg-gradient-to-b from-pink-50 via-white to-pink-50/30 text-gray-900"}`}>
-      <div className={`sticky top-0 z-50 backdrop-blur-md border-b shrink-0 transition-colors duration-300 ${isDark ? "bg-gray-950/80 border-gray-800" : "bg-white/70 border-pink-100"}`}>
+    <div className={`fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 ${isDark ? "" : "space-light"} bg-background text-foreground`}>
+      <div className={`sticky top-0 z-50  border-b shrink-0 transition-colors duration-300 bg-background border-border`}>
         <div className="max-w-md mx-auto flex items-center gap-3 px-4 py-3">
           <Button variant="ghost" size="icon" onClick={() => navigate("/")} className={isDark ? "text-gray-300 hover:bg-gray-800" : "text-gray-600 hover:bg-pink-50"}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className={`text-xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${isDark ? "from-pink-400 to-rose-400" : "from-pink-500 to-rose-500"}`}>
+          <h1 className={`text-xl font-semibold text-foreground`}>
             MiraiSpace
           </h1>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto flex items-start justify-center px-4 py-8 pb-20">
-        <div className={`w-full max-w-md rounded-2xl p-6 transition-colors duration-300 ${isDark ? "bg-gray-900 border border-gray-800" : "bg-white border border-pink-100 shadow-lg"}`}>
+      <div className="flex-1 overflow-y-auto flex items-start justify-center px-4 py-10 pb-20">
+        <div className={`w-full max-w-md rounded-lg p-6 transition-colors duration-300 bg-card border border-border`}>
           {renderContent()}
         </div>
       </div>

@@ -168,8 +168,8 @@ const TenantAdmin = () => {
   const tkPct = tenant.max_tickets_per_month && usage ? Math.min(100, (usage.tickets_this_month / tenant.max_tickets_per_month) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex">
-      <aside className="w-60 border-r border-border bg-card/30 flex flex-col shrink-0">
+    <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row">
+      <aside className="w-full md:w-60 border-b md:border-b-0 md:border-r border-border bg-card flex flex-col shrink-0">
         <div className="h-16 flex items-center gap-3 px-4 border-b border-border">
           {tenant.logo_url ? (
             <img src={tenant.logo_url} alt="" className="h-9 w-9 rounded object-cover" />
@@ -178,17 +178,17 @@ const TenantAdmin = () => {
           )}
           <div className="min-w-0">
             <div className="text-sm font-semibold truncate">{tenant.name}</div>
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{tenant.plan}</div>
+            <div className="text-[10px] uppercase  text-muted-foreground">{tenant.plan}</div>
           </div>
         </div>
-        <nav className="flex-1 p-2 space-y-0.5 overflow-y-auto">
+        <nav className="flex md:flex-col gap-1 md:gap-0 p-2 md:space-y-0.5 overflow-x-auto md:overflow-y-auto">
           {NAV.map((n) => (
-            <button key={n.key} onClick={() => setSection(n.key)}
+            <Button variant="ghost" key={n.key} onClick={() => setSection(n.key)}
               className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded transition-colors ${
                 section === n.key ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}>
               <n.icon className="h-4 w-4" />{n.label}
-            </button>
+            </Button>
           ))}
         </nav>
         <div className="p-2 border-t border-border">
@@ -199,7 +199,7 @@ const TenantAdmin = () => {
       </aside>
 
       <main className="flex-1 min-w-0">
-        <header className="h-16 border-b border-border flex items-center justify-between px-6 bg-card/20">
+        <header className="min-h-16 border-b border-border flex flex-wrap gap-2 items-center justify-between px-4 sm:px-6 py-3 bg-card">
           <h1 className="text-lg font-semibold">{NAV.find((n) => n.key === section)?.label}</h1>
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground hidden sm:inline">{tenant.owner_email}</span>
@@ -210,7 +210,7 @@ const TenantAdmin = () => {
           </div>
         </header>
 
-        <div className="p-6 max-w-6xl">
+        <div className="p-4 sm:p-6 max-w-6xl">
           {section === "dashboard" && (
             <div className="space-y-6">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -221,7 +221,7 @@ const TenantAdmin = () => {
                   { label: "Số ngày còn lại", value: daysLeft },
                 ].map((m) => (
                   <Card key={m.label}><CardContent className="p-5">
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider">{m.label}</p>
+                    <p className="text-xs text-muted-foreground uppercase ">{m.label}</p>
                     <p className="text-2xl font-semibold mt-2">{m.value}</p>
                   </CardContent></Card>
                 ))}

@@ -405,7 +405,7 @@ const Admin = () => {
         <main className="container mx-auto px-4 py-6 sm:py-10 max-w-5xl space-y-6">
           {/* Header */}
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-foreground">
               Xin chào, {member?.name || profile?.full_name || 'bạn'} 👋
             </h1>
             <p className="text-sm text-muted-foreground mt-1">Quản lý tài khoản và hoạt động của bạn</p>
@@ -420,9 +420,9 @@ const Admin = () => {
               { label: 'MiraiSpace', icon: Sparkles, path: '/space', color: 'text-pink-400', bg: 'bg-pink-500/15' },
             ].map((item) => (
               <button key={item.label} onClick={() => navigate(item.path)} className="text-left group">
-                <Card className="border-white/10 hover:border-primary/30 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)] h-full">
+                <Card className="border-border hover:border-primary/30 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)] h-full">
                   <CardContent className="p-4 flex flex-col items-center text-center gap-2">
-                    <div className={`h-10 w-10 rounded-xl ${item.bg} flex items-center justify-center relative`}>
+                    <div className={`h-10 w-10 rounded-lg ${item.bg} flex items-center justify-center relative`}>
                       <item.icon className={`h-5 w-5 ${item.color}`} />
                       {item.badge && item.badge > 0 && (
                         <span className="absolute -top-1 -right-1 flex h-3 w-3">
@@ -441,10 +441,10 @@ const Admin = () => {
           {/* Two Column Layout: Info + Department Members */}
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
             {/* Member Info - 3 cols */}
-            <Card className="border-white/10 lg:col-span-3">
+            <Card className="border-border lg:col-span-3">
               <CardHeader className="pb-3">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center">
+                  <div className="h-10 w-10 rounded-lg bg-primary/15 flex items-center justify-center">
                     <Users className="h-5 w-5 text-primary" />
                   </div>
                   <div>
@@ -465,8 +465,8 @@ const Admin = () => {
                       ...(member.phone ? [{ label: 'Số điện thoại', value: member.phone }] : []),
                     ] : []),
                   ].map((field: any) => (
-                    <div key={field.label} className="space-y-0.5 p-2.5 rounded-lg bg-white/5">
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{field.label}</p>
+                    <div key={field.label} className="space-y-0.5 p-2.5 rounded-lg bg-muted">
+                      <p className="text-[10px] uppercase  text-muted-foreground">{field.label}</p>
                       <p className={`text-sm font-semibold text-foreground ${field.truncate ? 'truncate' : ''} ${field.capitalize ? 'capitalize' : ''}`}>
                         {field.value}
                       </p>
@@ -478,13 +478,13 @@ const Admin = () => {
 
             {/* Department Members - 2 cols */}
             {member?.department && departmentMembers && departmentMembers.length > 0 && (
-              <Card className="border-white/10 lg:col-span-2">
+              <Card className="dashboard-section lg:col-span-2">
                 <CardHeader className="pb-2">
                   <button
                     onClick={() => setShowDeptMembers(!showDeptMembers)}
                     className="flex items-center gap-3 w-full text-left"
                   >
-                    <div className="h-10 w-10 rounded-xl bg-accent/15 flex items-center justify-center shrink-0">
+                    <div className="h-10 w-10 rounded-lg bg-accent/15 flex items-center justify-center shrink-0">
                       <Users className="h-5 w-5 text-accent-foreground" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -501,7 +501,7 @@ const Admin = () => {
                         const obscuredMssv = m.mssv ? m.mssv.substring(0, 2) + 'X'.repeat(m.mssv.length - 2) : '';
                         const obscuredPhone = m.phone ? m.phone.substring(0, 2) + '***' + m.phone.substring(m.phone.length - 2) : '';
                         return (
-                          <div key={m.id} className="flex items-center gap-2.5 p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
+                          <div key={m.id} className="flex items-center gap-2.5 p-2 rounded-lg bg-muted hover:bg-accent transition-colors">
                             <div className="h-7 w-7 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
                               <span className="text-[11px] font-bold text-primary">{m.name?.charAt(0)?.toUpperCase()}</span>
                             </div>
@@ -531,7 +531,7 @@ const Admin = () => {
           {/* Fund status */}
           {activeFundsCount && activeFundsCount > 0 && (
             <button onClick={() => navigate('/club-funds')} className="w-full group">
-              <Card className="border-white/10 hover:border-emerald-500/30 transition-all duration-300">
+              <Card className="border-border hover:border-emerald-500/30 transition-all duration-300">
                 <CardContent className="p-4 flex items-center gap-3">
                   <div className="h-9 w-9 rounded-lg bg-emerald-500/15 flex items-center justify-center shrink-0">
                     <Wallet className="h-4 w-4 text-emerald-400" />
@@ -550,7 +550,7 @@ const Admin = () => {
     );
   }
 
-  const CHART_COLORS = ['hsl(0, 73%, 65%)', 'hsl(200, 70%, 55%)', 'hsl(150, 60%, 45%)', 'hsl(45, 90%, 55%)', 'hsl(280, 60%, 55%)'];
+  const CHART_COLORS = [1, 2, 3, 4, 5].map(index => `hsl(var(--chart-${index}))`);
 
   // Recent transactions for activity feed
   const recentTransactions = completedPayments?.slice(0, 5) || [];
@@ -573,11 +573,11 @@ const Admin = () => {
       <Navigation />
       <SidebarProvider>
         <div className="flex w-full min-h-[calc(100vh-64px)]">
-          <main className="flex-1 px-4 sm:px-6 py-4 sm:py-6 space-y-6 overflow-auto">
+          <main className="flex-1 min-w-0 px-4 sm:px-8 py-6 sm:py-8 space-y-8">
             {/* Header */}
             <div className="flex items-center gap-3">
               <div className="flex-1">
-                <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+                <h1 className="text-2xl sm:text-3xl font-semibold text-foreground">
                   Dashboard
                 </h1>
               </div>
@@ -588,7 +588,7 @@ const Admin = () => {
             </div>
 
             {/* Stats Overview */}
-            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 lg:grid-cols-5 border-y border-border">
               {[
                 { label: 'Thành viên', value: membersCount || 0, icon: Users, color: 'text-blue-400', bg: 'bg-blue-500/15', onClick: () => navigate("/members") },
                 { label: 'Tài khoản', value: accountsCount || 0, icon: UserCog, color: 'text-violet-400', bg: 'bg-violet-500/15', onClick: () => navigate("/user-management") },
@@ -596,29 +596,22 @@ const Admin = () => {
                 { label: 'Doanh thu', value: totalRevenue > 0 ? `${(totalRevenue / 1000000).toFixed(1)}M` : '0', suffix: 'đ', icon: Wallet, color: 'text-emerald-400', bg: 'bg-emerald-500/15', onClick: () => setShowRevenueDialog(true) },
                 { label: 'Sự kiện', value: eventsCount || 0, icon: Calendar, color: 'text-amber-400', bg: 'bg-amber-500/15', onClick: () => navigate("/events") },
               ].map((stat) => (
-                <button key={stat.label} onClick={stat.onClick} className="text-left group">
-                  <Card className="border-white/10 hover:border-primary/30 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)]">
-                    <CardContent className="p-3 sm:p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className={`h-7 w-7 rounded-lg ${stat.bg} flex items-center justify-center`}>
-                          <stat.icon className={`h-3.5 w-3.5 ${stat.color}`} />
-                        </div>
-                        <ArrowUpRight className="h-3 w-3 text-muted-foreground ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </div>
-                      <p className="text-xl sm:text-2xl font-bold text-foreground">
-                        {stat.value}{stat.suffix && <span className="text-xs font-normal text-muted-foreground ml-0.5">{stat.suffix}</span>}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">{stat.label}</p>
-                    </CardContent>
-                  </Card>
-                </button>
+                <Button key={stat.label} variant="ghost" onClick={stat.onClick} className="dashboard-stat group items-start">
+                  <span className="flex w-full items-center justify-between gap-2 text-muted-foreground">
+                    <span className="flex items-center gap-2"><stat.icon className="h-4 w-4" />{stat.label}</span>
+                    <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100" />
+                  </span>
+                  <span className="text-2xl font-semibold text-foreground tabular-nums">
+                    {stat.value}{stat.suffix && <span className="text-xs font-normal text-muted-foreground ml-1">{stat.suffix}</span>}
+                  </span>
+                </Button>
               ))}
             </div>
 
             {/* Charts Row */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {/* Revenue Chart */}
-              <Card className="border-white/10 lg:col-span-2">
+              <Card className="dashboard-section lg:col-span-2">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-sm font-medium">Doanh thu theo ngày</CardTitle>
@@ -631,17 +624,17 @@ const Admin = () => {
                       <AreaChart data={chartData}>
                         <defs>
                           <linearGradient id="colorRevDash" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.6}/>
+                            <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.18}/>
                             <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0.05}/>
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                        <XAxis dataKey="date" stroke="rgba(255,255,255,0.3)" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} />
-                        <YAxis stroke="rgba(255,255,255,0.3)" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} tickFormatter={(v) => v >= 1000000 ? `${(v/1000000).toFixed(0)}M` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : v} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                        <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} />
+                        <YAxis stroke="hsl(var(--muted-foreground))" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} tickFormatter={(v) => v >= 1000000 ? `${(v/1000000).toFixed(0)}M` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : v} />
                         <Tooltip
                           formatter={(value: number) => [`${value.toLocaleString('vi-VN')} đ`, 'Doanh thu']}
-                          contentStyle={{ backgroundColor: 'hsl(0 0% 10%)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', fontSize: '12px' }}
-                          labelStyle={{ color: 'rgba(255,255,255,0.7)' }}
+                          contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }}
+                          labelStyle={{ color: 'hsl(var(--popover-foreground))' }}
                         />
                         <Area type="monotone" dataKey="amount" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#colorRevDash)" />
                       </AreaChart>
@@ -653,7 +646,7 @@ const Admin = () => {
               </Card>
 
               {/* Fund Breakdown Pie */}
-              <Card className="border-white/10">
+              <Card className="dashboard-section">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium">Phân bổ theo quỹ</CardTitle>
                 </CardHeader>
@@ -667,7 +660,7 @@ const Admin = () => {
                               <Cell key={index} fill={CHART_COLORS[index % CHART_COLORS.length]} />
                             ))}
                           </Pie>
-                          <Tooltip formatter={(value: number) => `${value.toLocaleString('vi-VN')} đ`} contentStyle={{ backgroundColor: 'hsl(0 0% 10%)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', fontSize: '11px' }} />
+                          <Tooltip formatter={(value: number) => `${value.toLocaleString('vi-VN')} đ`} contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '11px' }} />
                         </PieChart>
                       </ResponsiveContainer>
                       <div className="space-y-1 mt-2">
@@ -690,7 +683,7 @@ const Admin = () => {
             {/* Recent Activity + Transaction Count Bar Chart */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Recent Activity */}
-              <Card className="border-white/10">
+              <Card className="dashboard-section">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-sm font-medium">Hoạt động gần đây</CardTitle>
@@ -721,7 +714,7 @@ const Admin = () => {
 
                   {/* Alerts */}
                   {(pendingBugCount > 0 || pendingRegistrations > 0 || pendingCount > 0) && (
-                    <div className="mt-4 pt-3 border-t border-white/10 space-y-2">
+                    <div className="mt-4 pt-3 border-t border-border space-y-2">
                       {pendingRegistrations > 0 && (
                         <button onClick={() => navigate("/registration-requests")} className="w-full flex items-center gap-2 p-2 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 transition-colors">
                           <UserPlus className="h-3.5 w-3.5 text-cyan-400" />
@@ -746,7 +739,7 @@ const Admin = () => {
               </Card>
 
               {/* Transaction Count Bar Chart */}
-              <Card className="border-white/10">
+              <Card className="dashboard-section">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium">Số giao dịch theo ngày</CardTitle>
                 </CardHeader>
@@ -754,13 +747,13 @@ const Admin = () => {
                   {chartData.length > 0 ? (
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={chartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                        <XAxis dataKey="date" stroke="rgba(255,255,255,0.3)" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} />
-                        <YAxis stroke="rgba(255,255,255,0.3)" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} allowDecimals={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                        <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} />
+                        <YAxis stroke="hsl(var(--muted-foreground))" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} allowDecimals={false} />
                         <Tooltip
                           formatter={(value: number) => [`${value} giao dịch`, 'Số lượng']}
-                          contentStyle={{ backgroundColor: 'hsl(0 0% 10%)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', fontSize: '12px' }}
-                          labelStyle={{ color: 'rgba(255,255,255,0.7)' }}
+                          contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }}
+                          labelStyle={{ color: 'hsl(var(--popover-foreground))' }}
                         />
                         <Bar dataKey="count" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} opacity={0.8} />
                       </BarChart>
@@ -774,26 +767,26 @@ const Admin = () => {
 
             {/* Grand Total Revenue - Hidden until 'm' pressed 10 times */}
             {revenueRevealed ? (
-              <Card className="border-white/10 bg-gradient-to-br from-emerald-500/10 via-primary/5 to-transparent animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <Card className="border-border bg-card animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between gap-4 flex-wrap">
                     <div>
-                      <p className="text-xs text-muted-foreground uppercase tracking-wider">Tổng doanh thu hiện tại</p>
+                      <p className="text-xs text-muted-foreground uppercase ">Tổng doanh thu hiện tại</p>
                       <p className="text-3xl font-bold text-foreground mt-1">
                         {grandTotalRevenue.toLocaleString('vi-VN')} <span className="text-base font-normal text-muted-foreground">đ</span>
                       </p>
                       <p className="text-[11px] text-muted-foreground mt-1">Bao gồm quỹ CLB, sự kiện và donate</p>
                     </div>
                     <div className="grid grid-cols-3 gap-3 text-center">
-                      <div className="px-3 py-2 rounded-lg bg-white/5 border border-white/10">
+                      <div className="px-3 py-2 rounded-lg bg-muted border border-border">
                         <p className="text-[10px] text-muted-foreground uppercase">Quỹ</p>
                         <p className="text-sm font-semibold text-emerald-400">{fundRevenue.toLocaleString('vi-VN')}đ</p>
                       </div>
-                      <div className="px-3 py-2 rounded-lg bg-white/5 border border-white/10">
+                      <div className="px-3 py-2 rounded-lg bg-muted border border-border">
                         <p className="text-[10px] text-muted-foreground uppercase">Sự kiện</p>
                         <p className="text-sm font-semibold text-cyan-400">{eventRevenue.toLocaleString('vi-VN')}đ</p>
                       </div>
-                      <div className="px-3 py-2 rounded-lg bg-white/5 border border-white/10">
+                      <div className="px-3 py-2 rounded-lg bg-muted border border-border">
                         <p className="text-[10px] text-muted-foreground uppercase">Donate</p>
                         <p className="text-sm font-semibold text-pink-400">{donationRevenue.toLocaleString('vi-VN')}đ</p>
                       </div>
@@ -802,11 +795,11 @@ const Admin = () => {
                 </CardContent>
               </Card>
             ) : (
-              <Card className="border-white/10 border-dashed bg-white/[0.02] hover:bg-white/[0.04] transition-colors cursor-help">
+              <Card className="border-border border-dashed bg-muted hover:bg-accent transition-colors cursor-help">
                 <CardContent className="p-5 flex items-center justify-center min-h-[120px]">
                   <div className="text-center">
-                    <Wallet className="h-6 w-6 text-muted-foreground/30 mx-auto mb-2" />
-                    <p className="text-sm text-muted-foreground/40">Nội dung đã bị ẩn</p>
+                    <Wallet className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground">Nội dung đã bị ẩn</p>
                   </div>
                 </CardContent>
               </Card>
@@ -814,19 +807,19 @@ const Admin = () => {
 
             {/* Summary Stats Row */}
             <div className="grid grid-cols-3 gap-3">
-              <Card className="border-white/10">
+              <Card className="dashboard-section">
                 <CardContent className="p-4 text-center">
                   <p className="text-xl font-bold text-foreground">{totalRevenue.toLocaleString('vi-VN')} <span className="text-xs font-normal text-muted-foreground">đ</span></p>
                   <p className="text-[11px] text-muted-foreground mt-1">Tổng doanh thu</p>
                 </CardContent>
               </Card>
-              <Card className="border-white/10">
+              <Card className="dashboard-section">
                 <CardContent className="p-4 text-center">
                   <p className="text-xl font-bold text-foreground">{totalTransactions}</p>
                   <p className="text-[11px] text-muted-foreground mt-1">Tổng giao dịch</p>
                 </CardContent>
               </Card>
-              <Card className="border-white/10">
+              <Card className="dashboard-section">
                 <CardContent className="p-4 text-center">
                   <p className="text-xl font-bold text-foreground">{averageTransaction > 0 ? `${(averageTransaction / 1000).toFixed(0)}K` : '0'} <span className="text-xs font-normal text-muted-foreground">đ</span></p>
                   <p className="text-[11px] text-muted-foreground mt-1">TB/giao dịch</p>
@@ -922,7 +915,7 @@ const Admin = () => {
             {/* Mobile: card layout */}
             <div className="sm:hidden space-y-3">
               {completedPayments?.map((payment: any) => (
-                <div key={payment.id} className="p-3 rounded-lg border border-white/20 bg-white/10 backdrop-blur-md space-y-1">
+                <div key={payment.id} className="p-3 rounded-lg border border-border bg-card  space-y-1">
                   <p className="font-medium text-sm">{payment.user?.full_name || 'N/A'}</p>
                   <p className="text-xs text-muted-foreground break-all">{payment.user?.email}</p>
                   <div className="flex items-center justify-between pt-1">
@@ -1138,7 +1131,7 @@ const Admin = () => {
                               ) : p.isActive ? (
                                 <Badge className="bg-primary/20 text-primary">Đang mở</Badge>
                               ) : (
-                                <Badge variant="outline" className="text-white/70 border-white/30">Quét nền</Badge>
+                                <Badge variant="outline" className="text-muted-foreground border-input">Quét nền</Badge>
                               )}
                             </TableCell>
                             <TableCell>
@@ -1181,7 +1174,7 @@ const Admin = () => {
                     const isMember = p.payload?.isMember ?? false;
 
                     return (
-                      <Card key={p.id} className="border-white/20 bg-white/10 backdrop-blur-md">
+                      <Card key={p.id} className="border-border bg-card ">
                         <CardContent className="p-4 space-y-2">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
@@ -1195,7 +1188,7 @@ const Admin = () => {
                             ) : p.isActive ? (
                               <Badge className="bg-primary/20 text-primary">Đang mở</Badge>
                             ) : (
-                              <Badge variant="outline" className="text-white/70 border-white/30">Quét nền</Badge>
+                              <Badge variant="outline" className="text-muted-foreground border-input">Quét nền</Badge>
                             )}
                           </div>
                           <div className="flex items-center justify-between text-sm">
