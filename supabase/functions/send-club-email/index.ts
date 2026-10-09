@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import nodemailer from "npm:nodemailer@6.9.14";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -73,27 +73,27 @@ Deno.serve(async (req) => {
       });
     }
 
-    const client = new SMTPClient({
-      connection: {
-        hostname: "smtp.gmail.com",
-        port: 465,
-        tls: true,
-        auth: { username: smtpUser, password: smtpPass },
-      },
+    const transporter = nodemailer.createTransport({
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      auth: { user: smtpUser, pass: smtpPass },
     });
 
     let sent = 0;
     let failed = 0;
     const errors: string[] = [];
+    const plain = htmlBody.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
     for (const email of recipientEmails) {
       try {
-        await client.send({
-          from: smtpUser,
+        await transporter.sendMail({
+          from: { name: 'Mirai Japanese Club', address: smtpUser },
           to: email,
           subject,
-          content: "auto",
+          text: plain,
           html: htmlBody,
+          textEncoding: 'base64',
         });
         sent++;
       } catch (err: any) {
@@ -101,13 +101,12 @@ Deno.serve(async (req) => {
         errors.push(`${email}: ${err.message}`);
         console.error(`Failed to send to ${email}:`, err.message);
       }
-      // Small delay to avoid rate limiting
       if (recipientEmails.length > 10) {
         await new Promise(r => setTimeout(r, 200));
       }
     }
 
-    await client.close();
+    transporter.close();
 
     return new Response(JSON.stringify({ sent, failed, errors: errors.slice(0, 10) }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
