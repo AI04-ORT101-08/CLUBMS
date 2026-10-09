@@ -1,0 +1,324 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-09T03:02:02.306834+00:00",
+  "title": "Design System: MyMirai",
+  "extensions": {
+    "colorMeta": {
+      "background": {
+        "role": "neutral",
+        "displayName": "Background",
+        "canonical": "hsl(240 6% 10%)",
+        "tonalRamp": [
+          "hsl(240 6% 15%)",
+          "hsl(240 6% 25%)",
+          "hsl(240 6% 35%)",
+          "hsl(240 6% 45%)",
+          "hsl(240 6% 55%)",
+          "hsl(240 6% 65%)",
+          "hsl(240 6% 80%)",
+          "hsl(240 6% 95%)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Foreground",
+        "canonical": "hsl(240 5% 94%)",
+        "tonalRamp": [
+          "hsl(240 5% 15%)",
+          "hsl(240 5% 25%)",
+          "hsl(240 5% 35%)",
+          "hsl(240 5% 45%)",
+          "hsl(240 5% 55%)",
+          "hsl(240 5% 65%)",
+          "hsl(240 5% 80%)",
+          "hsl(240 5% 95%)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "hsl(240 5% 13%)",
+        "tonalRamp": [
+          "hsl(240 5% 15%)",
+          "hsl(240 5% 25%)",
+          "hsl(240 5% 35%)",
+          "hsl(240 5% 45%)",
+          "hsl(240 5% 55%)",
+          "hsl(240 5% 65%)",
+          "hsl(240 5% 80%)",
+          "hsl(240 5% 95%)"
+        ]
+      },
+      "popover": {
+        "role": "neutral",
+        "displayName": "Popover",
+        "canonical": "hsl(240 5% 15%)",
+        "tonalRamp": [
+          "hsl(240 5% 15%)",
+          "hsl(240 5% 25%)",
+          "hsl(240 5% 35%)",
+          "hsl(240 5% 45%)",
+          "hsl(240 5% 55%)",
+          "hsl(240 5% 65%)",
+          "hsl(240 5% 80%)",
+          "hsl(240 5% 95%)"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Primary",
+        "canonical": "hsl(350 76% 55%)",
+        "tonalRamp": [
+          "hsl(350 76% 15%)",
+          "hsl(350 76% 25%)",
+          "hsl(350 76% 35%)",
+          "hsl(350 76% 45%)",
+          "hsl(350 76% 55%)",
+          "hsl(350 76% 65%)",
+          "hsl(350 76% 80%)",
+          "hsl(350 76% 95%)"
+        ]
+      },
+      "primary-foreground": {
+        "role": "neutral",
+        "displayName": "Primary Foreground",
+        "canonical": "hsl(0 0% 100%)",
+        "tonalRamp": [
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 35%)",
+          "hsl(0 0% 45%)",
+          "hsl(0 0% 55%)",
+          "hsl(0 0% 65%)",
+          "hsl(0 0% 80%)",
+          "hsl(0 0% 95%)"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "Secondary",
+        "canonical": "hsl(240 4% 20%)",
+        "tonalRamp": [
+          "hsl(240 4% 15%)",
+          "hsl(240 4% 25%)",
+          "hsl(240 4% 35%)",
+          "hsl(240 4% 45%)",
+          "hsl(240 4% 55%)",
+          "hsl(240 4% 65%)",
+          "hsl(240 4% 80%)",
+          "hsl(240 4% 95%)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "hsl(240 4% 18%)",
+        "tonalRamp": [
+          "hsl(240 4% 15%)",
+          "hsl(240 4% 25%)",
+          "hsl(240 4% 35%)",
+          "hsl(240 4% 45%)",
+          "hsl(240 4% 55%)",
+          "hsl(240 4% 65%)",
+          "hsl(240 4% 80%)",
+          "hsl(240 4% 95%)"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Muted Foreground",
+        "canonical": "hsl(240 4% 68%)",
+        "tonalRamp": [
+          "hsl(240 4% 15%)",
+          "hsl(240 4% 25%)",
+          "hsl(240 4% 35%)",
+          "hsl(240 4% 45%)",
+          "hsl(240 4% 55%)",
+          "hsl(240 4% 65%)",
+          "hsl(240 4% 80%)",
+          "hsl(240 4% 95%)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Border",
+        "canonical": "hsl(240 4% 25%)",
+        "tonalRamp": [
+          "hsl(240 4% 15%)",
+          "hsl(240 4% 25%)",
+          "hsl(240 4% 35%)",
+          "hsl(240 4% 45%)",
+          "hsl(240 4% 55%)",
+          "hsl(240 4% 65%)",
+          "hsl(240 4% 80%)",
+          "hsl(240 4% 95%)"
+        ]
+      },
+      "ring": {
+        "role": "neutral",
+        "displayName": "Ring",
+        "canonical": "hsl(350 85% 74%)",
+        "tonalRamp": [
+          "hsl(350 85% 15%)",
+          "hsl(350 85% 25%)",
+          "hsl(350 85% 35%)",
+          "hsl(350 85% 45%)",
+          "hsl(350 85% 55%)",
+          "hsl(350 85% 65%)",
+          "hsl(350 85% 80%)",
+          "hsl(350 85% 95%)"
+        ]
+      },
+      "success": {
+        "role": "neutral",
+        "displayName": "Success",
+        "canonical": "hsl(151 54% 63%)",
+        "tonalRamp": [
+          "hsl(151 54% 15%)",
+          "hsl(151 54% 25%)",
+          "hsl(151 54% 35%)",
+          "hsl(151 54% 45%)",
+          "hsl(151 54% 55%)",
+          "hsl(151 54% 65%)",
+          "hsl(151 54% 80%)",
+          "hsl(151 54% 95%)"
+        ]
+      },
+      "warning": {
+        "role": "neutral",
+        "displayName": "Warning",
+        "canonical": "hsl(40 86% 67%)",
+        "tonalRamp": [
+          "hsl(40 86% 15%)",
+          "hsl(40 86% 25%)",
+          "hsl(40 86% 35%)",
+          "hsl(40 86% 45%)",
+          "hsl(40 86% 55%)",
+          "hsl(40 86% 65%)",
+          "hsl(40 86% 80%)",
+          "hsl(40 86% 95%)"
+        ]
+      },
+      "info": {
+        "role": "neutral",
+        "displayName": "Info",
+        "canonical": "hsl(207 80% 73%)",
+        "tonalRamp": [
+          "hsl(207 80% 15%)",
+          "hsl(207 80% 25%)",
+          "hsl(207 80% 35%)",
+          "hsl(207 80% 45%)",
+          "hsl(207 80% 55%)",
+          "hsl(207 80% 65%)",
+          "hsl(207 80% 80%)",
+          "hsl(207 80% 95%)"
+        ]
+      }
+    },
+    "shadows": [
+      {
+        "name": "medium",
+        "value": "0 12px 32px hsl(var(--overlay) / 0.3)",
+        "purpose": "Dialog depth"
+      }
+    ],
+    "motion": [
+      {
+        "name": "page-enter",
+        "value": "slideUp 0.3s ease-out",
+        "purpose": "Existing route entrance, respects reduced motion"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "description": "Primary Button shared primitive",
+      "html": "<button class=\"ds-button ds-primary\">Lưu</button>",
+      "css": ".ds-button{height:40px;padding:0 16px;border-radius:6px;border:1px solid hsl(var(--border));font:500 14px sans-serif;cursor:pointer;transition:background .2s}.ds-button:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}.ds-primary{background:hsl(var(--primary));color:hsl(var(--primary-foreground))}.ds-primary:hover{filter:brightness(1.08)}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "description": "Outline Button shared primitive",
+      "html": "<button class=\"ds-button ds-outline\">Lưu</button>",
+      "css": ".ds-button{height:40px;padding:0 16px;border-radius:6px;border:1px solid hsl(var(--border));font:500 14px sans-serif;cursor:pointer;transition:background .2s}.ds-button:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}.ds-outline{background:hsl(var(--background));color:hsl(var(--foreground))}.ds-outline:hover{filter:brightness(1.08)}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "description": "Ghost Button shared primitive",
+      "html": "<button class=\"ds-button ds-ghost\">Lưu</button>",
+      "css": ".ds-button{height:40px;padding:0 16px;border-radius:6px;border:1px solid hsl(var(--border));font:500 14px sans-serif;cursor:pointer;transition:background .2s}.ds-button:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}.ds-ghost{background:hsl(var(--background));color:hsl(var(--foreground))}.ds-ghost:hover{filter:brightness(1.08)}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "description": "Input shared primitive",
+      "html": "<input class=\"ds-input\" placeholder=\"Tìm kiếm\">",
+      "css": ".ds-input{height:40px;padding:0 12px;background:hsl(var(--background));color:hsl(var(--foreground));border:1px solid hsl(var(--input));border-radius:6px;font:14px sans-serif}.ds-input:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}",
+      "refersTo": "input"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "description": "Navigation shared primitive",
+      "html": "<a class=\"ds-nav\" href=\"#\">Sự kiện</a>",
+      "css": ".ds-nav{display:inline-flex;padding:8px 12px;color:hsl(var(--foreground));background:hsl(var(--primary)/.1);border-radius:4px;text-decoration:none;font:14px sans-serif}.ds-nav:hover{background:hsl(var(--accent))}.ds-nav:focus-visible{outline:2px solid hsl(var(--ring))}"
+    },
+    {
+      "name": "Secondary Badge",
+      "kind": "chip",
+      "description": "Secondary Badge shared primitive",
+      "html": "<span class=\"ds-chip\">Đã tắt</span>",
+      "css": ".ds-chip{padding:2px 10px;border-radius:99px;background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));font:600 12px sans-serif}"
+    },
+    {
+      "name": "Record Card",
+      "kind": "card",
+      "description": "Record Card shared primitive",
+      "html": "<div class=\"ds-card\">Sự kiện</div>",
+      "css": ".ds-card{padding:24px;border:1px solid hsl(var(--border));border-radius:8px;background:hsl(var(--card));color:hsl(var(--card-foreground));font:14px sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Mirai Operations",
+    "overview": "Professional minimal operating interfaces with solid charcoal surfaces and Mirai rose-red actions. Records, readable forms and actual community media lead; ornamental glass does not. Existing workflows and role boundaries remain authoritative.",
+    "keyCharacteristics": [
+      "Solid surfaces",
+      "Compact operational hierarchy",
+      "Mirai identity"
+    ],
+    "rules": [
+      {
+        "name": "Semantic Role Rule",
+        "body": "Global CSS defines visual roles and Tailwind exposes them; controls consume roles rather than hardcoded colors.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Preserve actual content, brand assets, media and QR legibility.",
+      "Retain payment, authentication and ticket security behavior."
+    ],
+    "donts": [
+      "Do not reintroduce decorative background effects or heavy glass.",
+      "Do not treat legacy specialist hardcoded styles as design-system precedents."
+    ]
+  }
+}
