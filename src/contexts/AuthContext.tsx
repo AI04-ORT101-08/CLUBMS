@@ -92,33 +92,46 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     let initialLoadDone = false;
+    let loadedUserId: string | null = null;
+
+    const finishInitialLoad = () => {
+      if (!initialLoadDone) {
+        initialLoadDone = true;
+        setLoading(false);
+      }
+    };
 
     const loadUserState = async (currentUser: User) => {
+      // Avoid re-fetching on token refresh / tab focus for the same user
+      if (loadedUserId === currentUser.id) return;
+      loadedUserId = currentUser.id;
       const ok = await checkTenantAccess(currentUser.id);
-      if (!ok) return;
+      if (!ok) { loadedUserId = null; return; }
       await Promise.all([
         fetchUserRole(currentUser.id),
         fetchUserProfile(currentUser.id),
       ]);
     };
 
-    // Set up auth state listener
+    // Set up auth state listener (no awaits inside the callback)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+      (event, session) => {
         setSession(session);
         const currentUser = session?.user ?? null;
         setUser(currentUser);
 
         if (currentUser) {
-          void loadUserState(currentUser);
-        } else {
+          if (event === 'USER_UPDATED') loadedUserId = null;
+          setTimeout(() => {
+            void loadUserState(currentUser).finally(finishInitialLoad);
+          }, 0);
+        } else if (event === 'SIGNED_OUT') {
+          loadedUserId = null;
           setUserRole(null);
           setUserProfile(null);
-        }
-
-        if (!initialLoadDone) {
-          initialLoadDone = true;
-          setLoading(false);
+          finishInitialLoad();
+        } else {
+          finishInitialLoad();
         }
       }
     );
@@ -130,15 +143,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setSession(session);
         const currentUser = session?.user ?? null;
         setUser(currentUser);
-
         if (currentUser) {
           await loadUserState(currentUser);
         }
       } finally {
-        if (!initialLoadDone) {
-          initialLoadDone = true;
-          setLoading(false);
-        }
+        finishInitialLoad();
       }
     })();
 
