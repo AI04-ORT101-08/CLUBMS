@@ -57,7 +57,7 @@ const UserManagement = () => {
           email: profile.email,
           full_name: profile.full_name,
           avatar_url: profile.avatar_url,
-          role: (userRole?.role || 'user') as UserRole,
+          role: (userRole?.role || 'external') as UserRole,
         };
       });
 
@@ -109,7 +109,10 @@ const UserManagement = () => {
         });
         if (mErr) throw mErr;
       }
-      const { error: rErr } = await supabase.from('user_roles').update({ role: 'user' }).eq('user_id', convertUser.id);
+      const { data: roleRow } = await supabase.from('user_roles').select('id').eq('user_id', convertUser.id).maybeSingle();
+      const { error: rErr } = roleRow
+        ? await supabase.from('user_roles').update({ role: 'user' }).eq('user_id', convertUser.id)
+        : await supabase.from('user_roles').insert({ user_id: convertUser.id, role: 'user' });
       if (rErr) throw rErr;
     },
     onSuccess: () => {
