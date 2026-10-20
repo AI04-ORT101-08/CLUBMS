@@ -376,6 +376,9 @@ export default function Members() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <h1 className="text-2xl sm:text-4xl font-bold text-foreground">Quản lý thành viên</h1>
           <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm">
+              <a href="/user-management">Chuyển tài khoản Mirai Space</a>
+            </Button>
             <Button onClick={handleExportExcel} variant="outline" size="sm">
               <FileSpreadsheet className="mr-2 h-4 w-4" />
               <span className="hidden sm:inline">Xuất Excel</span>
