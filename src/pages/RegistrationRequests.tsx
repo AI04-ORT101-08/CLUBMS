@@ -76,9 +76,12 @@ const RegistrationRequests = () => {
         if (error) throw error;
       }
     },
-    onSuccess: (_, { action }) => {
+    onSuccess: (data: any, { action }) => {
       queryClient.invalidateQueries({ queryKey: ["registration-requests"] });
       toast.success(action === "approve" ? "Đã phê duyệt và tạo tài khoản thành công" : "Đã từ chối yêu cầu đăng ký");
+      if (action === "approve" && data?.weakPasswordReplaced) {
+        toast.warning("Mật khẩu thành viên chọn quá yếu nên không được dùng. Hãy nhắc thành viên dùng 'Quên mật khẩu' để đặt lại.", { duration: 10000 });
+      }
       setSelectedRequest(null);
       setActionType(null);
     },
