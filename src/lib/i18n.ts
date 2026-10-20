@@ -351,6 +351,10 @@ const translations: Record<string, Record<SystemLanguage, string>> = {
   "auth.invalidCredentials": { vi: "Email hoặc mật khẩu không đúng. Mật khẩu mặc định là MSSV của bạn.", en: "Invalid email or password. Default password is your student ID.", ja: "メールまたはパスワードが正しくありません。デフォルトパスワードは学籍番号です。" },
   "auth.forgotPassword": { vi: "Quên mật khẩu?", en: "Forgot password?", ja: "パスワードを忘れた？" },
   "auth.registerClub": { vi: "Đăng ký tài khoản thành viên CLB", en: "Register for club membership", ja: "クラブメンバー登録" },
+  "auth.googleLogin": { vi: "Đăng nhập với Google", en: "Sign in with Google", ja: "Googleでログイン" },
+  "auth.googleFailed": { vi: "Đăng nhập Google thất bại", en: "Google sign-in failed", ja: "Googleログインに失敗しました" },
+  "auth.notClubMember": { vi: "Tài khoản Google này chưa là thành viên CLB", en: "This Google account is not a club member", ja: "このGoogleアカウントはクラブメンバーではありません" },
+  "auth.orDivider": { vi: "hoặc", en: "or", ja: "または" },
 
   // Register page
   "reg.title": { vi: "Đăng ký tài khoản", en: "Register Account", ja: "アカウント登録" },
