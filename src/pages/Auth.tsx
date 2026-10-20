@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { lovable } from '@/integrations/lovable/index';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,12 +20,54 @@ const Auth = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const navigate = useNavigate();
-  const { signIn } = useAuth();
+  const { signIn, signOut } = useAuth();
   const { toast } = useToast();
   const { language: lang } = useLanguage();
   const T = (key: string) => t(key, lang);
+
+  // Sau khi quay lại từ Google OAuth, kiểm tra vai trò rồi điều hướng
+  useEffect(() => {
+    let cancelled = false;
+    const checkOAuthReturn = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session || cancelled) return;
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || cancelled) return;
+      const { data: roleRow } = await supabase.from('user_roles').select('role').eq('user_id', user.id).maybeSingle();
+      const role = roleRow?.role as string | undefined;
+      if (!role || role === 'external') {
+        await signOut();
+        if (!cancelled) {
+          toast({ title: T('auth.googleFailed'), description: T('auth.notClubMember'), variant: 'destructive' });
+        }
+        return;
+      }
+      if (!cancelled) {
+        toast({ title: T('auth.loginSuccess'), description: T('auth.welcomeBack') });
+        navigate('/admin', { replace: true });
+      }
+    };
+    checkOAuthReturn();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleGoogleSignIn = async () => {
+    setGoogleLoading(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth('google', {
+        redirect_uri: window.location.origin + '/auth',
+      });
+      if (result.error) throw result.error;
+    } catch (err: any) {
+      toast({ title: T('auth.googleFailed'), description: err.message, variant: 'destructive' });
+      setGoogleLoading(false);
+    }
+  };
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
