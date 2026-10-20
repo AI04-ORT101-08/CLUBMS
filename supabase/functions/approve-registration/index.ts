@@ -83,15 +83,27 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
+    const isWeak = (e: any) => e && (e.code === 'weak_password' || /weak|easy to guess|pwned/i.test(e.message || ''));
+    const randomPassword = () => crypto.randomUUID() + 'Aa1!' + crypto.randomUUID().slice(0, 8);
+    let weakPasswordReplaced = false;
+
     // Create auth user
-    const { data: newUser, error: createUserError } = await supabaseAdmin.auth.admin.createUser({
+    let { data: newUser, error: createUserError } = await supabaseAdmin.auth.admin.createUser({
       email: request.email,
       password: request.password_hash,
       email_confirm: true,
-      user_metadata: {
-        full_name: request.full_name,
-      },
+      user_metadata: { full_name: request.full_name },
     });
+
+    if (createUserError && isWeak(createUserError)) {
+      weakPasswordReplaced = true;
+      ({ data: newUser, error: createUserError } = await supabaseAdmin.auth.admin.createUser({
+        email: request.email,
+        password: randomPassword(),
+        email_confirm: true,
+        user_metadata: { full_name: request.full_name },
+      }));
+    }
 
     let authUserId: string | null = newUser?.user?.id ?? null;
 
@@ -105,7 +117,6 @@ Deno.serve(async (req) => {
           { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
-      // Look up existing user by email
       let foundId: string | null = null;
       for (let page = 1; page <= 20 && !foundId; page++) {
         const { data: list, error: listErr } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
@@ -121,12 +132,19 @@ Deno.serve(async (req) => {
         );
       }
       authUserId = foundId;
-      // Reset password to the requested one so the member can log in
-      await supabaseAdmin.auth.admin.updateUserById(foundId, {
+      const { error: updErr } = await supabaseAdmin.auth.admin.updateUserById(foundId, {
         password: request.password_hash,
         email_confirm: true,
         user_metadata: { full_name: request.full_name },
       });
+      if (updErr && isWeak(updErr)) {
+        // Keep the existing password; just confirm the account
+        weakPasswordReplaced = true;
+        await supabaseAdmin.auth.admin.updateUserById(foundId, {
+          email_confirm: true,
+          user_metadata: { full_name: request.full_name },
+        });
+      }
     }
 
     // Add member to members table
@@ -178,7 +196,8 @@ Deno.serve(async (req) => {
       JSON.stringify({ 
         success: true, 
         message: 'Account created successfully',
-        userId: authUserId
+        userId: authUserId,
+        weakPasswordReplaced
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
