@@ -16,7 +16,13 @@ import {
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 import { FancySpinner } from "@/components/FancySpinner";
-type UserRole = 'superadmin' | 'admin' | 'department_leader' | 'user';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { UserCheck } from "lucide-react";
+type UserRole = 'superadmin' | 'admin' | 'department_leader' | 'user' | 'external';
+const DEPARTMENTS = ["nhân sự", "media", "content", "tài chính", "design"] as const;
 
 interface UserWithRole {
   id: string;
@@ -78,6 +84,42 @@ const UserManagement = () => {
     },
   });
 
+  const [convertUser, setConvertUser] = useState<UserWithRole | null>(null);
+  const [form, setForm] = useState({ name: "", mssv: "", phone: "", department: "" });
+
+  const openConvert = (u: UserWithRole) => {
+    setConvertUser(u);
+    setForm({ name: u.full_name || "", mssv: "", phone: "", department: "" });
+  };
+
+  const convertMutation = useMutation({
+    mutationFn: async () => {
+      if (!convertUser) return;
+      const name = form.name.trim();
+      const mssv = form.mssv.trim().toUpperCase();
+      if (!name || !mssv || !form.department) throw new Error("Vui lòng nhập họ tên, MSSV và chọn ban");
+      if (/[0-9!@#$%^&*()_+=\[\]{};:"\\|,.<>/?~`]/.test(name)) throw new Error("Họ tên không được chứa số hoặc ký tự đặc biệt");
+      const phone = form.phone.trim();
+      if (phone && !/^0\d{9}$/.test(phone)) throw new Error("Số điện thoại phải gồm 10 số, bắt đầu bằng 0");
+
+      const { data: existing } = await supabase.from('members').select('id').ilike('email', convertUser.email).maybeSingle();
+      if (!existing) {
+        const { error: mErr } = await supabase.from('members').insert({
+          name, mssv, email: convertUser.email, phone: phone || null, department: form.department as any,
+        });
+        if (mErr) throw mErr;
+      }
+      const { error: rErr } = await supabase.from('user_roles').update({ role: 'user' }).eq('user_id', convertUser.id);
+      if (rErr) throw rErr;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users-with-roles'] });
+      toast.success('Đã chuyển thành tài khoản thành viên CLB');
+      setConvertUser(null);
+    },
+    onError: (e: any) => toast.error(e.message || 'Không thể chuyển đổi tài khoản'),
+  });
+
   const handleRoleChange = (userId: string, newRole: string) => {
     updateRoleMutation.mutate({ userId, newRole: newRole as UserRole });
   };
@@ -131,7 +173,15 @@ const UserManagement = () => {
                       <p className="text-xs sm:text-sm text-muted-foreground truncate">
                         {user.email}
                       </p>
+                      {user.role === 'external' && (
+                        <Badge variant="secondary" className="mt-1">Tài khoản Mirai Space</Badge>
+                      )}
                     </div>
+                    {user.role === 'external' && (
+                      <Button size="sm" variant="outline" onClick={() => openConvert(user)}>
+                        <UserCheck className="h-4 w-4 mr-1" /> Chuyển thành thành viên CLB
+                      </Button>
+                    )}
                     <div className="w-full sm:w-52">
                       <label className="text-xs font-medium text-muted-foreground mb-1 block sm:hidden">
                         Quyền:
@@ -145,6 +195,9 @@ const UserManagement = () => {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
+                          <SelectItem value="external" disabled={user.role !== 'external'}>
+                            <span className="font-medium">🌐 Mirai Space</span>
+                          </SelectItem>
                           <SelectItem value="user">
                             <span className="font-medium">👤 Thành viên</span>
                           </SelectItem>
@@ -176,6 +229,36 @@ const UserManagement = () => {
             <li>• <strong>Super Admin:</strong> Quyền cao nhất, quản lý mã đăng ký và đồng bộ tài khoản</li>
           </ul>
         </div>
+        <Dialog open={!!convertUser} onOpenChange={(o) => !o && setConvertUser(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Chuyển thành thành viên CLB</DialogTitle>
+              <DialogDescription>
+                {convertUser?.email} sẽ được thêm vào danh sách thành viên và có quyền Thành viên. Tài khoản Mirai Space vẫn giữ nguyên.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3">
+              <div><Label>Họ tên</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div><Label>MSSV</Label><Input value={form.mssv} onChange={(e) => setForm({ ...form, mssv: e.target.value })} placeholder="VD: SE123456" /></div>
+              <div><Label>Số điện thoại (không bắt buộc)</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+              <div>
+                <Label>Ban</Label>
+                <Select value={form.department} onValueChange={(v) => setForm({ ...form, department: v })}>
+                  <SelectTrigger><SelectValue placeholder="Chọn ban" /></SelectTrigger>
+                  <SelectContent>
+                    {DEPARTMENTS.map((d) => <SelectItem key={d} value={d} className="capitalize">{d}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setConvertUser(null)}>Hủy</Button>
+              <Button onClick={() => convertMutation.mutate()} disabled={convertMutation.isPending}>
+                {convertMutation.isPending && <FancySpinner className="h-4 w-4 mr-2" />}Xác nhận
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </main>
     </div>
   );
