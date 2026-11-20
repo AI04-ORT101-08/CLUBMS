@@ -2,7 +2,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import SpaceDisabledGate from "./components/SpaceDisabledGate";
 import { AuthProvider } from "./contexts/AuthContext";
 import { BackgroundPaymentProvider } from "./contexts/BackgroundPaymentContext";
 import { ThemeProvider } from "./components/ThemeProvider";
@@ -57,8 +58,6 @@ import GoogleSheets from "./pages/GoogleSheets";
 import Shopping from "./pages/Shopping";
 import Register from "./pages/Register";
 import RegistrationRequests from "./pages/RegistrationRequests";
-import Speakers from "./pages/Speakers";
-import SpeakerDisplay from "./pages/SpeakerDisplay";
 import TicketView from "./pages/TicketView";
 import CheckTicket from "./pages/CheckTicket";
 import MiraiSpace from "./pages/MiraiSpace";
@@ -68,7 +67,6 @@ import SpaceBuyTicketsPage from "./pages/SpaceBuyTicketsPage";
 import SpaceMyTicketsPage from "./pages/SpaceMyTicketsPage";
 import BugReports from "./pages/BugReports";
 import BugReportDetail from "./pages/BugReportDetail";
-import SpeakerAdmin from "./pages/SpeakerAdmin";
 import Donate from "./pages/Donate";
 import Discord from "./pages/Discord";
 import DiscordAuth from "./pages/DiscordAuth";
@@ -124,28 +122,28 @@ const AnimatedRoutes = () => {
         <Route path="/google-sheets" element={<ProtectedRoute requireAdmin><P><GoogleSheets /></P></ProtectedRoute>} />
         <Route path="/shopping" element={<ProtectedRoute><P><Shopping /></P></ProtectedRoute>} />
         <Route path="/registration-requests" element={<ProtectedRoute requireAdmin><P><RegistrationRequests /></P></ProtectedRoute>} />
-        <Route path="/speaker" element={<P><Speakers /></P>} />
-        <Route path="/speaker/:id" element={<P><SpeakerDisplay /></P>} />
+        <Route path="/speaker" element={<Navigate to="/" replace />} />
+        <Route path="/speaker/:id" element={<Navigate to="/" replace />} />
         <Route path="/ticket-view/:ticketId" element={<TicketView />} />
         <Route path="/check-ticket" element={<P><CheckTicket /></P>} />
-        <Route path="/space" element={<P><MiraiSpace /></P>} />
-        <Route path="/space/auth" element={<P><SpaceAuth /></P>} />
-        <Route path="/space/profile/:userId" element={<P><SpaceProfile /></P>} />
-        <Route path="/space/profile" element={<P><SpaceProfile /></P>} />
-        <Route path="/space/buy-tickets" element={<P><SpaceBuyTicketsPage /></P>} />
-        <Route path="/space/my-tickets" element={<P><SpaceMyTicketsPage /></P>} />
-        <Route path="/space/quiz" element={<P><SpaceQuiz /></P>} />
-        <Route path="/space/stamps" element={<P><SpaceStamps /></P>} />
-        <Route path="/space/stamps/scan" element={<P><StampScanner /></P>} />
-        <Route path="/admin/quiz" element={<ProtectedRoute requireAdmin><P><QuizAdmin /></P></ProtectedRoute>} />
-        <Route path="/admin/stamps" element={<ProtectedRoute requireAdmin><P><StampAdmin /></P></ProtectedRoute>} />
-        <Route path="/admin/stamps/:campaignId" element={<ProtectedRoute requireAdmin><P><StampCampaignDetail /></P></ProtectedRoute>} />
+        <Route path="/space" element={<SpaceDisabledGate><P><MiraiSpace /></P></SpaceDisabledGate>} />
+        <Route path="/space/auth" element={<SpaceDisabledGate><P><SpaceAuth /></P></SpaceDisabledGate>} />
+        <Route path="/space/profile/:userId" element={<SpaceDisabledGate><P><SpaceProfile /></P></SpaceDisabledGate>} />
+        <Route path="/space/profile" element={<SpaceDisabledGate><P><SpaceProfile /></P></SpaceDisabledGate>} />
+        <Route path="/space/buy-tickets" element={<SpaceDisabledGate><P><SpaceBuyTicketsPage /></P></SpaceDisabledGate>} />
+        <Route path="/space/my-tickets" element={<SpaceDisabledGate><P><SpaceMyTicketsPage /></P></SpaceDisabledGate>} />
+        <Route path="/space/quiz" element={<SpaceDisabledGate><P><SpaceQuiz /></P></SpaceDisabledGate>} />
+        <Route path="/space/stamps" element={<SpaceDisabledGate><P><SpaceStamps /></P></SpaceDisabledGate>} />
+        <Route path="/space/stamps/scan" element={<SpaceDisabledGate><P><StampScanner /></P></SpaceDisabledGate>} />
+        <Route path="/admin/quiz" element={<SpaceDisabledGate><ProtectedRoute requireAdmin><P><QuizAdmin /></P></ProtectedRoute></SpaceDisabledGate>} />
+        <Route path="/admin/stamps" element={<SpaceDisabledGate><ProtectedRoute requireAdmin><P><StampAdmin /></P></ProtectedRoute></SpaceDisabledGate>} />
+        <Route path="/admin/stamps/:campaignId" element={<SpaceDisabledGate><ProtectedRoute requireAdmin><P><StampCampaignDetail /></P></ProtectedRoute></SpaceDisabledGate>} />
         <Route path="/admin/club-email" element={<ProtectedRoute requireAdmin><P><ClubEmail /></P></ProtectedRoute>} />
         <Route path="/admin/tenants" element={<ProtectedRoute requireSuperAdmin><P><TenantManagement /></P></ProtectedRoute>} />
         <Route path="/tenant" element={<ProtectedRoute requireTenantAdmin><P><TenantAdmin /></P></ProtectedRoute>} />
         <Route path="/bug-reports" element={<ProtectedRoute requireAdmin><P><BugReports /></P></ProtectedRoute>} />
         <Route path="/bug-reports/:id" element={<ProtectedRoute requireAdmin><P><BugReportDetail /></P></ProtectedRoute>} />
-        <Route path="/speaker-admin" element={<ProtectedRoute requireAdmin><P><SpeakerAdmin /></P></ProtectedRoute>} />
+        <Route path="/speaker-admin" element={<Navigate to="/admin" replace />} />
         <Route path="/donate" element={<P><Donate /></P>} />
         <Route path="/discord" element={<P><Discord /></P>} />
         <Route path="/auth/discord" element={<P><DiscordAuth /></P>} />

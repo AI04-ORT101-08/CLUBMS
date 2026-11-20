@@ -5,7 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
-import { Palette } from "lucide-react";
+import { Palette, Sparkles } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { useMiraiSpaceEnabled } from "@/hooks/useFeatureFlag";
 
 type SystemTheme = "default" | "christmas" | "f1";
 
@@ -65,6 +67,8 @@ const SystemSettings = () => {
         <p className="text-muted-foreground">Quản lý giao diện cho toàn bộ hệ thống</p>
       </div>
 
+      <SpaceToggleCard />
+
       {/* Theme Settings */}
       <Card>
         <CardHeader>
@@ -122,6 +126,26 @@ const SystemSettings = () => {
         </CardContent>
       </Card>
     </div>
+  );
+};
+
+const SpaceToggleCard = () => {
+  const { enabled, isLoading, setEnabled, isSaving } = useMiraiSpaceEnabled();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><Sparkles className="h-5 w-5" />MiraiSpace</CardTitle>
+        <CardDescription>Tắt để ẩn toàn bộ MiraiSpace (mạng xã hội, Quiz, Stamp). Dữ liệu vẫn được giữ nguyên.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex items-center justify-between gap-4">
+        <Label htmlFor="space-toggle" className="text-base">{enabled ? "Đang bật" : "Đang tắt"}</Label>
+        <Switch id="space-toggle" checked={enabled} disabled={isLoading || isSaving}
+          onCheckedChange={async (v) => {
+            try { await setEnabled(v); toast.success(v ? "Đã bật MiraiSpace" : "Đã tắt MiraiSpace"); }
+            catch (e: any) { toast.error("Không lưu được: " + (e?.message ?? "lỗi không rõ")); }
+          }} />
+      </CardContent>
+    </Card>
   );
 };
 

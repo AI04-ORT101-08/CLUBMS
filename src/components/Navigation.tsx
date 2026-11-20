@@ -1,3 +1,4 @@
+import { useMiraiSpaceEnabled } from "@/hooks/useFeatureFlag";
 import { useState, useEffect } from "react";
 import { NavLink } from "./NavLink";
 import {
@@ -128,6 +129,7 @@ const MaintenanceToggleItem = ({ onSignOut }: { onSignOut: () => Promise<void> }
 };
 
 const Navigation = () => {
+  const { enabled: spaceEnabled } = useMiraiSpaceEnabled();
   const { user, userProfile, signOut, refreshProfile, isSuperAdmin, isAdmin, isDepartmentLeader, userRole } = useAuth();
   const navigate = useNavigate();
 
@@ -246,10 +248,12 @@ const Navigation = () => {
             <Globe className="mr-2 h-4 w-4" />
             Trang Chủ
           </DropdownMenuItem> */}
-          <DropdownMenuItem onClick={() => navigate("/space")}>
-            <Users className="mr-2 h-4 w-4" />
-            MiraiSpace
-          </DropdownMenuItem>
+          {spaceEnabled && (
+            <DropdownMenuItem onClick={() => navigate("/space")}>
+              <Users className="mr-2 h-4 w-4" />
+              MiraiSpace
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => navigate("/tickets")}>
             <Ticket className="mr-2 h-4 w-4" />
             Vé của tôi
@@ -321,12 +325,14 @@ const Navigation = () => {
                             Trang Chủ
                           </Button>
                         </DrawerClose>
-                        <DrawerClose asChild>
-                          <Button variant="ghost" className="justify-start w-full" onClick={() => navigate("/space")}>
-                            <Users className="mr-2 h-4 w-4" />
-                            MiraiSpace
-                          </Button>
-                        </DrawerClose>
+                        {spaceEnabled && (
+                          <DrawerClose asChild>
+                            <Button variant="ghost" className="justify-start w-full" onClick={() => navigate("/space")}>
+                              <Users className="mr-2 h-4 w-4" />
+                              MiraiSpace
+                            </Button>
+                          </DrawerClose>
+                        )}
                         <div className="border-t border-border my-2" />
                         <AvatarUploadDialog
                           currentAvatarUrl={userProfile?.avatar_url}

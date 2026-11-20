@@ -1,3 +1,4 @@
+import { useMiraiSpaceEnabled } from "@/hooks/useFeatureFlag";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   Users, UserCog, UserPlus, Calendar, FileSpreadsheet,
@@ -37,29 +38,38 @@ const AdminSidebar = ({
   const location = useLocation();
   const { state, toggleSidebar } = useSidebar();
   const collapsed = state === "collapsed";
+  const { enabled: spaceEnabled } = useMiraiSpaceEnabled();
 
   const isActive = (path: string) => location.pathname === path;
 
-  const managementItems = [
-    { label: 'Thành viên', icon: Users, path: '/members', color: 'text-muted-foreground' },
-    { label: 'Phân quyền', icon: UserCog, path: '/user-management', color: 'text-muted-foreground' },
-    { label: 'Đăng ký', icon: UserPlus, path: '/registration-requests', color: 'text-muted-foreground', badge: pendingRegistrations },
-    { label: 'Sự kiện', icon: Calendar, path: '/events', color: 'text-muted-foreground' },
-    
-    { label: 'Google Sheets', icon: FileSpreadsheet, path: '/google-sheets', color: 'text-muted-foreground' },
-    { label: 'Speaker', icon: Volume2, path: '/speaker-admin', color: 'text-muted-foreground' },
-    { label: 'Discord', icon: Bot, path: '/discord', color: 'text-muted-foreground' },
-    { label: 'Quiz', icon: Gamepad2, path: '/admin/quiz', color: 'text-muted-foreground' },
-    { label: 'Stamp Collect', icon: Stamp, path: '/admin/stamps', color: 'text-muted-foreground' },
-    { label: 'Email nội bộ', icon: Mail, path: '/admin/club-email', color: 'text-muted-foreground' },
-    { label: 'Khách hàng', icon: Building2, path: '/admin/tenants', color: 'text-muted-foreground' },
-  ];
-
-  const systemItems = [
-    { label: 'Cài đặt', icon: Settings, path: '/system-settings', color: 'text-primary' },
-    { label: 'Báo lỗi', icon: Bug, path: '/bug-reports', color: 'text-muted-foreground', badge: pendingBugCount },
-    { label: 'MiraiSpace', icon: Sparkles, action: onOpenSpaceMod, color: 'text-muted-foreground' },
-    { label: 'Quét nền', icon: Radio, action: onOpenBgPayments, color: 'text-muted-foreground', badge: pendingCount },
+  type Item = { label: string; icon: any; path?: string; action?: () => void; color: string; badge?: number };
+  const groups: { title: string; items: Item[] }[] = [
+    { title: 'Sự kiện', items: [
+      { label: 'Sự kiện & vé', icon: Calendar, path: '/events', color: 'text-muted-foreground' },
+      { label: 'Quét thanh toán', icon: Radio, action: onOpenBgPayments, color: 'text-muted-foreground', badge: pendingCount },
+    ]},
+    { title: 'Thành viên', items: [
+      { label: 'Danh sách', icon: Users, path: '/members', color: 'text-muted-foreground' },
+      { label: 'Duyệt đăng ký', icon: UserPlus, path: '/registration-requests', color: 'text-muted-foreground', badge: pendingRegistrations },
+      { label: 'Tài khoản & quyền', icon: UserCog, path: '/user-management', color: 'text-muted-foreground' },
+    ]},
+    { title: 'Tài chính & dữ liệu', items: [
+      { label: 'Google Sheets', icon: FileSpreadsheet, path: '/google-sheets', color: 'text-muted-foreground' },
+    ]},
+    { title: 'Liên lạc', items: [
+      { label: 'Email nội bộ', icon: Mail, path: '/admin/club-email', color: 'text-muted-foreground' },
+      { label: 'Discord', icon: Bot, path: '/discord', color: 'text-muted-foreground' },
+    ]},
+    { title: 'Hệ thống', items: [
+      { label: 'Cài đặt', icon: Settings, path: '/system-settings', color: 'text-muted-foreground' },
+      { label: 'Báo lỗi', icon: Bug, path: '/bug-reports', color: 'text-muted-foreground', badge: pendingBugCount },
+      { label: 'Khách hàng', icon: Building2, path: '/admin/tenants', color: 'text-muted-foreground' },
+      ...(spaceEnabled ? [
+        { label: 'MiraiSpace', icon: Sparkles, action: onOpenSpaceMod, color: 'text-muted-foreground' },
+        { label: 'Quiz', icon: Gamepad2, path: '/admin/quiz', color: 'text-muted-foreground' },
+        { label: 'Stamp Collect', icon: Stamp, path: '/admin/stamps', color: 'text-muted-foreground' },
+      ] : []),
+    ]},
   ];
 
   return (
@@ -81,71 +91,36 @@ const AdminSidebar = ({
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] uppercase  text-muted-foreground">
-            {!collapsed ? 'Quản lý' : ''}
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {managementItems.map((item) => (
-                <SidebarMenuItem key={item.label}>
-                  <SidebarMenuButton
-                    onClick={() => navigate(item.path)}
-                    isActive={isActive(item.path)}
-                    tooltip={collapsed ? item.label : undefined}
-                    className="hover:bg-sidebar-accent data-[active=true]:bg-primary/10 data-[active=true]:text-primary-light"
-                  >
-                    <item.icon className={`h-4 w-4 ${item.color} shrink-0`} />
-                    {!collapsed && (
-                      <span className="flex-1 text-sm">{item.label}</span>
-                    )}
-                    {!collapsed && item.badge && item.badge > 0 && (
-                      <Badge variant="destructive" className="h-5 min-w-5 px-1.5 text-[10px] font-bold">
-                        {item.badge}
-                      </Badge>
-                    )}
-                    {collapsed && item.badge && item.badge > 0 && (
-                      <span className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-destructive" />
-                    )}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] uppercase  text-muted-foreground">
-            {!collapsed ? 'Hệ thống' : ''}
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {systemItems.map((item) => (
-                <SidebarMenuItem key={item.label}>
-                  <SidebarMenuButton
-                    onClick={() => { if (item.action) item.action(); else if (item.path) navigate(item.path); }}
-                    isActive={item.path ? isActive(item.path) : false}
-                    tooltip={collapsed ? item.label : undefined}
-                    className="hover:bg-sidebar-accent data-[active=true]:bg-primary/10 data-[active=true]:text-primary-light"
-                  >
-                    <item.icon className={`h-4 w-4 ${item.color} shrink-0`} />
-                    {!collapsed && (
-                      <span className="flex-1 text-sm">{item.label}</span>
-                    )}
-                    {!collapsed && item.badge && item.badge > 0 && (
-                      <Badge variant="destructive" className="h-5 min-w-5 px-1.5 text-[10px] font-bold">
-                        {item.badge}
-                      </Badge>
-                    )}
-                    {collapsed && item.badge && item.badge > 0 && (
-                      <span className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-destructive" />
-                    )}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {groups.map((group) => (
+          <SidebarGroup key={group.title}>
+            <SidebarGroupLabel className="text-[11px] font-medium text-muted-foreground">
+              {!collapsed ? group.title : ''}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.label}>
+                    <SidebarMenuButton
+                      onClick={() => { if (item.action) item.action(); else if (item.path) navigate(item.path); }}
+                      isActive={item.path ? isActive(item.path) : false}
+                      tooltip={collapsed ? item.label : undefined}
+                      className="hover:bg-sidebar-accent data-[active=true]:bg-primary/10 data-[active=true]:text-primary-light"
+                    >
+                      <item.icon className={`h-4 w-4 ${item.color} shrink-0`} />
+                      {!collapsed && <span className="flex-1 text-sm">{item.label}</span>}
+                      {!collapsed && !!item.badge && item.badge > 0 && (
+                        <Badge variant="destructive" className="h-5 min-w-5 px-1.5 text-[10px] font-bold">{item.badge}</Badge>
+                      )}
+                      {collapsed && !!item.badge && item.badge > 0 && (
+                        <span className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-destructive" />
+                      )}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
 
         {/* Back to homepage */}
         <SidebarGroup>
