@@ -11,12 +11,16 @@ Website gọn, dễ hiểu: người dùng vào là biết bấm đâu. MiraiSpa
 - Quản lý Space (kiểm duyệt, Polaroid, Quiz, Stamps) ẩn khỏi menu admin khi tắt.
 - Dữ liệu, bài viết, tài khoản giữ nguyên.
 
+## 1b. Bỏ tính năng Speaker
+- Gỡ các trang Speaker (công khai + quản lý) khỏi website và menu; đường dẫn cũ về trang chủ.
+- Dữ liệu cũ giữ lại trong hệ thống, không xoá.
+
 ## 2. Trang chủ công khai mới (khách)
 Một trang duy nhất, 3 việc chính:
 - Mua vé sự kiện
 - Tra cứu vé của tôi
 - Đăng nhập thành viên CLB
-Thêm phụ: Donate, Speaker (nếu đang dùng).
+Thêm phụ: Donate.
 
 ## 3. Khu quản trị: một bố cục thống nhất
 - Thanh bên trái cố định (mobile: menu gọn), chia nhóm rõ:
