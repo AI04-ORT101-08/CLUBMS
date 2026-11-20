@@ -34,6 +34,12 @@ Thêm phụ: Donate, Speaker (nếu đang dùng).
 Theo nguyên tắc: nền đặc, chữ rõ, bảng gọn, nút chính duy nhất mỗi màn, trạng thái trống/lỗi/đang tải rõ ràng, dùng tốt trên điện thoại. Giữ màu đỏ Mirai.
 Thứ tự: Trang chủ → Đăng nhập → Tổng quan → Sự kiện/Vé/Kiosk → Thành viên → Tài chính → Còn lại (Tasks, Email, Discord, Bug reports, Tenant).
 
+## 5. Ổn định lại tính năng (sửa lỗi, không đổi cách dùng)
+- Mail quỹ CLB, trả lời bug report, gửi bug report: đang dùng bộ gửi mail cũ gây lỗi định dạng (giống lỗi mail nội bộ đã sửa). Chuyển sang bộ gửi mới, nội dung có bản HTML + bản chữ thường.
+- Rà toàn bộ các chức năng gửi mail/thanh toán/vé: thống nhất cách báo lỗi, không để màn hình trắng hay lỗi khó hiểu.
+- Rà các trang chính: kiểm tra lỗi khi tải, khi không có dữ liệu, khi mất mạng; sửa lỗi phát hiện.
+- Xử lý các cảnh báo trong mục theo dõi dự án.
+
 ## Không thay đổi
 Đăng nhập, phân quyền, thanh toán SePay, bảo mật vé (1 thiết bị, watermark), dữ liệu. Chỉ đổi giao diện + công tắc Space.
 
@@ -41,4 +47,5 @@ Thứ tự: Trang chủ → Đăng nhập → Tổng quan → Sự kiện/Vé/Ki
 - Cờ `miraispace_enabled` trong `system_settings`; hook `useFeatureFlag`; component `SpaceDisabledGate` bọc các route `/space/*`.
 - Layout mới `AdminShell` (sidebar shadcn) bọc các route Protected; config menu một file với quyền theo role.
 - `PageHeader` dùng chung; đồng bộ token trong `src/index.css`, cập nhật DESIGN.md + .impeccable/design.json.
+- `send-fund-email`, `submit-bug-report`, `reply-bug-report` bỏ denomailer, dùng nodemailer như `send-club-email`; deploy lại.
 - Kiểm tra bằng Playwright desktop + mobile sau mỗi nhóm trang.
