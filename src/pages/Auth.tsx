@@ -87,7 +87,7 @@ const Auth = () => {
         title: T('misc.error'),
         description: error.message === 'Invalid login credentials'
           ? T('auth.invalidCredentials')
-          : error.message || T('reg.genericError'),
+          : (error?.message && error.message !== '{}' ? error.message : 'Hệ thống đang quá tải, không kết nối được máy chủ. Vui lòng thử lại sau ít phút.'),
         variant: 'destructive'
       });
     } finally {
