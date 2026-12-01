@@ -122,7 +122,11 @@ const ClubFunds = () => {
     // Only do fast polling when dialog is open
     if (!isPaymentDialogOpen) return;
 
+    let inFlight = false;
+    let done = false;
     const verifyPayment = async () => {
+      if (inFlight || done) return;
+      inFlight = true;
       try {
         const { data, error } = await supabase.functions.invoke('verify-payment', {
           body: { transaction_code: currentPayment.transactionCode }
@@ -134,6 +138,7 @@ const ClubFunds = () => {
         }
 
         if (data?.verified && data.verified.length > 0) {
+          done = true;
           setPaymentVerified(true);
           setIsPaymentDialogOpen(false);
           setIsVerifying(true);
@@ -141,8 +146,8 @@ const ClubFunds = () => {
 
           // Send payment success email
           if (selectedFund && user) {
-            try {
-              await supabase.functions.invoke('send-fund-email', {
+            // Fire-and-forget: không bắt người dùng chờ gửi mail
+            supabase.functions.invoke('send-fund-email', {
                 body: {
                   type: 'payment_success',
                   fundId: selectedFund.id,
@@ -150,10 +155,7 @@ const ClubFunds = () => {
                   recipientName: user.user_metadata?.full_name || user.email,
                   paymentAmount: data.verified[0].amount
                 }
-              });
-            } catch (emailError) {
-              console.error('Error sending payment success email:', emailError);
-            }
+            }).catch((emailError) => console.error('Error sending payment success email:', emailError));
           }
           
           setTimeout(() => {
@@ -165,17 +167,20 @@ const ClubFunds = () => {
               description: `Đã xác nhận thanh toán ${data.verified[0].amount.toLocaleString('vi-VN')}đ`,
             });
             queryClient.invalidateQueries({ queryKey: ['club-funds'] });
-          }, 5000);
+            queryClient.invalidateQueries({ queryKey: ['user-fund-payments'] });
+          }, 1200);
         }
       } catch (error) {
         console.error('Error verifying payment:', error);
+      } finally {
+        inFlight = false;
       }
     };
 
     verifyPayment();
     const interval = setInterval(verifyPayment, 3000);
 
-    return () => clearInterval(interval);
+    return () => { done = true; clearInterval(interval); };
   }, [isPaymentDialogOpen, currentPayment, paymentVerified, toast, queryClient, registerPayment, markActive, markInactive, removePayment, selectedFund, user]);
 
   const formatTime = (seconds: number) => {

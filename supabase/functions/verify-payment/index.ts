@@ -85,8 +85,6 @@ Deno.serve(async (req) => {
 
     console.log('Found pending payment:', pendingPayment.id);
 
-    console.log('Found pending payment:', pendingPayment.id);
-
     // Call SePay API
     const sepayApiToken = Deno.env.get('SEPAY_API_TOKEN');
     if (!sepayApiToken) {
@@ -94,7 +92,7 @@ Deno.serve(async (req) => {
     }
 
     console.log('Calling SePay API...');
-    const sepayResponse = await fetch('https://my.sepay.vn/userapi/transactions/list', {
+    const sepayResponse = await fetch('https://my.sepay.vn/userapi/transactions/list?limit=50', {
       headers: {
         'Authorization': `Bearer ${sepayApiToken}`,
       },
