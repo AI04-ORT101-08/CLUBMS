@@ -85,13 +85,9 @@ export default function MyDepartment() {
 
         // Fetch department leaders
         const profileIds = profiles?.map(p => p.id) || [];
-        const { data: roles } = await supabase
-          .from('user_roles')
-          .select('user_id, role')
-          .in('user_id', profileIds)
-          .eq('role', 'department_leader');
+        const { data: leaders } = await (supabase as any).rpc('department_leader_ids', { _user_ids: profileIds });
 
-        const leaderIds = new Set(roles?.map(r => r.user_id) || []);
+        const leaderIds = new Set<string>(((leaders as string[] | null) || []));
         profiles?.forEach(p => {
           if (leaderIds.has(p.id)) {
             leadersMap[p.email.toLowerCase()] = true;

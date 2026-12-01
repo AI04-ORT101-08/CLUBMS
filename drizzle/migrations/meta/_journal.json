@@ -8,6 +8,20 @@
       "when": 1792508118741,
       "tag": "0000_admins_insert_member_role",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796135587548,
+      "tag": "0001_tighten_roles_logs_storage_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796135731654,
+      "tag": "0002_notifications_actor_and_leader_lookup",
+      "breakpoints": true
     }
   ]
 }
