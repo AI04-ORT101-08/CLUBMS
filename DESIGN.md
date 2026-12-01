@@ -2,35 +2,35 @@
 name: MyMirai
 description: Professional minimal club and event operations
 colors:
-  background: "hsl(240 6% 10%)"
-  foreground: "hsl(240 5% 94%)"
-  card: "hsl(240 5% 13%)"
-  popover: "hsl(240 5% 15%)"
-  primary: "hsl(350 76% 55%)"
+  background: "hsl(36 100% 98%)"
+  foreground: "hsl(22 15% 15%)"
+  card: "hsl(0 0% 100%)"
+  popover: "hsl(0 0% 100%)"
+  primary: "hsl(357 68% 53%)"
   primary-foreground: "hsl(0 0% 100%)"
-  secondary: "hsl(240 4% 20%)"
-  muted: "hsl(240 4% 18%)"
-  muted-foreground: "hsl(240 4% 68%)"
-  border: "hsl(240 4% 25%)"
-  ring: "hsl(350 85% 74%)"
-  success: "hsl(151 54% 63%)"
-  warning: "hsl(40 86% 67%)"
-  info: "hsl(207 80% 73%)"
-  accent: "hsl(240 4% 22%)"
-  accent-foreground: "hsl(240 5% 96%)"
-  destructive: "hsl(0 72% 53%)"
+  secondary: "hsl(36 43% 93%)"
+  muted: "hsl(36 40% 94%)"
+  muted-foreground: "hsl(25 10% 40%)"
+  border: "hsl(36 30% 86%)"
+  ring: "hsl(357 68% 53%)"
+  success: "hsl(152 55% 30%)"
+  warning: "hsl(32 85% 33%)"
+  info: "hsl(214 70% 42%)"
+  accent: "hsl(36 55% 91%)"
+  accent-foreground: "hsl(22 20% 20%)"
+  destructive: "hsl(0 72% 48%)"
   destructive-foreground: "hsl(0 0% 100%)"
-  input: "hsl(240 4% 31%)"
+  input: "hsl(36 25% 78%)"
 typography:
   body:
-    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontFamily: '"Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
     fontSize: "14px"
     lineHeight: 1.5
     letterSpacing: "0"
 rounded:
-  sm: "4px"
-  md: "6px"
-  lg: "8px"
+  sm: "8px"
+  md: "12px"
+  lg: "14px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -48,7 +48,7 @@ components:
     height: "40px"
 ---
 
-> 2026-12: Theme switched to bright light (forced light mode): off-white background 228 33% 97%, white cards, rose primary 347 77% 50%, Be Vietnam Pro, radius 0.875rem. `.dark` tokens kept for opt-in dark surfaces.
+> 2026-12: Theme switched to bright light (forced light mode) with the warm cream palette: cream background 36 100% 98% (#FFFBF5), white cards, warm surface 36 43% 93% (#F5EFE6), red primary 357 68% 53% (#D9363E), ink foreground 22 15% 15% (#2B2420), Be Vietnam Pro, radius 0.875rem. `.dark` tokens kept for opt-in dark surfaces.
 
 # Design System: MyMirai
 
@@ -56,7 +56,7 @@ components:
 
 **Creative North Star: "Mirai Operations"**
 
-Professional minimal operating interfaces with solid charcoal surfaces and Mirai rose-red actions. Records, readable forms and actual community media lead; ornamental glass does not. Existing workflows and role boundaries remain authoritative.
+Professional minimal operating interfaces with solid cream surfaces and Mirai red actions. Records, readable forms and actual community media lead; ornamental glass does not. Existing workflows and role boundaries remain authoritative.
 
 **Key Characteristics:**
 - Solid surfaces
@@ -69,7 +69,7 @@ Professional minimal operating interfaces with solid charcoal surfaces and Mirai
 
 ## Typography
 
-Use the existing sans-serif stack. Management headings generally range from 24–36px; body and controls use 14–16px, labels 12–14px. Numeric comparisons use tabular figures. Letter spacing is zero. Legacy specialty screens retain their current type scales pending migration.
+Use Be Vietnam Pro, which renders Vietnamese diacritics cleanly. Management headings generally range from 24–36px; body and controls use 14–16px, labels 12–14px. Numeric comparisons use tabular figures. Letter spacing is zero. Legacy specialty screens retain their current type scales pending migration.
 
 ## Layout
 
@@ -81,7 +81,7 @@ Tonal surfaces and borders establish hierarchy. Dialogs use the shared medium sh
 
 ## Shapes
 
-Shared controls use 4–8px corners. Round avatars and media-specific shapes remain intact.
+Shared controls use 8–14px corners (radius token 0.875rem). Round avatars and media-specific shapes remain intact.
 
 ## Components
 

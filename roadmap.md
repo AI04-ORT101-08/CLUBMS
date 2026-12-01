@@ -5,8 +5,10 @@
 - [x] Speaker feature removed (routes redirect, menu item gone)
 - [x] Simple home page with 3 main actions
 - [x] Fund / bug-report emails moved to fixed mailer
+- [x] Admin menu regrouped into Sự kiện / Thành viên / Tài chính & dữ liệu / Liên lạc / Hệ thống
+- [x] Warm cream + red light palette applied site-wide (DESIGN.md and design.json synced)
 
 ## Open
-- [ ] Regroup admin menu (Sự kiện / Thành viên / Tài chính / Liên lạc / Hệ thống) and shared page header
+- [ ] Shared page header for admin pages
 - [ ] Per-page UI cleanup in order: Login → Dashboard → Events/Tickets/Kiosk → Members → Finance → rest
 - [ ] Stability sweep: error/empty/loading states on main pages, monitoring findings

@@ -1,82 +1,82 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-09T03:02:02.306834+00:00",
+  "generatedAt": "2026-12-01T13:32:13.898573+00:00",
   "title": "Design System: MyMirai",
   "extensions": {
     "colorMeta": {
       "background": {
         "role": "neutral",
         "displayName": "Background",
-        "canonical": "hsl(240 6% 10%)",
+        "canonical": "hsl(36 100% 98%)",
         "tonalRamp": [
-          "hsl(240 6% 15%)",
-          "hsl(240 6% 25%)",
-          "hsl(240 6% 35%)",
-          "hsl(240 6% 45%)",
-          "hsl(240 6% 55%)",
-          "hsl(240 6% 65%)",
-          "hsl(240 6% 80%)",
-          "hsl(240 6% 95%)"
+          "hsl(36 100% 15%)",
+          "hsl(36 100% 25%)",
+          "hsl(36 100% 35%)",
+          "hsl(36 100% 45%)",
+          "hsl(36 100% 55%)",
+          "hsl(36 100% 65%)",
+          "hsl(36 100% 80%)",
+          "hsl(36 100% 95%)"
         ]
       },
       "foreground": {
         "role": "neutral",
         "displayName": "Foreground",
-        "canonical": "hsl(240 5% 94%)",
+        "canonical": "hsl(22 15% 15%)",
         "tonalRamp": [
-          "hsl(240 5% 15%)",
-          "hsl(240 5% 25%)",
-          "hsl(240 5% 35%)",
-          "hsl(240 5% 45%)",
-          "hsl(240 5% 55%)",
-          "hsl(240 5% 65%)",
-          "hsl(240 5% 80%)",
-          "hsl(240 5% 95%)"
+          "hsl(22 15% 15%)",
+          "hsl(22 15% 25%)",
+          "hsl(22 15% 35%)",
+          "hsl(22 15% 45%)",
+          "hsl(22 15% 55%)",
+          "hsl(22 15% 65%)",
+          "hsl(22 15% 80%)",
+          "hsl(22 15% 95%)"
         ]
       },
       "card": {
         "role": "neutral",
         "displayName": "Card",
-        "canonical": "hsl(240 5% 13%)",
+        "canonical": "hsl(0 0% 100%)",
         "tonalRamp": [
-          "hsl(240 5% 15%)",
-          "hsl(240 5% 25%)",
-          "hsl(240 5% 35%)",
-          "hsl(240 5% 45%)",
-          "hsl(240 5% 55%)",
-          "hsl(240 5% 65%)",
-          "hsl(240 5% 80%)",
-          "hsl(240 5% 95%)"
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 35%)",
+          "hsl(0 0% 45%)",
+          "hsl(0 0% 55%)",
+          "hsl(0 0% 65%)",
+          "hsl(0 0% 80%)",
+          "hsl(0 0% 95%)"
         ]
       },
       "popover": {
         "role": "neutral",
         "displayName": "Popover",
-        "canonical": "hsl(240 5% 15%)",
+        "canonical": "hsl(0 0% 100%)",
         "tonalRamp": [
-          "hsl(240 5% 15%)",
-          "hsl(240 5% 25%)",
-          "hsl(240 5% 35%)",
-          "hsl(240 5% 45%)",
-          "hsl(240 5% 55%)",
-          "hsl(240 5% 65%)",
-          "hsl(240 5% 80%)",
-          "hsl(240 5% 95%)"
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 35%)",
+          "hsl(0 0% 45%)",
+          "hsl(0 0% 55%)",
+          "hsl(0 0% 65%)",
+          "hsl(0 0% 80%)",
+          "hsl(0 0% 95%)"
         ]
       },
       "primary": {
         "role": "primary",
         "displayName": "Primary",
-        "canonical": "hsl(350 76% 55%)",
+        "canonical": "hsl(357 68% 53%)",
         "tonalRamp": [
-          "hsl(350 76% 15%)",
-          "hsl(350 76% 25%)",
-          "hsl(350 76% 35%)",
-          "hsl(350 76% 45%)",
-          "hsl(350 76% 55%)",
-          "hsl(350 76% 65%)",
-          "hsl(350 76% 80%)",
-          "hsl(350 76% 95%)"
+          "hsl(357 68% 15%)",
+          "hsl(357 68% 25%)",
+          "hsl(357 68% 35%)",
+          "hsl(357 68% 45%)",
+          "hsl(357 68% 55%)",
+          "hsl(357 68% 65%)",
+          "hsl(357 68% 80%)",
+          "hsl(357 68% 95%)"
         ]
       },
       "primary-foreground": {
@@ -97,157 +97,157 @@
       "secondary": {
         "role": "neutral",
         "displayName": "Secondary",
-        "canonical": "hsl(240 4% 20%)",
+        "canonical": "hsl(36 43% 93%)",
         "tonalRamp": [
-          "hsl(240 4% 15%)",
-          "hsl(240 4% 25%)",
-          "hsl(240 4% 35%)",
-          "hsl(240 4% 45%)",
-          "hsl(240 4% 55%)",
-          "hsl(240 4% 65%)",
-          "hsl(240 4% 80%)",
-          "hsl(240 4% 95%)"
+          "hsl(36 43% 15%)",
+          "hsl(36 43% 25%)",
+          "hsl(36 43% 35%)",
+          "hsl(36 43% 45%)",
+          "hsl(36 43% 55%)",
+          "hsl(36 43% 65%)",
+          "hsl(36 43% 80%)",
+          "hsl(36 43% 95%)"
         ]
       },
       "muted": {
         "role": "neutral",
         "displayName": "Muted",
-        "canonical": "hsl(240 4% 18%)",
+        "canonical": "hsl(36 40% 94%)",
         "tonalRamp": [
-          "hsl(240 4% 15%)",
-          "hsl(240 4% 25%)",
-          "hsl(240 4% 35%)",
-          "hsl(240 4% 45%)",
-          "hsl(240 4% 55%)",
-          "hsl(240 4% 65%)",
-          "hsl(240 4% 80%)",
-          "hsl(240 4% 95%)"
+          "hsl(36 40% 15%)",
+          "hsl(36 40% 25%)",
+          "hsl(36 40% 35%)",
+          "hsl(36 40% 45%)",
+          "hsl(36 40% 55%)",
+          "hsl(36 40% 65%)",
+          "hsl(36 40% 80%)",
+          "hsl(36 40% 95%)"
         ]
       },
       "muted-foreground": {
         "role": "neutral",
         "displayName": "Muted Foreground",
-        "canonical": "hsl(240 4% 68%)",
+        "canonical": "hsl(25 10% 40%)",
         "tonalRamp": [
-          "hsl(240 4% 15%)",
-          "hsl(240 4% 25%)",
-          "hsl(240 4% 35%)",
-          "hsl(240 4% 45%)",
-          "hsl(240 4% 55%)",
-          "hsl(240 4% 65%)",
-          "hsl(240 4% 80%)",
-          "hsl(240 4% 95%)"
+          "hsl(25 10% 15%)",
+          "hsl(25 10% 25%)",
+          "hsl(25 10% 35%)",
+          "hsl(25 10% 45%)",
+          "hsl(25 10% 55%)",
+          "hsl(25 10% 65%)",
+          "hsl(25 10% 80%)",
+          "hsl(25 10% 95%)"
         ]
       },
       "border": {
         "role": "functional",
         "displayName": "Border",
-        "canonical": "hsl(240 4% 25%)",
+        "canonical": "hsl(36 30% 86%)",
         "tonalRamp": [
-          "hsl(240 4% 15%)",
-          "hsl(240 4% 25%)",
-          "hsl(240 4% 35%)",
-          "hsl(240 4% 45%)",
-          "hsl(240 4% 55%)",
-          "hsl(240 4% 65%)",
-          "hsl(240 4% 80%)",
-          "hsl(240 4% 95%)"
+          "hsl(36 30% 15%)",
+          "hsl(36 30% 25%)",
+          "hsl(36 30% 35%)",
+          "hsl(36 30% 45%)",
+          "hsl(36 30% 55%)",
+          "hsl(36 30% 65%)",
+          "hsl(36 30% 80%)",
+          "hsl(36 30% 95%)"
         ]
       },
       "ring": {
         "role": "functional",
         "displayName": "Ring",
-        "canonical": "hsl(350 85% 74%)",
+        "canonical": "hsl(357 68% 53%)",
         "tonalRamp": [
-          "hsl(350 85% 15%)",
-          "hsl(350 85% 25%)",
-          "hsl(350 85% 35%)",
-          "hsl(350 85% 45%)",
-          "hsl(350 85% 55%)",
-          "hsl(350 85% 65%)",
-          "hsl(350 85% 80%)",
-          "hsl(350 85% 95%)"
+          "hsl(357 68% 15%)",
+          "hsl(357 68% 25%)",
+          "hsl(357 68% 35%)",
+          "hsl(357 68% 45%)",
+          "hsl(357 68% 55%)",
+          "hsl(357 68% 65%)",
+          "hsl(357 68% 80%)",
+          "hsl(357 68% 95%)"
         ]
       },
       "success": {
         "role": "functional",
         "displayName": "Success",
-        "canonical": "hsl(151 54% 63%)",
+        "canonical": "hsl(152 55% 30%)",
         "tonalRamp": [
-          "hsl(151 54% 15%)",
-          "hsl(151 54% 25%)",
-          "hsl(151 54% 35%)",
-          "hsl(151 54% 45%)",
-          "hsl(151 54% 55%)",
-          "hsl(151 54% 65%)",
-          "hsl(151 54% 80%)",
-          "hsl(151 54% 95%)"
+          "hsl(152 55% 15%)",
+          "hsl(152 55% 25%)",
+          "hsl(152 55% 35%)",
+          "hsl(152 55% 45%)",
+          "hsl(152 55% 55%)",
+          "hsl(152 55% 65%)",
+          "hsl(152 55% 80%)",
+          "hsl(152 55% 95%)"
         ]
       },
       "warning": {
         "role": "functional",
         "displayName": "Warning",
-        "canonical": "hsl(40 86% 67%)",
+        "canonical": "hsl(32 85% 33%)",
         "tonalRamp": [
-          "hsl(40 86% 15%)",
-          "hsl(40 86% 25%)",
-          "hsl(40 86% 35%)",
-          "hsl(40 86% 45%)",
-          "hsl(40 86% 55%)",
-          "hsl(40 86% 65%)",
-          "hsl(40 86% 80%)",
-          "hsl(40 86% 95%)"
+          "hsl(32 85% 15%)",
+          "hsl(32 85% 25%)",
+          "hsl(32 85% 35%)",
+          "hsl(32 85% 45%)",
+          "hsl(32 85% 55%)",
+          "hsl(32 85% 65%)",
+          "hsl(32 85% 80%)",
+          "hsl(32 85% 95%)"
         ]
       },
       "info": {
         "role": "functional",
         "displayName": "Info",
-        "canonical": "hsl(207 80% 73%)",
+        "canonical": "hsl(214 70% 42%)",
         "tonalRamp": [
-          "hsl(207 80% 15%)",
-          "hsl(207 80% 25%)",
-          "hsl(207 80% 35%)",
-          "hsl(207 80% 45%)",
-          "hsl(207 80% 55%)",
-          "hsl(207 80% 65%)",
-          "hsl(207 80% 80%)",
-          "hsl(207 80% 95%)"
+          "hsl(214 70% 15%)",
+          "hsl(214 70% 25%)",
+          "hsl(214 70% 35%)",
+          "hsl(214 70% 45%)",
+          "hsl(214 70% 55%)",
+          "hsl(214 70% 65%)",
+          "hsl(214 70% 80%)",
+          "hsl(214 70% 95%)"
         ]
       },
       "accent": {
         "role": "functional",
         "displayName": "Accent",
-        "canonical": "hsl(240 4% 22%)",
+        "canonical": "hsl(36 55% 91%)",
         "tonalRamp": [
-          "hsl(240 4% 15%)",
-          "hsl(240 4% 25%)",
-          "hsl(240 4% 35%)",
-          "hsl(240 4% 45%)",
-          "hsl(240 4% 55%)",
-          "hsl(240 4% 65%)",
-          "hsl(240 4% 80%)",
-          "hsl(240 4% 95%)"
+          "hsl(36 55% 15%)",
+          "hsl(36 55% 25%)",
+          "hsl(36 55% 35%)",
+          "hsl(36 55% 45%)",
+          "hsl(36 55% 55%)",
+          "hsl(36 55% 65%)",
+          "hsl(36 55% 80%)",
+          "hsl(36 55% 95%)"
         ]
       },
       "accent-foreground": {
         "role": "functional",
         "displayName": "Accent Foreground",
-        "canonical": "hsl(240 5% 96%)",
+        "canonical": "hsl(22 20% 20%)",
         "tonalRamp": [
-          "hsl(240 5% 15%)",
-          "hsl(240 5% 25%)",
-          "hsl(240 5% 35%)",
-          "hsl(240 5% 45%)",
-          "hsl(240 5% 55%)",
-          "hsl(240 5% 65%)",
-          "hsl(240 5% 80%)",
-          "hsl(240 5% 95%)"
+          "hsl(22 20% 15%)",
+          "hsl(22 20% 25%)",
+          "hsl(22 20% 35%)",
+          "hsl(22 20% 45%)",
+          "hsl(22 20% 55%)",
+          "hsl(22 20% 65%)",
+          "hsl(22 20% 80%)",
+          "hsl(22 20% 95%)"
         ]
       },
       "destructive": {
         "role": "functional",
         "displayName": "Destructive",
-        "canonical": "hsl(0 72% 53%)",
+        "canonical": "hsl(0 72% 48%)",
         "tonalRamp": [
           "hsl(0 72% 15%)",
           "hsl(0 72% 25%)",
@@ -277,16 +277,16 @@
       "input": {
         "role": "functional",
         "displayName": "Input",
-        "canonical": "hsl(240 4% 31%)",
+        "canonical": "hsl(36 25% 78%)",
         "tonalRamp": [
-          "hsl(240 4% 15%)",
-          "hsl(240 4% 25%)",
-          "hsl(240 4% 35%)",
-          "hsl(240 4% 45%)",
-          "hsl(240 4% 55%)",
-          "hsl(240 4% 65%)",
-          "hsl(240 4% 80%)",
-          "hsl(240 4% 95%)"
+          "hsl(36 25% 15%)",
+          "hsl(36 25% 25%)",
+          "hsl(36 25% 35%)",
+          "hsl(36 25% 45%)",
+          "hsl(36 25% 55%)",
+          "hsl(36 25% 65%)",
+          "hsl(36 25% 80%)",
+          "hsl(36 25% 95%)"
         ]
       }
     },
@@ -374,7 +374,7 @@
   ],
   "narrative": {
     "northStar": "Mirai Operations",
-    "overview": "Professional minimal operating interfaces with solid charcoal surfaces and Mirai rose-red actions. Records, readable forms and actual community media lead; ornamental glass does not. Existing workflows and role boundaries remain authoritative.",
+    "overview": "Professional minimal operating interfaces with solid cream surfaces and Mirai red actions. Records, readable forms and actual community media lead; ornamental glass does not. Existing workflows and role boundaries remain authoritative.",
     "keyCharacteristics": [
       "Solid surfaces",
       "Compact operational hierarchy",
