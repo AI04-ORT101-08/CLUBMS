@@ -80,7 +80,7 @@ const MaintenancePage = ({ onAccessGranted }: MaintenancePageProps) => {
       console.error("Login error:", error);
       toast({
         title: "Lỗi đăng nhập",
-        description: error.message || "Có lỗi xảy ra khi đăng nhập",
+        description: (error?.message && error.message !== '{}' ? error.message : 'Hệ thống đang quá tải, vui lòng thử lại sau ít phút.'),
         variant: "destructive",
       });
     } finally {

@@ -48,7 +48,7 @@ export const ForgotPasswordDialog = ({ open, onOpenChange }: ForgotPasswordDialo
     } catch (error: any) {
       toast({
         title: 'Lỗi',
-        description: error.message || 'Có lỗi xảy ra',
+        description: (error?.message && error.message !== '{}' ? error.message : 'Hệ thống đang quá tải, vui lòng thử lại sau ít phút.'),
         variant: 'destructive',
       });
     } finally {
