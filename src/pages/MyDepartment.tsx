@@ -133,7 +133,7 @@ export default function MyDepartment() {
       <Navigation />
       <main className="container mx-auto px-4 py-8">
         <div className="mb-6 sm:mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-2 text-foreground">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-2 text-foreground">
             Thành viên ban {department}
           </h1>
           <p className="text-sm sm:text-base text-muted-foreground">
@@ -143,7 +143,7 @@ export default function MyDepartment() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {members.map((member) => (
-            <Card key={member.id} className="border-primary/20 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-medium)] transition-shadow">
+            <Card key={member.id} className="border-primary/20 shadow-[var(--shadow-soft)] transition-colors hover:border-input">
               <CardHeader>
                 <div className="flex items-center gap-4">
                   <Avatar className="h-16 w-16">

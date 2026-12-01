@@ -15,6 +15,6 @@
 
 ## Light & intuitive UI pass (2026-12-01)
 - [x] Lighter page transitions and visual weight site-wide
-- [ ] Public pages (home, buy ticket, check ticket, login)
-- [ ] Admin overview, sidebar, shared page header
-- [ ] Club member pages, members list, registration approval, funds
+- [x] Public pages (home, buy ticket, check ticket, login)
+- [x] Admin overview, sidebar, shared page header
+- [x] Club member pages, members list, registration approval, funds

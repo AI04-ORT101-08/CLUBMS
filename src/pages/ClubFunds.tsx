@@ -427,7 +427,7 @@ const ClubFunds = () => {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-6 sm:mb-8">
             <img src={miraiLogo} alt="Mirai JC" className="h-16 w-16 sm:h-24 sm:w-24 mx-auto mb-3 sm:mb-4 rounded-full object-cover shadow-[var(--shadow-medium)]" />
-            <h1 className="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-2 text-foreground">
               Quỹ CLB
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground">Danh sách các quỹ đóng góp cho câu lạc bộ</p>
@@ -448,7 +448,7 @@ const ClubFunds = () => {
                 {canManageFunds && (
                   <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                     <DialogTrigger asChild>
-                      <Button className="bg-gradient-to-r from-primary to-primary-light hover:opacity-90">
+                      <Button>
                         <Plus className="mr-2 h-4 w-4" />
                         Tạo quỹ mới
                       </Button>
@@ -559,7 +559,7 @@ const ClubFunds = () => {
                         <Button
                           onClick={handleCreateFund}
                           disabled={createFundMutation.isPending}
-                          className="bg-gradient-to-r from-primary to-primary-light"
+                         
                         >
                           {createFundMutation.isPending ? "Đang tạo..." : "Tạo quỹ"}
                         </Button>
@@ -821,7 +821,7 @@ const ClubFunds = () => {
                         </Button>
                         <Button
                           onClick={handlePayment}
-                          className="bg-gradient-to-r from-primary to-primary-light"
+                         
                         >
                           <CreditCard className="mr-2 h-4 w-4" />
                           Đã thanh toán
@@ -927,7 +927,7 @@ const ClubFunds = () => {
                   </Button>
                   <Button
                     onClick={handlePayment}
-                    className="bg-gradient-to-r from-primary to-primary-light"
+                   
                   >
                     <CreditCard className="mr-2 h-4 w-4" />
                     Đã thanh toán

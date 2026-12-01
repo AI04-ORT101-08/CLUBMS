@@ -1,6 +1,7 @@
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle, Bug, Sparkles, X, Search, ArrowUpRight, Clock, PanelLeft, ChevronDown } from "lucide-react";
+import { Users, TrendingUp, Wallet, Activity, UserCog, Shield, Settings, Calendar, Monitor, FileSpreadsheet, UserPlus, Volume2, Radio, Gamepad2, CheckCircle, Bug, Sparkles, X, Search, ArrowUpRight, Clock, PanelLeft, ChevronDown, CreditCard } from "lucide-react";
+import { useMiraiSpaceEnabled } from "@/hooks/useFeatureFlag";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -19,6 +20,7 @@ import AdminSidebar from "@/components/AdminSidebar";
 import { FancySpinner } from "@/components/FancySpinner";
 const Admin = () => {
   const navigate = useNavigate();
+  const spaceEnabled = useMiraiSpaceEnabled();
   const { user, isAdmin, isSuperAdmin, userRole } = useAuth();
 
   // Tenant admins go to their own dashboard
@@ -414,16 +416,16 @@ const Admin = () => {
           {/* Quick Actions */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { label: 'Quỹ CLB', icon: Wallet, path: '/club-funds', color: 'text-emerald-400', bg: 'bg-emerald-500/15', badge: activeFundsCount },
-              { label: 'Trò chơi', icon: Gamepad2, path: '/game', color: 'text-orange-400', bg: 'bg-orange-500/15' },
-              { label: 'Vé của tôi', icon: Calendar, path: '/tickets', color: 'text-blue-400', bg: 'bg-blue-500/15' },
-              { label: 'MiraiSpace', icon: Sparkles, path: '/space', color: 'text-pink-400', bg: 'bg-pink-500/15' },
+              { label: 'Quỹ CLB', icon: Wallet, path: '/club-funds', badge: activeFundsCount },
+              { label: 'Vé của tôi', icon: Calendar, path: '/tickets' },
+              { label: 'Mua vé sự kiện', icon: CreditCard, path: '/payment' },
+              ...(spaceEnabled ? [{ label: 'MiraiSpace', icon: Sparkles, path: '/space' }] : []),
             ].map((item) => (
               <button key={item.label} onClick={() => navigate(item.path)} className="text-left group">
-                <Card className="border-border hover:border-primary/30 transition-all duration-300 group-hover:shadow-[var(--shadow-glow)] h-full">
+                <Card className="h-full transition-colors hover:border-primary/40">
                   <CardContent className="p-4 flex flex-col items-center text-center gap-2">
-                    <div className={`h-10 w-10 rounded-lg ${item.bg} flex items-center justify-center relative`}>
-                      <item.icon className={`h-5 w-5 ${item.color}`} />
+                    <div className="h-10 w-10 rounded-lg bg-primary-light flex items-center justify-center relative">
+                      <item.icon className="h-5 w-5 text-primary" />
                       {item.badge && item.badge > 0 && (
                         <span className="absolute -top-1 -right-1 flex h-3 w-3">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
@@ -431,7 +433,7 @@ const Admin = () => {
                         </span>
                       )}
                     </div>
-                    <span className="text-xs font-medium text-foreground">{item.label}</span>
+                    <span className="text-sm font-medium text-foreground">{item.label}</span>
                   </CardContent>
                 </Card>
               </button>

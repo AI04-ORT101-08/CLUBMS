@@ -324,7 +324,7 @@ const ClubEmail = () => {
           <div className="pt-20 pb-20 px-4 max-w-5xl mx-auto space-y-4">
             <div className="flex items-center gap-3">
               <Mail className="h-6 w-6 text-pink-400" />
-              <h1 className="text-2xl font-bold">Email nội bộ CLB</h1>
+              <h1 className="text-2xl font-semibold tracking-tight">Email nội bộ CLB</h1>
             </div>
 
             <Tabs value={mode} onValueChange={(v) => setMode(v as "internal" | "external")}>
@@ -645,7 +645,7 @@ const ClubEmail = () => {
                   <Button
                     onClick={handleSend}
                     disabled={sending || recipientCount === 0 || !subject.trim() || !body.trim()}
-                    className="bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700"
+                   
                   >
                     {sending ? (
                       <><FancySpinner className="h-4 w-4 mr-2" /> Đang gửi...</>
@@ -657,7 +657,7 @@ const ClubEmail = () => {
 
                 {/* Loading Animation */}
                 {sending && (
-                  <div className="rounded-lg border border-pink-500/30 bg-gradient-to-r from-pink-500/10 to-rose-500/10 p-4 mt-3 animate-fade-in">
+                  <div className="rounded-lg border border-primary/20 bg-primary-light p-4 mt-3 animate-fade-in">
                     <div className="flex items-center gap-3">
                       <div className="relative">
                         <div className="h-10 w-10 rounded-full border-2 border-pink-400/30 border-t-pink-400 animate-spin" />
@@ -665,7 +665,7 @@ const ClubEmail = () => {
                       <div className="flex-1">
                         <p className="font-medium text-sm">Đang gửi {sendTotal} email...</p>
                         <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
-                          <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 animate-[slide-in-right_1.5s_ease-in-out_infinite]" style={{ animationDirection: 'alternate' }} />
+                          <div className="h-full w-1/3 rounded-full bg-primary animate-[slide-in-right_1.5s_ease-in-out_infinite]" style={{ animationDirection: 'alternate' }} />
                         </div>
                       </div>
                     </div>

@@ -56,7 +56,7 @@ const Setup = () => {
           <div className="text-center">
             <div className="flex items-center justify-center gap-2 mb-2">
               <ShieldCheck className="h-6 w-6 text-primary" />
-              <CardTitle className="text-2xl bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+              <CardTitle className="text-2xl font-semibold text-foreground">
                 Thiết lập Superadmin
               </CardTitle>
             </div>

@@ -117,7 +117,7 @@ const Register = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
           <img src={miraiLogo} alt="Mirai JC Logo" className="h-20 w-20 rounded-full object-cover mx-auto shadow-[var(--shadow-large)] mb-4" />
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             {T("reg.title")}
           </h1>
           <p className="text-muted-foreground text-sm mt-1">

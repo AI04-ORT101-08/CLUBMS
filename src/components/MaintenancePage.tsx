@@ -89,7 +89,7 @@ const MaintenancePage = ({ onAccessGranted }: MaintenancePageProps) => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-background to-muted p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
       <div className="w-full max-w-md space-y-8">
         {/* Logo */}
         <div className="flex flex-col items-center">
@@ -98,7 +98,7 @@ const MaintenancePage = ({ onAccessGranted }: MaintenancePageProps) => {
             alt="Mirai JC Logo" 
             className="h-24 w-24 rounded-full object-cover shadow-lg mb-4" 
           />
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             MyMirai
           </h1>
         </div>

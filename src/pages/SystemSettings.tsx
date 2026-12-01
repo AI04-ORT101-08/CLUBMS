@@ -63,7 +63,7 @@ const SystemSettings = () => {
   return (
     <div className="container mx-auto py-8 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Cài đặt hệ thống</h1>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Cài đặt hệ thống</h1>
         <p className="text-muted-foreground">Quản lý giao diện cho toàn bộ hệ thống</p>
       </div>
 

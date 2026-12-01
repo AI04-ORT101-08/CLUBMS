@@ -142,7 +142,7 @@ const TicketCard = ({ ticket }: { ticket: TicketData }) => {
 
   return (
     <Card className="overflow-hidden">
-      <CardHeader className="bg-gradient-to-r from-primary/10 to-primary/5">
+      <CardHeader className="bg-secondary">
         <div className="flex items-start justify-between">
           <div>
             <CardTitle className="text-2xl mb-2">{ticket.events.title}</CardTitle>

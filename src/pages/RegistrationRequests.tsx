@@ -112,7 +112,7 @@ const RegistrationRequests = () => {
       <Navigation />
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2 bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-2 text-foreground">
             Quản lý đăng ký
           </h1>
           <p className="text-muted-foreground">Phê duyệt hoặc từ chối các yêu cầu đăng ký thành viên</p>

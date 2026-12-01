@@ -35,14 +35,14 @@ const BugReports = () => {
               variant="ghost"
               size="sm"
               onClick={() => navigate('/admin')}
-              className="mb-4 text-muted-foreground hover:text-white"
+              className="mb-4 text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="h-4 w-4 mr-1" />
               Quay lại
             </Button>
             <div className="flex items-center gap-3 mb-2">
               <Bug className="h-6 w-6 text-destructive" />
-              <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-destructive to-red-400 bg-clip-text text-transparent">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
                 Báo cáo lỗi
               </h1>
               {pendingCount > 0 && (

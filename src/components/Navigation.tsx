@@ -190,7 +190,7 @@ const Navigation = () => {
             <NavLink
               to="/payment"
               className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors hover:bg-secondary"
-              activeClassName="bg-primary/10 text-primary-light hover:bg-primary/15"
+              activeClassName="bg-primary/10 text-primary hover:bg-primary/15"
             >
               <CreditCard className="h-4 w-4" />
               <span>Payment</span>
@@ -200,7 +200,7 @@ const Navigation = () => {
             <NavLink
               to="/club-funds"
               className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors hover:bg-secondary"
-              activeClassName="bg-primary/10 text-primary-light hover:bg-primary/15"
+              activeClassName="bg-primary/10 text-primary hover:bg-primary/15"
             >
               <Wallet className="h-4 w-4" />
               <span>Quỹ CLB</span>
@@ -212,7 +212,7 @@ const Navigation = () => {
           <NavLink
             to="/payment"
             className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors hover:bg-secondary"
-            activeClassName="bg-primary/10 text-primary-light hover:bg-primary/15"
+            activeClassName="bg-primary/10 text-primary hover:bg-primary/15"
           >
             <CreditCard className="h-4 w-4" />
             <span>Payment</span>
@@ -220,7 +220,7 @@ const Navigation = () => {
           <NavLink
             to="/club-funds"
             className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors hover:bg-secondary"
-            activeClassName="bg-primary/10 text-primary-light hover:bg-primary/15"
+            activeClassName="bg-primary/10 text-primary hover:bg-primary/15"
           >
             <Wallet className="h-4 w-4" />
             <span>Quỹ CLB</span>
