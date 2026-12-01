@@ -3134,6 +3134,10 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
+      department_leader_ids: {
+        Args: { _user_ids: string[] }
+        Returns: string[]
+      }
       email_queue_dispatch: {
         Args: Record<PropertyKey, never>
         Returns: undefined
