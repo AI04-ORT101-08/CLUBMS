@@ -401,152 +401,129 @@ const Admin = () => {
 
   // Giao diện cho user thường
   if (!isAdmin) {
+    const displayName = member?.name || profile?.full_name || 'bạn';
+    const quickActions = [
+      { label: 'Quỹ CLB', desc: activeFundsCount ? `${activeFundsCount} quỹ cần đóng` : 'Xem các khoản quỹ', icon: Wallet, path: '/club-funds', badge: activeFundsCount },
+      { label: 'Vé của tôi', desc: 'Vé sự kiện đã mua', icon: Calendar, path: '/tickets' },
+      { label: 'Mua vé sự kiện', desc: 'Sự kiện đang mở bán', icon: CreditCard, path: '/payment' },
+      ...(spaceEnabled ? [{ label: 'MiraiSpace', desc: 'Mạng xã hội CLB', icon: Sparkles, path: '/space' }] : []),
+    ];
+    const fields: { label: string; value?: string | null; capitalize?: boolean }[] = [
+      { label: 'Email', value: profile?.email },
+      ...(member ? [
+        { label: 'MSSV', value: member.mssv },
+        { label: 'Ban', value: member.department, capitalize: true },
+        { label: 'Khóa', value: member.khoa || 'Chưa xác định' },
+        ...(member.phone ? [{ label: 'Số điện thoại', value: member.phone }] : []),
+      ] : []),
+    ];
     return (
        <div className="min-h-screen">
         <Navigation />
-        <main className="container mx-auto px-4 py-6 sm:py-10 max-w-5xl space-y-6">
-          {/* Header */}
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-semibold text-foreground">
-              Xin chào, {member?.name || profile?.full_name || 'bạn'} 👋
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">Quản lý tài khoản và hoạt động của bạn</p>
-          </div>
+        <main className="container mx-auto px-4 py-6 sm:py-10 max-w-5xl space-y-8">
+          <header className="flex items-center gap-4">
+            <div className="h-12 w-12 rounded-full bg-primary-light flex items-center justify-center shrink-0">
+              <span className="text-lg font-semibold text-primary">{displayName.charAt(0).toUpperCase()}</span>
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-semibold text-foreground truncate">Xin chào, {displayName}</h1>
+              <p className="text-sm text-muted-foreground">
+                {member?.department ? <span className="capitalize">Ban {member.department}</span> : 'Thành viên'}
+                {member?.khoa ? ` · ${member.khoa}` : ''}
+              </p>
+            </div>
+          </header>
 
-          {/* Quick Actions */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {[
-              { label: 'Quỹ CLB', icon: Wallet, path: '/club-funds', badge: activeFundsCount },
-              { label: 'Vé của tôi', icon: Calendar, path: '/tickets' },
-              { label: 'Mua vé sự kiện', icon: CreditCard, path: '/payment' },
-              ...(spaceEnabled ? [{ label: 'MiraiSpace', icon: Sparkles, path: '/space' }] : []),
-            ].map((item) => (
-              <button key={item.label} onClick={() => navigate(item.path)} className="text-left group">
-                <Card className="h-full transition-colors hover:border-primary/40">
-                  <CardContent className="p-4 flex flex-col items-center text-center gap-2">
-                    <div className="h-10 w-10 rounded-lg bg-primary-light flex items-center justify-center relative">
-                      <item.icon className="h-5 w-5 text-primary" />
-                      {item.badge && item.badge > 0 && (
-                        <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-sm font-medium text-foreground">{item.label}</span>
-                  </CardContent>
-                </Card>
-              </button>
-            ))}
-          </div>
+          {activeFundsCount && activeFundsCount > 0 ? (
+            <button
+              onClick={() => navigate('/club-funds')}
+              className="w-full flex items-center gap-3 rounded-xl border border-primary/30 bg-primary-light px-4 py-3 text-left transition-colors hover:border-primary/60"
+            >
+              <Wallet className="h-5 w-5 text-primary shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-foreground">Bạn có {activeFundsCount} quỹ đang mở</p>
+                <p className="text-xs text-muted-foreground">Xem chi tiết và đóng quỹ</p>
+              </div>
+              <ArrowUpRight className="h-4 w-4 text-primary shrink-0" />
+            </button>
+          ) : null}
 
-          {/* Two Column Layout: Info + Department Members */}
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-            {/* Member Info - 3 cols */}
-            <Card className="border-border lg:col-span-3">
-              <CardHeader className="pb-3">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-lg bg-primary/15 flex items-center justify-center">
-                    <Users className="h-5 w-5 text-primary" />
+          <section aria-labelledby="quick-actions">
+            <h2 id="quick-actions" className="text-sm font-medium text-muted-foreground mb-3">Truy cập nhanh</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {quickActions.map((item) => (
+                <button
+                  key={item.label}
+                  onClick={() => navigate(item.path)}
+                  className="group flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:border-primary/40"
+                >
+                  <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center shrink-0 group-hover:bg-primary-light transition-colors">
+                    <item.icon className="h-4 w-4 text-foreground group-hover:text-primary transition-colors" />
                   </div>
-                  <div>
-                    <CardTitle className="text-base">Thông tin thành viên</CardTitle>
-                    <CardDescription className="text-xs">Tài khoản MyMirai của bạn</CardDescription>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-foreground">{item.label}</p>
+                    <p className="text-xs text-muted-foreground truncate">{item.desc}</p>
                   </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { label: 'Họ và tên', value: member?.name || profile?.full_name || 'Chưa cập nhật' },
-                    { label: 'Email', value: profile?.email, truncate: true },
-                    ...(member ? [
-                      { label: 'MSSV', value: member.mssv },
-                      { label: 'Ban', value: member.department, capitalize: true },
-                      { label: 'Khóa', value: member.khoa || 'Chưa xác định' },
-                      ...(member.phone ? [{ label: 'Số điện thoại', value: member.phone }] : []),
-                    ] : []),
-                  ].map((field: any) => (
-                    <div key={field.label} className="space-y-0.5 p-2.5 rounded-lg bg-muted">
-                      <p className="text-[10px] uppercase  text-muted-foreground">{field.label}</p>
-                      <p className={`text-sm font-semibold text-foreground ${field.truncate ? 'truncate' : ''} ${field.capitalize ? 'capitalize' : ''}`}>
-                        {field.value}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+                  {item.badge && item.badge > 0 ? <span className="h-2 w-2 rounded-full bg-primary shrink-0" /> : null}
+                  <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" />
+                </button>
+              ))}
+            </div>
+          </section>
 
-            {/* Department Members - 2 cols */}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+            <section className="lg:col-span-3" aria-labelledby="member-info">
+              <h2 id="member-info" className="text-sm font-medium text-muted-foreground mb-3">Thông tin thành viên</h2>
+              <dl className="rounded-xl border border-border bg-card divide-y divide-border">
+                {fields.map((field) => (
+                  <div key={field.label} className="flex items-center justify-between gap-4 px-4 py-3">
+                    <dt className="text-sm text-muted-foreground shrink-0">{field.label}</dt>
+                    <dd className={`text-sm font-medium text-foreground text-right truncate ${field.capitalize ? 'capitalize' : ''}`}>
+                      {field.value || 'Chưa cập nhật'}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
             {member?.department && departmentMembers && departmentMembers.length > 0 && (
-              <Card className="dashboard-section lg:col-span-2">
-                <CardHeader className="pb-2">
-                  <button
-                    onClick={() => setShowDeptMembers(!showDeptMembers)}
-                    className="flex items-center gap-3 w-full text-left"
-                  >
-                    <div className="h-10 w-10 rounded-lg bg-accent/15 flex items-center justify-center shrink-0">
-                      <Users className="h-5 w-5 text-accent-foreground" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <CardTitle className="text-base capitalize">Ban {member.department}</CardTitle>
-                      <CardDescription className="text-xs">{departmentMembers.length} thành viên</CardDescription>
-                    </div>
-                    <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${showDeptMembers ? 'rotate-180' : ''}`} />
-                  </button>
-                </CardHeader>
-                {showDeptMembers && (
-                  <CardContent className="pt-1">
-                    <div className="space-y-1 max-h-[320px] overflow-y-auto scrollbar-thin pr-1">
-                      {departmentMembers.map((m: any) => {
-                        const obscuredMssv = m.mssv ? m.mssv.substring(0, 2) + 'X'.repeat(m.mssv.length - 2) : '';
-                        const obscuredPhone = m.phone ? m.phone.substring(0, 2) + '***' + m.phone.substring(m.phone.length - 2) : '';
-                        return (
-                          <div key={m.id} className="flex items-center gap-2.5 p-2 rounded-lg bg-muted hover:bg-accent transition-colors">
-                            <div className="h-7 w-7 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
-                              <span className="text-[11px] font-bold text-primary">{m.name?.charAt(0)?.toUpperCase()}</span>
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <p className="text-xs font-medium text-foreground truncate">{m.name}</p>
-                                {m.isLeader && (
-                                  <Badge variant="outline" className="text-[9px] px-1 py-0 leading-tight border-amber-500/50 text-amber-400 shrink-0">
-                                    TB
-                                  </Badge>
-                                )}
-                              </div>
-                              <p className="text-[10px] text-muted-foreground truncate">
-                                {obscuredMssv}{m.khoa ? ` · ${m.khoa}` : ''}{obscuredPhone ? ` · ${obscuredPhone}` : ''}
-                              </p>
-                            </div>
+              <section className="lg:col-span-2" aria-labelledby="dept-members">
+                <button
+                  onClick={() => setShowDeptMembers(!showDeptMembers)}
+                  className="flex items-center justify-between w-full mb-3 text-left"
+                >
+                  <h2 id="dept-members" className="text-sm font-medium text-muted-foreground">
+                    <span className="capitalize">Ban {member.department}</span> · {departmentMembers.length} thành viên
+                  </h2>
+                  <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-200 lg:hidden ${showDeptMembers ? 'rotate-180' : ''}`} />
+                </button>
+                <div className={`rounded-xl border border-border bg-card divide-y divide-border max-h-[360px] overflow-y-auto scrollbar-thin ${showDeptMembers ? '' : 'hidden lg:block'}`}>
+                  {departmentMembers.map((m: any) => {
+                    const obscuredMssv = m.mssv ? m.mssv.substring(0, 2) + 'X'.repeat(m.mssv.length - 2) : '';
+                    const obscuredPhone = m.phone ? m.phone.substring(0, 2) + '***' + m.phone.substring(m.phone.length - 2) : '';
+                    return (
+                      <div key={m.id} className="flex items-center gap-3 px-4 py-2.5">
+                        <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center shrink-0">
+                          <span className="text-xs font-semibold text-foreground">{m.name?.charAt(0)?.toUpperCase()}</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <p className="text-sm text-foreground truncate">{m.name}</p>
+                            {m.isLeader && (
+                              <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-primary/40 text-primary shrink-0">Trưởng ban</Badge>
+                            )}
                           </div>
-                        );
-                      })}
-                    </div>
-                  </CardContent>
-                )}
-              </Card>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {obscuredMssv}{m.khoa ? ` · ${m.khoa}` : ''}{obscuredPhone ? ` · ${obscuredPhone}` : ''}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
             )}
           </div>
-
-          {/* Fund status */}
-          {activeFundsCount && activeFundsCount > 0 && (
-            <button onClick={() => navigate('/club-funds')} className="w-full group">
-              <Card className="border-border hover:border-emerald-500/30 transition-all duration-300">
-                <CardContent className="p-4 flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-lg bg-emerald-500/15 flex items-center justify-center shrink-0">
-                    <Wallet className="h-4 w-4 text-emerald-400" />
-                  </div>
-                  <div className="flex-1 text-left">
-                    <p className="text-sm font-medium text-foreground">Có {activeFundsCount} quỹ đang hoạt động</p>
-                    <p className="text-xs text-muted-foreground">Nhấn để xem chi tiết và đóng góp</p>
-                  </div>
-                  <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
-                </CardContent>
-              </Card>
-            </button>
-          )}
         </main>
       </div>
     );

@@ -163,7 +163,7 @@ const ClubFunds = () => {
             setCurrentPayment(null);
             setPaymentVerified(false);
             toast({
-              title: "Thanh toán thành công! ✅",
+              title: "Thanh toán thành công",
               description: `Đã xác nhận thanh toán ${data.verified[0].amount.toLocaleString('vi-VN')}đ`,
             });
             queryClient.invalidateQueries({ queryKey: ['club-funds'] });
@@ -614,7 +614,7 @@ const ClubFunds = () => {
                                 <TableCell>
                                   {paidFundIds.has(fund.id) ? (
                                     <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
-                                      ✓ Đã nộp
+                                      Đã nộp
                                     </Badge>
                                   ) : (
                                     <Badge variant="secondary" className="bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20">
@@ -674,7 +674,7 @@ const ClubFunds = () => {
                                 <div>
                                   {paidFundIds.has(fund.id) ? (
                                     <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
-                                      ✓ Đã nộp
+                                      Đã nộp
                                     </Badge>
                                   ) : (
                                     <Badge variant="secondary" className="bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20">
@@ -805,7 +805,7 @@ const ClubFunds = () => {
 
                       <div className="bg-primary/10 p-2.5 rounded-lg border border-primary/20">
                         <p className="text-xs text-center text-muted-foreground">
-                          ⚠️ Vui lòng chuyển khoản đúng số tiền và <span className="font-semibold">giữ nguyên nội dung</span> để hệ thống tự động xác nhận.
+                          Vui lòng chuyển khoản đúng số tiền và <span className="font-semibold">giữ nguyên nội dung</span> để hệ thống tự động xác nhận.
                           {timeRemaining <= 60 && (
                             <span className="block mt-1 text-destructive font-semibold">
                               ⏰ Giao dịch sắp hết hạn!
@@ -909,7 +909,7 @@ const ClubFunds = () => {
 
                     <div className="bg-primary/10 p-3 rounded-lg border border-primary/20">
                       <p className="text-xs text-center text-muted-foreground">
-                        ⚠️ Vui lòng chuyển khoản đúng số tiền và <span className="font-semibold">giữ nguyên nội dung chuyển khoản</span> để hệ thống tự động xác nhận. 
+                        Vui lòng chuyển khoản đúng số tiền và <span className="font-semibold">giữ nguyên nội dung chuyển khoản</span> để hệ thống tự động xác nhận. 
                         {timeRemaining <= 60 && (
                           <span className="block mt-1 text-destructive font-semibold">
                             ⏰ Giao dịch sắp hết hạn!
