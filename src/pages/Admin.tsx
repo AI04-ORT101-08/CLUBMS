@@ -155,22 +155,24 @@ const Admin = () => {
     retryDelay: 500,
   });
 
-  const { data: activeFundsCount } = useQuery({
-    queryKey: ['active-funds-count'],
+  const { data: activeFunds } = useQuery({
+    queryKey: ['active-funds-names'],
     queryFn: async () => {
-      const { count, error } = await supabase
+      const { data, error } = await supabase
         .from('club_funds')
-        .select('*', { count: 'exact', head: true })
-        .eq('is_active', true);
-      
+        .select('name')
+        .eq('is_active', true)
+        .order('created_at', { ascending: true });
+
       if (error) {
-        console.error('Active funds count error:', error);
-        return 0;
+        console.error('Active funds query error:', error);
+        return [] as { name: string }[];
       }
-      return count || 0;
+      return (data || []) as { name: string }[];
     },
     enabled: !isAdmin,
   });
+  const activeFundsCount = activeFunds?.length || 0;
 
   // Query for completed payments statistics (admin only)
   const { data: completedPayments } = useQuery({
@@ -402,6 +404,10 @@ const Admin = () => {
   // Giao diện cho user thường
   if (!isAdmin) {
     const displayName = member?.name || profile?.full_name || 'bạn';
+    const activeFundNames = (activeFunds || []).map((f) => f.name).filter(Boolean);
+    const activeFundsLabel = activeFundNames.length <= 2
+      ? activeFundNames.join(', ')
+      : `${activeFundNames.slice(0, 2).join(', ')} +${activeFundNames.length - 2} quỹ khác`;
     const quickActions = [
       { label: 'Quỹ CLB', desc: activeFundsCount ? `${activeFundsCount} quỹ đang mở` : 'Không có quỹ cần đóng', icon: Wallet, path: '/club-funds', badge: activeFundsCount },
       { label: 'Vé của tôi', desc: 'Xem vé sự kiện đã mua', icon: Calendar, path: '/tickets' },
@@ -448,7 +454,7 @@ const Admin = () => {
                 <div className="rounded-2xl bg-primary text-primary-foreground p-5 flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="flex-1">
                     <p className="text-base font-semibold">Bạn có {activeFundsCount} quỹ cần đóng</p>
-                    <p className="text-sm opacity-90">Đóng quỹ trực tuyến, hệ thống tự xác nhận.</p>
+                    <p className="text-sm opacity-90 truncate">{activeFundsLabel || 'Đóng quỹ trực tuyến, hệ thống tự xác nhận.'}</p>
                   </div>
                   <Button variant="secondary" onClick={() => navigate('/club-funds')}>Đóng quỹ ngay</Button>
                 </div>
