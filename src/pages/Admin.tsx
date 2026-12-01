@@ -403,10 +403,10 @@ const Admin = () => {
   if (!isAdmin) {
     const displayName = member?.name || profile?.full_name || 'bạn';
     const quickActions = [
-      { label: 'Quỹ CLB', desc: activeFundsCount ? `${activeFundsCount} quỹ cần đóng` : 'Xem các khoản quỹ', icon: Wallet, path: '/club-funds', badge: activeFundsCount },
-      { label: 'Vé của tôi', desc: 'Vé sự kiện đã mua', icon: Calendar, path: '/tickets' },
-      { label: 'Mua vé sự kiện', desc: 'Sự kiện đang mở bán', icon: CreditCard, path: '/payment' },
-      ...(spaceEnabled ? [{ label: 'MiraiSpace', desc: 'Mạng xã hội CLB', icon: Sparkles, path: '/space' }] : []),
+      { label: 'Quỹ CLB', desc: activeFundsCount ? `${activeFundsCount} quỹ đang mở` : 'Không có quỹ cần đóng', icon: Wallet, path: '/club-funds', badge: activeFundsCount },
+      { label: 'Vé của tôi', desc: 'Xem vé sự kiện đã mua', icon: Calendar, path: '/tickets' },
+      { label: 'Mua vé sự kiện', desc: 'Các sự kiện đang mở bán', icon: CreditCard, path: '/payment' },
+      ...(spaceEnabled ? [{ label: 'MiraiSpace', desc: 'Mạng xã hội của CLB', icon: Sparkles, path: '/space' }] : []),
     ];
     const fields: { label: string; value?: string | null; capitalize?: boolean }[] = [
       { label: 'Email', value: profile?.email },
@@ -414,115 +414,110 @@ const Admin = () => {
         { label: 'MSSV', value: member.mssv },
         { label: 'Ban', value: member.department, capitalize: true },
         { label: 'Khóa', value: member.khoa || 'Chưa xác định' },
-        ...(member.phone ? [{ label: 'Số điện thoại', value: member.phone }] : []),
+        ...(member.phone ? [{ label: 'Điện thoại', value: member.phone }] : []),
       ] : []),
     ];
     return (
-       <div className="min-h-screen">
+      <div className="min-h-screen">
         <Navigation />
-        <main className="container mx-auto px-4 py-6 sm:py-10 max-w-5xl space-y-8">
-          <header className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-full bg-primary-light flex items-center justify-center shrink-0">
-              <span className="text-lg font-semibold text-primary">{displayName.charAt(0).toUpperCase()}</span>
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-xl sm:text-2xl font-semibold text-foreground truncate">Xin chào, {displayName}</h1>
-              <p className="text-sm text-muted-foreground">
-                {member?.department ? <span className="capitalize">Ban {member.department}</span> : 'Thành viên'}
-                {member?.khoa ? ` · ${member.khoa}` : ''}
-              </p>
-            </div>
-          </header>
-
-          {activeFundsCount && activeFundsCount > 0 ? (
-            <button
-              onClick={() => navigate('/club-funds')}
-              className="w-full flex items-center gap-3 rounded-xl border border-primary/30 bg-primary-light px-4 py-3 text-left transition-colors hover:border-primary/60"
-            >
-              <Wallet className="h-5 w-5 text-primary shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground">Bạn có {activeFundsCount} quỹ đang mở</p>
-                <p className="text-xs text-muted-foreground">Xem chi tiết và đóng quỹ</p>
+        <main className="container mx-auto px-4 py-6 sm:py-10 max-w-5xl">
+          <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-6 items-start">
+            {/* Hồ sơ */}
+            <aside className="rounded-2xl border border-border bg-card p-5 md:sticky md:top-24">
+              <div className="flex flex-col items-center text-center">
+                <div className="h-16 w-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-2xl font-semibold">
+                  {displayName.charAt(0).toUpperCase()}
+                </div>
+                <h1 className="mt-3 text-lg font-semibold text-foreground leading-tight">{displayName}</h1>
+                <p className="text-sm text-muted-foreground">
+                  {member?.department ? <span className="capitalize">Ban {member.department}</span> : 'Thành viên CLB'}
+                </p>
               </div>
-              <ArrowUpRight className="h-4 w-4 text-primary shrink-0" />
-            </button>
-          ) : null}
-
-          <section aria-labelledby="quick-actions">
-            <h2 id="quick-actions" className="text-sm font-medium text-muted-foreground mb-3">Truy cập nhanh</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {quickActions.map((item) => (
-                <button
-                  key={item.label}
-                  onClick={() => navigate(item.path)}
-                  className="group flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:border-primary/40"
-                >
-                  <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center shrink-0 group-hover:bg-primary-light transition-colors">
-                    <item.icon className="h-4 w-4 text-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground">{item.label}</p>
-                    <p className="text-xs text-muted-foreground truncate">{item.desc}</p>
-                  </div>
-                  {item.badge && item.badge > 0 ? <span className="h-2 w-2 rounded-full bg-primary shrink-0" /> : null}
-                  <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" />
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-            <section className="lg:col-span-3" aria-labelledby="member-info">
-              <h2 id="member-info" className="text-sm font-medium text-muted-foreground mb-3">Thông tin thành viên</h2>
-              <dl className="rounded-xl border border-border bg-card divide-y divide-border">
-                {fields.map((field) => (
-                  <div key={field.label} className="flex items-center justify-between gap-4 px-4 py-3">
-                    <dt className="text-sm text-muted-foreground shrink-0">{field.label}</dt>
-                    <dd className={`text-sm font-medium text-foreground text-right truncate ${field.capitalize ? 'capitalize' : ''}`}>
-                      {field.value || 'Chưa cập nhật'}
-                    </dd>
+              <dl className="mt-5 pt-4 border-t border-border space-y-3">
+                {fields.map((f) => (
+                  <div key={f.label}>
+                    <dt className="text-xs text-muted-foreground">{f.label}</dt>
+                    <dd className={`text-sm font-medium text-foreground break-all ${f.capitalize ? 'capitalize' : ''}`}>{f.value || 'Chưa cập nhật'}</dd>
                   </div>
                 ))}
               </dl>
-            </section>
+            </aside>
 
-            {member?.department && departmentMembers && departmentMembers.length > 0 && (
-              <section className="lg:col-span-2" aria-labelledby="dept-members">
-                <button
-                  onClick={() => setShowDeptMembers(!showDeptMembers)}
-                  className="flex items-center justify-between w-full mb-3 text-left"
-                >
-                  <h2 id="dept-members" className="text-sm font-medium text-muted-foreground">
-                    <span className="capitalize">Ban {member.department}</span> · {departmentMembers.length} thành viên
-                  </h2>
-                  <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-200 lg:hidden ${showDeptMembers ? 'rotate-180' : ''}`} />
-                </button>
-                <div className={`rounded-xl border border-border bg-card divide-y divide-border max-h-[360px] overflow-y-auto scrollbar-thin ${showDeptMembers ? '' : 'hidden lg:block'}`}>
-                  {departmentMembers.map((m: any) => {
-                    const obscuredMssv = m.mssv ? m.mssv.substring(0, 2) + 'X'.repeat(m.mssv.length - 2) : '';
-                    const obscuredPhone = m.phone ? m.phone.substring(0, 2) + '***' + m.phone.substring(m.phone.length - 2) : '';
-                    return (
-                      <div key={m.id} className="flex items-center gap-3 px-4 py-2.5">
-                        <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center shrink-0">
-                          <span className="text-xs font-semibold text-foreground">{m.name?.charAt(0)?.toUpperCase()}</span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <p className="text-sm text-foreground truncate">{m.name}</p>
-                            {m.isLeader && (
-                              <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-primary/40 text-primary shrink-0">Trưởng ban</Badge>
-                            )}
-                          </div>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {obscuredMssv}{m.khoa ? ` · ${m.khoa}` : ''}{obscuredPhone ? ` · ${obscuredPhone}` : ''}
-                          </p>
-                        </div>
+            <div className="space-y-6 min-w-0">
+              {activeFundsCount && activeFundsCount > 0 ? (
+                <div className="rounded-2xl bg-primary text-primary-foreground p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div className="flex-1">
+                    <p className="text-base font-semibold">Bạn có {activeFundsCount} quỹ cần đóng</p>
+                    <p className="text-sm opacity-90">Đóng quỹ trực tuyến, hệ thống tự xác nhận.</p>
+                  </div>
+                  <Button variant="secondary" onClick={() => navigate('/club-funds')}>Đóng quỹ ngay</Button>
+                </div>
+              ) : null}
+
+              <section>
+                <h2 className="text-base font-semibold text-foreground mb-3">Bạn muốn làm gì?</h2>
+                <div className="rounded-2xl border border-border bg-card divide-y divide-border overflow-hidden">
+                  {quickActions.map((item) => (
+                    <button
+                      key={item.label}
+                      onClick={() => navigate(item.path)}
+                      className="group w-full flex items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-muted"
+                    >
+                      <div className="h-10 w-10 rounded-xl bg-primary-light flex items-center justify-center shrink-0">
+                        <item.icon className="h-5 w-5 text-primary" />
                       </div>
-                    );
-                  })}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-foreground">{item.label}</p>
+                        <p className="text-xs text-muted-foreground truncate">{item.desc}</p>
+                      </div>
+                      {item.badge && item.badge > 0 ? (
+                        <span className="rounded-full bg-primary text-primary-foreground text-xs font-semibold px-2 py-0.5">{item.badge}</span>
+                      ) : null}
+                      <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" />
+                    </button>
+                  ))}
                 </div>
               </section>
-            )}
+
+              {member?.department && departmentMembers && departmentMembers.length > 0 && (
+                <section>
+                  <button onClick={() => setShowDeptMembers(!showDeptMembers)} className="w-full flex items-center justify-between mb-3 text-left">
+                    <h2 className="text-base font-semibold text-foreground">
+                      Thành viên <span className="capitalize">ban {member.department}</span>
+                      <span className="ml-2 text-sm font-normal text-muted-foreground">{departmentMembers.length} người</span>
+                    </h2>
+                    <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                      {showDeptMembers ? 'Thu gọn' : 'Xem'}
+                      <ChevronDown className={`h-4 w-4 transition-transform ${showDeptMembers ? 'rotate-180' : ''}`} />
+                    </span>
+                  </button>
+                  {showDeptMembers && (
+                    <div className="rounded-2xl border border-border bg-card grid grid-cols-1 sm:grid-cols-2 gap-px bg-border overflow-hidden max-h-[420px] overflow-y-auto scrollbar-thin">
+                      {departmentMembers.map((m: any) => {
+                        const obscuredMssv = m.mssv ? m.mssv.substring(0, 2) + 'X'.repeat(m.mssv.length - 2) : '';
+                        const obscuredPhone = m.phone ? m.phone.substring(0, 2) + '***' + m.phone.substring(m.phone.length - 2) : '';
+                        return (
+                          <div key={m.id} className="flex items-center gap-3 px-4 py-3 bg-card">
+                            <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center shrink-0">
+                              <span className="text-xs font-semibold text-foreground">{m.name?.charAt(0)?.toUpperCase()}</span>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <p className="text-sm text-foreground truncate">{m.name}</p>
+                                {m.isLeader && <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-primary/40 text-primary shrink-0">Trưởng ban</Badge>}
+                              </div>
+                              <p className="text-xs text-muted-foreground truncate">
+                                {obscuredMssv}{m.khoa ? ` · ${m.khoa}` : ''}{obscuredPhone ? ` · ${obscuredPhone}` : ''}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              )}
+            </div>
           </div>
         </main>
       </div>
