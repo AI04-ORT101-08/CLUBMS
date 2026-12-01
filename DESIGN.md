@@ -1,4 +1,6 @@
 ---
+
+> 2026-12: Theme switched to bright light (forced light mode): off-white background 228 33% 97%, white cards, rose primary 347 77% 50%, Be Vietnam Pro, radius 0.875rem. `.dark` tokens kept for opt-in dark surfaces.
 name: MyMirai
 description: Professional minimal club and event operations
 colors:

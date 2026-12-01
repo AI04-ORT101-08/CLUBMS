@@ -348,14 +348,14 @@ const CheckTicket = () => {
         <div className="max-w-md w-full space-y-6 max-h-full overflow-y-auto scrollbar-none">
           <div className="text-center space-y-2">
             <Ticket className="w-12 h-12 text-primary mx-auto" />
-            <h1 className="text-2xl font-bold text-white">Kiểm tra vé</h1>
-            <p className="text-sm text-white/60">Nhập mã vé, email hoặc số điện thoại để tra cứu</p>
+            <h1 className="text-2xl font-bold text-foreground">Kiểm tra vé</h1>
+            <p className="text-sm text-muted-foreground">Nhập mã vé, email hoặc số điện thoại để tra cứu</p>
           </div>
 
           <Card>
             <CardContent className="pt-6 space-y-4">
               {/* Search mode tabs */}
-              <div className="flex gap-1 p-1 rounded-lg bg-white/5">
+              <div className="flex gap-1 p-1 rounded-lg bg-muted">
                 {searchModes.map(({ mode, label, icon }) => (
                   <button
                     key={mode}
@@ -363,7 +363,7 @@ const CheckTicket = () => {
                     className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-md text-sm font-medium transition-all ${
                       searchMode === mode
                         ? "bg-primary text-primary-foreground shadow-sm"
-                        : "text-white/60 hover:text-white hover:bg-white/10"
+                        : "text-muted-foreground hover:text-foreground hover:bg-accent"
                     }`}
                   >
                     {icon}
@@ -403,7 +403,7 @@ const CheckTicket = () => {
           </Card>
 
           <div className="text-center">
-            <Button variant="ghost" onClick={() => navigate("/")} className="text-white/60 hover:text-white">
+            <Button variant="ghost" onClick={() => navigate("/")} className="text-muted-foreground hover:text-foreground">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Về trang chủ
             </Button>
@@ -420,8 +420,8 @@ const CheckTicket = () => {
         <div className="max-w-lg w-full space-y-6 max-h-full overflow-y-auto scrollbar-none">
           <div className="text-center space-y-2">
             <Ticket className="w-12 h-12 text-primary mx-auto" />
-            <h1 className="text-2xl font-bold text-white">Kết quả tra cứu</h1>
-            <p className="text-sm text-white/60">
+            <h1 className="text-2xl font-bold text-foreground">Kết quả tra cứu</h1>
+            <p className="text-sm text-muted-foreground">
               Tìm thấy {ticketList.length} vé
             </p>
           </div>
@@ -512,7 +512,7 @@ const CheckTicket = () => {
           )}
 
           <div className="text-center">
-            <Button variant="ghost" onClick={handleBackToInput} className="text-white/60 hover:text-white">
+            <Button variant="ghost" onClick={handleBackToInput} className="text-muted-foreground hover:text-foreground">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Tra cứu lại
             </Button>

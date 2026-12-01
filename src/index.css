@@ -4,7 +4,57 @@
 
 /* MyMirai: solid surfaces; visual roles are shared by every operating page. */
 @layer base {
-  :root, .dark, [data-theme] {
+  :root, [data-theme] {
+    color-scheme: light;
+    --background: 228 33% 97%;
+    --foreground: 230 25% 16%;
+    --card: 0 0% 100%;
+    --card-foreground: 230 25% 16%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 230 25% 16%;
+    --primary: 347 77% 50%;
+    --primary-foreground: 0 0% 100%;
+    --primary-dark: 347 75% 40%;
+    --primary-light: 347 90% 96%;
+    --secondary: 228 25% 94%;
+    --secondary-foreground: 230 25% 16%;
+    --muted: 228 25% 95%;
+    --muted-foreground: 230 10% 42%;
+    --accent: 347 90% 96%;
+    --accent-foreground: 347 75% 38%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 228 20% 89%;
+    --input: 228 16% 82%;
+    --ring: 347 77% 50%;
+    --success: 152 62% 30%;
+    --success-muted: 152 55% 94%;
+    --warning: 32 90% 34%;
+    --warning-muted: 42 90% 93%;
+    --info: 214 80% 42%;
+    --info-muted: 214 90% 95%;
+    --chart-1: 347 77% 54%;
+    --chart-2: 214 75% 52%;
+    --chart-3: 152 55% 42%;
+    --chart-4: 38 90% 52%;
+    --chart-5: 265 55% 60%;
+    --overlay: 230 30% 10%;
+    --radius: 0.875rem;
+    --gradient-primary: linear-gradient(hsl(var(--primary)), hsl(var(--primary)));
+    --gradient-dark: linear-gradient(hsl(var(--background)), hsl(var(--background)));
+    --shadow-soft: 0 1px 2px hsl(var(--overlay) / 0.05), 0 4px 14px hsl(var(--overlay) / 0.05);
+    --shadow-medium: 0 12px 32px hsl(var(--overlay) / 0.1);
+    --shadow-glow: none;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 230 25% 16%;
+    --sidebar-primary: 347 77% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 347 90% 96%;
+    --sidebar-accent-foreground: 347 75% 38%;
+    --sidebar-border: 228 20% 89%;
+    --sidebar-ring: 347 77% 50%;
+  }
+  .dark {
     color-scheme: dark;
     --background: 240 6% 10%;
     --foreground: 240 5% 94%;
@@ -81,7 +131,7 @@
     --info: 207 75% 36%; --info-muted: 207 65% 94%;
   }
   * { border-color: hsl(var(--border)); letter-spacing: 0; }
-  body { margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); padding-bottom: 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); padding-bottom: 4rem; font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { text-wrap: balance; }
   input, textarea { caret-color: hsl(var(--primary)); }
   ::selection { background: hsl(var(--primary) / 0.25); color: hsl(var(--foreground)); }

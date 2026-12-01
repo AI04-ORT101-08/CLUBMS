@@ -310,7 +310,6 @@ const Kiosk = () => {
     const prevDark = root.classList.contains("dark");
     const prevHtmlOverflow = root.style.overflow;
     const prevBodyOverflow = body.style.overflow;
-    root.classList.add("dark");
     root.style.overflow = "hidden";
     body.style.overflow = "hidden";
     return () => {

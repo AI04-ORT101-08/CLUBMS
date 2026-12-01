@@ -66,7 +66,6 @@ const Events = () => {
   useEffect(() => {
     const root = document.documentElement;
     const prevDark = root.classList.contains("dark");
-    root.classList.add("dark");
     return () => {
       if (!prevDark) root.classList.remove("dark");
     };
