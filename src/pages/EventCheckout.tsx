@@ -259,7 +259,7 @@ const EventCheckout = () => {
             <div className="flex flex-col lg:flex-row gap-4">
               {/* Left: QR Code */}
               {sepaySettings && qrCodeUrl && (
-                <div className="rounded-lg bg-card  border border-border shadow-lg p-3 lg:w-72 shrink-0 self-start space-y-3">
+                <div className="rounded-lg bg-card  border border-border shadow-sm p-3 lg:w-72 shrink-0 self-start space-y-3">
                   <div className="bg-white rounded-lg p-2">
                     <img src={qrCodeUrl} alt="QR Code thanh toán" className="w-full h-auto" loading="lazy" />
                   </div>
@@ -285,7 +285,7 @@ const EventCheckout = () => {
 
               {/* Right: Combined info */}
               <div className="flex-1">
-                <div className="rounded-lg bg-card  border border-border shadow-lg p-4">
+                <div className="rounded-lg bg-card  border border-border shadow-sm p-4">
                   <h3 className="text-sm font-bold text-foreground flex items-center gap-2 mb-2">
                     <CheckCircle2 className="h-4 w-4 text-primary" />
                     Đơn hàng

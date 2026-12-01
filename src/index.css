@@ -24,7 +24,7 @@
     --accent-foreground: 22 20% 20%;
     --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 36 30% 86%;
+    --border: 36 30% 89%;
     --input: 36 25% 78%;
     --ring: 357 68% 53%;
     --success: 152 55% 30%;
@@ -43,7 +43,7 @@
     --gradient-primary: linear-gradient(hsl(var(--primary)), hsl(var(--primary)));
     --gradient-dark: linear-gradient(hsl(var(--background)), hsl(var(--background)));
     --shadow-soft: 0 1px 2px hsl(var(--overlay) / 0.05), 0 4px 14px hsl(var(--overlay) / 0.05);
-    --shadow-medium: 0 12px 32px hsl(var(--overlay) / 0.1);
+    --shadow-medium: 0 6px 20px hsl(var(--overlay) / 0.07);
     --shadow-glow: none;
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 22 15% 15%;
@@ -160,6 +160,7 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(root) { z-index: 1; }
 ::view-transition-new(root) { z-index: 9999; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

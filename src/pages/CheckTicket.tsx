@@ -555,7 +555,7 @@ const CheckTicket = () => {
       </div>
 
       {blurred && (
-        <div className="fixed inset-0 z-50 bg-gray-950/90 backdrop-blur-xl flex items-center justify-center">
+        <div className="fixed inset-0 z-50 bg-gray-950/90 flex items-center justify-center">
           <div className="text-center space-y-4">
             <ShieldAlert className="w-14 h-14 mx-auto text-gray-500" />
             <h2 className="text-lg font-bold text-gray-200">Nội dung bị ẩn</h2>
@@ -578,7 +578,7 @@ const CheckTicket = () => {
 
         {/* Ticket template image */}
         {(ticket.ticket_image_url || ticket.events?.ticket_template_signed_url) && (
-          <div className="rounded-2xl overflow-hidden border border-gray-800 shadow-2xl shadow-pink-500/5 relative">
+          <div className="rounded-2xl overflow-hidden border border-gray-800 shadow-sm shadow-pink-500/5 relative">
             <img
               src={ticket.ticket_image_url || ticket.events.ticket_template_signed_url}
               alt="Vé sự kiện"
@@ -591,7 +591,7 @@ const CheckTicket = () => {
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-gray-950/90 to-transparent pt-16 pb-4 px-4 flex justify-center">
                 <button
                   onClick={() => setShowDetails(true)}
-                  className="flex items-center gap-2 px-6 py-3 bg-pink-500/90 hover:bg-pink-500 text-white rounded-xl font-medium text-sm transition-all shadow-lg shadow-pink-500/20 backdrop-blur-sm"
+                  className="flex items-center gap-2 px-6 py-3 bg-pink-500/90 hover:bg-pink-500 text-white rounded-xl font-medium text-sm transition-all shadow-sm shadow-pink-500/20"
                 >
                   <Eye className="w-4 h-4" />
                   Xem thông tin vé
@@ -606,7 +606,7 @@ const CheckTicket = () => {
           <div className="flex justify-center">
             <button
               onClick={() => setShowDetails(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-pink-500/90 hover:bg-pink-500 text-white rounded-xl font-medium text-sm transition-all shadow-lg shadow-pink-500/20"
+              className="flex items-center gap-2 px-6 py-3 bg-pink-500/90 hover:bg-pink-500 text-white rounded-xl font-medium text-sm transition-all shadow-sm shadow-pink-500/20"
             >
               <Eye className="w-4 h-4" />
               Xem thông tin vé
@@ -617,7 +617,7 @@ const CheckTicket = () => {
         {/* Main ticket card - only when details revealed */}
         {showDetails && (
         <>
-        <div className="bg-gray-900/70 backdrop-blur-xl border border-gray-800 rounded-2xl overflow-hidden">
+        <div className="bg-gray-900/70 border border-gray-800 rounded-2xl overflow-hidden">
           {/* Event header */}
           <div className="bg-gradient-to-r from-pink-500/15 to-purple-500/10 border-b border-gray-800 p-5">
             <h2 className="text-lg font-bold text-gray-100">{ticket.events?.title}</h2>
@@ -716,7 +716,7 @@ const CheckTicket = () => {
 
           {/* QR Code */}
           <div className="p-5 flex flex-col items-center space-y-3">
-            <div className="p-3 bg-white rounded-xl shadow-lg">
+            <div className="p-3 bg-white rounded-xl shadow-sm">
               <canvas ref={canvasRef} onContextMenu={(e) => e.preventDefault()} style={{ pointerEvents: "none" }} />
             </div>
             <p className="text-xs text-gray-500 flex items-center gap-1">

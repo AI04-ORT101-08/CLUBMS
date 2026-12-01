@@ -159,9 +159,9 @@ const FptStudentRegisterForm = () => {
   if (submitted) {
     return (
       <div className="min-h-screen flex flex-col relative bg-cover bg-center bg-no-repeat bg-fixed -mb-16" style={{ backgroundImage: `url(${bgImage})` }}>
-        <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
+        <div className="absolute inset-0 bg-black/50-[2px]" />
         <div className="relative z-10 flex-1 flex items-center justify-center p-4">
-          <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-8 max-w-md w-full text-center space-y-4">
+          <div className="rounded-2xl bg-white/10 border border-white/20 p-8 max-w-md w-full text-center space-y-4">
             <div className="h-16 w-16 rounded-full bg-green-500/20 flex items-center justify-center mx-auto">
               <CheckCircle2 className="h-8 w-8 text-green-400" />
             </div>
@@ -188,16 +188,16 @@ const FptStudentRegisterForm = () => {
 
   return (
     <div className="min-h-screen flex flex-col relative bg-cover bg-center bg-no-repeat bg-fixed -mb-16" style={{ backgroundImage: `url(${bgImage})` }}>
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
+      <div className="absolute inset-0 bg-black/50-[2px]" />
       <div className="relative z-10 flex-1 flex flex-col">
         <div className="container mx-auto px-4 pt-4 sm:pt-6">
           <div className="flex items-center gap-3 mb-4">
-            <button onClick={() => navigate(`/payment/${eventId}/register`)} className="h-9 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 flex items-center text-white hover:bg-white/25 px-3 gap-2 shrink-0">
+            <button onClick={() => navigate(`/payment/${eventId}/register`)} className="h-9 rounded-full bg-white/15 border border-white/20 flex items-center text-white hover:bg-white/25 px-3 gap-2 shrink-0">
               <ArrowLeft className="w-4 h-4" />
               <span className="text-sm font-medium hidden sm:inline">Quay lại</span>
             </button>
             <div className="flex-1 min-w-0">
-              <h1 className="text-xl sm:text-2xl font-bold text-white drop-shadow-lg flex items-center gap-2">
+              <h1 className="text-xl sm:text-2xl font-bold text-white drop-shadow-sm flex items-center gap-2">
                 <GraduationCap className={`h-5 w-5 ${ticketType === "paid" ? "text-amber-400" : "text-orange-400"}`} />
                 {ticketType === "paid" ? "Đăng ký vé SV FPT (trả phí)" : "Đăng ký vé SV FPT"}
               </h1>
@@ -208,7 +208,7 @@ const FptStudentRegisterForm = () => {
 
         <div className="container mx-auto px-4 pb-20 flex-1">
           <div className="max-w-lg mx-auto">
-            <form onSubmit={handleSubmit} className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="rounded-2xl bg-white/10 border border-white/20 p-6 space-y-4">
               <div className={`rounded-lg ${ticketType === "paid" ? "bg-amber-500/10 border-amber-500/30 text-amber-200" : "bg-orange-500/10 border-orange-500/30 text-orange-200"} border p-3 text-xs space-y-1`}>
                 <p><strong>Lưu ý:</strong> Vé dành riêng cho sinh viên FPT. Vui lòng cung cấp chính xác thông tin và ảnh xác minh (thẻ sinh viên hoặc giao diện FAP có chứa MSSV trùng khớp).</p>
                 {ticketType === "paid" && paidPrice != null && (
@@ -278,8 +278,8 @@ const FptStudentRegisterForm = () => {
                 className={`w-full font-semibold transition-all duration-300 ${
                   isValid
                     ? (ticketType === "paid"
-                        ? "!bg-amber-500 hover:!bg-amber-600 text-white shadow-lg shadow-amber-500/30"
-                        : "!bg-orange-500 hover:!bg-orange-600 text-white shadow-lg shadow-orange-500/30")
+                        ? "!bg-amber-500 hover:!bg-amber-600 text-white shadow-sm shadow-amber-500/30"
+                        : "!bg-orange-500 hover:!bg-orange-600 text-white shadow-sm shadow-orange-500/30")
                     : "bg-white/10 text-white/50"
                 }`}
               >

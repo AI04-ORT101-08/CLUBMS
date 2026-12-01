@@ -123,7 +123,7 @@ const DiscordAuth = () => {
   if (checking) {
     return (
       <div className={`fixed inset-0 flex items-center justify-center p-4 ${pageBg}`}>
-        <div className={`w-full max-w-sm rounded-2xl border p-8 backdrop-blur-sm shadow-lg ${cardBg}`}>
+        <div className={`w-full max-w-sm rounded-2xl border p-8 shadow-sm ${cardBg}`}>
           <div className="flex flex-col items-center gap-4">
             <FancySpinner className={`w-8 h-8 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
             <p className={`text-sm ${subtextClass}`}>Đang kiểm tra liên kết...</p>
@@ -137,7 +137,7 @@ const DiscordAuth = () => {
   if (!state) {
     return (
       <div className={`fixed inset-0 flex items-center justify-center p-4 ${pageBg}`}>
-        <div className={`w-full max-w-sm rounded-2xl border p-8 backdrop-blur-sm shadow-lg ${cardBg}`}>
+        <div className={`w-full max-w-sm rounded-2xl border p-8 shadow-sm ${cardBg}`}>
           <div className="flex flex-col items-center gap-4">
             <div className={`p-3 rounded-2xl ${isDark ? "bg-red-500/20" : "bg-red-50"}`}>
               <AlertCircle className={`w-8 h-8 ${isDark ? "text-red-400" : "text-red-500"}`} />
@@ -158,7 +158,7 @@ const DiscordAuth = () => {
   if (expired) {
     return (
       <div className={`fixed inset-0 flex items-center justify-center p-4 ${pageBg}`}>
-        <div className={`w-full max-w-sm rounded-2xl border p-8 backdrop-blur-sm shadow-lg ${cardBg}`}>
+        <div className={`w-full max-w-sm rounded-2xl border p-8 shadow-sm ${cardBg}`}>
           <div className="flex flex-col items-center gap-4">
             <div className={`p-3 rounded-2xl ${isDark ? "bg-amber-500/20" : "bg-amber-50"}`}>
               <Clock className={`w-8 h-8 ${isDark ? "text-amber-400" : "text-amber-500"}`} />
@@ -181,7 +181,7 @@ const DiscordAuth = () => {
   if (result?.success) {
     return (
       <div className={`fixed inset-0 flex items-center justify-center p-4 ${pageBg}`}>
-        <div className={`w-full max-w-sm rounded-2xl border p-8 backdrop-blur-sm shadow-lg ${cardBg}`}>
+        <div className={`w-full max-w-sm rounded-2xl border p-8 shadow-sm ${cardBg}`}>
           <div className="flex flex-col items-center gap-4">
             <div className={`p-3 rounded-full ${isDark ? "bg-green-500/20" : "bg-green-50"}`}>
               <CheckCircle className={`w-10 h-10 ${isDark ? "text-green-400" : "text-green-500"}`} />
@@ -199,7 +199,7 @@ const DiscordAuth = () => {
   // Login form
   return (
     <div className={`fixed inset-0 flex items-center justify-center p-4 ${pageBg}`}>
-      <div className={`w-full max-w-sm rounded-2xl border p-6 backdrop-blur-sm shadow-lg ${cardBg}`}>
+      <div className={`w-full max-w-sm rounded-2xl border p-6 shadow-sm ${cardBg}`}>
         <div className="text-center mb-6">
           <div className={`inline-flex items-center justify-center w-14 h-14 rounded-2xl mx-auto mb-3 ${isDark ? "bg-[#5865F2]/20" : "bg-[#5865F2]/10"}`}>
             <Bot className="w-7 h-7 text-[#5865F2]" />

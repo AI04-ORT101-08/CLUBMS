@@ -85,7 +85,7 @@ const DonatePage = () => {
             {/* Left: Donate form */}
             <div className="flex-1 space-y-4">
               {/* Hero banner */}
-              <div className={`rounded-2xl p-5 relative overflow-hidden ${isDark ? "bg-gradient-to-br from-pink-950/60 via-gray-900 to-purple-950/40 border border-pink-500/20" : "bg-gradient-to-br from-pink-50 via-white to-purple-50 border border-pink-200 shadow-lg"}`}>
+              <div className={`rounded-2xl p-5 relative overflow-hidden ${isDark ? "bg-gradient-to-br from-pink-950/60 via-gray-900 to-purple-950/40 border border-pink-500/20" : "bg-gradient-to-br from-pink-50 via-white to-purple-50 border border-pink-200 shadow-sm"}`}>
                 <div className="flex items-start gap-3">
                   <div className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 ${isDark ? "bg-pink-500/20" : "bg-pink-100"}`}>
                     <Coffee className="h-6 w-6 text-pink-500" />
@@ -122,8 +122,8 @@ const DonatePage = () => {
                           onClick={() => setAmount(p)}
                           className={`py-3 rounded-xl text-sm font-bold transition-all duration-200 ${amount === p
                             ? isDark
-                              ? "bg-pink-600 text-white shadow-lg shadow-pink-600/30 scale-[1.03]"
-                              : "bg-pink-500 text-white shadow-lg shadow-pink-500/30 scale-[1.03]"
+                              ? "bg-pink-600 text-white shadow-sm shadow-pink-600/30 scale-[1.03]"
+                              : "bg-pink-500 text-white shadow-sm shadow-pink-500/30 scale-[1.03]"
                             : isDark
                               ? "bg-gray-800 text-gray-300 hover:bg-gray-750 border border-gray-700"
                               : "bg-gray-50 text-gray-700 hover:bg-pink-50 border border-gray-200"
@@ -154,7 +154,7 @@ const DonatePage = () => {
                   <Button
                     onClick={handleCreateDonation}
                     disabled={!isValidAmount || creating}
-                    className={`w-full h-12 rounded-xl text-base font-bold ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white shadow-lg ${isValidAmount ? (isDark ? "shadow-pink-600/20" : "shadow-pink-500/20") : ""}`}
+                    className={`w-full h-12 rounded-xl text-base font-bold ${isDark ? "bg-pink-600 hover:bg-pink-700" : "bg-pink-500 hover:bg-pink-600"} text-white shadow-sm ${isValidAmount ? (isDark ? "shadow-pink-600/20" : "shadow-pink-500/20") : ""}`}
                   >
                     {creating ? <FancySpinner className="h-5 w-5 mr-2" /> : <Heart className="h-5 w-5 mr-2" />}
                     {isValidAmount ? `Donate ${amountNum.toLocaleString("vi-VN")} VNĐ` : T("donate.chooseAmount")}

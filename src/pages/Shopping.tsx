@@ -100,7 +100,7 @@ const Shopping = () => {
             {assignedSheets.map(sheet => (
               <Card 
                 key={sheet.id} 
-                className="cursor-pointer transition-all hover:shadow-lg hover:border-primary/50"
+                className="cursor-pointer transition-all hover:shadow-sm hover:border-primary/50"
                 onClick={() => setSelectedSheet(sheet)}
               >
                 <CardHeader>

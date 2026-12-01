@@ -11,7 +11,7 @@ colors:
   secondary: "hsl(36 43% 93%)"
   muted: "hsl(36 40% 94%)"
   muted-foreground: "hsl(25 10% 40%)"
-  border: "hsl(36 30% 86%)"
+  border: "hsl(36 30% 89%)"
   ring: "hsl(357 68% 53%)"
   success: "hsl(152 55% 30%)"
   warning: "hsl(32 85% 33%)"

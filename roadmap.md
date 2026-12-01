@@ -12,3 +12,9 @@
 - [ ] Shared page header for admin pages
 - [ ] Per-page UI cleanup in order: Login → Dashboard → Events/Tickets/Kiosk → Members → Finance → rest
 - [ ] Stability sweep: error/empty/loading states on main pages, monitoring findings
+
+## Light & intuitive UI pass (2026-12-01)
+- [x] Lighter page transitions and visual weight site-wide
+- [ ] Public pages (home, buy ticket, check ticket, login)
+- [ ] Admin overview, sidebar, shared page header
+- [ ] Club member pages, members list, registration approval, funds

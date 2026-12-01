@@ -131,7 +131,7 @@ const BugReportBubble = () => {
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-20 right-4 z-50 w-12 h-12 rounded-full bg-destructive text-destructive-foreground shadow-lg flex items-center justify-center hover:scale-110 transition-transform"
+          className="fixed bottom-20 right-4 z-50 w-12 h-12 rounded-full bg-destructive text-destructive-foreground shadow-sm flex items-center justify-center hover:scale-110 transition-transform"
           aria-label="Báo cáo lỗi"
         >
           <Bug className="w-5 h-5" />
@@ -140,7 +140,7 @@ const BugReportBubble = () => {
 
       {/* Report panel - solid theme like MiraiSpace */}
       {open && (
-        <div className="fixed bottom-20 right-4 z-50 w-[340px] max-h-[80vh] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-200 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+        <div className="fixed bottom-20 right-4 z-50 w-[340px] max-h-[80vh] rounded-xl shadow-sm flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-200 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center gap-2">
@@ -238,7 +238,7 @@ const BugReportBubble = () => {
                       <img src={screenshotPreview} alt="Screenshot" className="w-full rounded-lg border border-gray-300 dark:border-gray-600" />
                       <button
                         onClick={() => { setScreenshot(null); setScreenshotPreview(null); }}
-                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/70"
+                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/50 flex items-center justify-center text-white hover:bg-black/70"
                       >
                         <X className="w-3 h-3" />
                       </button>

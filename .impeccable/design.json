@@ -142,7 +142,7 @@
       "border": {
         "role": "functional",
         "displayName": "Border",
-        "canonical": "hsl(36 30% 86%)",
+        "canonical": "hsl(36 30% 89%)",
         "tonalRamp": [
           "hsl(36 30% 15%)",
           "hsl(36 30% 25%)",
