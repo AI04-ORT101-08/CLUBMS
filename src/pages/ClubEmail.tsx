@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import Navigation from "@/components/Navigation";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import AdminSidebar from "@/components/AdminSidebar";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,18 +10,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Mail, Send, Search, Users, Filter, Eye, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
-import { Wallet, Upload, Download, X, UserPlus } from "lucide-react";
+import { Send, Search, Users, Filter, Eye, CheckCircle2 } from "lucide-react";
+import { Upload, Download, X, UserPlus } from "lucide-react";
 import { FancySpinner } from "@/components/FancySpinner";
-import { useAuth } from "@/contexts/AuthContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 import * as XLSX from "xlsx";
+import AdminMenuTrigger from "@/components/AdminMenuTrigger";
+import { buildClubEmail } from "@/lib/clubEmailTemplate";
 
 const DEPARTMENTS = ["content", "design", "media", "nhân sự", "tài chính"];
 const KHOA_OPTIONS = ["K17", "K18", "K19", "K20", "K21"];
@@ -42,7 +40,6 @@ interface FundOption {
 }
 
 const ClubEmail = () => {
-  const { user } = useAuth();
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -63,15 +60,11 @@ const ClubEmail = () => {
 
   // Preview
   const [showPreview, setShowPreview] = useState(false);
-  const [showFilters, setShowFilters] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   // Result
   const [sendResult, setSendResult] = useState<{ sent: number; failed: number } | null>(null);
-
-  // Animated count-up for result
-  const [animatedSent, setAnimatedSent] = useState(0);
-  const [animatedFailed, setAnimatedFailed] = useState(0);
-  const [sendTotal, setSendTotal] = useState(0);
 
   // Mode: internal (members) or external (custom emails)
   const [mode, setMode] = useState<"internal" | "external">("internal");
@@ -142,11 +135,13 @@ const ClubEmail = () => {
 
   const loadMembers = async () => {
     setLoading(true);
+    setLoadError(false);
     const { data, error } = await supabase
       .from("members")
       .select("id, name, email, department, khoa, mssv")
       .order("name");
     if (error) {
+      setLoadError(true);
       toast.error("Lỗi tải danh sách thành viên");
       console.error(error);
     }
@@ -218,8 +213,8 @@ const ClubEmail = () => {
       if (fundFilterData && filterFundIds.length > 0 && filterFundStatus !== "all") {
         const userId = fundFilterData.emailToUserId.get(m.email);
         for (const fid of filterFundIds) {
-          const paidSet = fundFilterData.paidPerFund.get(fid)!;
-          const hasPaid = userId ? paidSet.has(userId) : false;
+          const paidSet = fundFilterData.paidPerFund.get(fid);
+          const hasPaid = userId ? (paidSet?.has(userId) ?? false) : false;
           if (filterFundStatus === "paid" && !hasPaid) return false;
           if (filterFundStatus === "unpaid" && hasPaid) return false;
         }
@@ -228,12 +223,16 @@ const ClubEmail = () => {
     });
   }, [members, searchName, filterDept, filterKhoa, fundFilterData, filterFundIds, filterFundStatus]);
 
+  const allVisibleSelected = filtered.length > 0 && filtered.every(member => selectedIds.has(member.id));
   const toggleAll = () => {
-    if (selectedIds.size === filtered.length) {
-      setSelectedIds(new Set());
-    } else {
-      setSelectedIds(new Set(filtered.map((m) => m.id)));
-    }
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      for (const member of filtered) {
+        if (allVisibleSelected) next.delete(member.id);
+        else next.add(member.id);
+      }
+      return next;
+    });
   };
 
   const toggleOne = (id: string) => {
@@ -248,59 +247,28 @@ const ClubEmail = () => {
     [filtered, selectedIds]
   );
 
-  const buildHtml = (plainBody: string) => {
-    const lines = plainBody.split("\n").map((l) => `<p style="margin:0 0 8px;font-size:14px;color:#333;">${l || "&nbsp;"}</p>`).join("");
-    return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
-      <div style="background:linear-gradient(135deg,#ec4899,#f43f5e);padding:24px;border-radius:12px 12px 0 0;">
-        <h1 style="color:#fff;margin:0;font-size:20px;">Mirai Japanese Club</h1>
-      </div>
-      <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px;">
-        ${lines}
-      </div>
-      <p style="text-align:center;font-size:11px;color:#999;margin-top:16px;">Email nội bộ từ CLB Mirai JC</p>
-    </body></html>`;
-  };
-
   const handleSend = async () => {
     if (!subject.trim()) return toast.error("Vui lòng nhập tiêu đề email");
     if (!body.trim()) return toast.error("Vui lòng nhập nội dung email");
     const emails = mode === "internal"
-      ? selectedMembers.map((m) => m.email!)
+      ? selectedMembers.flatMap(m => m.email ? [m.email] : [])
       : externalEmails;
     if (emails.length === 0) return toast.error("Vui lòng chọn/nhập ít nhất 1 người nhận");
 
     setSending(true);
     setSendResult(null);
-    setSendTotal(emails.length);
-    setAnimatedSent(0);
-    setAnimatedFailed(0);
     try {
       const { data, error } = await supabase.functions.invoke("send-club-email", {
         body: {
           subject: subject.trim(),
-          htmlBody: buildHtml(body),
+          htmlBody: buildClubEmail(body),
+          textBody: body,
           recipientEmails: emails,
         },
       });
       if (error) throw error;
       const result = { sent: data?.sent || 0, failed: data?.failed || 0 };
       setSendResult(result);
-      // Count-up animation
-      const duration = 800;
-      const steps = 30;
-      const interval = duration / steps;
-      let step = 0;
-      const timer = setInterval(() => {
-        step++;
-        const progress = step / steps;
-        setAnimatedSent(Math.round(result.sent * progress));
-        setAnimatedFailed(Math.round(result.failed * progress));
-        if (step >= steps) {
-          clearInterval(timer);
-          setAnimatedSent(result.sent);
-          setAnimatedFailed(result.failed);
-        }
-      }, interval);
       if (data?.sent > 0) {
         toast.success(`Đã gửi thành công ${data.sent} email!`);
       }
@@ -319,398 +287,89 @@ const ClubEmail = () => {
   return (
     <SidebarProvider defaultOpen={false}>
       <div className="min-h-screen w-full flex">
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <Navigation />
-          <div className="pt-20 pb-20 px-4 max-w-5xl mx-auto space-y-4">
-            <div className="flex items-center gap-3">
-              <Mail className="h-6 w-6 text-pink-400" />
-              <h1 className="text-2xl font-semibold tracking-tight">Email nội bộ CLB</h1>
-            </div>
-
-            <Tabs value={mode} onValueChange={(v) => setMode(v as "internal" | "external")}>
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="internal" className="gap-2">
-                  <Users className="h-4 w-4" /> Thành viên CLB
-                </TabsTrigger>
-                <TabsTrigger value="external" className="gap-2">
-                  <UserPlus className="h-4 w-4" /> Email ngoài
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="internal" className="mt-4">
-                {/* Filters */}
-                <Card>
-                  <CardHeader className="pb-3 cursor-pointer" onClick={() => setShowFilters(!showFilters)}>
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Filter className="h-4 w-4" /> Lọc thành viên
-                    <Badge variant="secondary" className="ml-2">
-                      {filtered.length} người có email
-                    </Badge>
-                  </CardTitle>
-                  {showFilters ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          <main className="pt-20 pb-24 px-4 sm:px-8 max-w-6xl mx-auto">
+            <header className="flex items-center justify-between gap-3 border-b border-border pb-5 mb-6">
+              <h1 className="text-2xl sm:text-3xl font-semibold">Email nội bộ</h1>
+              <AdminMenuTrigger />
+            </header>
+            <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-8 lg:gap-10">
+              <section className="min-w-0" aria-labelledby="recipients-heading">
+                <div className="flex items-center justify-between mb-4 gap-2">
+                  <h2 id="recipients-heading" className="text-lg font-semibold">Người nhận</h2>
+                  <Badge variant="secondary">{recipientCount} đã chọn</Badge>
                 </div>
-              </CardHeader>
-              {showFilters && (
-                <CardContent className="space-y-3">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                    <div className="space-y-1">
-                      <Label className="text-xs">Tìm theo tên</Label>
-                      <div className="relative">
-                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input
-                          placeholder="Nhập tên..."
-                          value={searchName}
-                          onChange={(e) => setSearchName(e.target.value)}
-                          className="pl-9"
-                        />
+                <Tabs value={mode} onValueChange={v => setMode(v as "internal" | "external")}>
+                  <TabsList className="grid w-full grid-cols-2 h-11">
+                    <TabsTrigger value="internal" className="gap-2 h-9"><Users className="h-4 w-4" />Thành viên CLB</TabsTrigger>
+                    <TabsTrigger value="external" className="gap-2 h-9"><UserPlus className="h-4 w-4" />Email ngoài</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="internal" className="mt-4 space-y-3">
+                    <div className="flex gap-2">
+                      <div className="relative flex-1 min-w-0">
+                        <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                        <Input aria-label="Tìm thành viên" placeholder="Tìm theo tên" value={searchName} onChange={e => setSearchName(e.target.value)} className="pl-9 h-11 bg-card" />
                       </div>
+                      <Button variant={showFilters ? "secondary" : "outline"} className="h-11 gap-2" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}><Filter className="h-4 w-4" />Lọc</Button>
                     </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs">Ban</Label>
-                      <Select value={filterDept} onValueChange={setFilterDept}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">Tất cả ban</SelectItem>
-                          {DEPARTMENTS.map((d) => (
-                            <SelectItem key={d} value={d} className="capitalize">{d}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs">Khoá</Label>
-                      <Select value={filterKhoa} onValueChange={setFilterKhoa}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">Tất cả khoá</SelectItem>
-                          {KHOA_OPTIONS.map((k) => (
-                            <SelectItem key={k} value={k}>{k}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  {/* Fund payment filter */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <Label className="text-xs flex items-center gap-1">
-                        <Wallet className="h-3 w-3" /> Lọc theo quỹ
-                      </Label>
-                      <div className="flex flex-wrap gap-1.5 p-2 rounded-lg border border-input bg-white/5 min-h-[40px]">
-                        {funds.map((f) => {
-                          const isSelected = filterFundIds.includes(f.id);
-                          return (
-                            <Badge
-                              key={f.id}
-                              variant={isSelected ? "default" : "outline"}
-                              className={`cursor-pointer text-xs transition-colors ${isSelected ? "bg-pink-500/80 hover:bg-pink-500" : "hover:bg-white/10"}`}
-                              onClick={() => {
-                                setFilterFundIds((prev) =>
-                                  prev.includes(f.id)
-                                    ? prev.filter((x) => x !== f.id)
-                                    : [...prev, f.id]
-                                );
-                              }}
-                            >
-                              {f.name}
-                            </Badge>
-                          );
-                        })}
-                        {funds.length === 0 && (
-                          <span className="text-xs text-muted-foreground">Chưa có quỹ nào</span>
-                        )}
+                    {showFilters && <div className="space-y-4 py-3 border-y border-border">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-2"><Label>Ban</Label><Select value={filterDept} onValueChange={setFilterDept}><SelectTrigger className="bg-card"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Tất cả ban</SelectItem>{DEPARTMENTS.map(d => <SelectItem key={d} value={d} className="capitalize">{d}</SelectItem>)}</SelectContent></Select></div>
+                        <div className="space-y-2"><Label>Khóa</Label><Select value={filterKhoa} onValueChange={setFilterKhoa}><SelectTrigger className="bg-card"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Tất cả khóa</SelectItem>{KHOA_OPTIONS.map(k => <SelectItem key={k} value={k}>{k}</SelectItem>)}</SelectContent></Select></div>
                       </div>
+                      <div className="space-y-2"><Label>Quỹ</Label><div className="flex flex-wrap gap-2">{funds.map(f => <Button key={f.id} variant={filterFundIds.includes(f.id) ? "secondary" : "outline"} size="sm" aria-pressed={filterFundIds.includes(f.id)} className="h-auto min-h-9 whitespace-normal text-left" onClick={() => setFilterFundIds(prev => prev.includes(f.id) ? prev.filter(id => id !== f.id) : [...prev,f.id])}>{f.name}</Button>)}{funds.length === 0 && <p className="text-sm text-muted-foreground">Chưa có quỹ</p>}</div></div>
+                      <div className="space-y-2"><Label>Trạng thái nộp quỹ</Label><Select value={filterFundStatus} onValueChange={setFilterFundStatus} disabled={!filterFundIds.length}><SelectTrigger className="bg-card h-auto min-h-10 text-left [&>span]:whitespace-normal"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Tất cả</SelectItem><SelectItem value="paid">Đã nộp tất cả quỹ đã chọn</SelectItem><SelectItem value="unpaid">Chưa nộp các quỹ đã chọn</SelectItem></SelectContent></Select></div>
+                      <Button variant="ghost" size="sm" onClick={() => {setFilterDept('all');setFilterKhoa('all');setFilterFundIds([]);setFilterFundStatus('all');setSearchName('');}}>Đặt lại bộ lọc</Button>
+                    </div>}
+                    <div className="flex items-center justify-between gap-2 py-1">
+                      <label className="flex items-center gap-3 text-sm min-h-11 cursor-pointer"><Checkbox aria-label="Chọn tất cả thành viên hiển thị" checked={allVisibleSelected ? true : selectedMembers.length ? 'indeterminate' : false} onCheckedChange={toggleAll} />Chọn tất cả ({filtered.length})</label>
+                      {selectedIds.size > 0 && <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())}>Bỏ chọn</Button>}
                     </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs">Trạng thái nộp quỹ</Label>
-                      <Select
-                        value={filterFundStatus}
-                        onValueChange={setFilterFundStatus}
-                        disabled={filterFundIds.length === 0}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">Tất cả</SelectItem>
-                          <SelectItem value="paid">Đã nộp (tất cả quỹ đã chọn)</SelectItem>
-                          <SelectItem value="unpaid">Chưa nộp (ít nhất 1 quỹ đã chọn)</SelectItem>
-                        </SelectContent>
-                      </Select>
+                    <div className="h-72 sm:h-96 overflow-y-auto overscroll-contain border border-border rounded-lg bg-card divide-y divide-border">
+                      {loading ? <div className="flex items-center justify-center gap-2 py-12 text-muted-foreground"><FancySpinner className="h-4 w-4" />Đang tải thành viên</div> : loadError ? <div className="p-6 text-center space-y-3"><p className="text-sm text-destructive">Không tải được danh sách thành viên.</p><Button variant="outline" onClick={loadMembers}>Thử lại</Button></div> : filtered.length === 0 ? <p className="p-6 text-sm text-muted-foreground text-center">Không có thành viên phù hợp.</p> : filtered.map(m => <label key={m.id} className={`flex items-start gap-3 px-3 py-3 cursor-pointer hover:bg-accent transition-colors ${selectedIds.has(m.id) ? 'bg-primary/5' : ''}`}>
+                        <Checkbox className="mt-1 shrink-0" checked={selectedIds.has(m.id)} onCheckedChange={() => toggleOne(m.id)} aria-label={`Chọn ${m.name}`} />
+                        <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{m.name}</span><span className="block text-xs text-muted-foreground break-all mt-1">{m.email}</span><span className="block text-xs text-muted-foreground capitalize mt-1">{m.department} · {m.khoa || 'Chưa có khóa'}</span></span>
+                      </label>)}
                     </div>
-                  </div>
-
-                  {/* Member list */}
-                  <div className="flex items-center justify-between pt-2">
-                    <div className="flex items-center gap-2">
-                      <Checkbox
-                        checked={filtered.length > 0 && selectedIds.size === filtered.length}
-                        onCheckedChange={toggleAll}
-                      />
-                      <span className="text-sm text-muted-foreground">
-                        Chọn tất cả ({selectedIds.size}/{filtered.length})
-                      </span>
-                    </div>
-                  </div>
-
-                  {loading ? (
-                    <div className="text-center py-6"><FancySpinner className="h-5 w-5 inline mr-2" />Đang tải...</div>
-                  ) : (
-                    <ScrollArea className="max-h-64">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead className="w-10"></TableHead>
-                            <TableHead className="text-xs">Tên</TableHead>
-                            <TableHead className="text-xs">Ban</TableHead>
-                            <TableHead className="text-xs">Khoá</TableHead>
-                            <TableHead className="text-xs">Email</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {filtered.map((m) => (
-                            <TableRow key={m.id} className="cursor-pointer" onClick={() => toggleOne(m.id)}>
-                              <TableCell>
-                                <Checkbox checked={selectedIds.has(m.id)} onCheckedChange={() => toggleOne(m.id)} />
-                              </TableCell>
-                              <TableCell className="text-sm font-medium">{m.name}</TableCell>
-                              <TableCell>
-                                <Badge variant="outline" className="text-xs capitalize">{m.department}</Badge>
-                              </TableCell>
-                              <TableCell className="text-xs text-muted-foreground">{m.khoa || "-"}</TableCell>
-                              <TableCell className="text-xs text-muted-foreground">{m.email}</TableCell>
-                            </TableRow>
-                          ))}
-                          {filtered.length === 0 && (
-                            <TableRow>
-                              <TableCell colSpan={5} className="text-center text-muted-foreground py-6">
-                                Không tìm thấy thành viên nào phù hợp.
-                              </TableCell>
-                            </TableRow>
-                          )}
-                        </TableBody>
-                      </Table>
-                    </ScrollArea>
-                  )}
-                </CardContent>
-              )}
-            </Card>
-              </TabsContent>
-
-              <TabsContent value="external" className="mt-4">
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <UserPlus className="h-4 w-4" /> Email ngoài
-                      <Badge variant="secondary" className="ml-2">
-                        {externalEmails.length} email
-                      </Badge>
-                    </CardTitle>
-                    <CardDescription>
-                      Nhập email thủ công (cách nhau bởi dấu phẩy, dấu cách hoặc xuống dòng) hoặc tải lên file Excel.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
+                  </TabsContent>
+                  <TabsContent value="external" className="mt-4 space-y-4">
                     <div className="flex flex-wrap gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => document.getElementById("excel-upload-input")?.click()}
-                      >
-                        <Upload className="h-4 w-4 mr-2" /> Tải file Excel
-                      </Button>
-                      <input
-                        id="excel-upload-input"
-                        type="file"
-                        accept=".xlsx,.xls,.csv"
-                        className="hidden"
-                        onChange={(e) => {
-                          const f = e.target.files?.[0];
-                          if (f) handleExcelUpload(f);
-                          e.target.value = "";
-                        }}
-                      />
-                      <Button variant="outline" size="sm" onClick={downloadSampleExcel}>
-                        <Download className="h-4 w-4 mr-2" /> Tải file mẫu
-                      </Button>
-                      {externalEmails.length > 0 && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setExternalEmails([])}
-                          className="text-red-400 hover:text-red-300"
-                        >
-                          <X className="h-4 w-4 mr-2" /> Xoá tất cả
-                        </Button>
-                      )}
+                      <Button variant="outline" size="sm" onClick={() => document.getElementById('excel-upload-input')?.click()}><Upload className="h-4 w-4 mr-2" />Nhập Excel</Button>
+                      <Button variant="ghost" size="sm" onClick={downloadSampleExcel}><Download className="h-4 w-4 mr-2" />File mẫu</Button>
+                      <input id="excel-upload-input" type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={e => {const file=e.target.files?.[0];if(file) void handleExcelUpload(file);e.target.value='';}} />
                     </div>
-
-                    <div className="space-y-1">
-                      <Label className="text-xs">Nhập email thủ công</Label>
-                      <div className="flex gap-2">
-                        <Textarea
-                          placeholder="vd: a@gmail.com, b@gmail.com&#10;c@fpt.edu.vn"
-                          value={externalInput}
-                          onChange={(e) => setExternalInput(e.target.value)}
-                          rows={3}
-                          className="resize-y flex-1"
-                        />
-                        <Button
-                          variant="outline"
-                          onClick={() => {
-                            addExternalEmails(externalInput);
-                            setExternalInput("");
-                          }}
-                          disabled={!externalInput.trim()}
-                        >
-                          Thêm
-                        </Button>
-                      </div>
-                    </div>
-
-                    {externalEmails.length > 0 && (
-                      <div className="space-y-1">
-                        <Label className="text-xs">Danh sách người nhận ({externalEmails.length})</Label>
-                        <ScrollArea className="max-h-48 rounded-lg border border-input bg-white/5 p-2">
-                          <div className="flex flex-wrap gap-1.5">
-                            {externalEmails.map((email) => (
-                              <Badge
-                                key={email}
-                                variant="outline"
-                                className="text-xs gap-1 pr-1"
-                              >
-                                {email}
-                                <button
-                                  type="button"
-                                  onClick={() => setExternalEmails((prev) => prev.filter((e) => e !== email))}
-                                  className="hover:text-red-400 ml-0.5"
-                                >
-                                  <X className="h-3 w-3" />
-                                </button>
-                              </Badge>
-                            ))}
-                          </div>
-                        </ScrollArea>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </Tabs>
-
-            {/* Compose */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Send className="h-4 w-4" /> Soạn email
-                </CardTitle>
-                <CardDescription>
-                  Email sẽ được gửi từ tài khoản SMTP đã cấu hình. Đã chọn {recipientCount} người nhận.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="space-y-1">
-                  <Label>Tiêu đề</Label>
-                  <Input
-                    placeholder="VD: Thông báo sinh hoạt CLB tuần này"
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label>Nội dung</Label>
-                  <Textarea
-                    placeholder="Nhập nội dung email..."
-                    value={body}
-                    onChange={(e) => setBody(e.target.value)}
-                    rows={10}
-                    className="resize-y"
-                  />
-                </div>
-
-                <div className="flex gap-2 pt-2">
-                  <Button
-                    variant="outline"
-                    onClick={() => setShowPreview(true)}
-                    disabled={!body.trim()}
-                  >
-                    <Eye className="h-4 w-4 mr-2" /> Xem trước
-                  </Button>
-                  <Button
-                    onClick={handleSend}
-                    disabled={sending || recipientCount === 0 || !subject.trim() || !body.trim()}
-                   
-                  >
-                    {sending ? (
-                      <><FancySpinner className="h-4 w-4 mr-2" /> Đang gửi...</>
-                    ) : (
-                      <><Send className="h-4 w-4 mr-2" /> Gửi email ({recipientCount} người)</>
-                    )}
-                  </Button>
-                </div>
-
-                {/* Loading Animation */}
-                {sending && (
-                  <div className="rounded-lg border border-primary/20 bg-primary-light p-4 mt-3 animate-fade-in">
-                    <div className="flex items-center gap-3">
-                      <div className="relative">
-                        <div className="h-10 w-10 rounded-full border-2 border-pink-400/30 border-t-pink-400 animate-spin" />
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-medium text-sm">Đang gửi {sendTotal} email...</p>
-                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
-                          <div className="h-full w-1/3 rounded-full bg-primary animate-[slide-in-right_1.5s_ease-in-out_infinite]" style={{ animationDirection: 'alternate' }} />
-                        </div>
-                      </div>
-                    </div>
+                    <div className="space-y-2"><Label htmlFor="external-emails">Địa chỉ email</Label><Textarea id="external-emails" placeholder="email@example.com" value={externalInput} onChange={e => setExternalInput(e.target.value)} rows={4} className="bg-card resize-y" /><Button variant="outline" disabled={!externalInput.trim()} onClick={() => {addExternalEmails(externalInput);setExternalInput('');}}><UserPlus className="mr-2 h-4 w-4" />Thêm người nhận</Button></div>
+                    {externalEmails.length > 0 && <div><div className="flex items-center justify-between mb-2"><span className="text-sm">{externalEmails.length} địa chỉ</span><Button variant="ghost" size="sm" className="text-destructive" onClick={() => setExternalEmails([])}>Xóa tất cả</Button></div><div className="max-h-72 overflow-y-auto border border-border rounded-lg bg-card divide-y divide-border">{externalEmails.map(email => <div key={email} className="flex items-center gap-2 px-3 py-2"><span className="flex-1 min-w-0 break-all text-sm">{email}</span><Button variant="ghost" size="icon" aria-label={`Xóa ${email}`} className="shrink-0" onClick={() => setExternalEmails(prev => prev.filter(e => e !== email))}><X className="h-4 w-4" /></Button></div>)}</div></div>}
+                  </TabsContent>
+                </Tabs>
+              </section>
+              <section className="min-w-0 lg:border-l lg:border-border lg:pl-8" aria-labelledby="compose-heading">
+                <h2 id="compose-heading" className="text-lg font-semibold mb-4">Soạn thư</h2>
+                <div className="space-y-5">
+                  <div className="space-y-2"><Label htmlFor="email-subject">Tiêu đề</Label><Input id="email-subject" placeholder="Tiêu đề email" value={subject} onChange={e => setSubject(e.target.value)} className="h-11 bg-card" /></div>
+                  <div className="space-y-2"><Label htmlFor="email-body">Nội dung</Label><Textarea id="email-body" placeholder="Nhập nội dung thư" value={body} onChange={e => setBody(e.target.value)} rows={14} className="bg-card min-h-72 resize-y leading-7" /></div>
+                  <div className="flex flex-wrap gap-2 items-center justify-between border-t border-border pt-4">
+                    <Button variant="outline" onClick={() => setShowPreview(true)} disabled={!body.trim()}><Eye className="h-4 w-4 mr-2" />Xem trước</Button>
+                    <Button onClick={handleSend} disabled={sending || !recipientCount || !subject.trim() || !body.trim()} className="min-h-11">{sending ? <FancySpinner className="h-4 w-4 mr-2" /> : <Send className="h-4 w-4 mr-2" />}{sending ? 'Đang gửi…' : `Gửi thư (${recipientCount})`}</Button>
                   </div>
-                )}
-
-                {sendResult && (
-                  <div className="rounded-lg border border-white/10 p-4 mt-3 animate-scale-in">
-                    <div className="flex items-center gap-2 text-green-400">
-                      <CheckCircle2 className="h-5 w-5" />
-                      <span className="font-medium">Kết quả gửi email</span>
-                    </div>
-                    <div className="mt-2 text-sm space-y-1">
-                      <p>✅ Gửi thành công: <strong className="text-lg text-green-400">{animatedSent}</strong></p>
-                      {sendResult.failed > 0 && (
-                        <p className="text-red-400">❌ Thất bại: <strong className="text-lg">{animatedFailed}</strong></p>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+                  {sending && <p role="status" className="text-sm text-muted-foreground">Đang gửi email đến {recipientCount} người nhận…</p>}
+                  {sendResult && <div role="status" className="border-t border-border pt-4 space-y-2"><p className="flex items-center gap-2 text-sm font-medium"><CheckCircle2 className="h-4 w-4 text-success" />Kết quả gửi</p><p className="text-sm text-success">Đã gửi: {sendResult.sent}</p>{sendResult.failed > 0 && <p className="text-sm text-destructive">Không gửi được: {sendResult.failed}</p>}</div>}
+                </div>
+              </section>
+            </div>
+          </main>
         </div>
         <AdminSidebar />
       </div>
-
-      {/* Preview Dialog */}
       <Dialog open={showPreview} onOpenChange={setShowPreview}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Xem trước email</DialogTitle>
-            <DialogDescription>Tiêu đề: {subject || "(chưa nhập)"}</DialogDescription>
-          </DialogHeader>
-          <div
-            className="bg-white rounded-lg p-4"
-            dangerouslySetInnerHTML={{ __html: buildHtml(body) }}
-          />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowPreview(false)}>Đóng</Button>
-          </DialogFooter>
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl max-h-[85dvh] flex flex-col p-4 sm:p-6">
+          <DialogHeader><DialogTitle>Xem trước email</DialogTitle><DialogDescription className="break-words">{subject || 'Chưa có tiêu đề'}</DialogDescription></DialogHeader>
+          <iframe title="Nội dung email" sandbox="" srcDoc={buildClubEmail(body)} className="w-full min-h-0 h-[55dvh] border border-border rounded-lg bg-card" />
+          <DialogFooter><Button variant="outline" onClick={() => setShowPreview(false)}>Đóng</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </SidebarProvider>
   );
 };
-
 export default ClubEmail;

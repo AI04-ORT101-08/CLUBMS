@@ -8,3 +8,4 @@
 - Gate optional modules with `useFeatureFlag` (system_settings `{enabled}`) and route-level gates like `SpaceDisabledGate`, so they can be paused without deleting data.
 - Edge functions send SMTP mail through `supabase/functions/_shared/smtp.ts` (nodemailer, base64 + plain-text), never denomailer, which corrupts Vietnamese text.
 - Admin desktop and mobile navigation share AdminSidebar items and callbacks; a visible menu trigger, mobile-expanded labels, and close-on-selection keep every existing tool reachable on touch screens.
+- Club email preview and outgoing HTML use the same escaped plain-text template; email-only semantic colors are embedded because mail clients cannot inherit application CSS variables.

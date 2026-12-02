@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import nodemailer from "npm:nodemailer@6.9.14";
+import { SMTPClient } from "../_shared/smtp.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -9,6 +9,7 @@ const corsHeaders = {
 interface SendClubEmailRequest {
   subject: string;
   htmlBody: string;
+  textBody?: string;
   recipientEmails: string[];
 }
 
@@ -50,7 +51,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { subject, htmlBody, recipientEmails }: SendClubEmailRequest = await req.json();
+    const { subject, htmlBody, textBody, recipientEmails }: SendClubEmailRequest = await req.json();
 
     if (!subject || !htmlBody || !recipientEmails?.length) {
       return new Response(JSON.stringify({ error: 'Missing required fields' }), {
@@ -73,27 +74,22 @@ Deno.serve(async (req) => {
       });
     }
 
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 465,
-      secure: true,
-      auth: { user: smtpUser, pass: smtpPass },
+    const transporter = new SMTPClient({
+      connection: { hostname: "smtp.gmail.com", port: 465, tls: true,
+        auth: { username: smtpUser, password: smtpPass } },
     });
 
     let sent = 0;
     let failed = 0;
     const errors: string[] = [];
-    const plain = htmlBody.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-
     for (const email of recipientEmails) {
       try {
-        await transporter.sendMail({
-          from: { name: 'Mirai Japanese Club', address: smtpUser },
+        await transporter.send({
+          from: `Mirai Japanese Club <${smtpUser}>`,
           to: email,
           subject,
-          text: plain,
+          text: textBody,
           html: htmlBody,
-          textEncoding: 'base64',
         });
         sent++;
       } catch (err: any) {
@@ -106,7 +102,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    transporter.close();
+    await transporter.close();
 
     return new Response(JSON.stringify({ sent, failed, errors: errors.slice(0, 10) }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }

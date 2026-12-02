@@ -1,5 +1,11 @@
 # Website simplification
 
+## Club email (2026-12-02)
+- [x] Redesign recipient selection and composer for desktop and mobile
+- [x] Replace decorative mail template with a plain readable letter and preserve Vietnamese text
+- [x] Verify selection, filters, preview and send results
+- [x] Send a real sample email to the user-provided address (one sent, zero failed; inbox receipt not observed)
+
 ## Superadmin navigation (2026-12-02)
 - [x] Reorganize overview with quick actions and pending work
 - [x] Expose the complete desktop menu on mobile, with readable labels and close-on-selection
