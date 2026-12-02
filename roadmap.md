@@ -1,5 +1,9 @@
 # Website simplification
 
+## Fund management (2026-12-02)
+- [x] Redesign the fund list and management dialog for light desktop and mobile use
+- [x] Verify signed-in fund list, member filters, scrolling and creation form without changing payments (temporary admin; 45 members, 2 paid, 43 unpaid; no overflow or runtime errors)
+
 ## Club email (2026-12-02)
 - [x] Redesign recipient selection and composer for desktop and mobile
 - [x] Replace decorative mail template with a plain readable letter and preserve Vietnamese text

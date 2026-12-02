@@ -9,9 +9,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Check, X, User, Edit } from "lucide-react";
+import { Check, X, Search, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -47,11 +47,12 @@ export default function FundManagementDialog({
   onOpenChange,
 }: FundManagementDialogProps) {
   const [activeTab, setActiveTab] = useState("all");
+  const [search, setSearch] = useState("");
   const queryClient = useQueryClient();
   const { isAdmin, isSuperAdmin } = useAuth();
 
   // Fetch all members
-  const { data: members = [] } = useQuery({
+  const { data: members = [], isLoading: membersLoading, isError: membersError, refetch: refetchMembers } = useQuery({
     queryKey: ['members'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -66,7 +67,7 @@ export default function FundManagementDialog({
   });
 
   // Fetch all completed payments for this fund
-  const { data: payments = [] } = useQuery({
+  const { data: payments = [], isLoading: paymentsLoading, isError: paymentsError, refetch: refetchPayments } = useQuery({
     queryKey: ['fund-payments', fundId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -86,7 +87,7 @@ export default function FundManagementDialog({
   const paidUserIds = new Set(payments.map(p => p.user_id));
 
   // Map payments to members by email
-  const { data: profiles = [] } = useQuery({
+  const { data: profiles = [], isLoading: profilesLoading, isError: profilesError, refetch: refetchProfiles } = useQuery({
     queryKey: ['profiles'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -174,7 +175,7 @@ export default function FundManagementDialog({
     },
   });
 
-  const handleTogglePayment = (member: any) => {
+  const handleTogglePayment = (member: MemberWithPayment) => {
     togglePaymentMutation.mutate({
       memberId: member.id,
       memberEmail: member.email,
@@ -182,163 +183,82 @@ export default function FundManagementDialog({
     });
   };
 
+  const loading = membersLoading || paymentsLoading || (members.length > 0 && profilesLoading);
+  const failed = membersError || paymentsError || profilesError;
+  const filteredMembers = (activeTab === "paid" ? paidMembers : activeTab === "unpaid" ? unpaidMembers : membersWithPaymentStatus)
+    .filter(member => `${member.name} ${member.mssv} ${member.department}`.toLocaleLowerCase('vi').includes(search.trim().toLocaleLowerCase('vi')));
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="dark flex max-w-2xl max-h-[90dvh] flex-col overflow-hidden !bg-popover text-popover-foreground border-border/10">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <User className="h-5 w-5 text-primary" />
-            Quản lý quỹ: {fundName}
-          </DialogTitle>
-          <DialogDescription>
-            Theo dõi tình trạng nộp quỹ của các thành viên
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="grid shrink-0 grid-cols-3 gap-2 sm:gap-4">
-          <div className="bg-primary/10 p-4 rounded-lg border border-primary/20">
-            <p className="text-sm text-muted-foreground mb-1">Tổng thành viên</p>
-            <p className="text-2xl font-bold text-foreground">{members.length}</p>
-          </div>
-          <div className="bg-green-500/10 p-4 rounded-lg border border-green-500/20">
-            <p className="text-sm text-muted-foreground mb-1">Đã nộp</p>
-            <p className="text-2xl font-bold text-green-600 dark:text-green-400">{paidMembers.length}</p>
-          </div>
-          <div className="bg-orange-500/10 p-4 rounded-lg border border-orange-500/20">
-            <p className="text-sm text-muted-foreground mb-1">Chưa nộp</p>
-            <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{unpaidMembers.length}</p>
+      <DialogContent className="flex h-[90dvh] max-h-[90dvh] max-w-3xl flex-col gap-0 overflow-hidden p-0 sm:h-[85dvh]">
+        <div className="shrink-0 border-b border-border p-4 sm:p-6">
+          <DialogHeader className="pr-6 text-left">
+            <DialogTitle className="break-words text-lg leading-snug">{fundName}</DialogTitle>
+            <DialogDescription>Quản lý nộp quỹ · {fundAmount.toLocaleString('vi-VN')} ₫ / thành viên</DialogDescription>
+          </DialogHeader>
+          <dl className="mt-4 grid grid-cols-3 divide-x divide-border text-center">
+            <div><dt className="text-xs text-muted-foreground">Thành viên</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{loading ? "—" : members.length}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Đã nộp</dt><dd className="mt-1 text-xl font-semibold tabular-nums text-success">{loading ? "—" : paidMembers.length}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Chưa nộp</dt><dd className="mt-1 text-xl font-semibold tabular-nums text-warning">{loading ? "—" : unpaidMembers.length}</dd></div>
+          </dl>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-sm">
+            <span className="text-muted-foreground">Tổng tiền đã thu</span>
+            <span className="font-semibold tabular-nums text-foreground">{loading ? "—" : `${totalPaid.toLocaleString('vi-VN')} ₫`}</span>
           </div>
         </div>
-
-        <div className="shrink-0 bg-primary/5 p-3 rounded-lg border border-primary/10">
-          <p className="text-sm text-muted-foreground">Tổng tiền đã thu</p>
-          <p className="text-xl font-bold text-primary">{totalPaid.toLocaleString('vi-VN')}đ</p>
-        </div>
-
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col">
-          <TabsList className="grid w-full shrink-0 grid-cols-3">
-            <TabsTrigger value="all">
-              Tất cả ({members.length})
-            </TabsTrigger>
-            <TabsTrigger value="paid">
-              Đã nộp ({paidMembers.length})
-            </TabsTrigger>
-            <TabsTrigger value="unpaid">
-              Chưa nộp ({unpaidMembers.length})
-            </TabsTrigger>
-          </TabsList>
-
-          <div className="min-h-0 max-h-[50dvh] flex-1 mt-4 pr-2 overflow-y-auto overscroll-contain" style={{ touchAction: "pan-y" }}>
-            <TabsContent value="all" className="space-y-2 mt-0">
-              {membersWithPaymentStatus.map(member => (
-                <MemberCard 
-                  key={member.id} 
-                  member={member} 
-                  fundAmount={fundAmount} 
-                  canEdit={isAdmin || isSuperAdmin}
-                  onTogglePayment={handleTogglePayment}
-                  isLoading={togglePaymentMutation.isPending}
-                />
-              ))}
-            </TabsContent>
-
-            <TabsContent value="paid" className="space-y-2 mt-0">
-              {paidMembers.map(member => (
-                <MemberCard 
-                  key={member.id} 
-                  member={member} 
-                  fundAmount={fundAmount} 
-                  canEdit={isAdmin || isSuperAdmin}
-                  onTogglePayment={handleTogglePayment}
-                  isLoading={togglePaymentMutation.isPending}
-                />
-              ))}
-            </TabsContent>
-
-            <TabsContent value="unpaid" className="space-y-2 mt-0">
-              {unpaidMembers.map(member => (
-                <MemberCard 
-                  key={member.id} 
-                  member={member} 
-                  fundAmount={fundAmount} 
-                  canEdit={isAdmin || isSuperAdmin}
-                  onTogglePayment={handleTogglePayment}
-                  isLoading={togglePaymentMutation.isPending}
-                />
-              ))}
+          <div className="shrink-0 space-y-3 px-4 py-3 sm:px-6">
+            <div className="relative">
+              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+              <Input aria-label="Tìm thành viên" placeholder="Tìm tên, MSSV hoặc ban" value={search} onChange={event => setSearch(event.target.value)} className="pl-9" />
+            </div>
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="all" className="px-1 text-xs sm:text-sm">Tất cả</TabsTrigger>
+              <TabsTrigger value="paid" className="px-1 text-xs sm:text-sm">Đã nộp</TabsTrigger>
+              <TabsTrigger value="unpaid" className="px-1 text-xs sm:text-sm">Chưa nộp</TabsTrigger>
+            </TabsList>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-border px-4 sm:px-6">
+            <TabsContent value={activeTab} className="mt-0">
+              {loading ? <div role="status" className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Đang tải thành viên...</div>
+                : failed ? <div className="space-y-3 py-12 text-center"><p className="text-sm text-muted-foreground">Không tải được tình trạng nộp quỹ.</p><Button variant="outline" onClick={() => { refetchMembers(); refetchPayments(); refetchProfiles(); }}>Thử lại</Button></div>
+                : filteredMembers.length === 0 ? <p className="py-12 text-center text-sm text-muted-foreground">{search ? "Không tìm thấy thành viên phù hợp." : "Không có thành viên trong danh sách này."}</p>
+                : filteredMembers.map(member => <MemberRow key={member.id} member={member} fundAmount={fundAmount} canEdit={isAdmin || isSuperAdmin} onTogglePayment={handleTogglePayment} isLoading={togglePaymentMutation.isPending} />)}
             </TabsContent>
           </div>
+          <div className="shrink-0 border-t border-border px-4 py-3 text-xs text-muted-foreground sm:px-6">{loading ? "Đang tải..." : `${filteredMembers.length} thành viên`}</div>
         </Tabs>
       </DialogContent>
     </Dialog>
   );
 }
 
-function MemberCard({ 
-  member, 
-  fundAmount, 
-  canEdit, 
-  onTogglePayment, 
-  isLoading 
-}: { 
-  member: any; 
-  fundAmount: number; 
+type MemberWithPayment = Member & { hasPaid: boolean; payment: Payment | null | undefined };
+
+function MemberRow({ member, fundAmount, canEdit, onTogglePayment, isLoading }: {
+  member: MemberWithPayment;
+  fundAmount: number;
   canEdit: boolean;
-  onTogglePayment: (member: any) => void;
+  onTogglePayment: (member: MemberWithPayment) => void;
   isLoading: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3 p-3 border border-border/10 rounded-lg !bg-muted text-foreground hover:!bg-accent/80 transition-colors sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-3 border-b border-border py-4 last:border-b-0 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:space-y-0">
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="font-medium text-foreground break-words">{member.name}</p>
-          {member.hasPaid ? (
-            <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
-              <Check className="h-3 w-3 mr-1" />
-              Đã nộp
-            </Badge>
-          ) : (
-            <Badge variant="secondary" className="bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20">
-              <X className="h-3 w-3 mr-1" />
-              Chưa nộp
-            </Badge>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-sm text-muted-foreground">
-          <span>MSSV: {member.mssv}</span>
-          <span>•</span>
-          <span>{member.department}</span>
-        </div>
-        {member.payment && (
-          <p className="text-xs text-muted-foreground mt-1">
-            Nộp ngày: {new Date(member.payment.created_at).toLocaleDateString('vi-VN')}
-          </p>
-        )}
+        <p className="break-words text-sm font-semibold text-foreground">{member.name}</p>
+        <p className="mt-1 break-words text-xs text-muted-foreground">{member.mssv} · {member.department}</p>
+        {member.payment && <p className="mt-1 text-xs text-muted-foreground">Ngày nộp: {new Date(member.payment.created_at).toLocaleDateString('vi-VN')}</p>}
       </div>
-      <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
-        <div className="text-right">
-          {member.hasPaid ? (
-            <p className="text-sm font-semibold text-green-600 dark:text-green-400">
-              {Number(member.payment?.amount).toLocaleString('vi-VN')}đ
-            </p>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {fundAmount.toLocaleString('vi-VN')}đ
-            </p>
-          )}
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+        <div>
+          <Badge variant="outline" className={member.hasPaid ? "border-success/20 bg-success-muted text-success" : "border-warning/20 bg-warning-muted text-warning"}>
+            {member.hasPaid && <Check className="mr-1 h-3 w-3" />}{member.hasPaid ? "Đã nộp" : "Chưa nộp"}
+          </Badge>
+          <p className="mt-1 text-xs tabular-nums text-muted-foreground">{Number(member.hasPaid ? member.payment?.amount : fundAmount).toLocaleString('vi-VN')} ₫</p>
         </div>
-        {canEdit && member.email && (
-          <Button
-            variant={member.hasPaid ? "outline" : "default"}
-            size="sm"
-            onClick={() => onTogglePayment(member)}
-            disabled={isLoading}
-            className="min-w-[100px]"
-          >
-            <Edit className="h-3 w-3 mr-1" />
-            {member.hasPaid ? "Hủy xác nhận" : "Xác nhận"}
-          </Button>
-        )}
+        {canEdit && member.email && <Button variant={member.hasPaid ? "outline" : "default"} size="sm" onClick={() => onTogglePayment(member)} disabled={isLoading} className="min-h-10 min-w-[120px]">
+          {member.hasPaid ? <X /> : <Check />}{member.hasPaid ? "Hủy xác nhận" : "Xác nhận"}
+        </Button>}
       </div>
     </div>
   );

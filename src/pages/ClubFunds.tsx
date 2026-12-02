@@ -1,12 +1,11 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Navigation from "@/components/Navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
@@ -19,12 +18,10 @@ import {
 } from "@/components/ui/drawer";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Trash2, Wallet, CreditCard, QrCode, Users, Mail, ChevronDown } from "lucide-react";
+import { Plus, Trash2, CreditCard, QrCode, Users, Mail } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/contexts/AuthContext";
-import miraiLogo from "@/assets/mirai-logo.jpg";
 import FundManagementDialog from "@/components/FundManagementDialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useBackgroundPayment } from "@/contexts/BackgroundPaymentContext";
@@ -58,7 +55,7 @@ const ClubFunds = () => {
   const [isVerifying, setIsVerifying] = useState(false);
   const [paymentVerified, setPaymentVerified] = useState(false);
   const [managementDialogOpen, setManagementDialogOpen] = useState(false);
-  const [selectedFundForManagement, setSelectedFundForManagement] = useState<any>(null);
+  const [selectedFundForManagement, setSelectedFundForManagement] = useState<ClubFund | null>(null);
   
   // Email settings states
   const [emailNotificationsEnabled, setEmailNotificationsEnabled] = useState(false);
@@ -189,7 +186,7 @@ const ClubFunds = () => {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const { data: funds, isLoading } = useQuery({
+  const { data: funds, isLoading, isError: fundsError, refetch: refetchFunds } = useQuery({
     queryKey: ['club-funds'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -430,26 +427,11 @@ const ClubFunds = () => {
       <Navigation />
       <main className="container mx-auto px-4 py-4 sm:py-8">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-6 sm:mb-8">
-            <img src={miraiLogo} alt="Mirai JC" className="h-16 w-16 sm:h-24 sm:w-24 mx-auto mb-3 sm:mb-4 rounded-full object-cover shadow-[var(--shadow-medium)]" />
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-2 text-foreground">
-              Quỹ CLB
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground">Danh sách các quỹ đóng góp cho câu lạc bộ</p>
-          </div>
-
-          <Card className="border-primary/20 shadow-[var(--shadow-medium)]">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="flex items-center gap-2">
-                    <Wallet className="h-5 w-5 text-primary" />
-                    Danh sách quỹ
-                  </CardTitle>
-                  <CardDescription>
-                    {canManageFunds ? "Quản lý các quỹ đóng góp của CLB" : "Xem các quỹ cần đóng góp"}
-                  </CardDescription>
-                </div>
+          <header className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
+            <div className="min-w-0">
+              <h1 className="text-2xl font-semibold text-foreground">{canManageFunds ? "Quản lý quỹ" : "Quỹ CLB"}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">{funds?.length || 0} quỹ đang hoạt động</p>
+            </div>
                 {canManageFunds && (
                   <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                     <DialogTrigger asChild>
@@ -458,8 +440,8 @@ const ClubFunds = () => {
                         Tạo quỹ mới
                       </Button>
                     </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
+                    <DialogContent className="p-4 sm:p-6">
+                      <DialogHeader className="text-left pr-6">
                         <DialogTitle>Tạo quỹ mới</DialogTitle>
                         <DialogDescription>
                           Nhập thông tin quỹ đóng góp mới
@@ -572,167 +554,41 @@ const ClubFunds = () => {
                     </DialogContent>
                   </Dialog>
                 )}
+          </header>
+
+          <section aria-label="Danh sách quỹ" className="space-y-4">
+            {isLoading ? (
+              <div className="py-12 text-center text-sm text-muted-foreground" role="status">Đang tải danh sách quỹ...</div>
+            ) : fundsError ? (
+              <div className="space-y-3 py-12 text-center">
+                <p className="text-sm text-muted-foreground">Không tải được danh sách quỹ.</p>
+                <Button variant="outline" onClick={() => refetchFunds()}>Thử lại</Button>
               </div>
-            </CardHeader>
-            <CardContent>
-              {isLoading ? (
-                <div className="text-center py-8 text-muted-foreground">Đang tải...</div>
-              ) : funds && funds.length > 0 ? (
-                <>
-                  {/* Desktop Table View */}
-                  {!isMobile ? (
-                    <div className="overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Tên quỹ</TableHead>
-                            <TableHead>Số tiền</TableHead>
-                            <TableHead>Mô tả</TableHead>
-                            <TableHead>Ngày tạo</TableHead>
-                            {!canManageFunds && <TableHead>Trạng thái</TableHead>}
-                            {canManageFunds && <TableHead className="text-right">Thao tác</TableHead>}
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {funds.map((fund) => (
-                            <TableRow 
-                              key={fund.id}
-                              className={!canManageFunds ? "cursor-pointer hover:bg-secondary/50" : ""}
-                              onClick={() => handleFundClick(fund)}
-                            >
-                              <TableCell className="font-medium">{fund.name}</TableCell>
-                              <TableCell className="text-primary font-semibold">
-                                {formatCurrency(fund.amount)}
-                              </TableCell>
-                              <TableCell className="text-muted-foreground">
-                                {fund.description || "-"}
-                              </TableCell>
-                              <TableCell>
-                                {new Date(fund.created_at).toLocaleDateString('vi-VN')}
-                              </TableCell>
-                              {!canManageFunds && (
-                                <TableCell>
-                                  {paidFundIds.has(fund.id) ? (
-                                    <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
-                                      Đã nộp
-                                    </Badge>
-                                  ) : (
-                                    <Badge variant="secondary" className="bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20">
-                                      Chưa nộp
-                                    </Badge>
-                                  )}
-                                </TableCell>
-                              )}
-                              {canManageFunds && (
-                                <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-                                  <div className="flex gap-2 justify-end">
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() => {
-                                        setSelectedFundForManagement(fund);
-                                        setManagementDialogOpen(true);
-                                      }}
-                                    >
-                                      <Users className="h-4 w-4 mr-1" />
-                                      Quản lý
-                                    </Button>
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => deleteFundMutation.mutate(fund.id)}
-                                      disabled={deleteFundMutation.isPending}
-                                    >
-                                      <Trash2 className="h-4 w-4 text-destructive" />
-                                    </Button>
-                                  </div>
-                                </TableCell>
-                              )}
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
+            ) : funds && funds.length > 0 ? funds.map(fund => (
+              <article key={fund.id} className="rounded-lg border border-border bg-card p-4 sm:p-5">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="break-words text-base font-semibold text-foreground">{fund.name}</h2>
+                      {!canManageFunds && <Badge variant="outline" className={paidFundIds.has(fund.id) ? "border-success/20 bg-success-muted text-success" : "border-warning/20 bg-warning-muted text-warning"}>{paidFundIds.has(fund.id) ? "Đã nộp" : "Chưa nộp"}</Badge>}
                     </div>
-                  ) : (
-                    /* Mobile Card View */
-                    <div className="space-y-3">
-                      {funds.map((fund) => (
-                        <Card 
-                          key={fund.id}
-                          className={!canManageFunds ? "cursor-pointer hover:bg-secondary/50 transition-colors" : ""}
-                          onClick={() => !canManageFunds && handleFundClick(fund)}
-                        >
-                          <CardContent className="p-4">
-                            <div className="flex justify-between items-start mb-3">
-                              <div className="flex-1">
-                                <h3 className="font-semibold text-base mb-1">{fund.name}</h3>
-                                <p className="text-lg font-bold text-primary">
-                                  {formatCurrency(fund.amount)}
-                                </p>
-                              </div>
-                              {!canManageFunds && (
-                                <div>
-                                  {paidFundIds.has(fund.id) ? (
-                                    <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
-                                      Đã nộp
-                                    </Badge>
-                                  ) : (
-                                    <Badge variant="secondary" className="bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20">
-                                      Chưa nộp
-                                    </Badge>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                            
-                            {fund.description && (
-                              <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
-                                {fund.description}
-                              </p>
-                            )}
-                            
-                            <div className="flex justify-between items-center text-xs text-muted-foreground">
-                              <span>
-                                {new Date(fund.created_at).toLocaleDateString('vi-VN')}
-                              </span>
-                              
-                              {canManageFunds && (
-                                <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => {
-                                      setSelectedFundForManagement(fund);
-                                      setManagementDialogOpen(true);
-                                    }}
-                                  >
-                                    <Users className="h-4 w-4 mr-1" />
-                                    Quản lý
-                                  </Button>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => deleteFundMutation.mutate(fund.id)}
-                                    disabled={deleteFundMutation.isPending}
-                                  >
-                                    <Trash2 className="h-4 w-4 text-destructive" />
-                                  </Button>
-                                </div>
-                              )}
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="text-center py-8 text-muted-foreground">
-                  {canManageFunds ? "Chưa có quỹ nào. Nhấn 'Tạo quỹ mới' để bắt đầu." : "Chưa có quỹ nào cần đóng góp"}
+                    {fund.description && <p className="mt-2 max-w-prose whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{fund.description}</p>}
+                    <p className="mt-3 text-xs text-muted-foreground">Ngày tạo: {new Date(fund.created_at).toLocaleDateString('vi-VN')}</p>
+                  </div>
+                  <div className="shrink-0 sm:text-right">
+                    <p className="text-xl font-semibold tabular-nums text-foreground">{formatCurrency(fund.amount)}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Mỗi thành viên</p>
+                  </div>
                 </div>
-              )}
-            </CardContent>
-          </Card>
+                <div className="mt-4 flex items-center justify-end gap-2 border-t border-border pt-3">
+                  {canManageFunds ? <>
+                    <Button variant="ghost" size="icon" aria-label={`Xóa quỹ ${fund.name}`} title="Xóa quỹ" onClick={() => deleteFundMutation.mutate(fund.id)} disabled={deleteFundMutation.isPending} className="text-destructive"><Trash2 /></Button>
+                    <Button variant="outline" onClick={() => { setSelectedFundForManagement(fund); setManagementDialogOpen(true); }}><Users />Quản lý thành viên</Button>
+                  </> : <Button onClick={() => handleFundClick(fund)}><CreditCard />Nộp quỹ</Button>}
+                </div>
+              </article>
+            )) : <div className="py-12 text-center text-sm text-muted-foreground">{canManageFunds ? "Chưa có quỹ đang hoạt động." : "Chưa có quỹ nào cần đóng góp."}</div>}
+          </section>
 
           {/* Payment Dialog/Drawer - Use Drawer on mobile, Dialog on desktop */}
           {isMobile ? (
