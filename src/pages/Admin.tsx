@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, Area, AreaChart, PieChart, Pie, Cell } from 'recharts';
 import { SidebarProvider } from "@/components/ui/sidebar";
 import AdminSidebar from "@/components/AdminSidebar";
+import AdminMenuTrigger from "@/components/AdminMenuTrigger";
 
 import { FancySpinner } from "@/components/FancySpinner";
 const Admin = () => {
@@ -553,19 +554,48 @@ const Admin = () => {
       <Navigation />
       <SidebarProvider>
         <div className="flex w-full min-h-[calc(100vh-64px)]">
-          <main className="flex-1 min-w-0 px-4 sm:px-8 py-6 sm:py-8 space-y-8">
+          <main className="flex-1 min-w-0 px-4 sm:px-8 py-6 sm:py-8 space-y-6">
             {/* Header */}
-            <div className="flex items-center gap-3">
-              <div className="flex-1">
+            <div className="sticky top-16 z-20 -mx-4 sm:-mx-8 bg-background border-b border-border px-4 sm:px-8 py-3 flex items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-muted-foreground mb-1">{isSuperAdmin ? 'Quản trị hệ thống' : 'Quản trị CLB'}</p>
                 <h1 className="text-2xl sm:text-3xl font-semibold text-foreground">
-                  Dashboard
+                  Tổng quan
                 </h1>
               </div>
               <p className="text-xs text-muted-foreground hidden sm:block">
                 <Clock className="h-3 w-3 inline mr-1" />
                 {new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
               </p>
+              <AdminMenuTrigger />
             </div>
+
+            <section aria-labelledby="admin-quick-actions">
+              <h2 id="admin-quick-actions" className="text-sm font-semibold mb-3">Quản lý nhanh</h2>
+              <div className="grid grid-cols-2 xl:grid-cols-4 gap-2">
+                {[
+                  { label: 'Sự kiện & vé', icon: Calendar, path: '/events' },
+                  { label: 'Thành viên', icon: Users, path: '/members' },
+                  { label: 'Quỹ CLB', icon: Wallet, path: '/club-funds' },
+                  { label: 'Cài đặt hệ thống', icon: Settings, path: '/system-settings' },
+                ].map(item => (
+                  <Button key={item.path} variant="outline" className="h-auto min-h-14 bg-card justify-start gap-3 px-3 py-3 whitespace-normal text-left" onClick={() => navigate(item.path)}>
+                    <item.icon className="h-5 w-5 shrink-0 text-primary" /><span>{item.label}</span>
+                  </Button>
+                ))}
+              </div>
+            </section>
+
+            {(pendingRegistrations > 0 || pendingBugCount > 0 || pendingCount > 0) && (
+              <section aria-labelledby="admin-pending" className="border-l-2 border-primary pl-4">
+                <h2 id="admin-pending" className="text-sm font-semibold mb-2">Cần xử lý</h2>
+                <div className="flex flex-wrap gap-2">
+                  {pendingRegistrations > 0 && <Button variant="secondary" onClick={() => navigate('/registration-requests')}><UserPlus className="mr-2 h-4 w-4" />{pendingRegistrations} đăng ký</Button>}
+                  {pendingCount > 0 && <Button variant="secondary" onClick={() => setShowBgPaymentsDialog(true)}><Radio className="mr-2 h-4 w-4" />{pendingCount} thanh toán</Button>}
+                  {pendingBugCount > 0 && <Button variant="secondary" onClick={() => navigate('/bug-reports')}><Bug className="mr-2 h-4 w-4" />{pendingBugCount} báo lỗi</Button>}
+                </div>
+              </section>
+            )}
 
             {/* Stats Overview */}
             <div className="grid grid-cols-2 lg:grid-cols-5 border-y border-border">
@@ -595,7 +625,7 @@ const Admin = () => {
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-sm font-medium">Doanh thu theo ngày</CardTitle>
-                    <button onClick={() => setShowRevenueDialog(true)} className="text-xs text-primary hover:underline">Chi tiết →</button>
+                    <Button variant="link" size="sm" onClick={() => setShowRevenueDialog(true)}>Chi tiết <ArrowUpRight className="ml-1 h-3 w-3" /></Button>
                   </div>
                 </CardHeader>
                 <CardContent className="pb-4">
@@ -667,7 +697,7 @@ const Admin = () => {
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-sm font-medium">Hoạt động gần đây</CardTitle>
-                    <button onClick={() => setShowTransactionsDialog(true)} className="text-xs text-primary hover:underline">Tất cả →</button>
+                    <Button variant="link" size="sm" onClick={() => setShowTransactionsDialog(true)}>Tất cả <ArrowUpRight className="ml-1 h-3 w-3" /></Button>
                   </div>
                 </CardHeader>
                 <CardContent className="pb-4">
@@ -786,7 +816,7 @@ const Admin = () => {
             )}
 
             {/* Summary Stats Row */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Card className="dashboard-section">
                 <CardContent className="p-4 text-center">
                   <p className="text-xl font-bold text-foreground">{totalRevenue.toLocaleString('vi-VN')} <span className="text-xs font-normal text-muted-foreground">đ</span></p>

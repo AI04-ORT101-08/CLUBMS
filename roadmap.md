@@ -1,5 +1,10 @@
 # Website simplification
 
+## Superadmin navigation (2026-12-02)
+- [x] Reorganize overview with quick actions and pending work
+- [x] Expose the complete desktop menu on mobile, with readable labels and close-on-selection
+- [x] Verify signed-in desktop and mobile navigation (temporary superadmin): payment dialog, settings navigation, labels after desktop collapse, no horizontal overflow or runtime errors
+
 ## Done
 - [x] MiraiSpace paused behind superadmin toggle (routes gated, links hidden)
 - [x] Speaker feature removed (routes redirect, menu item gone)

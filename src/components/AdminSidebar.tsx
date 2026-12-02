@@ -2,7 +2,7 @@ import { useMiraiSpaceEnabled } from "@/hooks/useFeatureFlag";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   Users, UserCog, UserPlus, Calendar, FileSpreadsheet,
-  Monitor, Volume2, Settings, Bug, Sparkles, Radio, LayoutDashboard, Home, PanelLeftClose, PanelRightClose, Bot, Gamepad2, Stamp, Mail, Building2
+  Settings, Bug, Sparkles, Radio, LayoutDashboard, Home, PanelLeftClose, PanelRightClose, Bot, Gamepad2, Stamp, Mail, Building2, Wallet, X
 } from "lucide-react";
 import {
   Sidebar,
@@ -18,6 +18,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { SheetTitle } from "@/components/ui/sheet";
 
 interface AdminSidebarProps {
   pendingRegistrations?: number;
@@ -36,8 +38,8 @@ const AdminSidebar = ({
 }: AdminSidebarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { state, toggleSidebar } = useSidebar();
-  const collapsed = state === "collapsed";
+  const { state, toggleSidebar, isMobile, setOpenMobile } = useSidebar();
+  const collapsed = !isMobile && state === "collapsed";
   const { enabled: spaceEnabled } = useMiraiSpaceEnabled();
 
   const isActive = (path: string) => location.pathname === path;
@@ -54,6 +56,7 @@ const AdminSidebar = ({
       { label: 'Tài khoản & quyền', icon: UserCog, path: '/user-management', color: 'text-muted-foreground' },
     ]},
     { title: 'Tài chính & dữ liệu', items: [
+      { label: 'Quỹ CLB', icon: Wallet, path: '/club-funds', color: 'text-muted-foreground' },
       { label: 'Google Sheets', icon: FileSpreadsheet, path: '/google-sheets', color: 'text-muted-foreground' },
     ]},
     { title: 'Liên lạc', items: [
@@ -72,19 +75,31 @@ const AdminSidebar = ({
     ]},
   ];
 
+  const selectItem = (item: Pick<Item, 'path' | 'action'>) => {
+    if (isMobile) setOpenMobile(false);
+    if (item.action) item.action();
+    else if (item.path) navigate(item.path);
+  };
+
   return (
     <Sidebar side="right" variant="sidebar" collapsible="icon" className="admin-sidebar pt-16 pb-14">
       <SidebarHeader className="p-2 border-b border-sidebar-border">
+        {isMobile && (
+          <div className="flex items-center justify-between gap-2 px-2 py-3">
+            <SheetTitle className="text-base">Menu quản trị</SheetTitle>
+            <Button variant="ghost" size="icon" aria-label="Đóng menu quản trị" onClick={() => setOpenMobile(false)}><X className="h-5 w-5" /></Button>
+          </div>
+        )}
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              onClick={() => navigate('/admin')}
+              onClick={() => selectItem({ path: '/admin' })}
               isActive={isActive('/admin')}
               tooltip={collapsed ? 'Dashboard' : undefined}
-              className="hover:bg-sidebar-accent data-[active=true]:bg-primary/10 data-[active=true]:text-primary-light"
+              className="h-11 hover:bg-sidebar-accent data-[active=true]:bg-primary/10 data-[active=true]:text-primary"
             >
               <LayoutDashboard className="h-4 w-4 text-primary shrink-0" />
-              {!collapsed && <span className="text-sm font-semibold text-foreground">Dashboard</span>}
+              {!collapsed && <span className="text-sm font-semibold">Tổng quan</span>}
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -101,10 +116,10 @@ const AdminSidebar = ({
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
-                      onClick={() => { if (item.action) item.action(); else if (item.path) navigate(item.path); }}
+                      onClick={() => selectItem(item)}
                       isActive={item.path ? isActive(item.path) : false}
                       tooltip={collapsed ? item.label : undefined}
-                      className="hover:bg-sidebar-accent data-[active=true]:bg-primary/10 data-[active=true]:text-primary-light"
+                      className="h-11 hover:bg-sidebar-accent data-[active=true]:bg-primary/10 data-[active=true]:text-primary"
                     >
                       <item.icon className={`h-4 w-4 ${item.color} shrink-0`} />
                       {!collapsed && <span className="flex-1 text-sm">{item.label}</span>}
@@ -128,9 +143,9 @@ const AdminSidebar = ({
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  onClick={() => navigate('/')}
+                  onClick={() => selectItem({ path: '/' })}
                   tooltip={collapsed ? 'Trang chủ' : undefined}
-                  className="hover:bg-sidebar-accent"
+                  className="h-11 hover:bg-sidebar-accent"
                 >
                   <Home className="h-4 w-4 text-muted-foreground shrink-0" />
                   {!collapsed && <span className="text-sm text-muted-foreground">Trang chủ</span>}
@@ -142,7 +157,7 @@ const AdminSidebar = ({
       </SidebarContent>
 
       {/* Toggle button inside sidebar */}
-      <SidebarFooter className="p-2 border-t border-sidebar-border">
+      <SidebarFooter className="p-2 border-t border-sidebar-border pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
@@ -150,7 +165,9 @@ const AdminSidebar = ({
               tooltip={collapsed ? 'Mở rộng' : undefined}
               className="hover:bg-sidebar-accent"
             >
-              {collapsed ? (
+              {isMobile ? (
+                <><X className="h-4 w-4 text-muted-foreground shrink-0" /><span className="text-sm">Đóng menu</span></>
+              ) : collapsed ? (
                 <PanelLeftClose className="h-4 w-4 text-muted-foreground shrink-0" />
               ) : (
                 <>
