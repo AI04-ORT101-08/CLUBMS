@@ -14,25 +14,6 @@ import MaintenanceWrapper from "./components/MaintenanceWrapper";
 import GlassBackground from "./components/GlassBackground";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
-import OAuthConsent, { OAUTH_NEXT_KEY } from "./pages/OAuthConsent";
-import { supabase as __sb } from "@/integrations/supabase/client";
-import { useEffect as __useEffect } from "react";
-
-function OAuthResume() {
-  __useEffect(() => {
-    const go = (has: boolean) => {
-      const next = sessionStorage.getItem(OAUTH_NEXT_KEY);
-      if (has && next && next.startsWith("/.lovable/oauth/consent") && window.location.pathname !== "/.lovable/oauth/consent") {
-        sessionStorage.removeItem(OAUTH_NEXT_KEY);
-        window.location.replace(next);
-      }
-    };
-    __sb.auth.getSession().then(({ data }) => go(!!data.session));
-    const { data: sub } = __sb.auth.onAuthStateChange((_e, s) => go(!!s));
-    return () => sub.subscription.unsubscribe();
-  }, []);
-  return null;
-}
 import Setup from "./pages/Setup";
 import Admin from "./pages/Admin";
 import Payment from "./pages/Payment";
@@ -98,7 +79,6 @@ const AnimatedRoutes = () => {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<P><Index /></P>} />
         <Route path="/register" element={<P><Register /></P>} />
-        <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
         <Route path="/auth" element={<P><Auth /></P>} />
         <Route path="/setup" element={<P><Setup /></P>} />
         <Route path="/admin" element={<ProtectedRoute><P><Admin /></P></ProtectedRoute>} />
@@ -119,8 +99,8 @@ const AnimatedRoutes = () => {
         <Route path="/my-department" element={<ProtectedRoute><P><MyDepartment /></P></ProtectedRoute>} />
         <Route path="/events" element={<ProtectedRoute requireAdmin><P><Events /></P></ProtectedRoute>} />
         <Route path="/tickets" element={<P><Tickets /></P>} />
-        <Route path="/google-sheets" element={<ProtectedRoute requireAdmin><P><GoogleSheets /></P></ProtectedRoute>} />
-        <Route path="/shopping" element={<ProtectedRoute><P><Shopping /></P></ProtectedRoute>} />
+        <Route path="/google-sheets" element={<Navigate to="/admin" replace />} />
+        <Route path="/shopping" element={<Navigate to="/admin" replace />} />
         <Route path="/registration-requests" element={<ProtectedRoute requireAdmin><P><RegistrationRequests /></P></ProtectedRoute>} />
         <Route path="/speaker" element={<Navigate to="/" replace />} />
         <Route path="/speaker/:id" element={<Navigate to="/" replace />} />
@@ -138,16 +118,16 @@ const AnimatedRoutes = () => {
         <Route path="/admin/quiz" element={<SpaceDisabledGate><ProtectedRoute requireAdmin><P><QuizAdmin /></P></ProtectedRoute></SpaceDisabledGate>} />
         <Route path="/admin/stamps" element={<SpaceDisabledGate><ProtectedRoute requireAdmin><P><StampAdmin /></P></ProtectedRoute></SpaceDisabledGate>} />
         <Route path="/admin/stamps/:campaignId" element={<SpaceDisabledGate><ProtectedRoute requireAdmin><P><StampCampaignDetail /></P></ProtectedRoute></SpaceDisabledGate>} />
-        <Route path="/admin/club-email" element={<ProtectedRoute requireAdmin><P><ClubEmail /></P></ProtectedRoute>} />
+        <Route path="/admin/club-email" element={<Navigate to="/admin" replace />} />
         <Route path="/admin/tenants" element={<ProtectedRoute requireSuperAdmin><P><TenantManagement /></P></ProtectedRoute>} />
         <Route path="/tenant" element={<ProtectedRoute requireTenantAdmin><P><TenantAdmin /></P></ProtectedRoute>} />
         <Route path="/bug-reports" element={<ProtectedRoute requireAdmin><P><BugReports /></P></ProtectedRoute>} />
         <Route path="/bug-reports/:id" element={<ProtectedRoute requireAdmin><P><BugReportDetail /></P></ProtectedRoute>} />
         <Route path="/speaker-admin" element={<Navigate to="/admin" replace />} />
-        <Route path="/donate" element={<P><Donate /></P>} />
-        <Route path="/discord" element={<P><Discord /></P>} />
-        <Route path="/auth/discord" element={<P><DiscordAuth /></P>} />
-        <Route path="/unsubscribe" element={<P><Unsubscribe /></P>} />
+        <Route path="/donate" element={<Navigate to="/" replace />} />
+        <Route path="/discord" element={<Navigate to="/admin" replace />} />
+        <Route path="/auth/discord" element={<Navigate to="/admin" replace />} />
+        <Route path="/unsubscribe" element={<Navigate to="/" replace />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<P><NotFound /></P>} />
       </Routes>
@@ -166,7 +146,7 @@ const App = () => (
                 <MaintenanceWrapper>
                   <Toaster />
                   <Sonner />
-                  <BrowserRouter><OAuthResume />
+                  <BrowserRouter>
                     <GlassBackground>
                       <AnimatedRoutes />
                     </GlassBackground>

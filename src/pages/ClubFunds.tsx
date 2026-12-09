@@ -116,7 +116,7 @@ const ClubFunds = () => {
       markInactive(paymentId);
     }
 
-    // Only do fast polling when dialog is open
+    // Only poll Supabase DB for manual admin confirmation when dialog is open (no SePay API required)
     if (!isPaymentDialogOpen) return;
 
     let inFlight = false;
@@ -125,57 +125,45 @@ const ClubFunds = () => {
       if (inFlight || done) return;
       inFlight = true;
       try {
-        const { data, error } = await supabase.functions.invoke('verify-payment', {
-          body: { transaction_code: currentPayment.transactionCode }
-        });
+        const { data, error } = await supabase
+          .from('fund_payments')
+          .select('status, amount')
+          .eq('transaction_code', currentPayment.transactionCode)
+          .maybeSingle();
         
         if (error) {
-          console.error('Payment verification error:', error);
+          console.error('Payment status check error:', error);
           return;
         }
 
-        if (data?.verified && data.verified.length > 0) {
+        if (data?.status === 'completed') {
           done = true;
           setPaymentVerified(true);
           setIsPaymentDialogOpen(false);
           setIsVerifying(true);
           removePayment(paymentId);
 
-          // Send payment success email
-          if (selectedFund && user) {
-            // Fire-and-forget: không bắt người dùng chờ gửi mail
-            supabase.functions.invoke('send-fund-email', {
-                body: {
-                  type: 'payment_success',
-                  fundId: selectedFund.id,
-                  recipientEmail: user.email,
-                  recipientName: user.user_metadata?.full_name || user.email,
-                  paymentAmount: data.verified[0].amount
-                }
-            }).catch((emailError) => console.error('Error sending payment success email:', emailError));
-          }
-          
           setTimeout(() => {
             setIsVerifying(false);
             setCurrentPayment(null);
             setPaymentVerified(false);
             toast({
               title: "Thanh toán thành công",
-              description: `Đã xác nhận thanh toán ${data.verified[0].amount.toLocaleString('vi-VN')}đ`,
+              description: `Đã xác nhận thanh toán ${Number(data.amount).toLocaleString('vi-VN')}đ`,
             });
             queryClient.invalidateQueries({ queryKey: ['club-funds'] });
             queryClient.invalidateQueries({ queryKey: ['user-fund-payments'] });
-          }, 1200);
+          }, 800);
         }
       } catch (error) {
-        console.error('Error verifying payment:', error);
+        console.error('Error checking payment status:', error);
       } finally {
         inFlight = false;
       }
     };
 
     verifyPayment();
-    const interval = setInterval(verifyPayment, 3000);
+    const interval = setInterval(verifyPayment, 5000);
 
     return () => { done = true; clearInterval(interval); };
   }, [isPaymentDialogOpen, currentPayment, paymentVerified, toast, queryClient, registerPayment, markActive, markInactive, removePayment, selectedFund, user]);
@@ -246,20 +234,6 @@ const ClubFunds = () => {
         .single();
       
       if (error) throw error;
-
-      // Send notification email if enabled
-      if (newFund.email_notifications_enabled && newFund.notify_all_on_create && fundData) {
-        try {
-          await supabase.functions.invoke('send-fund-email', {
-            body: {
-              type: 'fund_created',
-              fundId: fundData.id
-            }
-          });
-        } catch (emailError) {
-          console.error('Error sending fund creation emails:', emailError);
-        }
-      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['club-funds'] });
@@ -417,8 +391,8 @@ const ClubFunds = () => {
 
   const handlePayment = () => {
     toast({
-      title: "Hướng dẫn thanh toán",
-      description: "Vui lòng quét mã QR và chuyển khoản đúng số tiền. Hệ thống sẽ tự động xác nhận sau khi nhận được thanh toán.",
+      title: "Đã ghi nhận yêu cầu",
+      description: "Vui lòng chuyển khoản đúng số tiền và nội dung, sau đó chờ Admin xác nhận trong Quản lý quỹ.",
     });
   };
 
@@ -475,71 +449,6 @@ const ClubFunds = () => {
                             value={fundDescription}
                             onChange={(e) => setFundDescription(e.target.value)}
                           />
-                        </div>
-                        
-                        {/* Email Settings */}
-                        <div className="space-y-3 pt-2 border-t">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Mail className="h-4 w-4 text-muted-foreground" />
-                              <Label htmlFor="email-notifications" className="font-medium">
-                                Thông báo email
-                              </Label>
-                            </div>
-                            <Switch
-                              id="email-notifications"
-                              checked={emailNotificationsEnabled}
-                              onCheckedChange={(checked) => {
-                                setEmailNotificationsEnabled(checked);
-                                if (!checked) {
-                                  setNotifyAllOnCreate(false);
-                                  setSendPaymentReminders(false);
-                                }
-                              }}
-                            />
-                          </div>
-                          
-                          {emailNotificationsEnabled && (
-                            <div className="ml-6 space-y-3 animate-in slide-in-from-top-2 duration-200">
-                              <div className="flex items-start gap-3">
-                                <Checkbox
-                                  id="notify-all"
-                                  checked={notifyAllOnCreate}
-                                  onCheckedChange={(checked) => setNotifyAllOnCreate(checked as boolean)}
-                                />
-                                <div className="grid gap-1.5 leading-none">
-                                  <label
-                                    htmlFor="notify-all"
-                                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                  >
-                                    Thông báo khi tạo quỹ
-                                  </label>
-                                  <p className="text-xs text-muted-foreground">
-                                    Gửi email thông báo cho toàn bộ thành viên khi quỹ được tạo
-                                  </p>
-                                </div>
-                              </div>
-                              
-                              <div className="flex items-start gap-3">
-                                <Checkbox
-                                  id="payment-reminders"
-                                  checked={sendPaymentReminders}
-                                  onCheckedChange={(checked) => setSendPaymentReminders(checked as boolean)}
-                                />
-                                <div className="grid gap-1.5 leading-none">
-                                  <label
-                                    htmlFor="payment-reminders"
-                                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                  >
-                                    Nhắc nhở nộp quỹ
-                                  </label>
-                                  <p className="text-xs text-muted-foreground">
-                                    Tự động gửi email nhắc nhở những người chưa nộp quỹ mỗi 3 ngày (bắt đầu sau 3 ngày kể từ ngày tạo)
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                          )}
                         </div>
                       </div>
                       <DialogFooter>

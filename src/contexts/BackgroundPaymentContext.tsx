@@ -55,38 +55,6 @@ function saveToStorage(payments: PendingPayment[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(payments));
 }
 
-async function verifyEventPayment(payload: Record<string, any>) {
-  const { data, error } = await supabase.functions.invoke("verify-event-payment", {
-    body: { registration_id: payload.registrationId },
-  });
-  if (error) throw error;
-  return data?.verified === true;
-}
-
-async function verifyFundPayment(payload: Record<string, any>) {
-  const { data, error } = await supabase.functions.invoke("verify-payment", {
-    body: { transaction_code: payload.transactionCode },
-  });
-  if (error) throw error;
-  return data?.verified && data.verified.length > 0;
-}
-
-async function verifySpeakerPayment(payload: Record<string, any>) {
-  const { data, error } = await supabase.functions.invoke("verify-speaker-payment", {
-    body: { transactionCode: payload.transactionCode },
-  });
-  if (error) throw error;
-  return data?.verified === true;
-}
-
-async function verifyDonationPayment(payload: Record<string, any>) {
-  const { data, error } = await supabase.functions.invoke("verify-donation-payment", {
-    body: { donation_id: payload.donationId },
-  });
-  if (error) throw error;
-  return data?.verified === true;
-}
-
 export function BackgroundPaymentProvider({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -181,44 +149,7 @@ export function BackgroundPaymentProvider({ children }: { children: React.ReactN
     }
   }, [handleVerificationSuccess, toast]);
 
-  // Background polling for inactive payments (only non-expired)
-  useEffect(() => {
-    const pollInactive = async () => {
-      const now = Date.now();
-      const toCheck = paymentsRef.current.filter(
-        p => !p.isActive && now - p.registeredAt < BACKGROUND_MAX_DURATION
-      );
-
-      for (const payment of toCheck) {
-        try {
-          let verified = false;
-          if (payment.type === "event") {
-            verified = await verifyEventPayment(payment.payload);
-          } else if (payment.type === "fund") {
-            verified = await verifyFundPayment(payment.payload);
-          } else if (payment.type === "speaker") {
-            verified = await verifySpeakerPayment(payment.payload);
-          } else if (payment.type === "donation") {
-            verified = await verifyDonationPayment(payment.payload);
-          }
-
-          if (verified) {
-            handleVerificationSuccess(payment);
-          }
-        } catch (err) {
-          console.error(`Background verify error for ${payment.type}:`, err);
-        }
-      }
-    };
-
-    intervalRef.current = setInterval(pollInactive, BACKGROUND_POLL_INTERVAL);
-    pollInactive();
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [handleVerificationSuccess, sync]);
-
+  // Automatic SePay background polling disabled; admins confirm payments manually via manualConfirm.
   return (
     <BackgroundPaymentContext.Provider value={{ registerPayment, unregisterPayment, markActive, markInactive, removePayment, manualConfirm, pendingCount: paymentsRef.current.length, pendingPayments: paymentsRef.current }}>
       {children}

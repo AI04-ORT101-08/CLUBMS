@@ -121,16 +121,6 @@ Deno.serve(async (req) => {
         console.error('Error generating tickets:', ticketError);
       }
 
-      // Send confirmation email
-      const { error: emailError } = await supabaseAdmin.functions.invoke(
-        'send-ticket-email',
-        { body: { registrationId } }
-      );
-
-      if (emailError) {
-        console.error('Error sending email:', emailError);
-      }
-
       console.log('Event payment manually confirmed with ticket generation');
       return new Response(
         JSON.stringify({ success: true, message: 'Event payment confirmed, tickets generated' }),

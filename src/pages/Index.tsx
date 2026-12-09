@@ -55,9 +55,6 @@ const Index = () => {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
-          <button onClick={() => navigate("/donate")} className="inline-flex items-center gap-1.5 hover:text-foreground">
-            <Heart className="h-4 w-4" /> Ủng hộ CLB
-          </button>
           <a href="https://www.facebook.com/MiraiJClub" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Facebook</a>
           <a href="https://www.tiktok.com/@mirai_jc" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">TikTok</a>
           <a href="mailto:miraiclub.fpt@gmail.com" className="inline-flex items-center gap-1.5 hover:text-foreground">

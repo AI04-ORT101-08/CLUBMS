@@ -67,8 +67,6 @@ const SystemSettings = () => {
         <p className="text-muted-foreground">Quản lý giao diện cho toàn bộ hệ thống</p>
       </div>
 
-      <SpaceToggleCard />
-
       {/* Theme Settings */}
       <Card>
         <CardHeader>

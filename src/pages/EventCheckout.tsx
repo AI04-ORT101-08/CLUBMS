@@ -90,15 +90,17 @@ const EventCheckout = () => {
 
   const qrCodeUrl = generateQRUrl(totalAmount, registrationId);
 
-  // Verify payment function
+  // Check payment status directly in DB (manual admin confirmation, no SePay API required)
   const verifyPayment = useCallback(async (showToast = true) => {
     if (isExpired || !registrationId) return false;
     try {
-      const { data, error } = await supabase.functions.invoke('verify-event-payment', {
-        body: { registration_id: registrationId },
-      });
+      const { data, error } = await supabase
+        .from("event_registrations")
+        .select("payment_status")
+        .eq("id", registrationId)
+        .maybeSingle();
       if (error) throw error;
-      if (data?.verified) {
+      if (data?.payment_status === "completed") {
         queryClient.invalidateQueries({ queryKey: ["registration-counts"] });
         setShowSuccessDialog(true);
         return true;
@@ -107,8 +109,8 @@ const EventCheckout = () => {
     } catch (error: any) {
       if (showToast) {
         toast({
-          title: "Lỗi xác thực",
-          description: error.message || "Không thể kết nối với hệ thống thanh toán",
+          title: "Lỗi kiểm tra trạng thái",
+          description: error.message || "Không thể kiểm tra trạng thái đơn hàng",
           variant: "destructive",
         });
       }
@@ -153,12 +155,12 @@ const EventCheckout = () => {
   useEffect(() => {
     if (isExpired || !registrationId) return;
     const pollInterval = setInterval(async () => {
-      const verified = await verifyPayment(true);
+      const verified = await verifyPayment(false);
       if (verified) {
         removePayment(registrationId);
         clearInterval(pollInterval);
       }
-    }, 3000);
+    }, 5000);
     return () => clearInterval(pollInterval);
   }, [verifyPayment, isExpired, registrationId, removePayment]);
 
@@ -181,7 +183,7 @@ const EventCheckout = () => {
     setIsVerifying(true);
     const verified = await verifyPayment(false);
     if (!verified) {
-      toast({ title: "Chưa xác nhận được thanh toán", description: "Vui lòng thử lại sau khi đã chuyển khoản.", variant: "destructive" });
+      toast({ title: "Chờ Admin xác nhận", description: "Đơn hàng đã được ghi nhận. Sau khi chuyển khoản, vui lòng chờ Admin xác nhận để nhận vé." });
     }
     setIsVerifying(false);
   };
@@ -249,7 +251,7 @@ const EventCheckout = () => {
             </div>
           </div>
           {!isExpired && (
-            <p className="text-xs text-muted-foreground text-right mb-2">🔄 Đang tự động kiểm tra...</p>
+            <p className="text-xs text-muted-foreground text-right mb-2">⏳ Chờ xác nhận thanh toán từ Admin</p>
           )}
         </div>
 

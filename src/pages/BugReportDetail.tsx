@@ -246,63 +246,6 @@ const BugReportDetail = () => {
                 </CardContent>
               </Card>
             )}
-            {/* Reply section */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                  <Reply className="h-4 w-4" />
-                  Phản hồi
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {!showReplyForm ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowReplyForm(true)}
-                    className="border-white/20 text-white hover:bg-white/10 w-full justify-start overflow-hidden"
-                  >
-                    <Mail className="h-4 w-4 mr-2 shrink-0" />
-                    <span className="truncate">Gửi phản hồi đến {report.reporter_email}</span>
-                  </Button>
-                ) : (
-                  <div className="space-y-3">
-                    <p className="text-xs text-muted-foreground">
-                      Email sẽ được gửi đến <span className="text-white">{report.reporter_email}</span> với tiêu đề <span className="text-destructive font-mono">Phản hồi lỗi {report.report_code}</span>
-                    </p>
-                    <Textarea
-                      placeholder="Nhập nội dung phản hồi..."
-                      value={replyContent}
-                      onChange={(e) => setReplyContent(e.target.value)}
-                      className="min-h-[120px] resize-none"
-                    />
-                    <div className="flex items-center gap-2">
-                      <Button
-                        size="sm"
-                        onClick={() => replyMutation.mutate()}
-                        disabled={replyMutation.isPending || !replyContent.trim()}
-                      >
-                        {replyMutation.isPending ? (
-                          <FancySpinner className="h-4 w-4 mr-2" />
-                        ) : (
-                          <Send className="h-4 w-4 mr-2" />
-                        )}
-                        Gửi phản hồi
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => { setShowReplyForm(false); setReplyContent(""); }}
-                        disabled={replyMutation.isPending}
-                        className="border-white/20 text-white/70 hover:bg-white/10"
-                      >
-                        Huỷ
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
           </div>
         </main>
     </div>

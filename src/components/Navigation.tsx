@@ -136,22 +136,6 @@ const Navigation = () => {
   const isMobile = useIsMobile();
   const [isF1Theme, setIsF1Theme] = useState(false);
 
-  // Check if user has any assigned shopping sheets (RLS will restrict results to assigned users)
-  const { data: hasShoppingAccess } = useQuery({
-    queryKey: ["nav-shopping-access", user?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("google_sheets")
-        .select("id")
-        .not("shopping_mode_config", "is", null)
-        .limit(1);
-
-      if (error) return false;
-      return (data?.length || 0) > 0;
-    },
-    enabled: !!user,
-  });
-
   useEffect(() => {
     const checkTheme = () => {
       const theme = document.documentElement.getAttribute("data-theme");
@@ -266,12 +250,6 @@ const Navigation = () => {
             <CheckSquare className="mr-2 h-4 w-4" />
             Task
           </DropdownMenuItem>
-          {hasShoppingAccess && (
-            <DropdownMenuItem onClick={() => navigate("/shopping")}>
-              <ShoppingCart className="mr-2 h-4 w-4" />
-              Mua hàng
-            </DropdownMenuItem>
-          )}
           {/* Maintenance toggle - only for superadmin on desktop */}
           {isSuperAdmin && !isMobile && <MaintenanceToggleItem onSignOut={handleLogout} />}
         </DropdownMenuContent>
@@ -347,18 +325,6 @@ const Navigation = () => {
                             Vé của tôi
                           </Button>
                         </DrawerClose>
-                        {hasShoppingAccess && (
-                          <DrawerClose asChild>
-                            <Button
-                              variant="ghost"
-                              className="justify-start w-full"
-                              onClick={() => navigate("/shopping")}
-                            >
-                              <ShoppingCart className="mr-2 h-4 w-4" />
-                              Mua hàng
-                            </Button>
-                          </DrawerClose>
-                        )}
                         {isAdmin && (
                           <>
                             <DrawerClose asChild>

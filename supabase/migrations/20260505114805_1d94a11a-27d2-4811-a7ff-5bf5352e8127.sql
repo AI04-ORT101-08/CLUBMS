@@ -1,4 +1,31 @@
 
+-- Ensure speakers and speaker_payments exist when applying migrations to a fresh database
+CREATE TABLE IF NOT EXISTS public.speakers (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  password_hash text NOT NULL,
+  banner_url text,
+  is_active boolean NOT NULL DEFAULT true,
+  created_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.speaker_payments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  speaker_id uuid NOT NULL REFERENCES public.speakers(id) ON DELETE CASCADE,
+  amount numeric NOT NULL,
+  transaction_code text NOT NULL,
+  status text NOT NULL DEFAULT 'pending',
+  expires_at timestamptz NOT NULL,
+  confirmed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.speakers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.speaker_payments ENABLE ROW LEVEL SECURITY;
+
 -- 1. Fix speaker_payments: remove overly permissive public policies
 DROP POLICY IF EXISTS "Anyone can view speaker payments" ON public.speaker_payments;
 DROP POLICY IF EXISTS "Anyone can insert speaker payments" ON public.speaker_payments;

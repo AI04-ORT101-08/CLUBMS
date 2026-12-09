@@ -265,14 +265,6 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
         .update({ is_fpt_student: true } as any)
         .eq("registration_id", regData.id);
 
-      // Send email notification
-      try {
-        await supabase.functions.invoke("send-ticket-email", {
-          body: { registrationId: regData.id },
-        });
-      } catch (e) {
-        console.warn("Email send failed:", e);
-      }
       return { isPaid: false };
     },
     onSuccess: (data) => {
@@ -280,8 +272,8 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
       toast({
         title: "Đã duyệt",
         description: data?.isPaid
-          ? "Đã xác minh SV FPT. Bấm 'Gửi link thanh toán' để gửi email cho sinh viên."
-          : "Vé đã được tạo và gửi email cho sinh viên",
+          ? "Đã xác minh SV FPT."
+          : "Vé đã được tạo thành công cho sinh viên.",
       });
     },
     onError: (err: Error) => {
@@ -569,31 +561,6 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                           </Button>
                          </>
                       )}
-                      {canSendPaymentLink(r) && (
-                         <div className="flex flex-col gap-1">
-                           <Button
-                             size="sm"
-                             variant="outline"
-                             className="h-8"
-                             onClick={() => sendPaymentLinkMutation.mutate(r.id)}
-                             disabled={sendPaymentLinkMutation.isPending || r.payment_status === "completed"}
-                           >
-                             {sendPaymentLinkMutation.isPending ? (
-                               <FancySpinner className="h-3.5 w-3.5" />
-                             ) : (
-                               <>
-                                 <Send className="h-3.5 w-3.5 mr-1" />
-                                 Gửi link thanh toán
-                               </>
-                             )}
-                           </Button>
-                           {r.payment_link_last_sent_at && (
-                             <span className="text-[11px] text-muted-foreground">
-                               Gần nhất: {format(toZonedTime(new Date(r.payment_link_last_sent_at), VN_TIMEZONE), "dd/MM/yyyy HH:mm")}
-                             </span>
-                           )}
-                         </div>
-                      )}
                       {r.status === "rejected" && r.reject_reason && (
                         <span className="text-xs text-muted-foreground" title={r.reject_reason}>
                           Lý do: {r.reject_reason}
@@ -649,23 +616,6 @@ const FptStudentManagement = ({ eventId, eventTitle, fptTicketQuota, onQuotaUpda
                         <X className="h-3 w-3 mr-1" /> Từ chối
                       </Button>
                     </>
-                  )}
-                  {canSendPaymentLink(r) && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="text-xs"
-                      onClick={() => sendPaymentLinkMutation.mutate(r.id)}
-                      disabled={sendPaymentLinkMutation.isPending || r.payment_status === "completed"}
-                    >
-                      {sendPaymentLinkMutation.isPending ? (
-                        <FancySpinner className="h-3 w-3" />
-                      ) : (
-                        <>
-                          <Send className="h-3 w-3 mr-1" /> Gửi link
-                        </>
-                      )}
-                    </Button>
                   )}
                 </div>
                 {(r.ticket_type ?? "free") === "paid" && (

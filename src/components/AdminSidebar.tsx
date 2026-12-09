@@ -48,20 +48,15 @@ const AdminSidebar = ({
   const groups: { title: string; items: Item[] }[] = [
     { title: 'Sự kiện', items: [
       { label: 'Sự kiện & vé', icon: Calendar, path: '/events', color: 'text-muted-foreground' },
-      { label: 'Quét thanh toán', icon: Radio, action: onOpenBgPayments, color: 'text-muted-foreground', badge: pendingCount },
+      { label: 'Xác nhận thanh toán', icon: Radio, action: onOpenBgPayments, color: 'text-muted-foreground', badge: pendingCount },
     ]},
     { title: 'Thành viên', items: [
       { label: 'Danh sách', icon: Users, path: '/members', color: 'text-muted-foreground' },
       { label: 'Duyệt đăng ký', icon: UserPlus, path: '/registration-requests', color: 'text-muted-foreground', badge: pendingRegistrations },
       { label: 'Tài khoản & quyền', icon: UserCog, path: '/user-management', color: 'text-muted-foreground' },
     ]},
-    { title: 'Tài chính & dữ liệu', items: [
+    { title: 'Tài chính', items: [
       { label: 'Quỹ CLB', icon: Wallet, path: '/club-funds', color: 'text-muted-foreground' },
-      { label: 'Google Sheets', icon: FileSpreadsheet, path: '/google-sheets', color: 'text-muted-foreground' },
-    ]},
-    { title: 'Liên lạc', items: [
-      { label: 'Email nội bộ', icon: Mail, path: '/admin/club-email', color: 'text-muted-foreground' },
-      { label: 'Discord', icon: Bot, path: '/discord', color: 'text-muted-foreground' },
     ]},
     { title: 'Hệ thống', items: [
       { label: 'Cài đặt', icon: Settings, path: '/system-settings', color: 'text-muted-foreground' },

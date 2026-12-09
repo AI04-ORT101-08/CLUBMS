@@ -1,5 +1,4 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SMTPClient } from "../_shared/smtp.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -66,52 +65,6 @@ Deno.serve(async (req) => {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
-    }
-
-    // Send confirmation email
-    try {
-      const smtpUser = Deno.env.get('SMTP_USER');
-      const smtpPass = Deno.env.get('SMTP_PASS');
-
-      if (smtpUser && smtpPass) {
-        const client = new SMTPClient({
-          connection: {
-            hostname: "smtp.gmail.com",
-            port: 465,
-            tls: true,
-            auth: {
-              username: smtpUser,
-              password: smtpPass,
-            },
-          },
-        });
-
-        await client.send({
-          from: smtpUser,
-          to: reporterEmail,
-          subject: `[MyMirai] Xác nhận báo cáo lỗi - ${reportCode}`,
-          html: `
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-              <h2 style="color: #e74c3c;">🐛 Xác nhận báo cáo lỗi</h2>
-              <p>Xin chào <strong>${reporterName}</strong>,</p>
-              <p>Chúng tôi đã nhận được báo cáo lỗi của bạn. Dưới đây là thông tin chi tiết:</p>
-              <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
-                <p><strong>Mã yêu cầu:</strong> <span style="color: #e74c3c; font-size: 18px; font-weight: bold;">${reportCode}</span></p>
-                <p><strong>Nội dung lỗi:</strong> ${errorContent}</p>
-                <p><strong>Giải thích:</strong> ${errorExplanation}</p>
-              </div>
-              <p>Vui lòng lưu lại mã yêu cầu để theo dõi. Đội ngũ kỹ thuật sẽ xem xét và xử lý sớm nhất có thể.</p>
-              <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
-              <p style="color: #999; font-size: 12px;">MyMirai - Hệ thống quản lý CLB</p>
-            </div>
-          `,
-        });
-
-        await client.close();
-      }
-    } catch (emailErr) {
-      console.error('Email send error:', emailErr);
-      // Don't fail the request if email fails
     }
 
     return new Response(JSON.stringify({ reportCode }), {

@@ -66,12 +66,12 @@ const KioskCashApproval = ({ eventId }: Props) => {
       return;
     }
 
-    // Generate tickets, then send confirmation email
+    // Generate tickets without SMTP email delivery
     const { error: ticketError } = await supabase.functions.invoke("generate-ticket", {
       body: { registrationId: id },
     });
+    setProcessingId(null);
     if (ticketError) {
-      setProcessingId(null);
       toast({
         title: "Đã xác nhận nhưng tạo vé lỗi",
         description: ticketError.message,
@@ -80,19 +80,7 @@ const KioskCashApproval = ({ eventId }: Props) => {
       return;
     }
 
-    const { error: emailError } = await supabase.functions.invoke("send-ticket-email", {
-      body: { registrationId: id },
-    });
-    setProcessingId(null);
-    if (emailError) {
-      toast({
-        title: "Đã xác nhận, nhưng gửi email lỗi",
-        description: emailError.message,
-        variant: "destructive",
-      });
-      return;
-    }
-    toast({ title: "Đã xác nhận", description: "Đã xác nhận thanh toán tiền mặt. Vé đã được gửi qua email." });
+    toast({ title: "Đã xác nhận", description: "Đã xác nhận thanh toán tiền mặt và tạo vé thành công." });
     fetchPending();
   };
 
